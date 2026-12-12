@@ -19,7 +19,7 @@ Not legal advice; have a UK/US privacy lawyer review before public launch (Q-13)
 | Transparency            | Privacy policy + ToS on Cloudflare Pages; in-app links                                                     |
 | Data minimisation       | Store only HealthKit types NSOD uses                                                                       |
 | Processors              | Supabase, Cloudflare, Google (Gemini API, paid tier: confirm no-training terms) → DPAs; list in policy     |
-| International transfers | Choose Supabase region (EU-West/London for beta; reassess on US move)                                      |
+| International transfers | Supabase in Canada (ca-central-1), Cloudflare global; UK→CA has UK adequacy, CA→US uses DPAs               |
 | Rights                  | Export (`/v1/export`), delete (30-day hard delete), rectify (edit screens)                                 |
 | Breach                  | Runbook: detect → contain → notify ICO within 72 h when required                                           |
 
