@@ -1,0 +1,25 @@
+%% G5 NSOD v1 decision flow (+ v2 readiness overlay)
+flowchart TD
+  IN["Last performance + context"] --> DW{"Week 6 deload?"}
+  DW -->|yes| R0["DELOAD_WEEK: sets x0.6, load x0.9"]
+  DW -->|no| RF{"Refine delta for this exercise?"}
+  RF -->|yes| R1["REFINE: apply typed delta<br/>pain = reduce or swap only"]
+  RF -->|no| AR{"avgRPE >= cap(block)?<br/>cap 9.5 for B1/B3, 10 for B2"}
+  AR -->|yes, advanced| R2["MICRO_DELOAD: sets -1, load x0.90"]
+  AR -->|yes, other| R3["AUTOREG_HOLD: repeat"]
+  AR -->|no| RP{"reps < repMax?"}
+  RP -->|yes| R4["REP: reps +1"]
+  RP -->|no| R5["LOAD: load x(1+step), round to equipment increment,<br/>min one increment, reps -> repMin"]
+  R5 --> VC{"workload drop > 20%<br/>and below set cap?"}
+  VC -->|yes| R6["LOAD_VOLUME_COMP: +1 set"]
+  VC -->|no| OUT
+  R0 --> OUT
+  R1 --> OUT
+  R2 --> OUT
+  R3 --> OUT
+  R4 --> OUT
+  R6 --> OUT
+  OUT["NextTarget + reason"] --> V2{"v2: Rf_z <= -1.5?"}
+  V2 -->|yes| R7["READINESS_DELOAD: volume x0.85 today"]
+  V2 -->|no| DONE["Show greyed targets"]
+  R7 --> DONE

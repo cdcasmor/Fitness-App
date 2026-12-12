@@ -1,0 +1,13 @@
+%% G15 Environments and promotion
+flowchart LR
+  subgraph Local
+    l1["Simulator"] --- l2["wrangler dev"] --- l3[("Supabase local")]
+  end
+  subgraph Staging
+    s1["TestFlight internal"] --- s2["Worker api-staging"] --- s3[("Supabase staging")]
+  end
+  subgraph Prod
+    p1["App Store"] --- p2["Worker api"] --- p3[("Supabase prod, Pro")]
+  end
+  Local -->|merge to main, auto| Staging
+  Staging -->|Cesar approves release| Prod

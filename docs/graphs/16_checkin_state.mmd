@@ -1,0 +1,13 @@
+%% G16 Mandatory body-comp check-in (F-15)
+stateDiagram-v2
+  [*] --> Off: toggle off (default)
+  Off --> Scheduled: user enables
+  Scheduled --> Due: check-in date reached
+  Due --> Submitted: photos submitted
+  Due --> Deferred: "I will submit later"
+  Deferred --> Submitted: submitted within 24h
+  Deferred --> Locked: 24h passed
+  Locked --> Submitted: submit unlocks next workout
+  Submitted --> Scheduled: next cycle
+  Scheduled --> Off: user disables
+  note right of Locked: Workout start blocked, copy is neutral, never shaming

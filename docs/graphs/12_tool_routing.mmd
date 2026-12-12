@@ -1,0 +1,30 @@
+%% G12 Which tool does what
+flowchart TB
+  cesar(["Cesar"])
+  claude["Claude app<br/>plan, docs, graphs, orchestration,<br/>scheduled tasks"]
+  notion["Notion<br/>stages, decisions, questions, content"]
+  stitch["Stitch + design agent<br/>screens, DESIGN.md"]
+  smcp["Stitch MCP"]
+  cc["Claude Code (Opus 5.5)<br/>primary builder"]
+  ag["Antigravity 2.0 (Gemini 4 Neon)<br/>UI verification, parallel agents"]
+  rev["Gemini 4 Neon reviewer<br/>GitHub Action"]
+  ais["AI Studio<br/>prompt lab only"]
+  nb["Gemini Notebook<br/>research corpus"]
+  gh[("GitHub Fitness-App<br/>docs/ + code")]
+  ci["GitHub Actions<br/>Gates 1-4"]
+  cesar --> claude
+  claude <--> notion
+  claude --> gh
+  cesar --> stitch
+  stitch --> smcp
+  smcp --> cc
+  smcp --> ag
+  gh --> cc
+  gh --> ag
+  cc -->|PR| ci
+  ag -->|PR| ci
+  ci --> rev
+  rev -->|findings| cc
+  ais -->|prompts committed| gh
+  nb -->|sources| claude
+  ci -->|Gate 5 summary| cesar

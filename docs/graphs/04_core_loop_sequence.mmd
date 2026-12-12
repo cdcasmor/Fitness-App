@@ -1,0 +1,28 @@
+%% G4 Core daily loop: readiness -> session -> NSOD -> next targets
+sequenceDiagram
+  autonumber
+  participant HK as HealthKit
+  participant App as iOS app
+  participant W as Watch
+  participant API as Worker API
+  participant N as NSOD
+  participant DB as Supabase
+  HK-->>App: background delivery (new HRV / sleep)
+  App->>API: POST /v1/readiness (samples)
+  API->>N: computeRf(z_hrv, z_sleep, z_rpe)
+  N-->>API: Rf, deload?
+  API->>DB: upsert readiness_daily
+  App->>API: GET /v1/today
+  API->>DB: session prescriptions
+  API->>N: apply readiness to today's volume
+  API-->>App: today's session (targets greyed)
+  App->>W: send session
+  W->>App: completed sets (offline OK)
+  App->>App: optimistic UI + SwiftData queue
+  App->>API: POST /v1/session/sets (idempotent client_id)
+  App->>API: POST /v1/session/finish
+  API->>N: nextTargets(per exercise)
+  N-->>API: NextTarget + rule + reason
+  API->>DB: write next prescriptions
+  API-->>App: summary + next targets
+  App->>HK: write HKWorkout

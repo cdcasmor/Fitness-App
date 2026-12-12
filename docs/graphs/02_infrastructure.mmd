@@ -1,0 +1,37 @@
+%% G2 Infrastructure / containers (locked D-02, D-03, D-12)
+flowchart TB
+  subgraph Client["Client (Swift)"]
+    ui["SwiftUI features<br/>Onboarding, Command Center, Library,<br/>Session, Nutrition, Body Comp, Settings"]
+    tokens["DesignSystem pkg<br/>DesignTokens.swift"]
+    core["Core pkg<br/>models, API client"]
+    cache[("SwiftData cache<br/>+ sync queue")]
+    hkmod["HealthKit module<br/>HKObserverQuery + background delivery"]
+    watchapp["Watch target"]
+    ui --> tokens
+    ui --> core
+    core --> cache
+    hkmod --> core
+    watchapp --> core
+  end
+  subgraph CF["Cloudflare"]
+    worker["Worker API (Hono, TypeScript)"]
+    nsod["packages/nsod<br/>pure TS engine"]
+    gw["AI Gateway<br/>logs, cache, rate limit"]
+    cron["Cron Triggers + Queues<br/>readiness, insights, deletions"]
+    pages["Pages<br/>landing, privacy, terms"]
+    worker --> nsod
+    worker --> gw
+    cron --> worker
+  end
+  subgraph SB["Supabase"]
+    auth["Auth<br/>Sign in with Apple"]
+    pg[("Postgres + RLS")]
+    store[("Storage<br/>private user_media")]
+  end
+  gem["Gemini 4 Neon / Hydrogen"]
+  core -->|REST JSON| worker
+  core -->|JWT| auth
+  core -->|signed upload| store
+  worker --> pg
+  worker -->|signed URL| store
+  gw --> gem

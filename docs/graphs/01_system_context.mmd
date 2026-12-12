@@ -1,0 +1,26 @@
+%% G1 System context: who and what MONOLITH talks to
+flowchart LR
+  athlete(["Athlete (Cesar + beta tester)"])
+  subgraph Device["Apple devices"]
+    iphone["MONOLITH iOS app<br/>SwiftUI"]
+    watch["MONOLITH Watch app<br/>watchOS"]
+    hk[("Apple HealthKit")]
+  end
+  subgraph Cloud["MONOLITH cloud"]
+    api["API<br/>Cloudflare Worker"]
+    db[("Supabase<br/>Postgres + Auth + Storage")]
+  end
+  gemini["Google Gemini API<br/>via AI Gateway"]
+  apple["App Store / TestFlight<br/>StoreKit 2, APNs"]
+  site["monolith website<br/>Cloudflare Pages"]
+  athlete --> iphone
+  athlete --> watch
+  watch <-->|WatchConnectivity| iphone
+  iphone <-->|read HRV, sleep, energy, write workouts| hk
+  watch -->|HR, workouts| hk
+  iphone -->|HTTPS + JWT + App Attest| api
+  iphone -->|direct photo upload| db
+  api --> db
+  api -->|structured JSON only| gemini
+  iphone --- apple
+  athlete -.-> site

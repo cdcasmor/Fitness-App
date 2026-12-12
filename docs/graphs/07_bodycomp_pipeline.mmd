@@ -1,0 +1,17 @@
+%% G7 Body composition (URL-pass + smoothing)
+flowchart LR
+  cap["Capture front / side / back<br/>(pose guide)"] --> strip["Strip EXIF"]
+  strip --> up["Direct upload to Supabase Storage<br/>private user_media/uid/..."]
+  up --> req["POST /v1/bodycomp/analyze {paths}"]
+  req --> sign["Worker signs URLs (5 min)"]
+  sign --> gem["Gemini A4: estimated_bf, confidence"]
+  gem --> val{"Zod valid?"}
+  val -->|no| retry["retry once, then 'try again' UI"]
+  val -->|yes| sm{"Smoothing"}
+  sm -->|scan within 14d and gap > 5| avg["average with scan anchor"]
+  sm -->|change > 1.5 pts vs baseline| clamp["clamp to ±1.5 unless user confirms"]
+  sm -->|else| keep["accept"]
+  avg --> save[("body_comp")]
+  clamp --> save
+  keep --> save
+  save --> chk["close check-in (F-15)"]

@@ -1,0 +1,16 @@
+%% G10 HealthKit authorization + background sync
+stateDiagram-v2
+  [*] --> NotAsked
+  NotAsked --> Primer: onboarding step
+  Primer --> Requested: user taps Continue
+  Requested --> Authorized: grants some types
+  Requested --> Denied: grants none
+  Denied --> Primer: Settings deep link
+  Authorized --> Observing: register HKObserverQuery + enableBackgroundDelivery
+  Observing --> Fetching: iOS wakes app (new samples)
+  Fetching --> Uploading: anchored query delta
+  Uploading --> Observing: 200 OK, save anchor
+  Uploading --> Queued: offline / error
+  Queued --> Uploading: next wake or foreground
+  Observing --> Stale: no delivery 24h (force-quit, low power)
+  Stale --> Fetching: app foreground
