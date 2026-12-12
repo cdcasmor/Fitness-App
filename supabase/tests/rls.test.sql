@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(14);
+select plan(16);
 
 -- 1-2. Structure: RLS on every public table; every user_id table has a policy.
 select is((select count(*) from pg_tables where schemaname = 'public' and not rowsecurity),
@@ -20,7 +20,7 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'athlete-a@example.com'),
   ('00000000-0000-4000-8000-00000000000b', 'athlete-b@example.com');
 insert into exercises (id, name) values ('00000000-0000-4000-8000-0000000000e1', 'test-squat');
-insert into profiles (id, dob) values ('00000000-0000-4000-8000-00000000000a', '1990-01-01');
+insert into profiles (id, dob, timezone) values ('00000000-0000-4000-8000-00000000000a', '1990-01-01', 'UTC');
 insert into one_rep_maxes (user_id, exercise_id, kg, source) values
   ('00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-0000000000e1', 100, 'tested');
 insert into programs (id, user_id, name) values
@@ -101,7 +101,18 @@ select is_empty($$ select name from storage.objects where bucket_id = 'user_medi
 select isnt_empty($$ select id from exercises $$, 'exercise catalogue is readable');
 select is_empty($$ select * from nutrition_daily $$, 'nutrition view respects RLS');
 
--- 14. Signed-out (anon) sees nothing.
+-- 14-15. Time zone is validated, and food days follow it.
+reset role;
+select throws_ok($$ update profiles set timezone = 'Mars/Olympus'
+  where id = '00000000-0000-4000-8000-00000000000a' $$, '23514', null, 'invalid time zone rejected');
+insert into food_logs (user_id, source, kcal, logged_at) values
+  ('00000000-0000-4000-8000-00000000000a', 'manual', 100, '2026-01-02 03:00+00');
+update profiles set timezone = 'America/Chicago' where id = '00000000-0000-4000-8000-00000000000a';
+select ok(exists (select 1 from nutrition_daily
+  where user_id = '00000000-0000-4000-8000-00000000000a' and date = '2026-01-01' and kcal >= 100),
+  '03:00 UTC on 2 Jan counts as 1 Jan for a Chicago user');
+
+-- 16. Signed-out (anon) sees nothing.
 set local role anon;
 select is_empty($$ select id from profiles $$, 'anon sees no profiles');
 

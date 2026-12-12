@@ -28,25 +28,30 @@ create table public.food_logs (
 );
 create index on public.food_logs (user_id, logged_at desc);
 
--- Daily sums vs the target in force that day. security_invoker => caller's RLS applies.
--- Day boundary is UTC for now (open question: user time zone).
+-- Daily sums vs the target in force that day, with days in the user's own time zone
+-- (profiles.timezone). security_invoker => the caller's RLS applies to every table read.
 create view public.nutrition_daily with (security_invoker = true) as
+with days as (
+  select f.*, (f.logged_at at time zone p.timezone)::date as day
+  from public.food_logs f
+  join public.profiles p on p.id = f.user_id
+)
 select
-  f.user_id,
-  (f.logged_at at time zone 'utc')::date as date,
-  sum(f.kcal) as kcal,
-  sum(f.protein_g) as protein_g,
-  sum(f.carbs_g) as carbs_g,
-  sum(f.fat_g) as fat_g,
+  d.user_id,
+  d.day as date,
+  sum(d.kcal) as kcal,
+  sum(d.protein_g) as protein_g,
+  sum(d.carbs_g) as carbs_g,
+  sum(d.fat_g) as fat_g,
   t.kcal as target_kcal,
-  coalesce(abs(sum(f.kcal) - t.kcal) <= 0.1 * t.kcal, false) as within_10pct
-from public.food_logs f
+  coalesce(abs(sum(d.kcal) - t.kcal) <= 0.1 * t.kcal, false) as within_10pct
+from days d
 left join lateral (
   select nt.kcal from public.nutrition_targets nt
-  where nt.user_id = f.user_id and nt.effective_from <= (f.logged_at at time zone 'utc')::date
+  where nt.user_id = d.user_id and nt.effective_from <= d.day
   order by nt.effective_from desc limit 1
 ) t on true
-group by f.user_id, (f.logged_at at time zone 'utc')::date, t.kcal;
+group by d.user_id, d.day, t.kcal;
 
 create table public.body_comp (
   id uuid primary key default gen_random_uuid(),
