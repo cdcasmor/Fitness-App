@@ -1,0 +1,9 @@
+{
+  "name": "@monolith/nsod",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": { "typecheck": "tsc -p .", "test": "vitest run" },
+  "dependencies": { "@monolith/schemas": "workspace:*" }
+}

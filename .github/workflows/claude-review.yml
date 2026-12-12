@@ -1,0 +1,29 @@
+# Gate 2: Claude reviews every PR built by Antigravity (D-15).
+# Needs repo secret ANTHROPIC_API_KEY (or install the Claude GitHub app). Never commit the key.
+name: claude-review
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are the Gate 2 reviewer for MONOLITH. Read AGENTS.md, CLAUDE.md, docs/11_DECISION_LOG.md
+            and the spec card in docs/01_PRD.md linked from this PR's issue. Review only this PR's diff.
+            Reply with exactly the "Review output format (Gate 2)" from AGENTS.md: VERDICT, AC coverage,
+            bugs (file:line), missing tests, out-of-scope changes, security notes.
+            For PRs labelled risk:logic, also list scenarios the NSOD matrix does not cover.
+            Never push commits and never edit test-fixtures/.

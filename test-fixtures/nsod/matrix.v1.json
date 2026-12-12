@@ -1,0 +1,107 @@
+{
+  "_readme": "Hand-written by Cesar (T0.10). Agents must never edit 'expected'. Fill 'expected' as {sets, repsTarget, loadKg, rule}. Units kg.",
+  "rows": [
+    {
+      "id": "T01",
+      "input": {
+        "experience": "intermediate",
+        "block": 1,
+        "equipment": "barbell",
+        "sets": 3,
+        "reps": 5,
+        "loadKg": 100,
+        "avgRpe": 8.0,
+        "repMin": 3,
+        "repMax": 6,
+        "rpeTarget": 8.5,
+        "week": 2
+      },
+      "expected": null
+    },
+    {
+      "id": "T02",
+      "input": {
+        "experience": "intermediate",
+        "block": 1,
+        "equipment": "barbell",
+        "sets": 3,
+        "reps": 6,
+        "loadKg": 100,
+        "avgRpe": 8.0,
+        "repMin": 3,
+        "repMax": 6,
+        "rpeTarget": 8.5,
+        "week": 2
+      },
+      "expected": null
+    },
+    {
+      "id": "T03",
+      "input": {
+        "experience": "advanced",
+        "block": 1,
+        "equipment": "barbell",
+        "sets": 4,
+        "reps": 3,
+        "loadKg": 180,
+        "avgRpe": 9.6,
+        "repMin": 2,
+        "repMax": 4,
+        "rpeTarget": 8.5,
+        "week": 3
+      },
+      "expected": null
+    },
+    {
+      "id": "T04",
+      "input": {
+        "experience": "beginner",
+        "block": 2,
+        "equipment": "dumbbell",
+        "sets": 3,
+        "reps": 12,
+        "loadKg": 10,
+        "avgRpe": 8.5,
+        "repMin": 8,
+        "repMax": 12,
+        "rpeTarget": 9.5,
+        "week": 2
+      },
+      "expected": null
+    },
+    {
+      "id": "T05",
+      "input": {
+        "experience": "intermediate",
+        "block": 2,
+        "equipment": "cable",
+        "sets": 3,
+        "reps": 10,
+        "loadKg": 40,
+        "avgRpe": 9.8,
+        "repMin": 8,
+        "repMax": 12,
+        "rpeTarget": 9.5,
+        "week": 3
+      },
+      "expected": null
+    },
+    {
+      "id": "T06",
+      "input": {
+        "experience": "intermediate",
+        "block": 1,
+        "equipment": "barbell",
+        "sets": 4,
+        "reps": 5,
+        "loadKg": 120,
+        "avgRpe": 8.0,
+        "repMin": 3,
+        "repMax": 6,
+        "rpeTarget": 8.5,
+        "week": 6
+      },
+      "expected": null
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@monolith/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-swift.mjs",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  }
+}
