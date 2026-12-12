@@ -1,0 +1,30 @@
+%% G3 App navigation, mapped to Stitch frames S00-S13
+flowchart TD
+  S00["S00 Splash"] --> S02["S02 Start Your Profile"]
+  S02 --> S03["S03 Biometric Sync"]
+  S03 --> S04["S04 Define Your Objective"]
+  S04 --> S09["S09 Athlete Config: Your Starting Point"]
+  S09 --> HKP["NEW HealthKit permission primer"]
+  HKP --> GEN{{"Generate program<br/>A1 + NSOD"}}
+  GEN --> TAB
+  subgraph TAB["Tab bar"]
+    CC["S05 Command Center"]
+    LIB["S07 Library"]
+    NUT["S10 Nutrition Hub"]
+    PRO["NEW Profile / Settings"]
+  end
+  CC -->|Start today's workout| GATE{"Check-in required?"}
+  GATE -->|no or submitted| SES["S12 Active Session (redesign)"]
+  GATE -->|due| CHK["NEW Check-in capture"]
+  CHK --> SES
+  SES --> SUM["S13 Workout Complete"]
+  SUM --> CC
+  LIB --> DET["S11 Workout Details"]
+  DET --> OVR["S08 Override Current Program"]
+  OVR --> GEN
+  CC -->|Refine| REF["NEW Refine sheet"]
+  REF --> CC
+  NUT --> CAM["NEW Food camera + confirm"]
+  CC --> BC["NEW Body comp capture + result"]
+  PRO --> AUTH["NEW Sign in with Apple (M7)"]
+  PRO --> DEL["NEW Export / Delete account"]

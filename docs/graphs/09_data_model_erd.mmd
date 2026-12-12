@@ -1,0 +1,54 @@
+%% G9 Data model (Postgres)
+erDiagram
+  PROFILES ||--o{ PROGRAMS : owns
+  PROGRAMS ||--o{ PROGRAM_SESSIONS : contains
+  PROGRAM_SESSIONS ||--o{ PRESCRIPTIONS : prescribes
+  EXERCISES ||--o{ PRESCRIPTIONS : uses
+  PROFILES ||--o{ WORKOUT_LOGS : logs
+  PROGRAM_SESSIONS ||--o{ WORKOUT_LOGS : performed_as
+  WORKOUT_LOGS ||--o{ SET_LOGS : has
+  PRESCRIPTIONS ||--o{ SET_LOGS : targets
+  PROFILES ||--o{ READINESS_DAILY : has
+  PROFILES ||--o{ HEALTH_SAMPLES : syncs
+  PROFILES ||--o{ NUTRITION_TARGETS : has
+  PROFILES ||--o{ FOOD_LOGS : logs
+  PROFILES ||--o{ BODY_COMP : measures
+  PROFILES ||--o{ MEDIA : uploads
+  PROFILES ||--o{ CHECKINS : due
+  BODY_COMP ||--o| CHECKINS : satisfies
+  PROGRAMS ||--o{ REFINE_REQUESTS : refined_by
+  PROFILES ||--o{ AI_CALLS : incurs
+  PROFILES ||--o| SUBSCRIPTIONS : holds
+  PROFILES ||--o{ ONE_REP_MAXES : records
+  PROFILES {
+    uuid id PK
+    date dob
+    text sex
+    text experience
+    int days_per_week
+    bool checkins_mandatory
+  }
+  PRESCRIPTIONS {
+    uuid id PK
+    int block
+    int sets
+    int reps_min
+    int reps_max
+    numeric load_kg
+    numeric rpe_target
+    text reason
+  }
+  SET_LOGS {
+    uuid id PK
+    numeric load_kg
+    int reps
+    numeric rpe
+    uuid client_id
+  }
+  READINESS_DAILY {
+    date date
+    numeric z_hrv
+    numeric z_sleep
+    numeric z_rpe
+    numeric rf
+  }

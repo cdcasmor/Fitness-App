@@ -1,0 +1,12 @@
+%% G8 AI food logging
+flowchart LR
+  in1["Photo"] --> up["Upload to user_media"]
+  in2["Text: '2 eggs, toast'"] --> api
+  up --> api["POST /v1/food/analyze"]
+  api --> gem["Gemini A3: items, grams, macros, confidence"]
+  gem --> conf["Confirm screen: edit items / portions"]
+  conf -->|confidence < 0.5| ask["Ask portion size"]
+  ask --> conf
+  conf -->|user confirms| log[("food_logs")]
+  log --> day["nutrition_daily view"]
+  day --> heat["Heatmap tile: within ±10% = primary"]

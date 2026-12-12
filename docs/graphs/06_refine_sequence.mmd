@@ -1,0 +1,19 @@
+%% G6 Refine loop: language in, deterministic deltas out
+sequenceDiagram
+  autonumber
+  actor U as Athlete
+  participant App
+  participant API as Worker
+  participant G as Gemini (Hydrogen)
+  participant N as NSOD
+  participant DB
+  U->>App: Refine: "focus on my lagging glutes"
+  App->>API: POST /v1/refine {programId, text}
+  API->>G: classify (text as data) -> RefineIntent JSON
+  G-->>API: {action: add_focus, targets: [glutes], magnitude: 2, confidence: 0.86}
+  API->>API: Zod validate, if confidence < 0.6 ask a clarifying chip
+  API->>N: applyIntent(program, intent)
+  N-->>API: new program version (only glute work changed) + reasons
+  API->>DB: insert programs v+1, refine_requests
+  API-->>App: diff view (changed rows + reasons)
+  U->>App: Accept (or Undo -> reactivate v)

@@ -1,0 +1,39 @@
+# MONOLITH — Roadmap v6.1 (milestones + task graph)
+
+Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones (right column). Task graph: `graphs/11_task_dag.mmd`. Every task node = one GitHub issue = one branch = one PR, with acceptance criteria and a test.
+
+| Milestone | Goal | Checkpoint (binary) | Old stage |
+|---|---|---|---|
+| **M0 Foundations** | Docs frozen (v6.1), decisions accepted, repo scaffolded, CI gates live, agents configured | CI green on an empty PR; Cesar signs off decisions | 1, 2 |
+| **M1 Design completion** | Missing screens designed in Stitch; `tokens.json` → `DesignTokens.swift`; component gallery app | Snapshot tests of 12 components match Stitch (Gemini visual check) | 3 |
+| **M2 App shell + onboarding** | iOS shell, tab bar, onboarding S00–S04 + S09, local dev user (`userId` field from day 1) | Onboarding matches Stitch; profile saved to Supabase staging | 4, 5 |
+| **M3 NSOD v1 + programs** ⚠️ logic-risk | `packages/nsod`, program generation (A1 + NSOD), Library (S07, S11) | **Cesar's test matrix 100% green** + adversarial review done | 7 |
+| **M4 Training loop** | Active Session (offline-first), Summary, Command Center wired to real data | Log 3 sessions offline → sync → next targets correct | 6, 8 |
+| **M5 HealthKit + readiness** ⚠️ | HealthKit read/write, background delivery, Rf v2, auto-deload, watch read-only | v1 regression suite still green + new Rf rows green | 10 |
+| **M6 Nutrition + body comp** | Nutrition Hub, food photo (A3), body comp (A4) + smoothing, check-in lock, goal photos | Eval set thresholds met; lock state machine tests green | 9 + new |
+| **M7 Auth + Refine** ⚠️ | Sign in with Apple, migrate dev user, Refine (A2 + heuristic matrix), undo | Refine eval ≥90%; RLS cross-user test green | 11, 12 |
+| **M8 Watch + beta** | Watch set logging + live HR, settings/export/delete, compliance checklist, TestFlight to 2 testers | 6-week beta: zero data loss | 14 (part) |
+| **M9 Launch prep** | Paywall (StoreKit 2), cost-per-user analysis, App Store assets, privacy labels | Break-even model signed off; App Review submission | 14 |
+| M10 Prep Mode (premium) ⚠️ | Bodybuilding Prep Mode after safety review | Second hand-built matrix + safety sign-off | 13 |
+
+⚠️ = logic-risk milestone: adversarial builder/critic mode + hand-written expected outputs before code.
+
+## M0 task list (next up)
+| ID | Task | Depends on | AC / test |
+|---|---|---|---|
+| T0.1 | ✅ Decisions locked 12 Dec 2026 | — | Done |
+| T0.2 | Create monorepo skeleton (apps/ios, services/api, packages/*, supabase) in `Fitness-App` | T0.1 | `pnpm i && pnpm test` passes |
+| T0.3 | Commit `docs/` + `CLAUDE.md` + `AGENTS.md` + `CONVENTIONS.md` (PR #1 open) | — | Files present; agents load them |
+| T0.4 | GitHub Actions: lint, typecheck, unit, RLS test, gitleaks, dependency audit | T0.2 | Red on a planted secret, green otherwise |
+| T0.5 | Claude review Action (Gate 2) on every PR; Antigravity workspace on the Mac wired to the repo + Stitch MCP (builder) | T0.4 | Claude review comment appears on a test PR; Antigravity opens a PR from an issue |
+| T0.6 | Supabase projects (staging, prod later), Cloudflare Worker + AI Gateway skeleton, secrets set | T0.1 | `/healthz` returns 200 on staging |
+| T0.7 | Stitch MCP connected to Antigravity (builder) and Claude Code (reviewer) | — | Agent can list Stitch screens |
+| T0.8 | Notion: Stages DB + Decision log + Open questions linked to repo | — | Board shows M0–M10 |
+| T0.9a | Enrol in Apple Developer Program + install Xcode (Claude drives the Mac; Cesar handles payment, Apple ID sign-in and 2FA) | — | Xcode opens; team ID visible |
+| T0.9 | Xcode project + Xcode Cloud (or fastlane) to TestFlight internal | T0.2, T0.9a | Empty app on Cesar's phone |
+| T0.10 | Cesar hand-writes NSOD matrix v1 (can run in parallel) | — | 10–16 rows in fixture JSON |
+
+## Parallel lanes
+- **Design lane** (Stitch, Cesar + Stitch agent): M1 can start the day decisions lock, in parallel with M0 infra.
+- **Logic lane** (NSOD): T0.10 → M3 can start before M2 finishes; it's pure TS with no UI dependency.
+- **Content lane** (build-in-public): every merged PR on `main` feeds the content cascade (see 08 §5).
