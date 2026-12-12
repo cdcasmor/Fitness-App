@@ -10,11 +10,11 @@ Every earlier doc assumed a different client: the Nov-2025 PRD said native Swift
 
 **LOCKED 12 Dec 2026: Option A.** Backend Supabase and hosting Cloudflare also LOCKED (D-03, D-12).
 
-| Option | HealthKit background | Apple Watch | UI feel | AI-agent build support | Verdict |
-|---|---|---|---|---|---|
-| **A. Native SwiftUI (iOS + watchOS)** | Native `HKObserverQuery` + `enableBackgroundDelivery` | Same codebase (watchOS target) | Best (native) | Strong: Antigravity / Claude Code run `xcodebuild`, simulator screenshots | **Chosen (D-02)** |
-| B. Expo / React Native (TypeScript) | Via community bridges (`@kingstinct/react-native-healthkit`); background is fiddly | Needs a separate Swift watch target anyway | Very good | Strong; TS matches the backend | Fallback |
-| C. Next.js + Capacitor (V5) | Needs custom native plugin for observers | Separate Swift target | Web-in-a-shell; hardest to make "Ladder-grade" | Good | Not recommended |
+| Option                                | HealthKit background                                                               | Apple Watch                                | UI feel                                        | AI-agent build support                                                    | Verdict           |
+| ------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------- | ----------------- |
+| **A. Native SwiftUI (iOS + watchOS)** | Native `HKObserverQuery` + `enableBackgroundDelivery`                              | Same codebase (watchOS target)             | Best (native)                                  | Strong: Antigravity / Claude Code run `xcodebuild`, simulator screenshots | **Chosen (D-02)** |
+| B. Expo / React Native (TypeScript)   | Via community bridges (`@kingstinct/react-native-healthkit`); background is fiddly | Needs a separate Swift watch target anyway | Very good                                      | Strong; TS matches the backend                                            | Fallback          |
+| C. Next.js + Capacitor (V5)           | Needs custom native plugin for observers                                           | Separate Swift target                      | Web-in-a-shell; hardest to make "Ladder-grade" | Good                                                                      | Not recommended   |
 
 Why A: the watch app must be Swift regardless, background HealthKit is first-class only natively, and the Stitch → code path is "reference + tokens" in every option (D-08), so the web-stack advantage disappears. The math engine stays in TypeScript on the server (below), so nothing from the V5 logic work is lost.
 
@@ -22,16 +22,16 @@ Why A: the watch app must be Swift regardless, background HealthKit is first-cla
 
 The Oct-2026 "Firebase" lock only resolved a PRD contradiction; it wasn't a full evaluation. Re-scored for MONOLITH's data (relational: users → programs → sessions → blocks → sets; weekly volume per muscle group; trend queries):
 
-| Criterion | Supabase (Postgres) | Firebase (Firestore) |
-|---|---|---|
-| Fit for relational training data and aggregates | ✅ SQL, views, window functions | ⚠️ Denormalise; aggregates need Functions |
-| Security model | RLS policies in SQL (testable) | Security Rules |
-| Auth (Sign in with Apple) | ✅ | ✅ |
-| Photo storage | ✅ Storage + signed URLs | ✅ Cloud Storage |
-| iOS SDK maturity / offline | Good (supabase-swift); offline is our own sync queue | ✅ Best-in-class offline cache |
-| Portability / lock-in | ✅ Plain Postgres | ⚠️ Proprietary |
-| Free tier caveat | Free projects pause after 7 idle days → use Pro ($25/mo) once beta starts | Generous Spark tier |
-| Already in Cesar's world | Used in V5 + AI Studio scaffold | Locked in Oct; AI Studio has Firebase integration |
+| Criterion                                       | Supabase (Postgres)                                                       | Firebase (Firestore)                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------- |
+| Fit for relational training data and aggregates | ✅ SQL, views, window functions                                           | ⚠️ Denormalise; aggregates need Functions         |
+| Security model                                  | RLS policies in SQL (testable)                                            | Security Rules                                    |
+| Auth (Sign in with Apple)                       | ✅                                                                        | ✅                                                |
+| Photo storage                                   | ✅ Storage + signed URLs                                                  | ✅ Cloud Storage                                  |
+| iOS SDK maturity / offline                      | Good (supabase-swift); offline is our own sync queue                      | ✅ Best-in-class offline cache                    |
+| Portability / lock-in                           | ✅ Plain Postgres                                                         | ⚠️ Proprietary                                    |
+| Free tier caveat                                | Free projects pause after 7 idle days → use Pro ($25/mo) once beta starts | Generous Spark tier                               |
+| Already in Cesar's world                        | Used in V5 + AI Studio scaffold                                           | Locked in Oct; AI Studio has Firebase integration |
 
 **Chosen: Supabase** for data, auth and storage (D-03).
 
@@ -39,14 +39,14 @@ The Oct-2026 "Firebase" lock only resolved a PRD contradiction; it wasn't a full
 
 Cloudflare is a good fit for the **API and web edge**, not as the database:
 
-| Layer | Choice | Why |
-|---|---|---|
+| Layer                                                                          | Choice                                           | Why                                                                                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | API (NSOD, program generation, Refine, food/body-comp orchestration, webhooks) | **Cloudflare Workers** (TypeScript, Hono router) | Cheap, fast cold starts, global; NSOD is pure TS so it runs here unchanged; Cesar already runs a site on Cloudflare Pages |
-| AI egress | **Cloudflare AI Gateway** in front of Gemini | Per-call logs, caching, rate limits, spend visibility, provider fallback |
-| Scheduled jobs | Workers Cron Triggers + Queues | Nightly readiness recompute, weekly insights, cleanup of deleted accounts |
-| Marketing site, privacy policy, support page, App Store links | **Cloudflare Pages** | Free static hosting |
-| Database, auth, photo storage | **Supabase** (not D1) | D1 is SQLite with no built-in auth; Postgres + RLS fits better |
-| Optional later | R2 for large media (no egress fees) | If photo volume grows |
+| AI egress                                                                      | **Cloudflare AI Gateway** in front of Gemini     | Per-call logs, caching, rate limits, spend visibility, provider fallback                                                  |
+| Scheduled jobs                                                                 | Workers Cron Triggers + Queues                   | Nightly readiness recompute, weekly insights, cleanup of deleted accounts                                                 |
+| Marketing site, privacy policy, support page, App Store links                  | **Cloudflare Pages**                             | Free static hosting                                                                                                       |
+| Database, auth, photo storage                                                  | **Supabase** (not D1)                            | D1 is SQLite with no built-in auth; Postgres + RLS fits better                                                            |
+| Optional later                                                                 | R2 for large media (no egress fees)              | If photo volume grows                                                                                                     |
 
 Rejected: Vercel (no Next.js app anymore), Heroku/docker (original PRD; no longer needed), all-Firebase (see 1.2).
 
@@ -88,20 +88,23 @@ CLAUDE.md · AGENTS.md · CONVENTIONS.md
 Schemas are written once in Zod; JSON Schema is generated and Swift `Codable` types are generated from it (quicktype), so iOS, API and DB can't drift.
 
 ## 4. Environments
-| Env | API | DB | iOS build |
-|---|---|---|---|
-| local | `wrangler dev` | Supabase local (Docker) | Simulator |
+
+| Env     | API                           | DB                              | iOS build           |
+| ------- | ----------------------------- | ------------------------------- | ------------------- |
+| local   | `wrangler dev`                | Supabase local (Docker)         | Simulator           |
 | staging | `api-staging.<domain>` Worker | Supabase branch/staging project | TestFlight internal |
-| prod | `api.<domain>` Worker | Supabase prod (Pro) | App Store |
+| prod    | `api.<domain>` Worker         | Supabase prod (Pro)             | App Store           |
 
 Secrets: Gemini key, Supabase service role, AI Gateway token live in Cloudflare/Supabase secret stores and macOS Keychain locally. Never in the repo, chat or Notion.
 
 ## 5. Data flows (detail in graphs)
+
 - **Readiness:** HealthKit observer wakes app → reads new HRV/sleep → POST `/v1/readiness` → Worker computes z-scores → stores Rf → Command Center ring.
 - **Session:** set rows written to SwiftData first (instant UI) → queue → POST `/v1/session/sets` → on finish, Worker runs NSOD → next-session targets stored → shown greyed next time.
 - **Photos (URL-pass):** client uploads to Supabase Storage (private bucket `user_media/{uid}/…`) → sends object path → Worker signs short-lived URL → Gemini → smoothing → store.
 
 ## 6. Observability
+
 Workers Logs + AI Gateway logs (cost per call); Supabase logs; Sentry (or Xcode Organizer + MetricKit) for crashes. Weekly cost digest to Notion (scheduled task).
 
 Sources checked 12 Dec 2026: Cloudflare pricing/rates pages, Supabase pricing, Gemini 4 Neon launch posts, Apple developer forums on HealthKit background delivery.

@@ -1,6 +1,6 @@
 # MONOLITH — Product Requirements Document v6.1
 
-*Supersedes PRD V1.2, V4.0, V5.0 and the Nov-2025 "Comprehensive Edition". Decision references (D-xx) point to `11_DECISION_LOG.md`.*
+_Supersedes PRD V1.2, V4.0, V5.0 and the Nov-2025 "Comprehensive Edition". Decision references (D-xx) point to `11_DECISION_LOG.md`._
 
 ## 1. Vision
 
@@ -12,57 +12,61 @@ MONOLITH is a professional-grade athletic telemetry app for iPhone and Apple Wat
 
 ## 2. Users and release phases
 
-| Phase | Users | Goal |
-|---|---|---|
-| Internal beta | 2 testers (Cesar + one other) via TestFlight | Refine until "as good as Cesar wants for go-live" |
-| Public v1 | Intermediate/advanced gym-goers, hybrid athletes, physique competitors | Paid subscription (price TBD, see `10_COST_MODEL.md`) |
+| Phase         | Users                                                                  | Goal                                                  |
+| ------------- | ---------------------------------------------------------------------- | ----------------------------------------------------- |
+| Internal beta | 2 testers (Cesar + one other) via TestFlight                           | Refine until "as good as Cesar wants for go-live"     |
+| Public v1     | Intermediate/advanced gym-goers, hybrid athletes, physique competitors | Paid subscription (price TBD, see `10_COST_MODEL.md`) |
 
 Architecture is built for public scale from day one (multi-user, RLS, auth abstraction), even though only two people use it at first.
 
-**Personas:** (1) *The Data Lifter* — 1+ years training, owns an Apple Watch, wants autoregulated progression. (2) *The Hybrid Racer* — HYROX/running + lifting, manages interference. (3) *The Competitor* — physique prep (Prep Mode, later and paid).
+**Personas:** (1) _The Data Lifter_ — 1+ years training, owns an Apple Watch, wants autoregulated progression. (2) _The Hybrid Racer_ — HYROX/running + lifting, manages interference. (3) _The Competitor_ — physique prep (Prep Mode, later and paid).
 
 ## 3. Scope
 
 ### 3.1 MVP (v1.0) — must-haves
-| ID | Feature | Notes |
-|---|---|---|
-| F-01 | Onboarding: profile, biometrics, objective, athlete config | Stitch: Splash, Start Your Profile, Biometric Sync, Define Your Objective, Your Starting Point |
-| F-02 | Account: Sign in with Apple (+ email) | Required by App Store if other social logins exist; D-07 |
-| F-03 | HealthKit read (HRV, RHR, sleep stages, active/basal energy, weight, body fat) + write (workouts) | Background delivery; D-02 |
-| F-04 | Program generation: 6-week mesocycle from goal × experience × days/week | Gemini proposes exercise selection; NSOD owns all numbers (D-04) |
-| F-05 | Command Center (dashboard): readiness dial, today's workout, metabolic adherence, body-comp tracker | Stitch: Command Center |
-| F-06 | Workouts Library: protocols by domain (Anabolic, Conditioning, Performance, Restoration), filters | Stitch: Library |
-| F-07 | Active Session logger: 3-Block structure, set/rep/load/RPE, rest timer, AI-suggested targets greyed | Stitch: Active Session (needs redesign, render is broken) |
-| F-08 | Workout Summary: time, volume, sets, avg RPE, PRs | Stitch: Workout Complete |
-| F-09 | NSOD v1 progression (RPE-driven) | `05_NSOD_ENGINE_SPEC.md` |
-| F-10 | Readiness factor Rf v2 (HRV 40 / Sleep 30 / RPE 30, z-scores) + auto-deload | Ships with HealthKit (M5) |
-| F-11 | Refine button on a generated plan: plain-language adjustment | Example: "focus on lagging glutes". Gemini classifies, NSOD applies (D-05) |
-| F-12 | Nutrition Hub: daily macros, 28-day consistency heatmap (green within ±10% of target) | Stitch: Nutrition Hub |
-| F-13 | AI food logging by photo or text: ingredients + estimated kcal/macros, user confirms | From Ideas V2 |
-| F-14 | Body composition: front/side/back photos → AI BF% estimate, smoothed; manual/scan override (InBody/DEXA) | URL-pass upload (D-09) |
-| F-15 | Mandatory body-comp check-ins (settings toggle): workout blocked until submitted or "I'll submit later" (24h window; miss → next workout locks) | From Ideas V2; state machine in `graphs/16_checkin_state.mmd` |
-| F-16 | Goal photos: take pictures to set physique goals | From Ideas V2; stored privately |
+
+| ID   | Feature                                                                                                                                                               | Notes                                                                                          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| F-01 | Onboarding: profile, biometrics, objective, athlete config                                                                                                            | Stitch: Splash, Start Your Profile, Biometric Sync, Define Your Objective, Your Starting Point |
+| F-02 | Account: Sign in with Apple (+ email)                                                                                                                                 | Required by App Store if other social logins exist; D-07                                       |
+| F-03 | HealthKit read (HRV, RHR, sleep stages, active/basal energy, weight, body fat) + write (workouts)                                                                     | Background delivery; D-02                                                                      |
+| F-04 | Program generation: 6-week mesocycle from goal × experience × days/week                                                                                               | Gemini proposes exercise selection; NSOD owns all numbers (D-04)                               |
+| F-05 | Command Center (dashboard): readiness dial, today's workout, metabolic adherence, body-comp tracker                                                                   | Stitch: Command Center                                                                         |
+| F-06 | Workouts Library: protocols by domain (Anabolic, Conditioning, Performance, Restoration), filters                                                                     | Stitch: Library                                                                                |
+| F-07 | Active Session logger: 3-Block structure, set/rep/load/RPE, rest timer, AI-suggested targets greyed                                                                   | Stitch: Active Session (needs redesign, render is broken)                                      |
+| F-08 | Workout Summary: time, volume, sets, avg RPE, PRs                                                                                                                     | Stitch: Workout Complete                                                                       |
+| F-09 | NSOD v1 progression (RPE-driven)                                                                                                                                      | `05_NSOD_ENGINE_SPEC.md`                                                                       |
+| F-10 | Readiness factor Rf v2 (HRV 40 / Sleep 30 / RPE 30, z-scores) + auto-deload                                                                                           | Ships with HealthKit (M5)                                                                      |
+| F-11 | Refine button on a generated plan: plain-language adjustment                                                                                                          | Example: "focus on lagging glutes". Gemini classifies, NSOD applies (D-05)                     |
+| F-12 | Nutrition Hub: daily macros, 28-day consistency heatmap (green within ±10% of target)                                                                                 | Stitch: Nutrition Hub                                                                          |
+| F-13 | AI food logging by photo or text: ingredients + estimated kcal/macros, user confirms                                                                                  | From Ideas V2                                                                                  |
+| F-14 | Body composition: front/side/back photos → AI BF% estimate, smoothed; manual/scan override (InBody/DEXA)                                                              | URL-pass upload (D-09)                                                                         |
+| F-15 | Mandatory body-comp check-ins (settings toggle): workout blocked until submitted or "I'll submit later" (24h window; miss → next workout locks)                       | From Ideas V2; state machine in `graphs/16_checkin_state.mmd`                                  |
+| F-16 | Goal photos: take pictures to set physique goals                                                                                                                      | From Ideas V2; stored privately                                                                |
 | F-19 | Exercise demos: each exercise shows a short looping demo (Ladder pattern); v1 can start with stills + cues (D-28: stills + cues at launch, Cesar films demos in beta) |
-| F-17 | Settings/Profile: units (kg/lb), data export, delete account, notification prefs, check-in toggle | Required by App Store + UK GDPR |
-| F-18 | Apple Watch companion: today's session, set logging, live HR, rest timer | Native watchOS (D-02). Read-only today's session + live HR in M5; set logging by M8 (D-21) |
+| F-17 | Settings/Profile: units (kg/lb), data export, delete account, notification prefs, check-in toggle                                                                     | Required by App Store + UK GDPR                                                                |
+| F-18 | Apple Watch companion: today's session, set logging, live HR, rest timer                                                                                              | Native watchOS (D-02). Read-only today's session + live HR in M5; set logging by M8 (D-21)     |
 
 ### 3.2 v1.x (post-launch)
-| ID | Feature |
-|---|---|
+
+| ID   | Feature                                                                                                   |
+| ---- | --------------------------------------------------------------------------------------------------------- |
 | F-20 | Weekly Insights (Gemini): critical + motivational weekly summary with charts, photos, InBody, Health data |
-| F-21 | Program import (.pdf/.docx/.xlsx/image) parsed by Gemini into the program schema |
-| F-22 | Daily Drop: AI micro-workouts for short sessions |
-| F-23 | Metabolic Adaptation engine: 14-day trend recalibrates calorie target (±5%) |
-| F-24 | Running kinematics (power, ground contact) for hybrid auto-regulation |
-| F-25 | Spotify connect on summary (seen in Stitch) |
+| F-21 | Program import (.pdf/.docx/.xlsx/image) parsed by Gemini into the program schema                          |
+| F-22 | Daily Drop: AI micro-workouts for short sessions                                                          |
+| F-23 | Metabolic Adaptation engine: 14-day trend recalibrates calorie target (±5%)                               |
+| F-24 | Running kinematics (power, ground contact) for hybrid auto-regulation                                     |
+| F-25 | Spotify connect on summary (seen in Stitch)                                                               |
 
 ### 3.3 Premium (paywalled; free for the developer)
-| ID | Feature | Guardrail |
-|---|---|---|
+
+| ID   | Feature                                                                                                                              | Guardrail                                                                                                                                                                         |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | F-30 | Bodybuilding Prep Mode: 5-phase cycle (Transition, Set-Point, Metabolic Building, Peak Week, Show), show database, adaptive coaching | **Safety review required** before build (`09_COMPLIANCE_SECURITY.md` §4): no automated water/sodium manipulation ("aldosterone flush") without medical disclaimer and hard limits |
-| F-31 | Clinical Recovery Diet calculator | Same safety gate |
+| F-31 | Clinical Recovery Diet calculator                                                                                                    | Same safety gate                                                                                                                                                                  |
 
 ### 3.4 Non-goals (v1)
+
 Android; social feed or leaderboards (the V1.2 "Competitive Telemetry" idea is parked); coach marketplace; medical diagnosis of any kind; meal plans or recipes; desktop/web app (a web dashboard may come later).
 
 ## 4. Functional requirements and acceptance criteria
@@ -70,6 +74,7 @@ Android; social feed or leaderboards (the V1.2 "Competitive Telemetry" idea is p
 Each feature gets a spec card in this format; agents must satisfy every AC before a PR can pass Gate 2.
 
 ### F-04 Program generation
+
 - **Inputs:** age, biological sex, height, weight, experience (Beginner 0–1 yr / Intermediate 1–3 yrs / Advanced 3+ yrs, D-20), days/week (2–6), goal, equipment, limitations, running base (hybrid), current 1RMs (if known).
 - **Split rule:** ≤3 days → Full Body A/B/C; 4 → Upper/Lower ×2; 5–6 → PPL + Upper/Lower. Every muscle hit ≥2×/week.
 - **Session rule:** 45–60 min; 5–10 min general warm-up + 8–12 min specific warm-up; 3 blocks: Heavy Compound (1–2 lifts, 3–5 min rest, RPE 8–9), Accessory Hypertrophy (3–4 movements, 60–90 s, RPE 9–10, D-27), Metabolic Finisher (1–2 movements, <30 s rest).
@@ -78,41 +83,49 @@ Each feature gets a spec card in this format; agents must satisfy every AC befor
 - **AC:** (1) Output validates against `ProgramSchema` (Zod). (2) Every load/set/rep number comes from NSOD, never from Gemini text. (3) Regenerating with identical inputs gives the same structure (seeded). (4) A Beginner never receives undulating periodization.
 
 ### F-07 Active Session
+
 - Start Workout starts a session timer; button becomes End Workout. Exercise cards expand to set rows (load, reps, RPE). AI-suggested targets render greyed. Tapping Complete Set turns the row primary-green instantly (optimistic) and persists in the background; works offline and syncs later.
 - **AC:** set completion renders in <100 ms; a killed app restores the in-progress session; RPE is required to complete a set (defaults to target).
 
 ### F-11 Refine
+
 - Button on any generated plan → "Details of your adjustment" text box. Gemini classifies the text into a typed `RefineIntent` (see `06_AI_SPEC.md`), NSOD applies deterministic deltas, and the rest of the program stays unchanged. Explicit user text outranks biometrics (weight 1.5×) for safety ("Low back sore" → swap, never progress).
 - **AC:** (1) unchanged blocks are byte-identical before/after; (2) every change shows its reason; (3) undo restores the previous version.
 
 ### F-13 AI food logging
+
 - Photo or text → Gemini → `{items[], kcal, protein, carbs, fat, confidence}` → user edits and confirms → log. Never auto-logs without confirmation.
 - **AC:** confirmation screen shows the confidence; low confidence (<0.5) prompts for portion size.
 
 ### F-14 Body composition
+
 - Upload directly to private storage; server passes a signed URL to Gemini; result is smoothed: AI estimates can't move more than ±1.5% from the last baseline unless confirmed by a scan; a scan (InBody/DEXA) always becomes the new anchor; within 14 days of a scan, AI estimates more than 5 points off are averaged with the anchor.
 - **AC:** photos are never public; deleting the account deletes all photos within 30 days.
 
 ### F-15 Mandatory check-ins
+
 - See state machine `graphs/16_checkin_state.mmd`. **AC:** the lock can always be lifted by submitting; the toggle defaults OFF; copy avoids shame language (no dark patterns).
 
-*(Cards for the remaining features are filled in during M0 from the Stitch screens; each card's AC list becomes the PR checklist.)*
+_(Cards for the remaining features are filled in during M0 from the Stitch screens; each card's AC list becomes the PR checklist.)_
 
 ## 5. Non-functional requirements
-| Area | Requirement |
-|---|---|
-| Performance | Cold start <2 s; set logging <100 ms perceived; Command Center <1 s with cached data |
-| Offline | Full session logging offline; sync queue with conflict rule "device wins for sets, server wins for program" |
-| Privacy | Health data treated as UK GDPR special category; no third-party analytics SDKs that receive health data; HealthKit data never used for ads |
-| Security | RLS on every user table; no secrets in the client; App Attest/DeviceCheck on API calls |
-| Accessibility | Dynamic Type, VoiceOver labels on every control, primary-on-black contrast ≥ 7:1 |
-| Units | kg/lb toggle; store SI (kg, cm), convert at the edge |
-| Age | Date of birth captured (regulatory); under-18s blocked from sign-up everywhere (D-24) |
-| Code | Files ≤200 lines (D-10); pure functions for all math; 90%+ branch coverage on `nsod` |
+
+| Area          | Requirement                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Performance   | Cold start <2 s; set logging <100 ms perceived; Command Center <1 s with cached data                                                       |
+| Offline       | Full session logging offline; sync queue with conflict rule "device wins for sets, server wins for program"                                |
+| Privacy       | Health data treated as UK GDPR special category; no third-party analytics SDKs that receive health data; HealthKit data never used for ads |
+| Security      | RLS on every user table; no secrets in the client; App Attest/DeviceCheck on API calls                                                     |
+| Accessibility | Dynamic Type, VoiceOver labels on every control, primary-on-black contrast ≥ 7:1                                                           |
+| Units         | kg/lb toggle; store SI (kg, cm), convert at the edge                                                                                       |
+| Age           | Date of birth captured (regulatory); under-18s blocked from sign-up everywhere (D-24)                                                      |
+| Code          | Files ≤200 lines (D-10); pure functions for all math; 90%+ branch coverage on `nsod`                                                       |
 
 ## 6. Success metrics (beta → v1)
+
 - Beta: 2 testers log ≥3 sessions/week for 6 weeks with zero data loss; NSOD test matrix 100% green.
 - v1: D30 retention ≥35%; ≥70% of sessions logged on-watch or in-app within 10 min of finishing; AI cost per active user ≤ 15% of subscription price.
 
 ## 7. Open product questions
+
 See `12_OPEN_QUESTIONS.md` (5 remaining, none blocking M0).

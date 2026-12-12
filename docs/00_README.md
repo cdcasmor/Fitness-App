@@ -6,24 +6,24 @@ This folder is the **single source of truth** for building MONOLITH. It replaces
 
 ## How to read this set
 
-| # | Document | What it answers | Audience |
-|---|---|---|---|
-| 00 | README (this file) | What's here, what's authoritative | Everyone |
-| 01 | `01_PRD.md` | What we're building and why; every feature with acceptance criteria | Cesar, all agents |
-| 02 | `02_DESIGN_SYSTEM.md` | Look and feel: tokens, type, components, screen inventory | UI agents, Stitch |
-| 03 | `03_ARCHITECTURE.md` | Client, backend, hosting (Cloudflare reassessed), environments | Builder agents |
-| 04 | `04_DATA_MODEL.md` | Tables, fields, ownership, RLS | Backend agents |
-| 05 | `05_NSOD_ENGINE_SPEC.md` | Progression + readiness math, test matrix protocol | Logic agents, Cesar |
-| 06 | `06_AI_SPEC.md` | Every Gemini call: model, prompt contract, guardrails, cost | AI agents |
-| 07 | `07_ROADMAP.md` | Milestones M0–M10, task graph, checkpoints | Cesar, orchestrator |
-| 08 | `08_TOOLCHAIN_AND_AUTOMATION.md` | Which tool builds what; the automated PR pipeline | Cesar, orchestrator |
-| 09 | `09_COMPLIANCE_SECURITY.md` | HealthKit/App Store rules, UK GDPR, safety guardrails | Everyone |
-| 10 | `10_COST_MODEL.md` | Running cost, cost per user, break-even | Cesar |
-| 11 | `11_DECISION_LOG.md` | Every architectural decision (ADR style), locked / proposed / reopened | Everyone |
-| 12 | `12_OPEN_QUESTIONS.md` | What Cesar still has to decide or provide | Cesar |
-| — | `graphs/` | 16 Mermaid graphs (source) — rendered in the Graph Atlas page | Everyone |
-| — | `agent-context/` | `CLAUDE.md`, `AGENTS.md`, `CONVENTIONS.md` to drop into the repo root | Agents |
-| — | `reference/` | Source inventory, Stitch DESIGN.md capture, conflict register | Audit trail |
+| #   | Document                         | What it answers                                                        | Audience            |
+| --- | -------------------------------- | ---------------------------------------------------------------------- | ------------------- |
+| 00  | README (this file)               | What's here, what's authoritative                                      | Everyone            |
+| 01  | `01_PRD.md`                      | What we're building and why; every feature with acceptance criteria    | Cesar, all agents   |
+| 02  | `02_DESIGN_SYSTEM.md`            | Look and feel: tokens, type, components, screen inventory              | UI agents, Stitch   |
+| 03  | `03_ARCHITECTURE.md`             | Client, backend, hosting (Cloudflare reassessed), environments         | Builder agents      |
+| 04  | `04_DATA_MODEL.md`               | Tables, fields, ownership, RLS                                         | Backend agents      |
+| 05  | `05_NSOD_ENGINE_SPEC.md`         | Progression + readiness math, test matrix protocol                     | Logic agents, Cesar |
+| 06  | `06_AI_SPEC.md`                  | Every Gemini call: model, prompt contract, guardrails, cost            | AI agents           |
+| 07  | `07_ROADMAP.md`                  | Milestones M0–M10, task graph, checkpoints                             | Cesar, orchestrator |
+| 08  | `08_TOOLCHAIN_AND_AUTOMATION.md` | Which tool builds what; the automated PR pipeline                      | Cesar, orchestrator |
+| 09  | `09_COMPLIANCE_SECURITY.md`      | HealthKit/App Store rules, UK GDPR, safety guardrails                  | Everyone            |
+| 10  | `10_COST_MODEL.md`               | Running cost, cost per user, break-even                                | Cesar               |
+| 11  | `11_DECISION_LOG.md`             | Every architectural decision (ADR style), locked / proposed / reopened | Everyone            |
+| 12  | `12_OPEN_QUESTIONS.md`           | What Cesar still has to decide or provide                              | Cesar               |
+| —   | `graphs/`                        | 16 Mermaid graphs (source) — rendered in the Graph Atlas page          | Everyone            |
+| —   | `agent-context/`                 | `CLAUDE.md`, `AGENTS.md`, `CONVENTIONS.md` to drop into the repo root  | Agents              |
+| —   | `reference/`                     | Source inventory, Stitch DESIGN.md capture, conflict register          | Audit trail         |
 
 ## Source-of-truth hierarchy (when two things disagree)
 
@@ -37,14 +37,14 @@ See `graphs/14_source_of_truth.mmd`.
 
 ## Where each copy lives
 
-| Copy | Location | Edited by |
-|---|---|---|
-| Canonical | GitHub `cdcasmor/Fitness-App` → `docs/` | PRs only |
-| Working copy | Mac `~/Documents/06 Projects/MONOLITH/docs` | Synced from repo |
-| Read-only copy | Google Drive folder "MONOLITH docs v6.1" (Google Docs) | Re-uploaded on each version |
-| Planning layer | Notion → Projects → MONOLITH, plus a "Docs v6.1" mirror page per doc | Cesar + Claude |
-| Visual | Stitch project "MONOLITH 1.0" (+ Stitch MCP) | Stitch, then tokens |
-| Graph Atlas | Claude artifact page (renders `graphs/`) | Regenerated from `graphs/` |
+| Copy           | Location                                                             | Edited by                   |
+| -------------- | -------------------------------------------------------------------- | --------------------------- |
+| Canonical      | GitHub `cdcasmor/Fitness-App` → `docs/`                              | PRs only                    |
+| Working copy   | Mac `~/Documents/06 Projects/MONOLITH/docs`                          | Synced from repo            |
+| Read-only copy | Google Drive folder "MONOLITH docs v6.1" (Google Docs)               | Re-uploaded on each version |
+| Planning layer | Notion → Projects → MONOLITH, plus a "Docs v6.1" mirror page per doc | Cesar + Claude              |
+| Visual         | Stitch project "MONOLITH 1.0" (+ Stitch MCP)                         | Stitch, then tokens         |
+| Graph Atlas    | Claude artifact page (renders `graphs/`)                             | Regenerated from `graphs/`  |
 
 ## What changed vs earlier docs (summary)
 

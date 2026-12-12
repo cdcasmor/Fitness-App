@@ -1,0 +1,11 @@
+# Secrets (GEMINI_API_KEY, SUPABASE_SERVICE_ROLE_KEY) are set with `wrangler secret put`, never here.
+name = "monolith-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+[vars]
+ENVIRONMENT = "local"
+
+[env.staging]
+name = "monolith-api-staging"
+vars = { ENVIRONMENT = "staging" }
