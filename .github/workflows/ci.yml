@@ -40,3 +40,13 @@ jobs:
           node-version: 22
       - run: pnpm install --frozen-lockfile
       - run: pnpm audit --prod --audit-level high
+  rls:
+    name: Gate 3 - RLS cross-user test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - run: supabase start
+      - run: supabase test db

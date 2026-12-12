@@ -10,3 +10,5 @@ dist/
 # Xcode
 apps/ios/**/xcuserdata/
 apps/ios/**/DerivedData/
+supabase/.temp/
+supabase/.branches/
