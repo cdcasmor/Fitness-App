@@ -12,3 +12,8 @@ apps/ios/**/xcuserdata/
 apps/ios/**/DerivedData/
 supabase/.temp/
 supabase/.branches/
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+apps/ios/Packages/*/.build/
