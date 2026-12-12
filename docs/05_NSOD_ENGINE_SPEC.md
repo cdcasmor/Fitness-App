@@ -1,4 +1,4 @@
-# NSOD — Next Session Overload Driver: Engine Spec v6.0
+# NSOD — Next Session Overload Driver: Engine Spec v6.1
 
 Location: `/packages/nsod` (pure TypeScript, zero I/O, zero UI). Runs in the Worker; the iOS app shows its output. Gemini never computes or edits these numbers (D-04, LOCKED). Graph: `graphs/05_nsod_flowchart.mmd`.
 

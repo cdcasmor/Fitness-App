@@ -20,12 +20,12 @@ Graphs: `graphs/12_tool_routing.mmd`, `13_automation_pipeline.mmd`.
 
 **Rule:** one model builds, a different model reviews (Build Playbook). **Locked pairing (D-15): Antigravity (Gemini) builds, Claude reviews.** Builds run on the Mac: Claude can drive Antigravity through computer use, or Cesar can watch it; reviews run automatically on GitHub. Check quota use after M2.
 
-**Playbook correction:** Google retired consumer access to the Gemini CLI on 18 Jun 2026 in favour of the **Antigravity CLI**. The Build Playbook in Notion should say "Antigravity CLI", not "Gemini CLI".
+**Playbook correction (done 12 Dec):** Google retired consumer access to the Gemini CLI on 18 Jun 2026 in favour of the **Antigravity CLI**; the Notion Build Playbook now says so.
 
 ## 2. Google AI Studio "Monolith" app: verdict = scrap as codebase
 Reviewed 12 Dec 2026: Next.js + Supabase scaffold (spec.md, data-model.md, `nsod.ts`, `metabolic.ts`, `biometrics.ts`, a heatmap component). It lost most files once (restored from a 21 Mar snapshot), contradicts the native-iOS direction (D-02), and its `nsod.ts` has 7 defects (`05_NSOD_ENGINE_SPEC.md` §4).
 - **Keep:** the original "Comprehensive Edition" PRD text (captured in `reference/`), the heatmap idea (28-day, 7-column grid), and the TDEE formula (Mifflin-St Jeor).
-- **Drop:** the code. Archive the app (don't delete) and rename it "Monolith (archived – prompt lab)". Use AI Studio for prompts only.
+- **Drop:** the code. The app is treated as archived (D-14): left untouched, not deleted, no further building there. AI Studio's rename button is disabled for this app, so rename it by hand if you want ("Monolith (archived – prompt lab)"). Use AI Studio for prompts only.
 - "Kinetic.sys" (another AI Studio app, Mar 2026) is an older mock; archive as well.
 
 ## 3. The automated build pipeline
@@ -62,7 +62,7 @@ Nothing merges or deploys to prod without Cesar's OK in chat (Build Playbook rul
 4. Cloudflare API token (Workers + AI Gateway scopes) → GitHub secret.
 5. Supabase access token → GitHub secret.
 6. Apple: developer account, App Store Connect API key for Xcode Cloud/fastlane.
-7. Grant this Claude project push access to `Fitness-App` (for PRs from chat).
+7. ✅ Push access to `Fitness-App` granted (PR #1 holds these docs).
 
 ## 5. Build-in-public automation (kept from the content cascade)
 GitHub is the continuous signal. A weekly scheduled task reads merged PRs + the Journey Log, drafts a Substack stage note, and adapts it for LinkedIn/X/IG; Cesar adds the lived insight (~10 min) and posts. Paid artifacts accumulate: test matrices, CLAUDE.md, prompt templates, the docs set itself.

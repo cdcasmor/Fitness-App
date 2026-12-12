@@ -1,4 +1,4 @@
-# MONOLITH — Architecture & Infrastructure v6.0
+# MONOLITH — Architecture & Infrastructure v6.1
 
 Graphs: `graphs/01_system_context.mmd`, `02_infrastructure.mmd`, `04_core_loop_sequence.mmd`, `10_healthkit_sync_state.mmd`, `15_environments.mmd`.
 
@@ -12,7 +12,7 @@ Every earlier doc assumed a different client: the Nov-2025 PRD said native Swift
 
 | Option | HealthKit background | Apple Watch | UI feel | AI-agent build support | Verdict |
 |---|---|---|---|---|---|
-| **A. Native SwiftUI (iOS + watchOS)** | Native `HKObserverQuery` + `enableBackgroundDelivery` | Same codebase (watchOS target) | Best (native) | Strong: Antigravity / Claude Code run `xcodebuild`, simulator screenshots | **Recommended** |
+| **A. Native SwiftUI (iOS + watchOS)** | Native `HKObserverQuery` + `enableBackgroundDelivery` | Same codebase (watchOS target) | Best (native) | Strong: Antigravity / Claude Code run `xcodebuild`, simulator screenshots | **Chosen (D-02)** |
 | B. Expo / React Native (TypeScript) | Via community bridges (`@kingstinct/react-native-healthkit`); background is fiddly | Needs a separate Swift watch target anyway | Very good | Strong; TS matches the backend | Fallback |
 | C. Next.js + Capacitor (V5) | Needs custom native plugin for observers | Separate Swift target | Web-in-a-shell; hardest to make "Ladder-grade" | Good | Not recommended |
 
@@ -33,7 +33,7 @@ The Oct-2026 "Firebase" lock only resolved a PRD contradiction; it wasn't a full
 | Free tier caveat | Free projects pause after 7 idle days → use Pro ($25/mo) once beta starts | Generous Spark tier |
 | Already in Cesar's world | Used in V5 + AI Studio scaffold | Locked in Oct; AI Studio has Firebase integration |
 
-**Recommendation: Supabase** for data, auth and storage. Firebase stays a strong runner-up if Cesar values offline sync and the Google ecosystem more than SQL.
+**Chosen: Supabase** for data, auth and storage (D-03).
 
 ### 1.3 Hosting: Cloudflare (D-12, LOCKED)
 

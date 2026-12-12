@@ -1,4 +1,4 @@
-# MONOLITH — Data Model v6.0 (Postgres / Supabase)
+# MONOLITH — Data Model v6.1 (Postgres / Supabase)
 
 ERD: `graphs/09_data_model_erd.mmd`. Zod schemas in `/packages/schemas` are the code-level source of truth; this doc mirrors them. Units stored in SI (kg, cm, ml, kcal). Every user-owned table has `user_id uuid` + RLS `auth.uid() = user_id` (LOCKED, from V5 §4.2; Stage-4 note "userId from day one" kept).
 

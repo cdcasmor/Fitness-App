@@ -1,4 +1,4 @@
-# MONOLITH — Compliance, Privacy, Security & Safety v6.0
+# MONOLITH — Compliance, Privacy, Security & Safety v6.1
 
 Not legal advice; have a UK/US privacy lawyer review before public launch (Q-13). Cesar is UK-based now and planning to move to the US, so plan for both UK GDPR and US state privacy/health-data laws.
 

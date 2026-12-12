@@ -1,4 +1,4 @@
-# MONOLITH — AI Spec v6.0 (every Gemini call)
+# MONOLITH — AI Spec v6.1 (every Gemini call)
 
 All calls go **Worker → Cloudflare AI Gateway → Gemini API**. Never from the client. Every response uses structured JSON output, validated by Zod; invalid → one retry → graceful fallback. Every call is logged in `ai_calls` with tokens and cost. Graphs: `graphs/06_refine_sequence.mmd`, `07_bodycomp_pipeline.mmd`, `08_food_pipeline.mmd`.
 

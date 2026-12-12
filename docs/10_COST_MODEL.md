@@ -1,4 +1,4 @@
-# MONOLITH — Running Cost & Break-even v6.0
+# MONOLITH — Running Cost & Break-even v6.1
 
 Estimates as of 12 Dec 2026. Re-run after M6 with real `ai_calls` data. Answers Ideas V2: "How to deploy? What's the running cost? How many users at what price to break even?"
 
