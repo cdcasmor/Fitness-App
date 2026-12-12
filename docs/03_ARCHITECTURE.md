@@ -4,19 +4,21 @@ Graphs: `graphs/01_system_context.mmd`, `02_infrastructure.mmd`, `04_core_loop_s
 
 ## 1. The three decisions that shape everything
 
-### 1.1 Client platform: re-examined (D-02, PROPOSED)
+### 1.1 Client platform: re-examined (D-02, LOCKED)
 
 Every earlier doc assumed a different client: the Nov-2025 PRD said native SwiftUI + SPM; V4/V5 said Next.js wrapped in Capacitor; AI Studio built a Next.js web app. MONOLITH's must-haves decide it: Apple Watch, HealthKit **background delivery**, camera capture, and a Ladder-grade fluid UI.
 
+**LOCKED 12 Dec 2026: Option A.** Backend Supabase and hosting Cloudflare also LOCKED (D-03, D-12).
+
 | Option | HealthKit background | Apple Watch | UI feel | AI-agent build support | Verdict |
 |---|---|---|---|---|---|
-| **A. Native SwiftUI (iOS + watchOS)** | Native `HKObserverQuery` + `enableBackgroundDelivery` | Same codebase (watchOS target) | Best (native) | Strong: Claude Code / Antigravity run `xcodebuild`, simulator screenshots | **Recommended** |
+| **A. Native SwiftUI (iOS + watchOS)** | Native `HKObserverQuery` + `enableBackgroundDelivery` | Same codebase (watchOS target) | Best (native) | Strong: Antigravity / Claude Code run `xcodebuild`, simulator screenshots | **Recommended** |
 | B. Expo / React Native (TypeScript) | Via community bridges (`@kingstinct/react-native-healthkit`); background is fiddly | Needs a separate Swift watch target anyway | Very good | Strong; TS matches the backend | Fallback |
 | C. Next.js + Capacitor (V5) | Needs custom native plugin for observers | Separate Swift target | Web-in-a-shell; hardest to make "Ladder-grade" | Good | Not recommended |
 
 Why A: the watch app must be Swift regardless, background HealthKit is first-class only natively, and the Stitch → code path is "reference + tokens" in every option (D-08), so the web-stack advantage disappears. The math engine stays in TypeScript on the server (below), so nothing from the V5 logic work is lost.
 
-### 1.2 Backend: reopened, Firebase vs Supabase (D-03, PROPOSED)
+### 1.2 Backend: reopened, Firebase vs Supabase (D-03, LOCKED)
 
 The Oct-2026 "Firebase" lock only resolved a PRD contradiction; it wasn't a full evaluation. Re-scored for MONOLITH's data (relational: users → programs → sessions → blocks → sets; weekly volume per muscle group; trend queries):
 
@@ -33,7 +35,7 @@ The Oct-2026 "Firebase" lock only resolved a PRD contradiction; it wasn't a full
 
 **Recommendation: Supabase** for data, auth and storage. Firebase stays a strong runner-up if Cesar values offline sync and the Google ecosystem more than SQL.
 
-### 1.3 Hosting: Cloudflare (D-12, PROPOSED)
+### 1.3 Hosting: Cloudflare (D-12, LOCKED)
 
 Cloudflare is a good fit for the **API and web edge**, not as the database:
 

@@ -1,4 +1,4 @@
-# MONOLITH — Roadmap v6.0 (milestones + task graph)
+# MONOLITH — Roadmap v6.1 (milestones + task graph)
 
 Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones (right column). Task graph: `graphs/11_task_dag.mmd`. Every task node = one GitHub issue = one branch = one PR, with acceptance criteria and a test.
 
@@ -21,13 +21,13 @@ Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones
 ## M0 task list (next up)
 | ID | Task | Depends on | AC / test |
 |---|---|---|---|
-| T0.1 | Cesar reviews `11_DECISION_LOG.md` + answers `12_OPEN_QUESTIONS.md` | — | Decisions marked LOCKED |
+| T0.1 | ✅ Decisions locked 12 Dec 2026 | — | Done |
 | T0.2 | Create monorepo skeleton (apps/ios, services/api, packages/*, supabase) in `Fitness-App` | T0.1 | `pnpm i && pnpm test` passes |
-| T0.3 | Commit `docs/` + `CLAUDE.md` + `AGENTS.md` + `CONVENTIONS.md` | T0.2 | Files present; agents load them |
+| T0.3 | Commit `docs/` + `CLAUDE.md` + `AGENTS.md` + `CONVENTIONS.md` (PR #1 open) | — | Files present; agents load them |
 | T0.4 | GitHub Actions: lint, typecheck, unit, RLS test, gitleaks, dependency audit | T0.2 | Red on a planted secret, green otherwise |
-| T0.5 | Gemini review Action (Gate 2) + Claude Code Action (builder on issues) | T0.4 | Review comment appears on a test PR |
+| T0.5 | Claude review Action (Gate 2) on every PR; Antigravity workspace on the Mac wired to the repo + Stitch MCP (builder) | T0.4 | Claude review comment appears on a test PR; Antigravity opens a PR from an issue |
 | T0.6 | Supabase projects (staging, prod later), Cloudflare Worker + AI Gateway skeleton, secrets set | T0.1 | `/healthz` returns 200 on staging |
-| T0.7 | Stitch MCP connected to Claude Code + Antigravity | — | Agent can list Stitch screens |
+| T0.7 | Stitch MCP connected to Antigravity (builder) and Claude Code (reviewer) | — | Agent can list Stitch screens |
 | T0.8 | Notion: Stages DB + Decision log + Open questions linked to repo | — | Board shows M0–M10 |
 | T0.9a | Enrol in Apple Developer Program + install Xcode (Claude drives the Mac; Cesar handles payment, Apple ID sign-in and 2FA) | — | Xcode opens; team ID visible |
 | T0.9 | Xcode project + Xcode Cloud (or fastlane) to TestFlight internal | T0.2, T0.9a | Empty app on Cesar's phone |

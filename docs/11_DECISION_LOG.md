@@ -18,15 +18,21 @@ Status: **LOCKED** (decided, don't relitigate without a new ADR) · **PROPOSED**
 | D-12 | API on **Cloudflare Workers** + AI Gateway; marketing/legal site on Cloudflare Pages | LOCKED (12 Dec 2026, Cesar) | Cheap, fast, fits pure-TS NSOD, AI cost visibility; Cesar already uses Cloudflare | Heroku/docker, Vercel |
 | D-13 | Monorepo in `cdcasmor/Fitness-App` (currently only a README); `docs/` is canonical | LOCKED (12 Dec 2026, Cesar) | One place for agents to read | Drive docs as SSOT |
 | D-14 | AI Studio "Monolith" app archived as codebase; AI Studio used for prompt prototyping only | LOCKED (12 Dec 2026, Cesar) | Lost files once; wrong stack; buggy NSOD | AI Studio as build env |
-| D-15 | Builder = Claude Code; reviewer/adversary = Gemini 4 Neon; Antigravity 2.0 for UI-verification stages | PROPOSED | Different model families catch more; lock after M2 cost comparison | Gemini CLI (retired) |
+| D-15 | Builder = **Antigravity 2.0 (Gemini 4 Neon) on the Mac**; reviewer (Gate 2) and logic-risk adversary = **Claude** (Claude Code GitHub Action) | LOCKED (12 Dec 2026, Cesar) | Cesar's Gemini quota is larger; reviewing diffs uses far less Claude quota; different model families catch more | Claude builds / Gemini reviews (v6.0 proposal); Gemini CLI (retired) |
 | D-16 | Age captured as DOB; legal/compliance checklist is part of requirements | LOCKED | Regulatory | — |
-| D-17 | Bodybuilding Prep Mode is premium, post-launch, behind a safety review | PROPOSED | Physiological risk; Additional Features doc said not MVP | Roadmap Stage 13 in MVP |
-| D-18 | Schemas in Zod → JSON Schema → Swift Codable (generated) | PROPOSED | Prevents iOS/API/DB drift | Hand-written types |
+| D-17 | Bodybuilding Prep Mode is premium, post-launch, 18+, behind a safety review | LOCKED (12 Dec 2026, Cesar) | Physiological risk; Additional Features doc said not MVP | Roadmap Stage 13 in MVP |
+| D-18 | Schemas in Zod → JSON Schema → Swift Codable (generated) | LOCKED (engineering default; Cesar delegated) | Prevents iOS/API/DB drift | Hand-written types |
+| D-19 | NSOD load step per load jump: Beginner +5%, Intermediate +2.5%, Advanced +1.25%, rounded to equipment, min one increment | LOCKED (12 Dec 2026, Cesar) | Resolve conflicting multipliers | "3–5% / 1–2.5% / 0.5–1% weekly" |
 | D-20 | Experience bands: Beginner 0–1 yr, Intermediate 1–3 yrs, Advanced 3+ yrs (Stitch S09, gap closed) | LOCKED (12 Dec 2026, Cesar) | More realistic for lifters | PRD 0–6 mo / 6–12 mo / 1+ yr |
 | D-21 | Apple Watch v1: read-only today's session + live HR in M5; set logging by M8 | LOCKED (12 Dec 2026, Cesar) | Keeps M5 small | Full logging in v1 |
 | D-22 | Pricing decided at M9 with real cost data | LOCKED (12 Dec 2026, Cesar) | Cost model needs `ai_calls` data first | $9.99 default |
 | D-23 | Docs canonical in GitHub `docs/`, mirrored to Mac `06 Projects/MONOLITH/docs`, Google Drive and Notion | LOCKED (12 Dec 2026, Cesar) | Agents read the repo; Cesar reads anywhere | Drive PRDs |
-| D-19 | Experience thresholds and NSOD step % per `05` §2 | PROPOSED | Resolve conflicting multipliers | "3–5% / 1–2.5% / 0.5–1% weekly" |
+
+| D-24 | Minimum age 18 everywhere | LOCKED (12 Dec 2026, Cesar) | Health data, body photos, Prep Mode | 16 (proposal) |
+| D-25 | App name MONOLITH, bundle ID `com.cdcasmor.monolith` | LOCKED (12 Dec 2026, Cesar) | Permanent after first upload | — |
+| D-26 | Command Center = Stitch v1; v2 is a duplicate (kept, not deleted) | LOCKED (12 Dec 2026, Cesar) | Frames identical at full zoom | — |
+| D-27 | Block 2 (Accessory) target RPE 9–10, NSOD hold cap 10 | LOCKED (12 Dec 2026, Cesar) | Keeps near-failure hypertrophy intent | — |
+| D-28 | Exercise demos: stills + cues at launch; Cesar films his own demos during beta | LOCKED (12 Dec 2026, Cesar) | Ladder-style demos; footage doubles as content | Licensed library |
 
 ## Template for new decisions
 ```

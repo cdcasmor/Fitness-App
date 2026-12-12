@@ -5,10 +5,10 @@ Same rules as `CLAUDE.md`; this file exists because different tools look for dif
 ## Roles
 | Role | Default agent | Scope |
 |---|---|---|
-| Builder | Claude Code | Implements one issue per PR |
-| UI verifier | Antigravity 2.0 | Compares simulator screenshots with the Stitch screen named in the issue (via Stitch MCP) |
-| Reviewer (Gate 2) | Gemini 4 Neon | Reviews the diff against the spec card + AC; flags bugs, missing tests, scope creep. Never pushes code |
-| Adversary (logic-risk) | Gemini 4 Neon | Proposes scenarios the NSOD matrix misses; never edits expected values |
+| Builder | Antigravity 2.0 (Gemini 4 Neon) | Implements one issue per PR; verifies UI against the Stitch screen named in the issue (via Stitch MCP) with simulator screenshots |
+| Reviewer (Gate 2) | Claude (GitHub Action) | Reviews the diff against the spec card + AC; flags bugs, missing tests, scope creep. Never pushes code |
+| Adversary (logic-risk) | Claude | Proposes scenarios the NSOD matrix misses; never edits expected values |
+| Fallback builder | Claude Code | Only when the builder is out of quota or stuck after 3 loops |
 
 ## Review output format (Gate 2)
 ```

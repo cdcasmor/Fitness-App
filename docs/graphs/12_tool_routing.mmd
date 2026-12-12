@@ -5,9 +5,9 @@ flowchart TB
   notion["Notion<br/>stages, decisions, questions, content"]
   stitch["Stitch + design agent<br/>screens, DESIGN.md"]
   smcp["Stitch MCP"]
-  cc["Claude Code (Opus 5.5)<br/>primary builder"]
-  ag["Antigravity 2.0 (Gemini 4 Neon)<br/>UI verification, parallel agents"]
-  rev["Gemini 4 Neon reviewer<br/>GitHub Action"]
+  ag["Antigravity 2.0 (Gemini 4 Neon)<br/>primary builder on the Mac"]
+  cc["Claude Code<br/>fallback builder"]
+  rev["Claude reviewer<br/>GitHub Action, Gate 2 + adversary"]
   ais["AI Studio<br/>prompt lab only"]
   nb["Gemini Notebook<br/>research corpus"]
   gh[("GitHub Fitness-App<br/>docs/ + code")]
@@ -24,7 +24,7 @@ flowchart TB
   cc -->|PR| ci
   ag -->|PR| ci
   ci --> rev
-  rev -->|findings| cc
+  rev -->|findings| ag
   ais -->|prompts committed| gh
   nb -->|sources| claude
   ci -->|Gate 5 summary| cesar

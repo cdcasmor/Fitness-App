@@ -21,10 +21,10 @@ NextTarget { sets; repsMin; repsMax; repsTarget; loadKg; rpeTarget; isDeload: bo
 3. **Autoregulation:** `avgRpe ≥ hardCap(block)`
    - Advanced → `MICRO_DELOAD`: sets − 1 (min 1), load × 0.90.
    - Others → `AUTOREG_HOLD`: repeat last.
-   - `hardCap` = 9.5 for blocks 1 and 3; **10 for block 2** (Accessory is *programmed* at RPE 9–10, so 9.5 would hold every accessory forever, a bug in the old code). See Q-07.
+   - `hardCap` = 9.5 for blocks 1 and 3; **10 for block 2** (Accessory is *programmed* at RPE 9–10, so 9.5 would hold every accessory forever, a bug in the old code). D-27.
 4. **Rep-driven:** if `reps < repMax` → reps + 1 (`REP`).
 5. **Load-driven:** if `reps ≥ repMax` → load × (1 + step(experience)), rounded to the equipment increment; reps reset to `repMin` (`LOAD`).
-   - step: Beginner 5%, Intermediate 2.5%, Advanced 1.25% (PROPOSED: replaces the conflicting "weekly %" multipliers in older docs).
+   - step: Beginner 5%, Intermediate 2.5%, Advanced 1.25% (LOCKED, D-19; replaces the conflicting "weekly %" multipliers in older docs).
    - Increment: barbell 2.5 kg, dumbbell 2 kg, machine/cable 5 kg (or user-set), bodyweight → reps/tempo only.
    - **Min-increment rule:** if rounding gives no change, add one increment (fixes the old bug where a 10 kg dumbbell × 1.025 rounded back to 10 kg forever).
 6. **Volume compensation (narrowed):** add one set only if the load jump makes total workload drop by >20% *and* the block's set cap isn't reached (fixes old set-creep, which added a set on almost every load jump). Rule `LOAD_VOLUME_COMP`.
@@ -53,8 +53,8 @@ Per user, 28-day rolling baseline (min 7 days of data, else Rf = neutral):
 
 ## 5. Test-matrix protocol (Stage 7 protocol, kept)
 - **7a (Cesar, by hand, before code):** fill `test-fixtures/nsod/matrix.v1.json`, 10–16 rows covering every rule above plus boundaries (reps exactly at repMax; RPE exactly 9.5 / 10; dumbbell rounding; deload week; advanced micro-deload). The template is below; this is domain judgement, so agents don't invent expected values.
-- **7b (builder):** implement `nsod.ts` + `nsod.test.ts` running every fixture. Binary pass/fail.
-- **7c (adversary, different model):** given the spec + code, propose scenarios the matrix misses. Cesar decides whether each becomes a new row.
+- **7b (builder, Antigravity/Gemini):** implement `nsod.ts` + `nsod.test.ts` running every fixture. Binary pass/fail.
+- **7c (adversary, Claude — a different model from the Gemini builder):** given the spec + code, propose scenarios the matrix misses. Cesar decides whether each becomes a new row.
 - Property tests (fast-check): load never negative; sets ≥ 1; output always within block caps; a deload never increases anything.
 
 ### Matrix template (Cesar fills the expected columns)

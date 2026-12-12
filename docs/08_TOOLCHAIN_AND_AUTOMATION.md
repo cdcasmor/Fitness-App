@@ -1,4 +1,4 @@
-# MONOLITH — Toolchain & Automation Plan v6.0
+# MONOLITH — Toolchain & Automation Plan v6.1
 
 Graphs: `graphs/12_tool_routing.mmd`, `13_automation_pipeline.mmd`.
 
@@ -8,17 +8,17 @@ Graphs: `graphs/12_tool_routing.mmd`, `13_automation_pipeline.mmd`.
 |---|---|---|---|
 | Planning, docs, decisions, graphs, orchestration, scheduled check-ins | **Claude (this app)** + Notion | Reads Drive, Notion, GitHub, your Mac; runs scheduled tasks | Long code sessions |
 | Visual design of new screens, design-system edits | **Stitch** (design agent) | MONOLITH 1.0 lives there; DESIGN.md + MCP export | Production code |
-| Design → code handoff | **Stitch MCP** connected to Claude Code and Antigravity | Agents read live screens and tokens instead of stale exports | Copy-pasting HTML |
-| Primary builder (repo-wide changes, tests, PRs) | **Claude Code** (Opus 5.5) on the Mac, plus the Claude Code GitHub Action for issue-driven tasks | Strong at multi-file TS/Swift, runs `xcodebuild`, branch → PR | — |
-| UI stages with visual verification, parallel agents | **Antigravity 2.0** (Gemini 4 Neon) desktop app / Antigravity CLI | Agent manager, browser + simulator verification, Stitch export target | Logic-risk stages (use as critic there) |
-| Independent reviewer (Gate 2) and adversary (stage 7c) | **Gemini 4 Neon** via API in a GitHub Action (or Antigravity) | Different model family than the builder, 1M context reads the whole repo | Building the same PR it reviews |
+| Design → code handoff | **Stitch MCP** connected to Antigravity (builder) and Claude Code (reviewer) | Agents read live screens and tokens instead of stale exports | Copy-pasting HTML |
+| **Primary builder** (all tasks, tests, branches, PRs) | **Antigravity 2.0** (Gemini 4 Neon) desktop app / Antigravity CLI on the Mac (D-15) | Uses Cesar's larger Gemini quota; agent manager, simulator + browser verification, `xcodebuild`, Stitch export target | Reviewing its own PRs |
+| **Independent reviewer** (Gate 2) and logic-risk adversary (stage 7c) | **Claude** via the Claude Code GitHub Action on every PR | Different model family than the builder; reviewing diffs uses little Claude quota | Building |
+| Fallback builder | Claude Code on the Mac | When Gemini quota runs out or a task stalls after 3 loops | Default building |
 | Prompt prototyping for in-app AI (A1–A6) | **Google AI Studio** (prompt playground only) | Fast iteration on Gemini prompts with images | App code (see §3) |
 | Research corpus (exercise science, NSOD rationale) | **Gemini Notebook** "MONOLITH 2.0 – Business Notebook" + Gemini app (Deep Research) | Source-grounded answers, already holds your PRDs and prep protocols | Specs (they live in `docs/`) |
 | Second opinion on plans | Gemini app (Neon) | Cheap cross-check | — |
 | Status, stages, decisions, open questions, content pipeline | **Notion** | Your planning home; scheduled tasks write here | Specs and code |
 | Canonical docs and code | **GitHub** `cdcasmor/Fitness-App` | Agents read `docs/`; every change is a PR | — |
 
-**Rule:** one model builds, a different model reviews (Build Playbook). Default pairing: Claude Code builds, Gemini 4 Neon reviews. For UI-heavy M1/M2 you may flip it (Antigravity builds against Stitch, Claude reviews). Compare cost per merged PR after M2 and lock the pairing.
+**Rule:** one model builds, a different model reviews (Build Playbook). **Locked pairing (D-15): Antigravity (Gemini) builds, Claude reviews.** Builds run on the Mac: Claude can drive Antigravity through computer use, or Cesar can watch it; reviews run automatically on GitHub. Check quota use after M2.
 
 **Playbook correction:** Google retired consumer access to the Gemini CLI on 18 Jun 2026 in favour of the **Antigravity CLI**. The Build Playbook in Notion should say "Antigravity CLI", not "Gemini CLI".
 
@@ -32,9 +32,9 @@ Reviewed 12 Dec 2026: Next.js + Supabase scaffold (spec.md, data-model.md, `nsod
 
 ```
 Notion Stage → GitHub Issue (from task DAG, labelled agent:claude / agent:antigravity, risk:logic|ui)
-  → builder agent creates branch feat/<task-id> → writes tests first → code → opens PR
+  → Antigravity (Gemini) on the Mac creates branch feat/<task-id> → writes tests first → code → opens PR
   → Gate 1 Self-check (CI): lint, typecheck, unit + NSOD matrix, RLS test, xcodebuild test, snapshot tests
-  → Gate 2 Independent review: Gemini 4 Neon Action reviews diff vs spec card + AC; posts findings
+  → Gate 2 Independent review: Claude (GitHub Action) reviews diff vs spec card + AC; posts findings
   → Builder fixes until Gate 1+2 pass (max 3 loops, then escalate to Cesar)
   → Gate 3 Security: gitleaks, npm/SwiftPM audit, permission diff (Info.plist, entitlements, RLS)
   → Gate 4 Cost/perf: bundle size, AI calls per feature vs budget (10_COST_MODEL), API p95
@@ -49,14 +49,15 @@ Nothing merges or deploys to prod without Cesar's OK in chat (Build Playbook rul
 | Automatic | Needs Cesar |
 |---|---|
 | Issue creation from the task DAG | Accepting decisions, writing the NSOD matrix |
+| Builds in Antigravity (Claude can drive it on the Mac) | Antigravity sign-in and any quota top-ups |
 | Branch, code, tests, PR, Gates 1–4 | Gate 5 approval and merge |
 | Staging deploys and TestFlight internal builds | Prod deploy, App Store submission |
 | Weekly status + cost digest to Notion (scheduled task, Sundays) | Stitch design approvals |
 | Content cascade drafts from merged PRs | Editing and posting content |
 
 ## 4. Setup checklist (M0)
-1. Gemini API key → macOS Keychain + GitHub Actions secret `GEMINI_API_KEY` (never in chat or Notion).
-2. Anthropic key for the Claude Code Action → GitHub secret.
+1. Gemini API key (for in-app AI, not building) → Cloudflare secret + macOS Keychain (never in chat or Notion).
+2. Anthropic key (or Claude GitHub app) for the Claude review Action → GitHub secret.
 3. Stitch API key → Keychain; add Stitch MCP to Claude Code (`.mcp.json`, key from env) and Antigravity.
 4. Cloudflare API token (Workers + AI Gateway scopes) → GitHub secret.
 5. Supabase access token → GitHub secret.

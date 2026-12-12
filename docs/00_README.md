@@ -2,7 +2,7 @@
 
 This folder is the **single source of truth** for building MONOLITH. It replaces every earlier PRD, roadmap and checklist (listed in `reference/SOURCE_INVENTORY.md`). Agents (Claude Code, Antigravity, Gemini) read this folder from the repo's `docs/` directory; humans read it here, in Notion, or in the Graph Atlas page.
 
-> **Status:** v6.1. Platform decisions **LOCKED** by Cesar on 12 Dec 2026: native SwiftUI, Supabase, Cloudflare Workers, AI Studio archived, #CCFF00 with 0 px corners, Stitch experience bands, read-only Watch first, pricing at M9. Still PROPOSED: D-15 (builder/reviewer pairing), D-17 (Prep Mode gating), D-18 (schema codegen), D-19 (NSOD step %). Building starts at M0.
+> **Status:** v6.1. Platform decisions **LOCKED** by Cesar on 12 Dec 2026: native SwiftUI, Supabase, Cloudflare Workers, AI Studio archived, #CCFF00 with 0 px corners, Stitch experience bands, read-only Watch first, pricing at M9. All 28 decisions are now LOCKED, including: Antigravity (Gemini) builds and Claude reviews; min age 18; bundle ID `com.cdcasmor.monolith`. Five small questions remain open (`12_OPEN_QUESTIONS.md`), none blocking M0. Building starts at M0.
 
 ## How to read this set
 
@@ -15,7 +15,7 @@ This folder is the **single source of truth** for building MONOLITH. It replaces
 | 04 | `04_DATA_MODEL.md` | Tables, fields, ownership, RLS | Backend agents |
 | 05 | `05_NSOD_ENGINE_SPEC.md` | Progression + readiness math, test matrix protocol | Logic agents, Cesar |
 | 06 | `06_AI_SPEC.md` | Every Gemini call: model, prompt contract, guardrails, cost | AI agents |
-| 07 | `07_ROADMAP.md` | Milestones M0–M9, task graph, checkpoints | Cesar, orchestrator |
+| 07 | `07_ROADMAP.md` | Milestones M0–M10, task graph, checkpoints | Cesar, orchestrator |
 | 08 | `08_TOOLCHAIN_AND_AUTOMATION.md` | Which tool builds what; the automated PR pipeline | Cesar, orchestrator |
 | 09 | `09_COMPLIANCE_SECURITY.md` | HealthKit/App Store rules, UK GDPR, safety guardrails | Everyone |
 | 10 | `10_COST_MODEL.md` | Running cost, cost per user, break-even | Cesar |
@@ -39,9 +39,10 @@ See `graphs/14_source_of_truth.mmd`.
 
 | Copy | Location | Edited by |
 |---|---|---|
-| Canonical | GitHub `cdcasmor/Fitness-App` → `docs/` (after M0) | PRs only |
+| Canonical | GitHub `cdcasmor/Fitness-App` → `docs/` | PRs only |
 | Working copy | Mac `~/Documents/06 Projects/MONOLITH/docs` | Synced from repo |
-| Planning layer | Notion → Projects → MONOLITH (status, decisions, open questions, stages) | Cesar + Claude |
+| Read-only copy | Google Drive folder "MONOLITH docs v6.1" (Google Docs) | Re-uploaded on each version |
+| Planning layer | Notion → Projects → MONOLITH, plus a "Docs v6.1" mirror page per doc | Cesar + Claude |
 | Visual | Stitch project "MONOLITH 1.0" (+ Stitch MCP) | Stitch, then tokens |
 | Graph Atlas | Claude artifact page (renders `graphs/`) | Regenerated from `graphs/` |
 
@@ -50,4 +51,4 @@ See `graphs/14_source_of_truth.mmd`.
 - **Merged**: PRD V4.0, V5.0, V1.2 ("New PRD"), the original Nov-2025 "Comprehensive Edition" PRD, Additional Features, Deployment Checklist, Working Doc, App Build Roadmap (14 stages), Notion "Ladder-style training app" requirements (now confirmed = MONOLITH), Stitch DESIGN.md "Tactical Precision", the AI Studio scaffold, and Claude project memory.
 - **Reopened**: backend (Firebase vs Supabase) and hosting (Cloudflare added). Client platform re-examined (Next.js + Capacitor vs native SwiftUI vs Expo).
 - **New**: architecture/infra graphs, data model, AI spec with cost, compliance/safety, cost model, automation pipeline, toolchain map (Gemini 4 Neon, Antigravity 2.0, Stitch MCP).
-- **Fixed**: 15 contradictions, logged in `reference/CONFLICT_REGISTER.md`.
+- **Fixed**: 16 contradictions, logged in `reference/CONFLICT_REGISTER.md`.

@@ -42,7 +42,7 @@ Architecture is built for public scale from day one (multi-user, RLS, auth abstr
 | F-14 | Body composition: front/side/back photos → AI BF% estimate, smoothed; manual/scan override (InBody/DEXA) | URL-pass upload (D-09) |
 | F-15 | Mandatory body-comp check-ins (settings toggle): workout blocked until submitted or "I'll submit later" (24h window; miss → next workout locks) | From Ideas V2; state machine in `graphs/16_checkin_state.mmd` |
 | F-16 | Goal photos: take pictures to set physique goals | From Ideas V2; stored privately |
-| F-19 | Exercise demos: each exercise shows a short looping demo (Ladder pattern); v1 can start with stills + cues (Q-16) |
+| F-19 | Exercise demos: each exercise shows a short looping demo (Ladder pattern); v1 can start with stills + cues (D-28: stills + cues at launch, Cesar films demos in beta) |
 | F-17 | Settings/Profile: units (kg/lb), data export, delete account, notification prefs, check-in toggle | Required by App Store + UK GDPR |
 | F-18 | Apple Watch companion: today's session, set logging, live HR, rest timer | Native watchOS (D-02). Read-only today's session + live HR in M5; set logging by M8 (D-21) |
 
@@ -72,7 +72,7 @@ Each feature gets a spec card in this format; agents must satisfy every AC befor
 ### F-04 Program generation
 - **Inputs:** age, biological sex, height, weight, experience (Beginner 0–1 yr / Intermediate 1–3 yrs / Advanced 3+ yrs, D-20), days/week (2–6), goal, equipment, limitations, running base (hybrid), current 1RMs (if known).
 - **Split rule:** ≤3 days → Full Body A/B/C; 4 → Upper/Lower ×2; 5–6 → PPL + Upper/Lower. Every muscle hit ≥2×/week.
-- **Session rule:** 45–60 min; 5–10 min general warm-up + 8–12 min specific warm-up; 3 blocks: Heavy Compound (1–2 lifts, 3–5 min rest, RPE 8–9), Accessory Hypertrophy (3–4 movements, 60–90 s, RPE 9–10 *see Q-07*), Metabolic Finisher (1–2 movements, <30 s rest).
+- **Session rule:** 45–60 min; 5–10 min general warm-up + 8–12 min specific warm-up; 3 blocks: Heavy Compound (1–2 lifts, 3–5 min rest, RPE 8–9), Accessory Hypertrophy (3–4 movements, 60–90 s, RPE 9–10, D-27), Metabolic Finisher (1–2 movements, <30 s rest).
 - **Rep schemes:** Hypertrophy 3–6×6–12 @67–85% 1RM; Strength 2–6×1–6 @85–100%; Power 3–5×1–5 @75–95%; Conditioning 15+ reps <60%.
 - **Week 6 = deload.**
 - **AC:** (1) Output validates against `ProgramSchema` (Zod). (2) Every load/set/rep number comes from NSOD, never from Gemini text. (3) Regenerating with identical inputs gives the same structure (seeded). (4) A Beginner never receives undulating periodization.
@@ -107,7 +107,7 @@ Each feature gets a spec card in this format; agents must satisfy every AC befor
 | Security | RLS on every user table; no secrets in the client; App Attest/DeviceCheck on API calls |
 | Accessibility | Dynamic Type, VoiceOver labels on every control, primary-on-black contrast ≥ 7:1 |
 | Units | kg/lb toggle; store SI (kg, cm), convert at the edge |
-| Age | Date of birth captured (regulatory); under-16s blocked from sign-up in the UK/EU (Q-09) |
+| Age | Date of birth captured (regulatory); under-18s blocked from sign-up everywhere (D-24) |
 | Code | Files ≤200 lines (D-10); pure functions for all math; 90%+ branch coverage on `nsod` |
 
 ## 6. Success metrics (beta → v1)
@@ -115,4 +115,4 @@ Each feature gets a spec card in this format; agents must satisfy every AC befor
 - v1: D30 retention ≥35%; ≥70% of sessions logged on-watch or in-app within 10 min of finishing; AI cost per active user ≤ 15% of subscription price.
 
 ## 7. Open product questions
-See `12_OPEN_QUESTIONS.md` (Q-01 … Q-14).
+See `12_OPEN_QUESTIONS.md` (5 remaining, none blocking M0).

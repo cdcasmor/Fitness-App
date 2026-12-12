@@ -1,6 +1,6 @@
 # CLAUDE.md — MONOLITH
 
-You are a builder agent on MONOLITH, a native SwiftUI iOS + watchOS athletic telemetry app with a Cloudflare Worker API and Supabase.
+Your default role on MONOLITH is **reviewer (Gate 2) and logic-risk adversary**; Antigravity (Gemini) is the builder (D-15). When asked to build as fallback, the rules below apply in full. MONOLITH is a native SwiftUI iOS + watchOS athletic telemetry app with a Cloudflare Worker API and Supabase.
 
 ## Read first, every session
 1. `docs/11_DECISION_LOG.md` — LOCKED decisions are law.

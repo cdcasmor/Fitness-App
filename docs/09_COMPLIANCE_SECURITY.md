@@ -13,7 +13,7 @@ Not legal advice; have a UK/US privacy lawyer review before public launch (Q-13)
 | Requirement | Implementation |
 |---|---|
 | Lawful basis | Explicit consent for health data (special category); separate toggles for HealthKit, photos, AI processing |
-| Age | DOB at onboarding; block under 16 (UK/EU) and under 13 (US) — final threshold Q-09 |
+| Age | DOB at onboarding; block under 18 everywhere (D-24) |
 | Transparency | Privacy policy + ToS on Cloudflare Pages; in-app links |
 | Data minimisation | Store only HealthKit types NSOD uses |
 | Processors | Supabase, Cloudflare, Google (Gemini API, paid tier: confirm no-training terms) → DPAs; list in policy |

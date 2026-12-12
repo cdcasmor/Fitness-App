@@ -1,11 +1,11 @@
 %% G13 Automated PR pipeline with 5 gates
 flowchart LR
   st["Notion stage"] --> is["GitHub issue<br/>AC + test, labels"]
-  is --> br["Builder agent<br/>branch feat/T-id"]
+  is --> br["Antigravity (Gemini) builder<br/>branch feat/T-id"]
   br --> tf["Tests first"] --> code["Code"] --> pr["Pull request"]
   pr --> g1{"Gate 1 Self-check<br/>lint, types, unit, NSOD matrix,<br/>RLS, xcodebuild, snapshots"}
   g1 -->|fail| br
-  g1 -->|pass| g2{"Gate 2 Independent review<br/>Gemini vs spec + AC"}
+  g1 -->|pass| g2{"Gate 2 Independent review<br/>Claude vs spec + AC"}
   g2 -->|issues| br
   g2 -->|pass| g3{"Gate 3 Security<br/>gitleaks, audit, permissions"}
   g3 -->|fail| br

@@ -19,7 +19,7 @@ Sources: Stitch project **MONOLITH 1.0** (14 frames + DESIGN.md "Voltage Kinetic
 | `surface.container` | `#191919` | Standard cards |
 | `surface.high` | `#1F1F1F` (interpolated, confirm in Stitch) | Inputs |
 | `surface.highest` | `#262626` | Elevated/active cards |
-| `primary` | **`#CCFF00`** "Hyper-Lime" (PROPOSED, D-11) | Critical actions, active states, readiness ring |
+| `primary` | **`#CCFF00`** "Hyper-Lime" (LOCKED, D-11) | Critical actions, active states, readiness ring |
 | `primary.dim` | `#C7EF00` | Pressed/"glitch" state |
 | `primary.container` | `#D1FC00` | CTA gradient end |
 | `on.primary` | `#000000` | Text on lime |
@@ -80,7 +80,7 @@ Scale (pt, iOS): Display 40/34/28 · Headline 24/20 · Title 17 · Body 15 · La
 | S03 | Biometric Sync (height, weight, DOB, sex, metric/imperial) | F-01 | ✅ |
 | S04 | Define Your Objective (Building Strength, Hypertrophy, Hybrid, Athletic Performance) | F-01/F-04 | ✅ |
 | S05 | Command Center v1 | F-05 | ✅ |
-| S06 | Command Center v2 | F-05 | Pick one (Q-02) |
+| S06 | Command Center v2 | F-05 | Duplicate of S05; ignore (D-26) |
 | S07 | Library (filter by protocol/muscle, All/Strength/Endurance) | F-06 | ✅ |
 | S08 | Override Current Program (+ Generate AI Program) | F-04/F-11 | ✅ Needs Refine entry point |
 | S09 | Athlete Config: Your Starting Point (experience, weekly commitment, weekly mileage, injuries) | F-01/F-04 | ✅ |
