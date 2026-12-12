@@ -27,7 +27,6 @@ Status: **LOCKED** (decided, don't relitigate without a new ADR) · **PROPOSED**
 | D-21 | Apple Watch v1: read-only today's session + live HR in M5; set logging by M8 | LOCKED (12 Dec 2026, Cesar) | Keeps M5 small | Full logging in v1 |
 | D-22 | Pricing decided at M9 with real cost data | LOCKED (12 Dec 2026, Cesar) | Cost model needs `ai_calls` data first | $9.99 default |
 | D-23 | Docs canonical in GitHub `docs/`, mirrored to Mac `06 Projects/MONOLITH/docs`, Google Drive and Notion | LOCKED (12 Dec 2026, Cesar) | Agents read the repo; Cesar reads anywhere | Drive PRDs |
-
 | D-24 | Minimum age 18 everywhere | LOCKED (12 Dec 2026, Cesar) | Health data, body photos, Prep Mode | 16 (proposal) |
 | D-25 | App name MONOLITH, bundle ID `com.cdcasmor.monolith` | LOCKED (12 Dec 2026, Cesar) | Permanent after first upload | — |
 | D-26 | Command Center = Stitch v1; v2 is a duplicate (kept, not deleted) | LOCKED (12 Dec 2026, Cesar) | Frames identical at full zoom | — |
