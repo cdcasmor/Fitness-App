@@ -1,5 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "include": ["src", "test", "scripts"],
-  "compilerOptions": { "allowJs": true }
+  "compilerOptions": {
+    "allowJs": true,
+    "types": ["node"]
+  }
 }
