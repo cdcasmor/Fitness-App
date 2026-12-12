@@ -1,5 +1,6 @@
 # Gate 2: Claude reviews every PR built by Antigravity (D-15).
-# Needs repo secret ANTHROPIC_API_KEY (or install the Claude GitHub app). Never commit the key.
+# Auth: repo secret CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`, uses the Claude subscription)
+# or ANTHROPIC_API_KEY. Never commit either. Until one exists, this job skips instead of failing.
 name: claude-review
 on:
   pull_request:
@@ -13,12 +14,20 @@ jobs:
   review:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    env:
+      HAS_AUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
     steps:
+      - name: Skip notice
+        if: env.HAS_AUTH != 'true'
+        run: echo "::notice::Claude review skipped - add CLAUDE_CODE_OAUTH_TOKEN as a repo secret to enable Gate 2."
       - uses: actions/checkout@v4
+        if: env.HAS_AUTH == 'true'
         with:
           fetch-depth: 0
       - uses: anthropics/claude-code-action@v1
+        if: env.HAS_AUTH == 'true'
         with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
             You are the Gate 2 reviewer for MONOLITH. Read AGENTS.md, CLAUDE.md, docs/11_DECISION_LOG.md

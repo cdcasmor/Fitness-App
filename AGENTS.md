@@ -23,6 +23,7 @@ Security notes: …
 ```
 
 ## Privacy rule (Cesar, 12 Dec 2026, non-negotiable)
+
 - Never put API keys, tokens, passwords, personal names, emails, addresses, locations, health or user data in code, commits, PR/issue text, logs, test fixtures, screenshots or any public place.
 - Test data uses obviously fake values (`test-user-1`, `athlete@example.com`).
 - Commits use the GitHub noreply email, never a personal address.
