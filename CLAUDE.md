@@ -29,3 +29,9 @@ Your default role on MONOLITH is **reviewer (Gate 2) and logic-risk adversary**;
 - NSOD: `pnpm --filter nsod test`
 - DB: `supabase start`, `supabase db reset`, `pnpm test:rls`
 - iOS: `xcodebuild -scheme Monolith -destination 'platform=iOS Simulator,name=iPhone 17' test`
+
+## Privacy rule (Cesar, 12 Dec 2026, non-negotiable)
+- Never put API keys, tokens, passwords, personal names, emails, addresses, locations, health or user data in code, commits, PR/issue text, logs, test fixtures, screenshots or any public place.
+- Test data uses obviously fake values (`test-user-1`, `athlete@example.com`).
+- Commits use the GitHub noreply email, never a personal address.
+- If anything sensitive is ever committed: stop, tell Cesar, rotate the secret, and scrub history.
