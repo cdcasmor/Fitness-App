@@ -2,113 +2,106 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-struct ProfileStep: View {
-    @Bindable var draft: OnboardingDraft
-    let next: () -> Void
+/// Vertical 2 px Hyper-Lime section prefix matching Stitch `athlete_setup_final`.
+struct OnboardingAccentHeader: View {
+    let title: String
+
     var body: some View {
-        StepShell(index: 1, title: "Start your profile", next: "Continue", enabled: draft.isAdult, action: next) {
-            MonoField(label: "NAME (OPTIONAL)", text: $draft.displayName)
-            MonoLabel(text: "DATE OF BIRTH")
-            DatePicker("", selection: $draft.dob, in: ...Date.now, displayedComponents: .date)
-                .labelsHidden().datePickerStyle(.compact).colorScheme(.dark)
-            if !draft.isAdult {
-                MonoLabel(text: "MONOLITH IS FOR ATHLETES 18 AND OVER.", color: MonoColor.tertiary)
-            }
-            MonoLabel(text: "SEX (USED FOR ENERGY ESTIMATES)")
-            HStack(spacing: MonoSpacing.s8) {
-                ForEach(Sex.allCases, id: \.self) { s in
-                    ChoiceTile(title: s == .unspecified ? "PREFER NOT" : s.rawValue.uppercased(),
-                               selected: draft.sex == s) { draft.sex = s }
-                }
-            }
+        HStack(spacing: MonoSpacing.s8) {
+            Rectangle().fill(MonoColor.primary).frame(width: 3, height: 14)
+            Text(title)
+                .font(MonoFont.mono(MonoTypeSize.label2))
+                .tracking(1)
+                .foregroundStyle(MonoColor.textPrimary)
         }
+        .padding(.top, MonoSpacing.s4)
     }
 }
 
-struct BodyStep: View {
-    @Bindable var draft: OnboardingDraft
-    let next: () -> Void
-    var body: some View {
-        StepShell(index: 2, title: "Biometrics", next: "Continue", enabled: true, action: next) {
-            HStack(spacing: MonoSpacing.s8) {
-                ChoiceTile(title: "KG / CM", selected: draft.units == .metric) { draft.units = .metric }
-                ChoiceTile(title: "LB / IN", selected: draft.units == .imperial) { draft.units = .imperial }
-            }
-            MonoField(label: "HEIGHT (CM)", text: $draft.heightCm, keyboard: .decimalPad)
-            MonoField(label: "WEIGHT (KG)", text: $draft.weightKg, keyboard: .decimalPad)
-            MonoLabel(text: "Stored in kg/cm. Imperial display arrives with M2 polish; Apple Health sync with M5.")
-        }
+/// Pure formatting helpers for onboarding DOB and IANA timezone offsets.
+enum OnboardingFormatting {
+    static func dobDisplay(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd MMM yyyy"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.string(from: date).uppercased()
+    }
+
+    static func utcOffsetLabel(for identifier: String, at date: Date = .now) -> String {
+        guard let tz = TimeZone(identifier: identifier) else { return "UTC+00:00" }
+        let seconds = tz.secondsFromGMT(for: date)
+        let sign = seconds >= 0 ? "+" : "-"
+        let absSeconds = abs(seconds)
+        let hours = absSeconds / 3600
+        let minutes = (absSeconds % 3600) / 60
+        return String(format: "UTC%@%02d:%02d", sign, hours, minutes)
     }
 }
 
-struct GoalStep: View {
-    @Bindable var draft: OnboardingDraft
-    let next: () -> Void
-    var body: some View {
-        StepShell(index: 3, title: "Your objective", next: "Continue", enabled: true, action: next) {
-            ForEach(Goal.allCases, id: \.self) { g in
-                ChoiceTile(title: "\(g.label)\n\(g.blurb)", selected: draft.goal == g) { draft.goal = g }
-            }
-        }
-    }
-}
-
-struct AthleteStep: View {
-    @Bindable var draft: OnboardingDraft
-    let next: () -> Void
-    var body: some View {
-        StepShell(index: 4, title: "Your starting point", next: "Continue", enabled: true, action: next) {
-            MonoLabel(text: "TRAINING EXPERIENCE")
-            ForEach(Experience.allCases, id: \.self) { e in
-                ChoiceTile(title: e.label, selected: draft.experience == e) { draft.experience = e }
-            }
-            MonoLabel(text: "WEEKLY COMMITMENT")
-            HStack(spacing: MonoSpacing.s8) {
-                ForEach(3...6, id: \.self) { d in
-                    ChoiceTile(title: "\(d) DAYS", selected: draft.days == d) { draft.days = d }
-                }
-            }
-            MonoField(label: "WEEKLY RUNNING (KM, OPTIONAL)", text: $draft.mileageKm, keyboard: .numberPad)
-            MonoField(label: "INJURIES & LIMITATIONS (OPTIONAL)", text: $draft.limitations)
-        }
-    }
-}
-
+/// Step 5: Owned equipment selection.
 struct EquipmentStep: View {
     @Bindable var draft: OnboardingDraft
     let next: () -> Void
+
     var body: some View {
-        StepShell(index: 5, title: "Your equipment", next: "Continue", enabled: !draft.equipment.isEmpty, action: next) {
-            ForEach(Equipment.allCases, id: \.self) { e in
-                ChoiceTile(title: e.label, selected: draft.equipment.contains(e)) {
-                    if draft.equipment.contains(e) { draft.equipment.remove(e) } else { draft.equipment.insert(e) }
+        StepShell(index: 5, title: "Your equipment", next: "Continue →", enabled: !draft.equipment.isEmpty, action: next) {
+            Text("MONOLITH maps every exercise slot to what you actually have available.")
+                .font(MonoFont.body(MonoTypeSize.label1))
+                .foregroundStyle(MonoColor.secondary)
+            OnboardingAccentHeader(title: "SELECT AVAILABLE EQUIPMENT")
+            ForEach(Equipment.allCases, id: \.self) { eq in
+                let active = draft.equipment.contains(eq)
+                Button {
+                    if active { draft.equipment.remove(eq) } else { draft.equipment.insert(eq) }
+                } label: {
+                    HStack {
+                        Text(eq.label)
+                            .font(MonoFont.mono(MonoTypeSize.label1))
+                            .foregroundStyle(active ? MonoColor.primary : MonoColor.textPrimary)
+                        Spacer()
+                        Image(systemName: active ? "checkmark.square.fill" : "square")
+                            .foregroundStyle(active ? MonoColor.primary : MonoColor.outlineGhost)
+                    }
+                    .padding(MonoSpacing.s12)
+                    .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
+                    .overlay(alignment: .leading) {
+                        if active { Rectangle().fill(MonoColor.primary).frame(width: 2) }
+                    }
+                    .overlay(Rectangle().stroke(active ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
                 }
+                .buttonStyle(.plain)
             }
         }
     }
 }
 
+/// Step 7: Final review and 6-week block generation.
 struct ReviewStep: View {
     @Environment(\.modelContext) private var context
     let draft: OnboardingDraft
+
     var body: some View {
-        StepShell(index: 7, title: "Review", next: "Generate my program", enabled: draft.isAdult, action: create) {
+        StepShell(index: 7, title: "Review", next: "Generate my program →", enabled: draft.isAdult, action: create) {
             row("NAME", draft.displayName.isEmpty ? "—" : draft.displayName)
             row("GOAL", draft.goal.label)
             row("EXPERIENCE", draft.experience.label)
             row("DAYS / WEEK", "\(draft.days)")
             row("EQUIPMENT", draft.equipment.map(\.label).sorted().joined(separator: ", "))
-            row("TIME ZONE", draft.timezoneId)
-            MonoLabel(text: "Tap back to change anything. You can edit all of this later in Profile.")
+            row("TIME ZONE", "\(draft.timezoneId) (\(OnboardingFormatting.utcOffsetLabel(for: draft.timezoneId)))")
+            MonoLabel(text: "TAP BACK TO ADJUST ANYTHING. ALL SETTINGS CAN BE EDITED LATER IN PROFILE.")
         }
     }
 
-    private func row(_ k: String, _ v: String) -> some View {
+    private func row(_ key: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-            MonoLabel(text: k)
-            Text(v).font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
+            MonoLabel(text: key, color: MonoColor.secondary)
+            Text(value).font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading).monoCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(MonoSpacing.s12)
+        .background(MonoColor.surfaceContainer)
+        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
+        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func create() {
