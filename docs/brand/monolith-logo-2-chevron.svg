@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>MONOLITH Logo Option 2 — Kinetic Split-Chevron M</title>
+  <rect width="1024" height="1024" fill="#000000"/>
+  <!-- Option 2: Kinetic Split-Chevron Monolith M (flat, 0px corners, no gradients) -->
+  <rect x="192" y="192" width="144" height="640" fill="#CCFF00"/>
+  <rect x="688" y="192" width="144" height="640" fill="#CCFF00"/>
+  <polygon points="368,192 512,448 656,192 656,400 512,656 368,400" fill="#CCFF00"/>
+  <rect x="464" y="720" width="96" height="112" fill="#CCFF00"/>
+</svg>

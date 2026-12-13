@@ -134,3 +134,23 @@ struct MobilityCard: View {
         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 }
+
+/// Block header row displaying block title and estimated duration for non-skipped exercises.
+struct SessionBlockHeader: View {
+    let block: Int
+    let exercises: [ActiveSessionModel.ExerciseDraft]
+
+    var body: some View {
+        let specs = exercises.filter { !$0.skipped }.map { ex in
+            WorkoutEstimates.SlotSpec(
+                block: ex.planned.block, sets: ex.sets.count,
+                rpeTarget: ex.planned.rpeTarget, equipment: ex.planned.exercise?.equipment
+            )
+        }
+        HStack {
+            MonoLabel(text: ActiveSessionMetrics.blockTitle(for: block), color: MonoColor.secondary)
+            Spacer()
+            MonoLabel(text: "\(WorkoutEstimates.blockDurationMinutes(for: specs)) MIN", color: MonoColor.primary)
+        }
+    }
+}

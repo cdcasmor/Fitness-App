@@ -94,8 +94,10 @@ struct NutritionView: View {
         }
         .sheet(isPresented: $editingTargets) { TargetsSheet(profile: profile) }
         .sheet(isPresented: $showingCameraPreview) {
-            VisionPreviewSheet { adding = true }
-                .presentationDetents([.fraction(0.45)])
+            AiFoodSheet(units: profile.units) { entry in
+                context.insert(entry)
+                showingCameraPreview = false
+            }
         }
     }
 

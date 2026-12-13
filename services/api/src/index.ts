@@ -6,6 +6,8 @@ import { nextTarget } from "@monolith/nsod";
 import { LastExercisePerformance, NsodContext } from "@monolith/schemas";
 import { Hono } from "hono";
 import { z } from "zod";
+import { handleDeleteAccount } from "./account";
+import { handleAiFood } from "./ai-food";
 import { handleAiProgram } from "./ai-program";
 import { handleAiRefine } from "./ai-refine";
 import { requireUser } from "./auth";
@@ -15,6 +17,7 @@ export type Env = {
   ENVIRONMENT: string;
   SUPABASE_URL?: string;
   SUPABASE_ANON_KEY?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   GEMINI_API_KEY?: string;
   FDC_API_KEY?: string;
   AI_GATEWAY_ID?: string;
@@ -49,9 +52,12 @@ app.post("/v1/nsod/next", async (c) => {
   });
 });
 
+app.delete("/v1/account", (c) => handleDeleteAccount(c));
+
 app.use("/v1/ai/*", requireUser);
 app.post("/v1/ai/program", (c) => handleAiProgram(c));
 app.post("/v1/ai/refine", (c) => handleAiRefine(c));
+app.post("/v1/ai/food", (c) => handleAiFood(c));
 
 app.use("/v1/food/*", requireUser);
 app.get("/v1/food/search", (c) => handleFoodSearch(c));
