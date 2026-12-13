@@ -10,10 +10,16 @@ struct WorkoutDetailView: View {
     @Query(sort: [SortDescriptor(\PlannedExercise.order)]) private var planned: [PlannedExercise]
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
     @State private var selectedHistoryExerciseId: String?
+    @State private var selectedWeek: Int?
     @State private var showPreCheckIn = false
     @State private var session: ActiveSessionModel?
 
-    private var items: [PlannedExercise] { planned.filter { $0.sessionIndex == sessionIndex } }
+    private var activeWeek: Int { selectedWeek ?? profile.week }
+    private var items: [PlannedExercise] {
+        let forWeek = planned.filter { $0.weekNumber == activeWeek && $0.sessionIndex == sessionIndex }
+        if !forWeek.isEmpty { return forWeek }
+        return planned.filter { $0.sessionIndex == sessionIndex }
+    }
     private var label: String { ProgramTemplate.label(sessionIndex: sessionIndex) }
     private var heroAssetName: String { MediaAssets.workoutHero(forSessionLabel: label) }
 
@@ -36,8 +42,9 @@ struct WorkoutDetailView: View {
                     heroAssetName: heroAssetName,
                     label: label,
                     goalTag: WorkoutEstimates.goalTag(for: profile.goal),
-                    week: profile.week
+                    week: activeWeek
                 )
+                weekSelector
                 WorkoutStatStrip(summary: summary)
                 WorkoutBriefingSections(summary: summary)
                 blocksSection
@@ -123,11 +130,30 @@ struct WorkoutDetailView: View {
         }
     }
 
+    private var weekSelector: some View {
+        HStack(spacing: MonoSpacing.s8) {
+            ForEach(1...ProgramTemplate.totalWeeks, id: \.self) { week in
+                let isSelected = activeWeek == week
+                Button { selectedWeek = week } label: {
+                    Text(week == ProgramTemplate.totalWeeks ? "W6 DELOAD" : "W\(week)")
+                        .font(MonoFont.mono(MonoTypeSize.label3))
+                        .foregroundStyle(isSelected ? MonoColor.onPrimary : MonoColor.secondary)
+                        .padding(.horizontal, MonoSpacing.s8)
+                        .padding(.vertical, MonoSpacing.s8)
+                        .frame(maxWidth: week == ProgramTemplate.totalWeeks ? nil : .infinity)
+                        .background(isSelected ? MonoColor.primary : MonoColor.surfaceContainer)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
     private func start() {
         if profile.sorenessCheck { showPreCheckIn = true } else { begin(soreness: .none, mobility: false) }
     }
 
     private func begin(soreness: Soreness, mobility: Bool) {
-        session = ActiveSessionModel(label: label, planned: items, soreness: soreness, mobility: mobility)
+        session = ActiveSessionModel(label: label, planned: items, soreness: soreness,
+                                     mobility: mobility, weekNumber: activeWeek, sessionIndex: sessionIndex)
     }
 }
