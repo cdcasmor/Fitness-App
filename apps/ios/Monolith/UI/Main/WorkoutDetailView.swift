@@ -1,9 +1,9 @@
 import DesignSystem
 import SwiftData
 import SwiftUI
-import UIKit
 
-/// Workout Details: the session's exercises with NSOD targets; Start runs check-in → Active Session.
+/// Workout Details (F-06, W1–W3): hero image, stat strip, overview, objectives, equipment,
+/// and NSOD-prescribed exercise blocks. Keeps the native iOS glass back button and Start CTA.
 struct WorkoutDetailView: View {
     @Bindable var profile: Profile
     let sessionIndex: Int
@@ -15,51 +15,43 @@ struct WorkoutDetailView: View {
     private var label: String { ProgramTemplate.label(sessionIndex: sessionIndex) }
     private var heroAssetName: String { MediaAssets.workoutHero(forSessionLabel: label) }
 
+    private var summary: WorkoutEstimates.Summary {
+        let specs = items.map {
+            WorkoutEstimates.SlotSpec(
+                block: $0.block,
+                sets: $0.sets,
+                rpeTarget: $0.rpeTarget,
+                equipment: $0.exercise?.equipment
+            )
+        }
+        return WorkoutEstimates.summary(sessionLabel: label, goal: profile.goal, week: profile.week, slots: specs)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                if UIImage(named: heroAssetName) != nil {
-                    ZStack(alignment: .bottomLeading) {
-                        Image(heroAssetName)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(maxWidth: .infinity, minHeight: 240, maxHeight: 280)
-                            .clipped()
-                        LinearGradient(
-                            colors: [.clear, MonoColor.bgBase],
-                            startPoint: .center,
-                            endPoint: .bottom
-                        )
-                        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                            MonoLabel(text: "WEEK \(profile.week) · \(profile.goal.label)", color: MonoColor.primary)
-                            MonoHeading(text: label, size: MonoTypeSize.display1)
-                        }
-                        .padding(MonoSpacing.s16)
-                    }
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
-                } else {
-                    MonoLabel(text: "WEEK \(profile.week) · \(profile.goal.label)", color: MonoColor.primary)
-                    MonoHeading(text: label, size: MonoTypeSize.display1)
-                }
-                ForEach([1, 2, 3], id: \.self) { block in
-                    let rows = items.filter { $0.block == block }
-                    if !rows.isEmpty {
-                        MonoLabel(text: ["BLOCK 01 // HEAVY COMPOUND", "BLOCK 02 // ACCESSORY", "BLOCK 03 // FINISHER"][block - 1])
-                        ForEach(rows) { item in
-                            NavigationLink {
-                                if let ex = item.exercise { ExerciseDetailView(exercise: ex) }
-                            } label: { TargetRow(item: item) }
-                        }
-                    }
-                }
+                WorkoutHeroHeader(
+                    heroAssetName: heroAssetName,
+                    label: label,
+                    goalTag: WorkoutEstimates.goalTag(for: profile.goal),
+                    week: profile.week
+                )
+                WorkoutStatStrip(summary: summary)
+                WorkoutBriefingSections(summary: summary)
+                blocksSection
             }
             .padding(MonoSpacing.s16)
         }
-        .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: "Start workout") { start() }
-                .padding(MonoSpacing.s16).background(MonoColor.bgBase)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                Rectangle().fill(MonoColor.surfaceHighest).frame(height: 1)
+                PrimaryButton(title: "Start workout →") { start() }
+                    .padding(MonoSpacing.s16)
+                    .background(MonoColor.bgBase)
+            }
         }
         .monoScreen()
+        .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
         .sheet(isPresented: $showPreCheckIn) {
             PreCheckInSheet { soreness, mobility in
                 showPreCheckIn = false
@@ -71,27 +63,39 @@ struct WorkoutDetailView: View {
         }
     }
 
+    private var blocksSection: some View {
+        let blockNames = ["BLOCK 01 // HEAVY COMPOUND", "BLOCK 02 // ACCESSORY", "BLOCK 03 // FINISHER"]
+        return VStack(alignment: .leading, spacing: MonoSpacing.s12) {
+            MonoLabel(text: "04. WORKOUT BLOCKS", color: MonoColor.secondary)
+            ForEach([1, 2, 3], id: \.self) { block in
+                let rows = items.filter { $0.block == block }
+                if !rows.isEmpty {
+                    let blockMin = WorkoutEstimates.blockDurationMinutes(
+                        for: rows.map { .init(block: $0.block, sets: $0.sets, rpeTarget: $0.rpeTarget, equipment: $0.exercise?.equipment) }
+                    )
+                    HStack {
+                        MonoLabel(text: blockNames[block - 1], color: MonoColor.primary)
+                        Spacer()
+                        MonoLabel(text: "\(blockMin) MIN", color: MonoColor.secondary)
+                    }
+                    ForEach(rows) { item in
+                        NavigationLink {
+                            if let ex = item.exercise { ExerciseDetailView(exercise: ex) }
+                        } label: {
+                            TargetRow(item: item)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
     private func start() {
         if profile.sorenessCheck { showPreCheckIn = true } else { begin(soreness: .none, mobility: false) }
     }
 
     private func begin(soreness: Soreness, mobility: Bool) {
         session = ActiveSessionModel(label: label, planned: items, soreness: soreness, mobility: mobility)
-    }
-}
-
-struct TargetRow: View {
-    let item: PlannedExercise
-    var body: some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-            Text((item.exercise?.name ?? item.exerciseId).uppercased())
-                .font(MonoFont.display(MonoTypeSize.title)).foregroundStyle(MonoColor.textPrimary)
-            Text("\(item.sets) × \(item.repsTarget) @ \(item.loadKg > 0 ? Format.kg(item.loadKg) + " KG" : "— KG") · RPE \(Format.kg(item.rpeTarget))")
-                .font(MonoFont.mono()).foregroundStyle(MonoColor.secondary)
-            Text(item.reason).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.outlineGhost)
-                .multilineTextAlignment(.leading)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .monoCard()
     }
 }

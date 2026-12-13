@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MONOLITH // ACTIVE SESSION</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Space+Grotesk:ital,wght@0,500;0,700;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-dim": "#c7ef00",
+            "error-dim": "#d53d18",
+            "secondary-container": "#474746",
+            "on-secondary": "#525151",
+            "surface-variant": "#262626",
+            "on-tertiary-fixed": "#473b00",
+            "background": "#0e0e0e",
+            "tertiary-fixed-dim": "#edce35",
+            "on-tertiary": "#665600",
+            "surface-container": "#191919",
+            "surface-container-low": "#131313",
+            "primary-container": "#d1fc00",
+            "on-secondary-fixed": "#403f3f",
+            "outline": "#757575",
+            "secondary-dim": "#d6d4d3",
+            "on-error": "#450900",
+            "surface-dim": "#0e0e0e",
+            "tertiary-fixed": "#fcdc43",
+            "on-secondary-container": "#d2d0cf",
+            "primary-fixed-dim": "#c4ec00",
+            "on-surface": "#ffffff",
+            "on-error-container": "#ffd2c8",
+            "on-surface-variant": "#ababab",
+            "on-primary-container": "#4c5d00",
+            "on-tertiary-fixed-variant": "#675700",
+            "secondary-fixed-dim": "#d6d4d3",
+            "error-container": "#b92902",
+            "secondary": "#e5e2e1",
+            "on-primary-fixed-variant": "#556800",
+            "primary-fixed": "#d1fc00",
+            "inverse-on-surface": "#555555",
+            "surface-container-lowest": "#000000",
+            "surface-tint": "#f4ffc6",
+            "error": "#ff7351",
+            "surface-container-highest": "#262626",
+            "tertiary-container": "#fcdc43",
+            "on-secondary-fixed-variant": "#5c5b5b",
+            "surface": "#0e0e0e",
+            "tertiary-dim": "#edce35",
+            "inverse-surface": "#f9f9f9",
+            "outline-variant": "#484848",
+            "on-background": "#ffffff",
+            "tertiary": "#ffeb9c",
+            "on-tertiary-container": "#5c4e00",
+            "surface-container-high": "#1f1f1f",
+            "secondary-fixed": "#e5e2e1",
+            "primary": "#f4ffc6",
+            "on-primary-fixed": "#3c4a00",
+            "inverse-primary": "#546600",
+            "on-primary": "#546600",
+            "surface-bright": "#2c2c2c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Space Grotesk"
+            ],
+            "mono": [
+              "JetBrains Mono",
+              "monospace"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen pb-20 selection:bg-primary-container selection:text-surface-container-lowest">
+<!-- 1. Narrow Mono Telemetry Strip -->
+<header class="sticky top-0 z-40 w-full bg-surface-container px-4 py-2.5 flex items-center justify-between font-mono text-[11px] font-bold tracking-wider uppercase text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-primary-container inline-block animate-pulse"></span>
+<span class="text-on-surface">HR 142 BPM</span>
+</div>
+<div id="elapsed-timer">ELAPSED 23:41</div>
+<div class="text-primary-container" id="active-timer">ACTIVE 15:02</div>
+</header>
+<main class="px-4 pt-5 space-y-6 max-w-md mx-auto">
+<!-- 2. Session Header -->
+<section class="space-y-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 font-mono text-[11px] font-bold tracking-widest uppercase">
+<span class="bg-surface-container-highest text-on-surface px-2 py-1 rounded-none">[ WEEK 01 ]</span>
+<span class="bg-surface-container-highest text-on-surface-variant px-2 py-1 rounded-none">[ DAY 01 ]</span>
+</div>
+<button aria-label="Session telemetry options" class="text-on-surface-variant hover:text-primary-container transition-colors p-1" type="button">
+<span class="material-symbols-outlined text-[20px]">signal_cellular_alt</span>
+</button>
+</div>
+<h1 class="font-headline italic font-bold uppercase text-4xl tracking-tight text-on-surface leading-none">
+        UPPER A
+      </h1>
+</section>
+<!-- 3. Block 01 Header -->
+<section class="space-y-3">
+<div class="flex items-baseline justify-between">
+<h2 class="font-mono text-xs font-bold tracking-widest uppercase text-on-surface-variant">
+          BLOCK 01 // HEAVY COMPOUND
+        </h2>
+<span class="font-mono text-xs font-bold tracking-widest uppercase text-primary-container">
+          18 MIN
+        </span>
+</div>
+<!-- 4. Expanded Exercise Card -->
+<div class="bg-surface-container p-4 space-y-4 rounded-none">
+<!-- Top Row: Thumbnail + Title + Target -->
+<div class="flex items-start gap-3.5">
+<img class="w-16 h-16 object-cover bg-surface-container-lowest shrink-0 rounded-none" data-alt="A high-contrast, moody tactical fitness photograph of an athlete performing a heavy barbell bench press in a dark, industrial gym. Dramatic overhead spotlighting illuminates the chalked hands gripping the knurled steel bar and matte black weight plates against deep shadows. The aesthetic is gritty, sharp, and architectural with a dark charcoal and slate palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNhZ2S_AvDKl1rGk9EbEQwHuoQUaG-RaNMk5oVCaB4yknuX6LEgdplnykFDr9lcxl9zIhF8_L8Y1ecEBkd_gbQ2hm_uoHRmDuZp4lMudruns-DSYHv4jAJ0skO0fW4WoPeM79LgW485Fzz8VI-1xZDU82QaySiFcxqRyB-TqiZnaVNIoEzqz_ExCsBGRtNTmqyd99UgxLOk7J_ZBE5Sf4_NPpZxGlxGVDcfBKflSsF"/>
+<div class="min-w-0 flex-1 pt-0.5">
+<h3 class="font-headline italic font-bold uppercase text-lg tracking-tight text-on-surface leading-tight">
+              BARBELL BENCH PRESS
+            </h3>
+<p class="font-mono text-xs text-on-surface-variant uppercase tracking-wider mt-1">
+              4 x 5 @ 82.5 KG · RPE 8
+            </p>
+</div>
+</div>
+<!-- Set Rows Table -->
+<div class="space-y-1.5" id="set-list">
+<!-- Column Headers -->
+<div class="grid grid-cols-12 gap-2 px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest uppercase text-on-surface-variant">
+<div class="col-span-2">SET</div>
+<div class="col-span-3 text-center">KG</div>
+<div class="col-span-3 text-center">REPS</div>
+<div class="col-span-2 text-center">RPE</div>
+<div class="col-span-2 text-right">CHK</div>
+</div>
+<!-- Set 01: Completed -->
+<div class="set-row grid grid-cols-12 gap-2 items-center px-2.5 py-2.5 bg-primary-container text-surface-container-lowest font-mono text-sm font-bold rounded-none transition-colors">
+<div class="col-span-2">01</div>
+<div class="col-span-3 text-center">82.5</div>
+<div class="col-span-3 text-center">5</div>
+<div class="col-span-2 text-center">8</div>
+<div class="col-span-2 flex justify-end">
+<button aria-label="Toggle set 01" class="w-5 h-5 bg-surface-container-lowest text-primary-container flex items-center justify-center rounded-none" onclick="toggleSet(this)" type="button">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1, 'wght' 700;">check</span>
+</button>
+</div>
+</div>
+<!-- Set 02: Completed -->
+<div class="set-row grid grid-cols-12 gap-2 items-center px-2.5 py-2.5 bg-primary-container text-surface-container-lowest font-mono text-sm font-bold rounded-none transition-colors">
+<div class="col-span-2">02</div>
+<div class="col-span-3 text-center">82.5</div>
+<div class="col-span-3 text-center">5</div>
+<div class="col-span-2 text-center">8</div>
+<div class="col-span-2 flex justify-end">
+<button aria-label="Toggle set 02" class="w-5 h-5 bg-surface-container-lowest text-primary-container flex items-center justify-center rounded-none" onclick="toggleSet(this)" type="button">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1, 'wght' 700;">check</span>
+</button>
+</div>
+</div>
+<!-- Set 03: Active -->
+<div class="set-row grid grid-cols-12 gap-2 items-center px-2.5 py-2 bg-surface-container-highest text-on-surface font-mono text-sm font-bold border-b-2 border-primary-container rounded-none transition-colors">
+<div class="col-span-2 text-primary-container">03</div>
+<div class="col-span-3">
+<input aria-label="Set 3 weight in kg" class="w-full bg-surface-container text-on-surface text-center py-1 px-1 font-mono text-sm font-bold border-0 focus:ring-0 focus:outline-none focus:bg-surface-container-lowest rounded-none" step="0.5" type="number" value="82.5"/>
+</div>
+<div class="col-span-3">
+<input aria-label="Set 3 reps" class="w-full bg-surface-container text-on-surface text-center py-1 px-1 font-mono text-sm font-bold border-0 focus:ring-0 focus:outline-none focus:bg-surface-container-lowest rounded-none" type="number" value="5"/>
+</div>
+<div class="col-span-2">
+<input aria-label="Set 3 RPE" class="w-full bg-surface-container text-on-surface text-center py-1 px-1 font-mono text-sm font-bold border-0 focus:ring-0 focus:outline-none focus:bg-surface-container-lowest rounded-none" step="0.5" type="number" value="8"/>
+</div>
+<div class="col-span-2 flex justify-end">
+<button aria-label="Complete set 03" class="w-5 h-5 bg-surface-container border border-primary-container text-transparent hover:bg-primary-container/20 flex items-center justify-center rounded-none transition-colors" onclick="toggleSet(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+</div>
+</div>
+<!-- Set 04: Upcoming AI Target -->
+<div class="set-row grid grid-cols-12 gap-2 items-center px-2.5 py-2.5 bg-surface text-on-surface-variant/50 font-mono text-sm font-bold rounded-none transition-colors">
+<div class="col-span-2">04</div>
+<div class="col-span-3 text-center">82.5</div>
+<div class="col-span-3 text-center">5</div>
+<div class="col-span-2 text-center">8</div>
+<div class="col-span-2 flex justify-end">
+<button aria-label="Set 04 upcoming" class="w-5 h-5 bg-surface-container-low text-transparent flex items-center justify-center rounded-none" onclick="toggleSet(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Rest Timer Block -->
+<div class="bg-surface-container px-4 py-3.5 flex items-center justify-between rounded-none" id="rest-timer-block">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 bg-primary-container inline-block"></span>
+<span class="font-headline italic font-bold uppercase text-xl tracking-tight text-on-surface" id="rest-display">
+            REST 02:14
+          </span>
+</div>
+<div class="flex items-center gap-2 font-mono text-xs font-bold uppercase">
+<button class="bg-surface-container-highest text-on-surface hover:bg-surface-bright px-3 py-2 rounded-none transition-colors" onclick="addRestTime(15)" type="button">
+            +15s
+          </button>
+<button class="bg-surface-container-lowest text-on-surface-variant hover:text-primary-container px-3 py-2 rounded-none transition-colors" onclick="skipRest()" type="button">
+            SKIP
+          </button>
+</div>
+</div>
+</section>
+<!-- 6. Block 02 Header + Collapsed Exercise Rows -->
+<section class="space-y-3">
+<div class="flex items-baseline justify-between">
+<h2 class="font-mono text-xs font-bold tracking-widest uppercase text-on-surface-variant">
+          BLOCK 02 // ACCESSORY
+        </h2>
+<span class="font-mono text-xs font-bold tracking-widest uppercase text-primary-container">
+          20 MIN
+        </span>
+</div>
+<div class="space-y-2">
+<!-- Collapsed Row 1 -->
+<div class="bg-surface-container p-3 flex items-center justify-between gap-3 rounded-none hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-3 min-w-0">
+<img class="w-12 h-12 object-cover bg-surface-container-lowest shrink-0 rounded-none" data-alt="A moody, high-contrast tactical fitness photograph of an athlete performing an incline dumbbell press on a matte black bench in a dark industrial gym. Sharp overhead lighting highlights the steel dumbbells and muscular tension against deep obsidian shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhaLz9i8CT5X4vE9pNP0w3WpkaVuAM45QZGQkuo3gA1xxWqPmNgEPHoe-obzxY7QCyn2Rnns-yGqowCdxhdgRL09Atn-ngjSrovfMgiSvv7t3tdtYNYdulgmax-WmucBFEdl57ll1M6cj6c8Z0PlzWJaFwnSKvRHMLH1SxzEJUAq9Ip-sqeZ5PlELXQx5dnpJBuum9tfytjucs2pXQbNhIAMKq6PXmUfF8Q4_dRGd2"/>
+<div class="min-w-0">
+<h3 class="font-headline italic font-bold uppercase text-base tracking-tight text-on-surface truncate">
+                INCLINE DUMBBELL PRESS
+              </h3>
+<p class="font-mono text-xs text-on-surface-variant uppercase tracking-wider mt-0.5">
+                3 x 10
+              </p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0">chevron_right</span>
+</div>
+<!-- Collapsed Row 2 -->
+<div class="bg-surface-container p-3 flex items-center justify-between gap-3 rounded-none hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-3 min-w-0">
+<img class="w-12 h-12 object-cover bg-surface-container-lowest shrink-0 rounded-none" data-alt="A dark, high-contrast tactical fitness photograph of an athlete executing a standing cable chest fly in a dimly lit, brutalist gym. Harsh directional lighting catches the steel cable stack and focused posture against deep black shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnjo_mr-RgPcVx_6DjOV-grInUiovCD3DRL2jzD63V5zBjHEsUhn6lrcSIjc7vawSy0rgB1tGtjvc3GUMROdvy3hzusgjP8lLKbGLLYAzLYtaCHHdotLlUekb0FC8tCJ0YIcJ7VZuq8w6Syk43qY2isUHr2tkyS1bj5-EocoEvjDfUDrCn_SPKZTolYP2n72ctFLWQSlhgsROCjL-zaDHHY22WErbulV4VTdzmmWco"/>
+<div class="min-w-0">
+<h3 class="font-headline italic font-bold uppercase text-base tracking-tight text-on-surface truncate">
+                CABLE FLY
+              </h3>
+<p class="font-mono text-xs text-on-surface-variant uppercase tracking-wider mt-0.5">
+                3 x 12
+              </p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- 7. Block 03 Header + Collapsed Exercise Row -->
+<section class="space-y-3">
+<div class="flex items-baseline justify-between">
+<h2 class="font-mono text-xs font-bold tracking-widest uppercase text-on-surface-variant">
+          BLOCK 03 // FINISHER
+        </h2>
+<span class="font-mono text-xs font-bold tracking-widest uppercase text-primary-container">
+          6 MIN
+        </span>
+</div>
+<div class="bg-surface-container p-3 flex items-center justify-between gap-3 rounded-none hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-3 min-w-0">
+<img class="w-12 h-12 object-cover bg-surface-container-lowest shrink-0 rounded-none" data-alt="A gritty, high-contrast tactical fitness photograph of an athlete performing a tricep rope pushdown at a cable station in a dark gym. Dramatic rim lighting defines the braided black rope and forearm musculature against an obsidian background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJrzWMda3_OPaMzeJiFepVNm9GiQr40gSnkJYueJtxGe0bmU6O03a0WGIH2wCwN5s_lndEqibvEWxT7KdvsKWzWjtILuwd-HNliaS9iTCUOjWzwaa514bs4MrS8n06set2VEovG1hr_RkQo2kJ54EHssRCtoXwLm9Yw--1Q8HNuczO9xPMqHy8WrvFRRs9JhEYHCD7mhAE3K7rmU0_lLIfMqesrpVjIz41tVoI0ZKV"/>
+<div class="min-w-0">
+<h3 class="font-headline italic font-bold uppercase text-base tracking-tight text-on-surface truncate">
+              TRICEP ROPE PUSHDOWN
+            </h3>
+<p class="font-mono text-xs text-on-surface-variant uppercase tracking-wider mt-0.5">
+              3 x 15
+            </p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0">chevron_right</span>
+</div>
+</section>
+</main>
+<!-- 8. Persistent Full-Width Hyper-Lime Bottom Bar -->
+<footer class="fixed bottom-0 left-0 w-full z-50">
+<button class="w-full bg-primary-container hover:bg-primary-dim active:scale-[0.99] text-surface-container-lowest font-headline italic font-bold uppercase text-base tracking-wider py-4 text-center block rounded-none transition-all" onclick="endWorkout()" type="button">
+      END WORKOUT →
+    </button>
+</footer>
+<script>
+    // Rest Timer Logic
+    let restSeconds = 134; // 02:14
+    const restDisplay = document.getElementById('rest-display');
+
+    function formatTime(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateRestDisplay() {
+      if (restSeconds <= 0) {
+        restDisplay.textContent = 'REST 00:00';
+        restDisplay.classList.add('text-primary-container');
+      } else {
+        restDisplay.textContent = `REST ${formatTime(restSeconds)}`;
+        restDisplay.classList.remove('text-primary-container');
+      }
+    }
+
+    function addRestTime(seconds) {
+      restSeconds += seconds;
+      updateRestDisplay();
+    }
+
+    function skipRest() {
+      restSeconds = 0;
+      updateRestDisplay();
+    }
+
+    setInterval(() => {
+      if (restSeconds > 0) {
+        restSeconds--;
+        updateRestDisplay();
+      }
+    }, 1000);
+
+    // Toggle Set Completion
+    function toggleSet(btn) {
+      const row = btn.closest('.set-row');
+      const isCompleted = row.classList.contains('bg-primary-container');
+
+      if (isCompleted) {
+        row.classList.remove('bg-primary-container', 'text-surface-container-lowest');
+        row.classList.add('bg-surface-container-highest', 'text-on-surface', 'border-b-2', 'border-primary-container');
+        btn.classList.remove('bg-surface-container-lowest', 'text-primary-container');
+        btn.classList.add('bg-surface-container', 'border', 'border-primary-container', 'text-transparent');
+      } else {
+        row.classList.remove('bg-surface-container-highest', 'text-on-surface', 'border-b-2', 'border-primary-container', 'bg-surface', 'text-on-surface-variant/50');
+        row.classList.add('bg-primary-container', 'text-surface-container-lowest');
+        btn.classList.remove('bg-surface-container', 'border', 'border-primary-container', 'text-transparent', 'bg-surface-container-low');
+        btn.classList.add('bg-surface-container-lowest', 'text-primary-container');
+      }
+    }
+
+    function endWorkout() {
+      const btn = document.querySelector('footer button');
+      btn.textContent = 'LOGGING SESSION...';
+      setTimeout(() => {
+        btn.textContent = 'SESSION SAVED ✓';
+      }, 600);
+    }
+  </script>
+</body></html>

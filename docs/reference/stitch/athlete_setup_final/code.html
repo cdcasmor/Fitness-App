@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Athlete Setup</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:ital,wght@0,300..700;1,300..700&amp;family=Inter:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#ffeb9c",
+                        "on-secondary-container": "#d2d0cf",
+                        "secondary": "#e5e2e1",
+                        "on-surface": "#ffffff",
+                        "tertiary-fixed-dim": "#edce35",
+                        "on-secondary": "#525151",
+                        "on-primary-fixed": "#3c4a00",
+                        "inverse-surface": "#f9f9f9",
+                        "surface-container-highest": "#262626",
+                        "error": "#ff7351",
+                        "on-tertiary": "#665600",
+                        "on-primary": "#546600",
+                        "surface-dim": "#0e0e0e",
+                        "secondary-container": "#474746",
+                        "primary-container": "#ccff00",
+                        "surface-container-low": "#131313",
+                        "on-error-container": "#ffd2c8",
+                        "surface-tint": "#ccff00",
+                        "inverse-primary": "#546600",
+                        "outline-variant": "#484848",
+                        "on-background": "#ffffff",
+                        "on-primary-fixed-variant": "#556800",
+                        "tertiary-dim": "#edce35",
+                        "on-secondary-fixed-variant": "#5c5b5b",
+                        "background": "#0e0e0e",
+                        "primary-fixed": "#ccff00",
+                        "primary": "#ccff00",
+                        "on-tertiary-fixed": "#473b00",
+                        "surface-container-high": "#1f1f1f",
+                        "secondary-fixed-dim": "#d6d4d3",
+                        "surface": "#0e0e0e",
+                        "error-container": "#b92902",
+                        "surface-container-lowest": "#000000",
+                        "inverse-on-surface": "#555555",
+                        "tertiary-container": "#fcdc43",
+                        "on-tertiary-fixed-variant": "#675700",
+                        "on-surface-variant": "#ababab",
+                        "error-dim": "#d53d18",
+                        "on-secondary-fixed": "#403f3f",
+                        "surface-bright": "#2c2c2c",
+                        "on-error": "#450900",
+                        "primary-dim": "#c7ef00",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-primary-container": "#4c5d00",
+                        "secondary-dim": "#d6d4d3",
+                        "primary-fixed-dim": "#c4ec00",
+                        "on-tertiary-container": "#5c4e00",
+                        "surface-variant": "#262626",
+                        "surface-container": "#191919",
+                        "tertiary-fixed": "#fcdc43",
+                        "outline": "#757575"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "0px",
+                        "none": "0px"
+                    },
+                    "spacing": {},
+                    "fontFamily": {
+                        "headline": [
+                            "Space Grotesk"
+                        ],
+                        "body": [
+                            "Inter"
+                        ],
+                        "label": [
+                            "Space Grotesk"
+                        ]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+        body {
+            /* Digital Grain Overlay */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body selection:bg-primary selection:text-on-primary antialiased min-h-screen flex flex-col pt-20 pb-32">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#121212] dark:bg-[#0e0e0e] border-b border-[#CCFF00]/10 flex justify-between items-center px-6 py-4">
+<button class="text-[#CCFF00] hover:bg-[#CCFF00]/10 transition-colors active:translate-y-0.5 duration-75 p-2 -ml-2 rounded-none">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-xl font-bold text-[#CCFF00] tracking-tighter uppercase font-['Space_Grotesk']">ATHLETE CONFIG</h1>
+</header>
+<!-- Main Content -->
+<main class="flex-grow px-6 space-y-10 max-w-md mx-auto w-full">
+<!-- TOP HEADER -->
+<section class="space-y-2 mt-4">
+<h2 class="font-headline font-bold italic text-4xl uppercase tracking-tighter text-on-surface">YOUR STARTING POINT</h2>
+<p class="text-on-surface-variant text-sm font-body leading-tight max-w-xs">Let's dial in the details to build your perfect program.</p>
+</section>
+<!-- CATEGORY 1 - EXPERIENCE -->
+<section class="space-y-4">
+<div class="flex items-center space-x-2">
+<span class="w-1 h-4 bg-primary block"></span>
+<h3 class="font-label uppercase text-sm tracking-widest text-on-surface font-bold">TRAINING EXPERIENCE</h3>
+</div>
+<div class="bg-surface-container-low p-4 space-y-3 relative">
+<button class="w-full text-left p-4 bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface font-label uppercase text-sm flex justify-between items-center border border-transparent rounded-none">
+<span>BEGINNER : 0-1 YRS</span>
+</button>
+<button class="w-full text-left p-4 bg-surface-container-highest transition-colors text-on-surface font-label uppercase text-sm flex justify-between items-center border border-primary/50 relative overflow-hidden group rounded-none">
+<div class="absolute inset-0 bg-primary/10 group-hover:bg-primary/20 transition-colors"></div>
+<span class="relative z-10 text-primary font-bold">INTERMEDIATE : 1-3 YRS</span>
+<span class="material-symbols-outlined text-primary text-sm relative z-10">check</span>
+</button>
+<button class="w-full text-left p-4 bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface font-label uppercase text-sm flex justify-between items-center border border-transparent rounded-none">
+<span>ADVANCED : 3+ YRS</span>
+</button>
+</div>
+</section>
+<!-- CATEGORY 2 - FREQUENCY -->
+<section class="space-y-4">
+<div class="flex items-center space-x-2">
+<span class="w-1 h-4 bg-primary block"></span>
+<h3 class="font-label uppercase text-sm tracking-widest text-on-surface font-bold">WEEKLY COMMITMENT</h3>
+</div>
+<div class="bg-surface-container-low p-4 relative">
+<div class="grid grid-cols-4 gap-2 mt-4">
+<button class="py-3 text-center bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface font-label text-xs uppercase font-bold rounded-none">
+                        3 DAYS
+                    </button>
+<button class="py-3 text-center bg-primary hover:bg-primary-dim transition-colors text-[#0e0e0e] font-label text-xs uppercase font-bold shadow-[0_0_15px_rgba(204,255,0,0.2)] rounded-none">
+                        4 DAYS
+                    </button>
+<button class="py-3 text-center bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface font-label text-xs uppercase font-bold rounded-none">
+                        5 DAYS
+                    </button>
+<button class="py-3 text-center bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface font-label text-xs uppercase font-bold rounded-none">
+                        6 DAYS
+                    </button>
+</div>
+</div>
+</section>
+<!-- CATEGORY 3 - RUNNING -->
+<section class="space-y-4">
+<div class="flex items-center space-x-2">
+<span class="w-1 h-4 bg-primary block"></span>
+<h3 class="font-label uppercase text-sm tracking-widest text-on-surface font-bold">WEEKLY MILEAGE</h3>
+</div>
+<div class="bg-surface-container-low p-4 space-y-3 relative">
+<button class="w-full text-left p-4 bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface font-label uppercase text-sm flex justify-between items-center border border-transparent rounded-none">
+<span>0-5 MILES</span>
+</button>
+<button class="w-full text-left p-4 bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface font-label uppercase text-sm flex justify-between items-center border border-transparent rounded-none">
+<span>10-20 MILES</span>
+</button>
+<button class="w-full text-left p-4 bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface font-label uppercase text-sm flex justify-between items-center border border-transparent rounded-none">
+<span>30+ MILES</span>
+</button>
+</div>
+</section>
+<!-- OPEN INPUT - INJURIES -->
+<section class="space-y-4 pb-8">
+<div class="flex items-center space-x-2">
+<span class="w-1 h-4 bg-primary block"></span>
+<h3 class="font-label uppercase text-sm tracking-widest text-on-surface font-bold">INJURIES &amp; LIMITATIONS</h3>
+</div>
+<div class="relative group">
+<textarea class="w-full bg-surface-container-high text-on-surface placeholder:text-on-surface-variant/50 border-0 border-b-2 border-transparent focus:border-primary focus:ring-0 resize-none font-body text-sm p-4 block rounded-none transition-colors" placeholder="Any nagging injuries or movements that cause pain?" rows="4"></textarea>
+</div>
+</section>
+</main>
+<!-- BOTTOM ACTION -->
+<div class="fixed bottom-0 left-0 w-full z-50 bg-surface/90 backdrop-blur-md border-t border-surface-container">
+<div class="p-4 max-w-md mx-auto w-full">
+<button class="w-full bg-primary text-[#0e0e0e] font-headline font-bold italic uppercase tracking-tighter text-lg py-5 flex items-center justify-center space-x-2 hover:brightness-110 active:scale-[0.98] transition-all duration-100 rounded-none">
+<span>GENERATE MY PROGRAM</span>
+<span class="material-symbols-outlined text-xl">arrow_forward</span>
+</button>
+</div>
+</div>
+</body></html>

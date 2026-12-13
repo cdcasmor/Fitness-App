@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nutrition Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:ital,wght@0,300..700;1,300..700&amp;family=Inter:wght@300..700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#C3FF00",
+                        "primary-dim": "#afd600",
+                        "primary-container": "#C3FF00",
+                        "surface-dim": "#0e0e0e",
+                        "on-tertiary-fixed": "#473b00",
+                        "tertiary-container": "#fcdc43",
+                        "secondary-dim": "#d6d4d3",
+                        "on-tertiary-container": "#5c4e00",
+                        "on-primary-container": "#3c4a00",
+                        "error-dim": "#d53d18",
+                        "outline": "#757575",
+                        "error-container": "#b92902",
+                        "on-background": "#ffffff",
+                        "primary-fixed": "#C3FF00",
+                        "tertiary-fixed-dim": "#edce35",
+                        "on-error-container": "#ffd2c8",
+                        "error": "#ff7351",
+                        "outline-variant": "#484848",
+                        "on-tertiary-fixed-variant": "#675700",
+                        "on-secondary-fixed": "#403f3f",
+                        "tertiary": "#ffeb9c",
+                        "tertiary-dim": "#edce35",
+                        "on-secondary-fixed-variant": "#5c5b5b",
+                        "secondary-fixed-dim": "#d6d4d3",
+                        "inverse-on-surface": "#555555",
+                        "secondary": "#e5e2e1",
+                        "secondary-container": "#474746",
+                        "surface-bright": "#2c2c2c",
+                        "on-tertiary": "#665600",
+                        "primary-fixed-dim": "#afd600",
+                        "on-secondary-container": "#d2d0cf",
+                        "surface-container-lowest": "#000000",
+                        "surface-container-low": "#131313",
+                        "on-error": "#450900",
+                        "background": "#0e0e0e",
+                        "on-surface-variant": "#ababab",
+                        "tertiary-fixed": "#fcdc43",
+                        "surface-variant": "#262626",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-primary-fixed": "#3c4a00",
+                        "surface-container": "#191919",
+                        "on-surface": "#ffffff",
+                        "surface": "#0e0e0e",
+                        "inverse-primary": "#546600",
+                        "surface-container-highest": "#262626",
+                        "on-primary": "#546600",
+                        "inverse-surface": "#f9f9f9",
+                        "surface-tint": "#C3FF00",
+                        "surface-container-high": "#1f1f1f",
+                        "on-primary-fixed-variant": "#556800",
+                        "on-secondary": "#525151"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "headline": ["Space Grotesk", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                }
+            }
+        }</script>
+<style>
+        body {
+            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg%22%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.02"/%3E%3C/svg%3E');
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(195, 255, 0, 0.5);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body pb-24 h-screen overflow-y-auto selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar from JSON -->
+<header class="bg-[#0e0e0e]/80 backdrop-blur-md font-['Space_Grotesk'] italic bold uppercase tracking-tighter docked full-width top-0 bg-[#131313] shadow-[0_0_40px_rgba(195,255,0,0.05)] flex justify-between items-center px-6 h-16 w-full sticky z-40 text-[#C3FF00]">
+<button class="hover:text-[#f4ffc6] transition-colors active:scale-95 duration-100 flex items-center">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="flex flex-col items-center">
+<h1 class="text-xl font-black italic text-[#C3FF00]">NUTRITION HUB</h1>
+<span class="text-[10px] font-mono text-outline uppercase tracking-widest mt-0.5">FUELING &amp; ADAPTATION</span>
+</div>
+<button class="hover:text-[#f4ffc6] transition-colors active:scale-95 duration-100 flex items-center">
+<span class="material-symbols-outlined" data-icon="user_profile_telemetry">person</span>
+</button>
+</header>
+<main class="px-6 py-8 space-y-12">
+<!-- Section 1: Adherence Grid -->
+<section class="space-y-4">
+<div class="flex justify-between items-end border-b border-outline-variant/15 pb-2">
+<h2 class="font-headline font-bold italic text-lg tracking-tight uppercase">01. CONSISTENCY HEATMAP</h2>
+<div class="flex items-center gap-2">
+<span class="h-2 w-2 bg-primary rounded-none shadow-[0_0_8px_rgba(195,255,0,0.8)]"></span>
+<span class="font-mono text-xs text-primary font-bold">CURRENT STREAK: 14 DAYS</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-4 relative">
+<span class="absolute top-2 right-2 font-mono text-[8px] text-outline">SYS_ADHERE_V1</span>
+<div class="grid grid-cols-7 gap-1">
+<!-- Week 1 -->
+<div class="aspect-square bg-surface-container-highest"></div>
+<div class="aspect-square bg-primary-dim/20"></div>
+<div class="aspect-square bg-primary-dim/60"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-surface-container-highest"></div>
+<div class="aspect-square bg-primary-dim/40"></div>
+<div class="aspect-square bg-primary"></div>
+<!-- Week 2 -->
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary-dim/80"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-surface-container-highest"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<!-- Week 3 -->
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<!-- Week 4 -->
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary"></div>
+<div class="aspect-square bg-primary shadow-[0_0_8px_rgba(195,255,0,0.6)]"></div>
+<div class="aspect-square border border-outline-variant/30"></div>
+<div class="aspect-square border border-outline-variant/30"></div>
+</div>
+<div class="flex justify-between mt-2 font-mono text-[10px] text-on-surface-variant uppercase">
+<span>-4W</span>
+<span>TODAY</span>
+</div>
+</div>
+</section>
+<!-- Section 2: Daily Fuel -->
+<section class="space-y-4">
+<div class="flex justify-between items-end border-b border-outline-variant/15 pb-2">
+<h2 class="font-headline font-bold italic text-lg tracking-tight uppercase">02. TODAY'S FUEL</h2>
+</div>
+<div class="space-y-6 bg-surface-container p-5 relative">
+<span class="absolute top-2 right-2 font-mono text-[8px] text-outline">MACRO_READOUT</span>
+<!-- Macro Item -->
+<div>
+<div class="flex justify-between items-end mb-1">
+<span class="font-label uppercase text-sm font-bold tracking-wider">CALORIES</span>
+<span class="font-mono text-sm">2450 / <span class="text-on-surface-variant">2800 kcal</span></span>
+</div>
+<div class="h-2 w-full bg-surface-dim">
+<div class="h-full bg-primary" style="width: 87%"></div>
+</div>
+</div>
+<!-- Macro Item -->
+<div>
+<div class="flex justify-between items-end mb-1">
+<span class="font-label uppercase text-sm font-bold tracking-wider">PROTEIN</span>
+<span class="font-mono text-sm text-primary">185g / <span class="text-on-surface-variant">220g</span></span>
+</div>
+<div class="h-2 w-full bg-surface-dim">
+<div class="h-full bg-primary" style="width: 84%"></div>
+</div>
+</div>
+<!-- Macro Item -->
+<div>
+<div class="flex justify-between items-end mb-1">
+<span class="font-label uppercase text-sm font-bold tracking-wider">CARBS</span>
+<span class="font-mono text-sm">210g / <span class="text-on-surface-variant">280g</span></span>
+</div>
+<div class="h-2 w-full bg-surface-dim">
+<div class="h-full bg-tertiary-dim" style="width: 75%"></div>
+</div>
+</div>
+<!-- Macro Item -->
+<div>
+<div class="flex justify-between items-end mb-1">
+<span class="font-label uppercase text-sm font-bold tracking-wider">FAT</span>
+<span class="font-mono text-sm text-error">95g / <span class="text-on-surface-variant">80g</span></span>
+</div>
+<div class="h-2 w-full bg-surface-dim">
+<div class="h-full bg-error" style="width: 100%"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Vision AI -->
+<section>
+<button class="w-full bg-surface-container-highest border border-primary p-4 flex flex-col items-center justify-center gap-2 hover:bg-primary-dim/10 active:bg-primary-dim/20 transition-colors group">
+<span class="material-symbols-outlined text-primary text-3xl group-hover:scale-110 transition-transform" data-icon="photo_camera">photo_camera</span>
+<span class="font-headline font-bold italic uppercase tracking-tight text-primary">INITIALIZE VISION TRACKING</span>
+<span class="font-mono text-xs text-on-surface-variant">&gt; Upload meal photo for AI estimation.</span>
+</button>
+</section>
+<!-- Section 4: Visual Body Comp -->
+<section class="space-y-4">
+<div class="flex justify-between items-end border-b border-outline-variant/15 pb-2">
+<h2 class="font-headline font-bold italic text-lg tracking-tight uppercase">03. VISUAL BF% ESTIMATION</h2>
+</div>
+<div class="bg-surface-container-low p-5 flex flex-col items-center">
+<div class="flex justify-center gap-4 w-full mb-6">
+<button class="flex-1 aspect-[3/4] bg-surface-dim border border-outline-variant/30 flex flex-col items-center justify-center gap-2 hover:border-primary/50 transition-colors relative">
+<span class="material-symbols-outlined text-outline" data-icon="add_a_photo">add_a_photo</span>
+<span class="font-mono text-[10px] text-outline uppercase absolute bottom-2">FRONT</span>
+</button>
+<button class="flex-1 aspect-[3/4] bg-surface-dim border border-outline-variant/30 flex flex-col items-center justify-center gap-2 hover:border-primary/50 transition-colors relative">
+<span class="material-symbols-outlined text-outline" data-icon="add_a_photo">add_a_photo</span>
+<span class="font-mono text-[10px] text-outline uppercase absolute bottom-2">SIDE</span>
+</button>
+<button class="flex-1 aspect-[3/4] bg-surface-dim border border-outline-variant/30 flex flex-col items-center justify-center gap-2 hover:border-primary/50 transition-colors relative">
+<span class="material-symbols-outlined text-outline" data-icon="add_a_photo">add_a_photo</span>
+<span class="font-mono text-[10px] text-outline uppercase absolute bottom-2">BACK</span>
+</button>
+</div>
+<div class="text-center">
+<div class="font-mono text-4xl font-bold text-on-surface text-glow mb-1">EST. 14.8% <span class="text-xl text-primary">BF</span></div>
+<div class="font-mono text-[10px] text-primary bg-primary/10 px-2 py-1 inline-block uppercase tracking-widest border border-primary/20">SMOOTHED TREND (RECONCILED)</div>
+</div>
+</div>
+</section>
+<!-- Section 5: AI Coach Insight -->
+<section>
+<div class="border-l-4 border-primary bg-surface-container p-4 relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent pointer-events-none"></div>
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="memory">memory</span>
+<h3 class="font-label uppercase text-xs font-bold text-primary tracking-widest">METABOLIC INSIGHT</h3>
+</div>
+<p class="font-mono text-sm text-on-surface-variant">&gt; No adaptation required. Targets maintained. Thermic effect within normal parameters.</p>
+</div>
+</section>
+</main>
+<!-- BottomNavBar from JSON -->
+<nav class="bg-[#000000] fixed bottom-0 w-full z-50 flex justify-around items-stretch h-20 px-2 pb-safe border-t border-white/5"><!-- Dashboard -->
+<button class="flex flex-col items-center justify-center text-white/40 flex-1 transition-all">
+<span class="material-symbols-outlined text-2xl mb-1">grid_view</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-[0.15em] uppercase">Dashboard</span>
+</button>
+<!-- Library -->
+<button class="flex flex-col items-center justify-center text-white/40 flex-1 transition-all">
+<span class="material-symbols-outlined text-2xl mb-1">fitness_center</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-[0.15em] uppercase">Library</span>
+</button>
+<!-- Nutrition (Active) -->
+<button class="flex flex-col items-center justify-center text-[#C3FF00] flex-1 relative">
+<div class="absolute top-0 w-12 h-[3px] bg-[#C3FF00]"></div>
+<span class="material-symbols-outlined text-3xl mb-1">monitoring</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-[0.15em] uppercase">Nutrition</span>
+</button>
+<!-- Profile -->
+<button class="flex flex-col items-center justify-center text-white/40 flex-1 transition-all">
+<span class="material-symbols-outlined text-2xl mb-1">person</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-[0.15em] uppercase">Profile</span>
+</button></nav>
+</body></html>
