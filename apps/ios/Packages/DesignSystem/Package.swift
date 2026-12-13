@@ -5,5 +5,5 @@ let package = Package(
     name: "DesignSystem",
     platforms: [.iOS(.v18), .watchOS(.v11)],
     products: [.library(name: "DesignSystem", targets: ["DesignSystem"])],
-    targets: [.target(name: "DesignSystem")]
+    targets: [.target(name: "DesignSystem", resources: [.process("Resources")])]
 )

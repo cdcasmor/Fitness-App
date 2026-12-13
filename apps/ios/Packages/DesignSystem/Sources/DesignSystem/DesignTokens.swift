@@ -46,7 +46,7 @@ public enum MonoTypeSize {
 }
 
 public enum MonoFontFamily {
-    public static let display = "SpaceGrotesk-BoldItalic"
+    public static let display = "SpaceGrotesk-Bold"
     public static let body = "Inter-Regular"
     public static let mono = "JetBrainsMono-Medium"
 }
