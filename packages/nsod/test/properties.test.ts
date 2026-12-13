@@ -21,7 +21,9 @@ const input = fc
     fc.integer({ min: r.repMin, max: r.repMin + r.span }).map((reps) => ({ ...r, reps })),
   );
 
-function run(r: fc.Infer<typeof input>) {
+type Input = typeof input extends fc.Arbitrary<infer T> ? T : never;
+
+function run(r: Input) {
   return nextTarget(
     {
       exerciseId: "p",
