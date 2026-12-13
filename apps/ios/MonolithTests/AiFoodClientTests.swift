@@ -34,4 +34,23 @@ struct AiFoodClientTests {
         #expect(entry.carbsG == 42)
         #expect(entry.fatG == 7.5)
     }
+
+    @Test func requiresSignedInTokenAndAttachesBearerHeader() async {
+        let signedOut = AiFoodClient(tokenProvider: { nil })
+        do {
+            _ = try await signedOut.analyze(text: "200g chicken")
+            Issue.record("Expected AiAuthError.signedOut when signed out")
+        } catch let error as AiAuthError {
+            #expect(error == .signedOut)
+            #expect(error.localizedDescription == "Sign in to use AI features")
+        } catch {
+            Issue.record("Unexpected error: \(error)")
+        }
+
+        let urlReq = try? AiAuthToken.authorizedRequest(
+            url: URL(string: "https://example.com/v1/ai/food")!,
+            tokenProvider: { "test-jwt-token" }
+        )
+        #expect(urlReq?.value(forHTTPHeaderField: "Authorization") == "Bearer test-jwt-token")
+    }
 }

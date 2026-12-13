@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resetFoodRateLimitsForTests } from "../src/ai-food";
 import app from "../src/index";
 
 const env = {
@@ -34,19 +33,20 @@ function geminiJson(text: string) {
 describe("POST /v1/ai/food", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    resetFoodRateLimitsForTests();
   });
 
   it("analyzes text meal with Fast model and returns normalized totals", async () => {
     const urls: string[] = [];
+    const apiKeys: (string | undefined)[] = [];
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (input: string | URL | Request) => {
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
         const url = String(input);
         if (url.includes("/auth/v1/user")) {
           return new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 });
         }
         urls.push(url);
+        apiKeys.push((init?.headers as Record<string, string> | undefined)?.["x-goog-api-key"]);
         return geminiJson(JSON.stringify(mealReply));
       }),
     );
@@ -62,6 +62,9 @@ describe("POST /v1/ai/food", () => {
     );
     expect(res.status).toBe(200);
     expect(urls[0]).toContain("gemini-4-hydrogen");
+    expect(urls[0]).not.toContain("key=");
+    expect(urls[0]).not.toContain(env.GEMINI_API_KEY);
+    expect(apiKeys[0]).toBe(env.GEMINI_API_KEY);
     const json = (await res.json()) as typeof mealReply;
     expect(json.kcal).toBe(525);
     expect(json.protein).toBe(66);

@@ -80,6 +80,9 @@ struct AiFoodSheet: View {
 
             if let statusMessage {
                 Text(statusMessage).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+            } else if AiAuthToken.loadAccessToken() == nil {
+                Text(AiAuthError.signedOut.localizedDescription)
+                    .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
             }
         }
     }
@@ -184,6 +187,8 @@ struct AiFoodSheet: View {
                 units: units
             )
             draft = AiFoodClient.EditableDraft(from: response)
+        } catch AiAuthError.signedOut {
+            statusMessage = AiAuthError.signedOut.localizedDescription
         } catch {
             statusMessage = "Couldn't reach AI meal analysis. Use Search or Quick add to log manually."
         }

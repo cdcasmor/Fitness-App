@@ -3,9 +3,14 @@ import Foundation
 /// Calls Worker `POST /v1/ai/food` (A3/F-13). Always returns an editable draft — never auto-logs.
 struct AiFoodClient: Sendable {
     let baseURL: URL
+    let tokenProvider: @Sendable () -> String?
 
-    init(baseURL: URL = NsodClient.baseURL) {
+    init(
+        baseURL: URL = NsodClient.baseURL,
+        tokenProvider: @escaping @Sendable () -> String? = AiAuthToken.loadAccessToken
+    ) {
         self.baseURL = baseURL
+        self.tokenProvider = tokenProvider
     }
 
     struct Request: Codable, Sendable {
@@ -67,15 +72,18 @@ struct AiFoodClient: Sendable {
     }
 
     func analyze(text: String?, signedImageUrl: URL? = nil, units: Units = .metric) async throws -> AnalysisResponse {
-        var urlReq = URLRequest(url: baseURL.appendingPathComponent("v1/ai/food"))
-        urlReq.httpMethod = "POST"
-        urlReq.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlReq.timeoutInterval = 25
+        var urlReq = try AiAuthToken.authorizedRequest(
+            url: baseURL.appendingPathComponent("v1/ai/food"),
+            timeout: 25,
+            tokenProvider: tokenProvider
+        )
         urlReq.httpBody = try JSONEncoder().encode(
             Request(text: text, signedImageUrl: signedImageUrl?.absoluteString, units: units.rawValue)
         )
         let (data, resp) = try await URLSession.shared.data(for: urlReq)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
+        let status = (resp as? HTTPURLResponse)?.statusCode
+        if status == 401 { throw AiAuthError.signedOut }
+        guard status == 200 else {
             throw URLError(.badServerResponse)
         }
         return try JSONDecoder().decode(AnalysisResponse.self, from: data)
