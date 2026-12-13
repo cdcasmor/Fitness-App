@@ -9,6 +9,7 @@ import { z } from "zod";
 import { handleDeleteAccount } from "./account";
 import { handleAiBodyComp, handleAiScanExtract } from "./ai-bodycomp";
 import { handleAiFood } from "./ai-food";
+import { handleAiProgramImport } from "./ai-import";
 import { handleAiInsights } from "./ai-insights";
 import { handleAiProgram } from "./ai-program";
 import { handleAiRefine } from "./ai-refine";
@@ -58,6 +59,7 @@ app.delete("/v1/account", (c) => handleDeleteAccount(c));
 
 app.use("/v1/ai/*", requireUser);
 app.post("/v1/ai/program", (c) => handleAiProgram(c));
+app.post("/v1/ai/program-import", (c) => handleAiProgramImport(c));
 app.post("/v1/ai/refine", (c) => handleAiRefine(c));
 app.post("/v1/ai/food", (c) => handleAiFood(c));
 app.post("/v1/ai/bodycomp", (c) => handleAiBodyComp(c));
