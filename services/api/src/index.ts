@@ -7,6 +7,7 @@ import { LastExercisePerformance, NsodContext } from "@monolith/schemas";
 import { Hono } from "hono";
 import { z } from "zod";
 import { handleDeleteAccount } from "./account";
+import { handleAiBodyComp, handleAiScanExtract } from "./ai-bodycomp";
 import { handleAiFood } from "./ai-food";
 import { handleAiProgram } from "./ai-program";
 import { handleAiRefine } from "./ai-refine";
@@ -56,6 +57,8 @@ app.use("/v1/ai/*", requireUser);
 app.post("/v1/ai/program", (c) => handleAiProgram(c));
 app.post("/v1/ai/refine", (c) => handleAiRefine(c));
 app.post("/v1/ai/food", (c) => handleAiFood(c));
+app.post("/v1/ai/bodycomp", (c) => handleAiBodyComp(c));
+app.post("/v1/ai/scan-extract", (c) => handleAiScanExtract(c));
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

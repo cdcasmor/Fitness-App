@@ -1,13 +1,13 @@
 import DesignSystem
 import SwiftUI
 
-/// NavigationStack container for the UI-only Check-In Due Lock -> 3-Angle Capture -> Result flow.
-/// Preserves native iOS glass back navigation between steps.
+/// NavigationStack container for Check-In Due Lock -> Guided 3-Angle / InBody Scan -> Result flow.
 struct BodyCompFlowView: View {
     let week: Int
     let weightKg: Double
     let onClose: () -> Void
     @State private var path: [Route] = []
+    @State private var readings: [BodyCompSmoothing.Reading] = BodyCompStore.shared.loadAll()
 
     enum Route: Hashable {
         case capture
@@ -25,12 +25,19 @@ struct BodyCompFlowView: View {
                 switch route {
                 case .capture:
                     BodyCompCaptureView(
-                        onFinishCapture: { path.append(.result) },
+                        onFinishCapture: { _ in
+                            readings = BodyCompStore.shared.loadAll()
+                            path.append(.result)
+                        },
+                        onSavedScanAnchor: { _ in
+                            readings = BodyCompStore.shared.loadAll()
+                            path.append(.result)
+                        },
                         onClose: onClose
                     )
                 case .result:
                     BodyCompResultView(
-                        preview: BodyCompModels.ResultPreview.placeholder(weightKg: weightKg),
+                        preview: BodyCompSmoothing.makePreview(from: readings, weightKg: weightKg),
                         onSave: onClose
                     )
                 }

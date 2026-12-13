@@ -58,6 +58,7 @@ export type LastExercisePerformance = z.infer<typeof LastExercisePerformance>;
 export type NsodContext = z.infer<typeof NsodContext>;
 export type NextTarget = z.infer<typeof NextTarget>;
 
+export * from "./ai-bodycomp";
 export * from "./ai-food";
 export * from "./ai-program";
 export * from "./ai-refine";
