@@ -1,11 +1,13 @@
 import DesignSystem
+import SwiftData
 import SwiftUI
 import UIKit
 
-/// L5: Exercise detail screen with demo image area, coaching cues, and swap alternatives.
+/// L5: Exercise detail screen with demo image area, PR history, coaching cues, and swap alternatives.
 /// Keeps the native iOS glass back button via NavigationStack.
 struct ExerciseDetailView: View {
     let exercise: Exercise
+    @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
 
     var body: some View {
         let cue = ExerciseCues.cue(exercise.id)
@@ -17,6 +19,14 @@ struct ExerciseDetailView: View {
                 }
 
                 demoArea
+
+                ExerciseHistoryCard(
+                    exerciseName: exercise.name,
+                    history: HistoryMetrics.exerciseHistory(
+                        for: exercise.id,
+                        from: logs.map(HistoryMetrics.SessionRecord.init(log:))
+                    )
+                )
 
                 if let cue {
                     sectionCard(label: "Setup", bodyText: cue.setup, bodyColor: MonoColor.textPrimary)

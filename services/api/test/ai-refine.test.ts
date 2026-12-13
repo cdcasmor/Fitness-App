@@ -6,7 +6,18 @@ const env = {
   ENVIRONMENT: "test",
   GEMINI_API_KEY: "test-fake-gemini-key",
   AI_MODEL_FAST: "gemini-4-hydrogen",
+  SUPABASE_URL: "https://example.supabase.co",
+  SUPABASE_ANON_KEY: "test-anon-key",
 };
+
+/** Answers Supabase's /auth/v1/user with a fake user; everything else goes to `inner`. */
+function withAuth(inner: (url: string, init?: RequestInit) => Promise<Response>) {
+  return vi.fn(async (url: string, init?: RequestInit) =>
+    String(url).includes("/auth/v1/user")
+      ? new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 })
+      : inner(url, init),
+  );
+}
 
 const sampleSlots = [
   {
@@ -45,7 +56,7 @@ describe("POST /v1/ai/refine", () => {
   it("maps 'too much volume' to deterministic -1 set delta", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
+      withAuth(async () =>
         geminiReply({
           scope: "program",
           targets: ["all"],
@@ -61,7 +72,7 @@ describe("POST /v1/ai/refine", () => {
       "/v1/ai/refine",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        headers: { "content-type": "application/json", Authorization: "Bearer test-token" },
         body: JSON.stringify({
           text: "Too much volume this week",
           slots: sampleSlots,
@@ -80,7 +91,7 @@ describe("POST /v1/ai/refine", () => {
     // Even if Gemini erroneously proposes increase_volume, safety guardrail overrides it.
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
+      withAuth(async () =>
         geminiReply({
           scope: "exercise",
           targets: ["deadlift_bb"],
@@ -96,7 +107,7 @@ describe("POST /v1/ai/refine", () => {
       "/v1/ai/refine",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        headers: { "content-type": "application/json", Authorization: "Bearer test-token" },
         body: JSON.stringify({
           text: "Lower back pain during deadlift",
           slots: sampleSlots,
@@ -133,7 +144,7 @@ describe("POST /v1/ai/refine", () => {
   it("asks clarifying chips when confidence < 0.6", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
+      withAuth(async () =>
         geminiReply({
           scope: "program",
           targets: ["all"],
@@ -149,7 +160,7 @@ describe("POST /v1/ai/refine", () => {
       "/v1/ai/refine",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        headers: { "content-type": "application/json", Authorization: "Bearer test-token" },
         body: JSON.stringify({
           text: "change stuff",
           slots: sampleSlots,

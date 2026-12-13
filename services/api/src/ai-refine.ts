@@ -20,22 +20,12 @@ export function resetRefineRateLimitsForTests(): void {
   rateHits.clear();
 }
 
-function allowRequest(userKey: string): boolean {
-  const now = Date.now();
-  const kept = (rateHits.get(userKey) ?? []).filter((t) => now - t < 60_000);
-  if (kept.length >= 20) return false;
-  kept.push(now);
-  rateHits.set(userKey, kept);
-  return true;
-}
-
 async function classifyWithRetry(
   env: Env,
   model: string,
   req: RefineRequest,
 ): Promise<{ ok: true; intent: RefineIntent } | { ok: false; status: 502 | 422; error: string }> {
-  const key = encodeURIComponent(env.GEMINI_API_KEY ?? "");
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const input = JSON.stringify({
     userText: req.text,
     exerciseIds: [...new Set(req.slots.map((s) => s.exerciseId))],
@@ -46,7 +36,7 @@ async function classifyWithRetry(
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY ?? "" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents: [{ role: "user", parts }],
@@ -72,8 +62,7 @@ async function classifyWithRetry(
 export async function handleAiRefine(c: Context<{ Bindings: Env }>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
-  const userKey = c.req.header("x-user-id") ?? c.req.header("cf-connecting-ip") ?? "anonymous";
-  if (!allowRequest(userKey)) return c.json({ error: "rate_limited", requestId }, 429);
+  // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
 
   const rawBody = await c.req.json().catch(() => null);
   const parsedReq = RefineRequestSchema.safeParse(rawBody);

@@ -28,4 +28,24 @@ struct AiRefineClientTests {
         #expect(target.loadKg == 90)
         #expect(target.reason.contains("pain-safe"))
     }
+
+    @Test func requiresSignedInTokenAndAttachesBearerHeader() async {
+        let client = AiRefineClient(tokenProvider: { nil })
+        let req = AiRefineClient.Request(text: "Too much volume", slots: [], ownedEquipment: ["barbell"], recentAvgRpe: nil)
+        do {
+            _ = try await client.refine(request: req)
+            Issue.record("Expected AiAuthError.signedOut when signed out")
+        } catch let error as AiAuthError {
+            #expect(error == .signedOut)
+            #expect(error.localizedDescription == "Sign in to use AI features")
+        } catch {
+            Issue.record("Unexpected error: \(error)")
+        }
+
+        let urlReq = try? AiAuthToken.authorizedRequest(
+            url: URL(string: "https://example.com/v1/ai/refine")!,
+            tokenProvider: { "test-jwt-token" }
+        )
+        #expect(urlReq?.value(forHTTPHeaderField: "Authorization") == "Bearer test-jwt-token")
+    }
 }
