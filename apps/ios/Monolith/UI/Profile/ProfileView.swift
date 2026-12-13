@@ -60,7 +60,6 @@ struct ProfileView: View {
                                 .padding(.horizontal, MonoSpacing.s12)
                                 .padding(.vertical, MonoSpacing.s8)
                                 .background(MonoColor.surfaceContainer)
-                                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                         }
                         .padding(.horizontal, MonoSpacing.s16)
                         .padding(.vertical, MonoSpacing.s12)
@@ -139,11 +138,7 @@ struct ProfileView: View {
     }
 
     private func resetAll() {
-        try? context.delete(model: PlannedExercise.self)
-        try? context.delete(model: WorkoutLog.self)
-        try? context.delete(model: FoodEntry.self)
-        try? context.delete(model: Profile.self)
-        try? context.save()
+        ProgramStore.deleteAllData(in: context)
     }
 }
 

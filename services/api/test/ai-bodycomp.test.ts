@@ -6,6 +6,7 @@ import app from "../src/index";
 const env = {
   ENVIRONMENT: "test",
   SUPABASE_URL: "https://staging.supabase.co",
+  SUPABASE_ANON_KEY: "test-anon-key",
   GEMINI_API_KEY: "test-fake-gemini-key",
   AI_MODEL_VISION: "gemini-4-neon",
 };
@@ -58,6 +59,9 @@ describe("POST /v1/ai/bodycomp and /v1/ai/scan-extract", () => {
       "fetch",
       vi.fn(async (input: string | URL | Request) => {
         const url = String(input);
+        if (url.includes("/auth/v1/user")) {
+          return new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 });
+        }
         if (url.startsWith("https://staging.supabase.co/storage")) {
           return new Response(new Uint8Array([1, 2, 3]), {
             status: 200,
@@ -72,7 +76,7 @@ describe("POST /v1/ai/bodycomp and /v1/ai/scan-extract", () => {
       "/v1/ai/bodycomp",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        headers: { "content-type": "application/json", Authorization: "Bearer test-token" },
         body: JSON.stringify({
           frontSignedUrl:
             "https://staging.supabase.co/storage/v1/object/sign/user_media/test-user-1/f.jpg?t=1",
@@ -103,6 +107,9 @@ describe("POST /v1/ai/bodycomp and /v1/ai/scan-extract", () => {
       "fetch",
       vi.fn(async (input: string | URL | Request) => {
         const url = String(input);
+        if (url.includes("/auth/v1/user")) {
+          return new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 });
+        }
         if (url.startsWith("https://staging.supabase.co/storage")) {
           return new Response(new Uint8Array([1, 2, 3]), {
             status: 200,
@@ -126,7 +133,7 @@ describe("POST /v1/ai/bodycomp and /v1/ai/scan-extract", () => {
       "/v1/ai/scan-extract",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        headers: { "content-type": "application/json", Authorization: "Bearer test-token" },
         body: JSON.stringify({
           signedImageUrl:
             "https://staging.supabase.co/storage/v1/object/sign/user_media/test-user-1/inbody.jpg?t=1",
