@@ -1,6 +1,36 @@
 import Foundation
 import Security
 
+/// Typed authentication errors with user-facing guidance (C4 + E1).
+enum AuthError: Error, Equatable, Sendable {
+    case notConfigured
+    case invalidEmail
+    case invalidCallback
+    case invalidOrExpiredCode
+    case rateLimited
+    case serverError(Int)
+    case missingSession
+
+    var userMessage: String {
+        switch self {
+        case .notConfigured:
+            "Cloud sign-in isn't configured in this build yet."
+        case .invalidEmail:
+            "Enter a valid email address."
+        case .invalidCallback:
+            "Sign-in callback didn't complete. Please try again."
+        case .invalidOrExpiredCode:
+            "That 6-digit code is incorrect or expired. Request a new code and try again."
+        case .rateLimited:
+            "Too many code requests. Wait a moment before requesting another code."
+        case .serverError(let status):
+            "Sign-in failed (HTTP \(status)). Check your connection and try again."
+        case .missingSession:
+            "Your session expired. Please sign in again."
+        }
+    }
+}
+
 /// Authenticated Supabase session tokens stored securely in the Keychain.
 struct AuthSession: Codable, Equatable, Sendable {
     var accessToken: String
