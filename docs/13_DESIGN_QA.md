@@ -81,3 +81,14 @@ Goal: 1:1 with Stitch, including fonts and imagery. Each item: what's wrong → 
 
 1. Builder (Antigravity + Stitch MCP) pulls each screen's code from Stitch and implements it 1:1, one screen per PR, with a side-by-side screenshot in the PR.
 2. Reviewer (Claude) checks against this list and the Stitch PNG; snapshot tests lock the result.
+
+## Cesar feedback — 13 Dec, 15:51 (next pass, highest priority)
+
+- F1 Tone: remove "SYSTEM", "ONLINE", "OFFLINE", "SYNC", telemetry-speak and "M2"-style milestone labels everywhere; plain human copy. Remove section numbering ("03. WEEKLY CADENCE" → "Weekly cadence").
+- F2 Type: keep Space Grotesk slanted only for titles (e.g. READY, UPPER A); body, labels and numbers use a rounder face (Inter; SF Rounded acceptable for numbers). JetBrains Mono only for tiny data labels, if at all.
+- F3 Dashboard: no grey borders on tiles; separate with surface colour and spacing. Body-comp tile: no dashed border, no inner borders.
+- F4 Library: ALL / STRENGTH / ENDURANCE chips must filter the list in place, not open new screens.
+- F5 ≡ menu: should open an app menu (Settings, Profile, Help, Sign out (M7)); athlete telemetry belongs on Profile.
+- F6 Liquid Glass: next visual pass leans into iOS Liquid Glass materials (sheets, chips, floating controls) instead of boxy cards.
+- F7 Food logging is immature (search, recents, favourites, quick add, barcode later) — after F1–F5.
+- F8 New feature: Live Activities / lock-screen + Dynamic Island widget during a workout (current exercise, set, rest timer), Liquid Glass style. Also a Home Screen widget (today's workout, readiness).
