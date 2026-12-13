@@ -16,7 +16,7 @@ final class WorkoutReminders {
 
     nonisolated static let workoutIdentifierPrefix = "monolith.workout.day."
     nonisolated static let restEndIdentifier = "monolith.rest.end"
-    private static let prefsKey = "monolith.reminders.prefs.v1"
+    private static let prefsKey = "monolith.reminders.prefs.v1" // gitleaks:allow (UserDefaults key name, not a secret)
 
     private let defaults: UserDefaults
 
