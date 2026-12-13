@@ -2,137 +2,177 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// Nutrition Hub (F-12): targets you set, today's log, 28-day consistency heatmap. AI photo logging is M6.
+/// Nutrition Hub (F-12, N0–N4): 28-day consistency heatmap, 4-macro Today's Fuel bars,
+/// dashed AI camera tile, and today's food log. Keeps the native iOS glass tab bar.
 struct NutritionView: View {
     @Bindable var profile: Profile
     @Environment(\.modelContext) private var context
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var entries: [FoodEntry]
     @State private var adding = false
     @State private var editingTargets = false
+    @State private var showingCameraPreview = false
 
     private var cal: Calendar { NutritionDays.calendar(profile.timeZone) }
     private var today: [FoodEntry] { entries.filter { cal.isDateInToday($0.loggedAt) } }
-    private var kcal: Int { today.reduce(0) { $0 + $1.kcal } }
-    private var protein: Double { today.reduce(0) { $0 + $1.proteinG } }
+    private var entryPairs: [(Date, Int)] { entries.map { ($0.loggedAt, $0.kcal) } }
+
+    private var macroBars: [NutritionDays.MacroBar] {
+        NutritionDays.macroBars(
+            kcal: today.reduce(0) { $0 + $1.kcal },
+            proteinG: today.reduce(0) { $0 + $1.proteinG },
+            carbsG: today.reduce(0) { $0 + $1.carbsG },
+            fatG: today.reduce(0) { $0 + $1.fatG },
+            kcalTarget: profile.kcalTarget,
+            proteinTargetG: profile.proteinTargetG,
+            carbsTargetG: profile.carbsTargetG,
+            fatTargetG: profile.fatTargetG
+        )
+    }
+
+    private var heatmapIntensities: [NutritionDays.CellIntensity] {
+        let days = (0..<28).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: .now) }
+        return days.map { day in
+            let dayKcal = NutritionDays.kcal(on: day, entries: entryPairs, tz: profile.timeZone)
+            return NutritionDays.intensity(kcal: dayKcal, target: profile.kcalTarget)
+        }
+    }
+
+    private var streakDays: Int {
+        NutritionDays.currentStreak(entries: entryPairs, target: profile.kcalTarget, tz: profile.timeZone)
+    }
+
+    private var hasAnyTarget: Bool {
+        profile.kcalTarget > 0 || profile.proteinTargetG > 0 || profile.carbsTargetG > 0 || profile.fatTargetG > 0
+    }
+
+    private var initials: String {
+        let trimmed = profile.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.first.map { String($0).uppercased() } ?? "M"
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                MonoHeading(text: "Nutrition", size: MonoTypeSize.display2)
-                totals
-                MonoLabel(text: "28-DAY CONSISTENCY (±10% OF TARGET)")
-                heatmap
-                HStack {
-                    MonoLabel(text: "TODAY'S LOG")
-                    Spacer()
-                    Button("+ ADD FOOD") { adding = true }.font(MonoFont.mono()).foregroundStyle(MonoColor.primary)
+                VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+                    MonoLabel(text: "NUTRITION HUB // \(profile.timezoneId)", color: MonoColor.primary)
+                    MonoHeading(text: "Nutrition", size: MonoTypeSize.display2)
                 }
-                if today.isEmpty {
-                    Text("Nothing logged today.").font(MonoFont.body()).foregroundStyle(MonoColor.secondary)
-                }
-                ForEach(today) { e in
-                    HStack {
-                        Text(e.name.uppercased()).font(MonoFont.mono()).foregroundStyle(MonoColor.textPrimary)
-                        Spacer()
-                        MonoLabel(text: "\(e.kcal) KCAL · P \(Int(e.proteinG))")
-                    }
-                    .padding(MonoSpacing.s12).background(MonoColor.surface)
-                    .contextMenu { Button("Delete", role: .destructive) { context.delete(e) } }
-                }
-                ComingCard(title: "AI FOOD CAMERA", detail: "Snap a meal, confirm the estimate, log it.", milestone: "M6")
+
+                MonoLabel(text: "01. CONSISTENCY // 28 DAYS", color: MonoColor.secondary)
+                ConsistencyHeatmapCard(
+                    intensities: heatmapIntensities,
+                    streakDays: streakDays,
+                    hasEntries: !entries.isEmpty,
+                    hasTarget: profile.kcalTarget > 0
+                )
+
+                MonoLabel(text: "02. TODAY'S FUEL", color: MonoColor.secondary)
+                TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
+
+                MonoLabel(text: "03. AI FOOD CAMERA", color: MonoColor.secondary)
+                VisionCameraTile { showingCameraPreview = true }
+
+                todayLogSection
             }
             .padding(MonoSpacing.s16)
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            NutritionTopBar(initials: initials) { editingTargets = true }
+        }
         .monoScreen()
-        .sheet(isPresented: $adding) { AddFoodSheet { context.insert($0); adding = false } }
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $adding) {
+            AddFoodSheet {
+                context.insert($0)
+                adding = false
+            }
+        }
         .sheet(isPresented: $editingTargets) { TargetsSheet(profile: profile) }
+        .sheet(isPresented: $showingCameraPreview) {
+            VisionPreviewSheet { adding = true }
+                .presentationDetents([.fraction(0.45)])
+        }
     }
 
-    private var totals: some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+    private var todayLogSection: some View {
+        VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: "TODAY")
+                MonoLabel(text: "04. TODAY'S LOG", color: MonoColor.secondary)
                 Spacer()
-                Button(profile.kcalTarget > 0 ? "EDIT TARGETS" : "SET TARGETS") { editingTargets = true }
-                    .font(MonoFont.mono()).foregroundStyle(MonoColor.primary)
+                Button("+ ADD FOOD") { adding = true }
+                    .font(MonoFont.mono(MonoTypeSize.label2))
+                    .tracking(1)
+                    .foregroundStyle(MonoColor.primary)
             }
-            Text("\(kcal) / \(profile.kcalTarget > 0 ? "\(profile.kcalTarget)" : "—") KCAL")
-                .font(MonoFont.display(MonoTypeSize.headline1)).foregroundStyle(MonoColor.textPrimary)
-            ProgressView(value: Double(min(kcal, max(profile.kcalTarget, 1))), total: Double(max(profile.kcalTarget, 1)))
-                .tint(MonoColor.primary)
-            MonoLabel(text: "PROTEIN \(Int(protein)) / \(profile.proteinTargetG > 0 ? "\(profile.proteinTargetG)" : "—") G")
-        }
-        .monoCard()
-    }
-
-    private var heatmap: some View {
-        let pairs = entries.map { ($0.loggedAt, $0.kcal) }
-        let days = (0..<28).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: .now) }
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
-            ForEach(days, id: \.self) { d in
-                let k = NutritionDays.kcal(on: d, entries: pairs, tz: profile.timeZone)
-                Rectangle()
-                    .fill(NutritionDays.withinTarget(k, target: profile.kcalTarget) ? MonoColor.primary
-                          : k > 0 ? MonoColor.surfaceHighest : MonoColor.surfaceLow)
-                    .aspectRatio(1, contentMode: .fit)
-            }
-        }
-    }
-}
-
-struct AddFoodSheet: View {
-    let onAdd: (FoodEntry) -> Void
-    @State private var name = ""
-    @State private var kcal = ""
-    @State private var p = ""
-    @State private var c = ""
-    @State private var f = ""
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-                MonoHeading(text: "Add food")
-                MonoField(label: "NAME", text: $name)
-                MonoField(label: "KCAL", text: $kcal, keyboard: .numberPad)
-                MonoField(label: "PROTEIN (G)", text: $p, keyboard: .decimalPad)
-                MonoField(label: "CARBS (G)", text: $c, keyboard: .decimalPad)
-                MonoField(label: "FAT (G)", text: $f, keyboard: .decimalPad)
-                PrimaryButton(title: "Log it", enabled: !name.isEmpty && Int(kcal) != nil) {
-                    onAdd(FoodEntry(name: name, kcal: Int(kcal) ?? 0, proteinG: Double(p) ?? 0,
-                                    carbsG: Double(c) ?? 0, fatG: Double(f) ?? 0))
+            if today.isEmpty {
+                Text("Nothing logged today. Tap + ADD FOOD to record a meal.")
+                    .font(MonoFont.body(MonoTypeSize.label1))
+                    .foregroundStyle(MonoColor.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(MonoSpacing.s12)
+                    .background(MonoColor.surfaceLow)
+                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+            } else {
+                ForEach(today) { entry in
+                    foodRow(entry)
                 }
             }
-            .padding(MonoSpacing.s24)
         }
-        .monoScreen()
+    }
+
+    private func foodRow(_ entry: FoodEntry) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+                Text(entry.name.uppercased())
+                    .font(MonoFont.mono(MonoTypeSize.label1))
+                    .foregroundStyle(MonoColor.textPrimary)
+                Text("P \(Int(entry.proteinG))G · C \(Int(entry.carbsG))G · F \(Int(entry.fatG))G")
+                    .font(MonoFont.mono(MonoTypeSize.label3))
+                    .foregroundStyle(MonoColor.secondary)
+            }
+            Spacer()
+            MonoLabel(text: "\(entry.kcal) KCAL", color: MonoColor.primary)
+        }
+        .padding(MonoSpacing.s12)
+        .background(MonoColor.surfaceContainer)
+        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+        .contextMenu {
+            Button("Delete", role: .destructive) { context.delete(entry) }
+        }
     }
 }
 
-struct TargetsSheet: View {
-    @Bindable var profile: Profile
-    @Environment(\.dismiss) private var dismiss
-    @State private var kcal = ""
-    @State private var protein = ""
+/// G4: Stitch top app bar for Nutrition Hub.
+struct NutritionTopBar: View {
+    let initials: String
+    let onTargetsTap: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-            MonoHeading(text: "Daily targets")
-            Text("Set your own for now. Automatic targets that adapt to your weight trend arrive in M6.")
-                .font(MonoFont.body()).foregroundStyle(MonoColor.secondary)
-            MonoField(label: "CALORIES (KCAL)", text: $kcal, keyboard: .numberPad)
-            MonoField(label: "PROTEIN (G)", text: $protein, keyboard: .numberPad)
-            Spacer()
-            PrimaryButton(title: "Save") {
-                profile.kcalTarget = Int(kcal) ?? profile.kcalTarget
-                profile.proteinTargetG = Int(protein) ?? profile.proteinTargetG
-                dismiss()
+        HStack(spacing: MonoSpacing.s12) {
+            Button(action: onTargetsTap) {
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: MonoTypeSize.title, weight: .semibold))
+                    .foregroundStyle(MonoColor.textPrimary)
+                    .frame(width: 36, height: 36)
+                    .background(MonoColor.surfaceLow)
+                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
+            .buttonStyle(.plain)
+            Text("MONOLITH")
+                .font(MonoFont.display(MonoTypeSize.headline2))
+                .foregroundStyle(MonoColor.primary)
+                .tracking(-0.5)
+            Spacer()
+            Text(initials)
+                .font(MonoFont.mono(MonoTypeSize.label1))
+                .foregroundStyle(MonoColor.textPrimary)
+                .frame(width: 36, height: 36)
+                .background(MonoColor.surfaceContainer)
+                .overlay(Rectangle().stroke(MonoColor.primary, lineWidth: 1))
         }
-        .padding(MonoSpacing.s24)
-        .monoScreen()
-        .onAppear {
-            kcal = profile.kcalTarget > 0 ? "\(profile.kcalTarget)" : ""
-            protein = profile.proteinTargetG > 0 ? "\(profile.proteinTargetG)" : ""
-        }
+        .padding(.horizontal, MonoSpacing.s16)
+        .padding(.vertical, MonoSpacing.s8)
+        .background(MonoColor.bgBase)
+        .overlay(alignment: .bottom) { Rectangle().fill(MonoColor.surfaceHighest).frame(height: 1) }
     }
 }
