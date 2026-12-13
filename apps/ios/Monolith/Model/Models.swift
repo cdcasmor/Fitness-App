@@ -62,6 +62,7 @@ final class Profile {
     var fatTargetG: Int = 0
     var favoriteFoodIds: [String] = []
     var createdAt: Date = Date.now
+    var updatedAt: Date = Date.now
 
     init(experience: Experience, daysPerWeek: Int, timezoneId: String, units: Units, equipment: [Equipment]) {
         experienceRaw = experience.rawValue
@@ -152,11 +153,13 @@ struct LoggedSet: Codable, Hashable, Sendable {
 /// A finished workout (mirrors `workout_logs` + `set_logs`).
 @Model
 final class WorkoutLog {
+    var clientId: UUID = UUID()
     var sessionLabel: String
     var weekNumber: Int = 1
     var sessionIndex: Int = 0
     var startedAt: Date
     var endedAt: Date
+    var updatedAt: Date = Date.now
     var sets: [LoggedSet]
     var sorenessRaw: String?
     var difficultyRaw: String?
