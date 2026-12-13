@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MONOLITH — YOUR TIME ZONE</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:ital,wght@0,500;0,700;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary": "#ffeb9c",
+            "surface-container-highest": "#262626",
+            "tertiary-fixed": "#fcdc43",
+            "on-tertiary-fixed": "#473b00",
+            "on-surface-variant": "#ababab",
+            "on-error": "#450900",
+            "on-primary-container": "#4c5d00",
+            "inverse-surface": "#f9f9f9",
+            "tertiary-fixed-dim": "#edce35",
+            "on-background": "#ffffff",
+            "on-primary-fixed": "#3c4a00",
+            "tertiary-container": "#fcdc43",
+            "tertiary-dim": "#edce35",
+            "surface-dim": "#0e0e0e",
+            "on-secondary-fixed": "#403f3f",
+            "secondary-fixed-dim": "#d6d4d3",
+            "on-error-container": "#ffd2c8",
+            "on-surface": "#ffffff",
+            "background": "#0e0e0e",
+            "inverse-primary": "#546600",
+            "on-tertiary": "#665600",
+            "on-secondary": "#525151",
+            "on-tertiary-container": "#5c4e00",
+            "surface-tint": "#f4ffc6",
+            "secondary-fixed": "#e5e2e1",
+            "error-dim": "#d53d18",
+            "error": "#ff7351",
+            "primary-fixed": "#d1fc00",
+            "surface-variant": "#262626",
+            "surface-container-high": "#1f1f1f",
+            "secondary-container": "#474746",
+            "primary": "#f4ffc6",
+            "outline": "#757575",
+            "inverse-on-surface": "#555555",
+            "primary-dim": "#c7ef00",
+            "on-tertiary-fixed-variant": "#675700",
+            "primary-fixed-dim": "#c4ec00",
+            "on-secondary-container": "#d2d0cf",
+            "on-primary-fixed-variant": "#556800",
+            "secondary": "#e5e2e1",
+            "surface": "#0e0e0e",
+            "surface-container": "#191919",
+            "surface-container-low": "#131313",
+            "primary-container": "#d1fc00",
+            "outline-variant": "#484848",
+            "error-container": "#b92902",
+            "surface-bright": "#2c2c2c",
+            "surface-container-lowest": "#000000",
+            "on-primary": "#546600",
+            "secondary-dim": "#d6d4d3",
+            "on-secondary-fixed-variant": "#5c5b5b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Space Grotesk"
+            ],
+            "mono": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    * {
+      border-radius: 0px !important;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-surface-container-lowest">
+<header class="fixed top-0 left-0 w-full z-50 bg-surface/80 backdrop-blur-md px-4 h-16 flex items-center justify-between shadow-[0_0_40px_rgba(212,255,0,0.05)]">
+<div class="flex items-center gap-3">
+<button aria-label="Back" class="p-1 -ml-1 text-on-surface hover:bg-surface-container-highest transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-2xl leading-none">arrow_back</span>
+</button>
+<span class="font-headline italic font-bold uppercase tracking-tighter text-lg text-primary-container">MONOLITH</span>
+</div>
+<div class="flex flex-col items-end gap-1.5">
+<span class="font-mono text-[10px] tracking-widest uppercase text-on-surface-variant">STEP 03 / 06</span>
+<div aria-label="Step 3 of 6" class="flex items-center gap-1">
+<span class="w-4 h-1 bg-primary-container"></span>
+<span class="w-4 h-1 bg-primary-container"></span>
+<span class="w-4 h-1 bg-primary-container"></span>
+<span class="w-4 h-1 bg-surface-container-highest"></span>
+<span class="w-4 h-1 bg-surface-container-highest"></span>
+<span class="w-4 h-1 bg-surface-container-highest"></span>
+</div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-md mx-auto pt-24 pb-40 px-4 flex flex-col">
+<section class="mb-6">
+<h1 class="font-headline italic font-bold uppercase tracking-tight text-4xl leading-none text-on-surface mb-3">
+        YOUR TIME ZONE
+      </h1>
+<p class="font-body text-sm leading-snug text-on-surface-variant">
+        Used for daily nutrition totals and check-in reminders. Detected from this device.
+      </p>
+</section>
+<section class="mb-4">
+<div class="bg-surface-container border-l-4 border-primary-container p-4 flex flex-col gap-2" id="selected-zone-card">
+<div class="flex items-center justify-between">
+<span class="font-mono text-[10px] uppercase tracking-widest text-primary-container bg-surface-container-highest px-2 py-0.5">
+            DETECTED
+          </span>
+<span class="font-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
+            IANA_SYNC
+          </span>
+</div>
+<div class="mt-1">
+<p class="font-headline font-bold text-xl tracking-tight text-on-surface" id="selected-zone-name">
+            America/Chicago
+          </p>
+<p class="font-mono text-xs text-on-surface-variant mt-0.5" id="selected-zone-offset">
+            (CST, UTC-06:00)
+          </p>
+</div>
+</div>
+<div class="mt-3 flex items-center justify-between">
+<button class="font-mono text-xs font-bold uppercase tracking-widest text-primary-container hover:text-primary transition-colors py-1" id="toggle-search-btn" type="button">
+          CHANGE
+        </button>
+<span class="font-mono text-[10px] uppercase tracking-widest text-on-surface-variant">
+          AUTO_LOCK: ON
+        </span>
+</div>
+</section>
+<section class="flex-1 flex flex-col gap-3 mt-2" id="timezone-list-section">
+<div class="relative bg-surface-container-high">
+<span class="font-mono text-[9px] uppercase tracking-widest text-on-surface-variant absolute top-1.5 right-2.5 pointer-events-none">
+          INPUT_01
+        </span>
+<input class="w-full bg-transparent border-0 border-b-2 border-transparent focus:border-primary-container focus:ring-0 text-sm font-body text-on-surface placeholder-on-surface-variant px-3 pt-5 pb-2.5 outline-none transition-colors" id="tz-search-input" placeholder="Search IANA time zones..." type="text"/>
+</div>
+<div class="flex flex-col gap-2" id="tz-rows">
+<button class="tz-row w-full text-left bg-surface-container-low hover:bg-surface-container-highest px-3.5 py-3 flex items-center justify-between transition-colors" data-offset="(GMT, UTC+00:00)" data-zone="Europe/London" type="button">
+<span class="font-mono text-xs text-on-surface">Europe/London</span>
+<span class="font-mono text-[10px] text-on-surface-variant">UTC+00:00</span>
+</button>
+<button class="tz-row w-full text-left bg-surface-container-low hover:bg-surface-container-highest px-3.5 py-3 flex items-center justify-between transition-colors" data-offset="(EST, UTC-05:00)" data-zone="America/New_York" type="button">
+<span class="font-mono text-xs text-on-surface">America/New_York</span>
+<span class="font-mono text-[10px] text-on-surface-variant">UTC-05:00</span>
+</button>
+<button class="tz-row w-full text-left bg-surface-container-highest border-l-2 border-primary-container px-3.5 py-3 flex items-center justify-between transition-colors" data-offset="(CST, UTC-06:00)" data-zone="America/Chicago" type="button">
+<span class="font-mono text-xs font-bold text-primary-container">America/Chicago</span>
+<span class="font-mono text-[10px] text-primary-container">UTC-06:00</span>
+</button>
+<button class="tz-row w-full text-left bg-surface-container-low hover:bg-surface-container-highest px-3.5 py-3 flex items-center justify-between transition-colors" data-offset="(PST, UTC-08:00)" data-zone="America/Los_Angeles" type="button">
+<span class="font-mono text-xs text-on-surface">America/Los_Angeles</span>
+<span class="font-mono text-[10px] text-on-surface-variant">UTC-08:00</span>
+</button>
+</div>
+</section>
+</main>
+<footer class="fixed bottom-0 left-0 w-full z-40 bg-surface/90 backdrop-blur-md px-4 pt-3 pb-6">
+<div class="max-w-md mx-auto flex flex-col gap-2.5">
+<button class="w-full bg-primary-container hover:bg-primary-dim text-surface-container-lowest font-headline font-bold uppercase tracking-wider text-sm py-4 text-center transition-colors active:scale-[0.98]" type="button">
+        CONTINUE
+      </button>
+<button class="w-full bg-transparent hover:bg-surface-container text-on-surface-variant font-mono font-bold uppercase tracking-widest text-xs py-2.5 text-center transition-colors" type="button">
+        BACK
+      </button>
+</div>
+</footer>
+<script>
+    (function () {
+      const searchInput = document.getElementById('tz-search-input');
+      const toggleBtn = document.getElementById('toggle-search-btn');
+      const rows = Array.from(document.querySelectorAll('.tz-row'));
+      const selectedName = document.getElementById('selected-zone-name');
+      const selectedOffset = document.getElementById('selected-zone-offset');
+
+      toggleBtn.addEventListener('click', function () {
+        searchInput.focus();
+      });
+
+      searchInput.addEventListener('input', function (e) {
+        const query = e.target.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+          const zone = row.getAttribute('data-zone').toLowerCase();
+          row.style.display = zone.includes(query) ? 'flex' : 'none';
+        });
+      });
+
+      rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          rows.forEach(function (r) {
+            r.className = 'tz-row w-full text-left bg-surface-container-low hover:bg-surface-container-highest px-3.5 py-3 flex items-center justify-between transition-colors';
+            const spans = r.querySelectorAll('span');
+            spans[0].className = 'font-mono text-xs text-on-surface';
+            spans[1].className = 'font-mono text-[10px] text-on-surface-variant';
+          });
+
+          row.className = 'tz-row w-full text-left bg-surface-container-highest border-l-2 border-primary-container px-3.5 py-3 flex items-center justify-between transition-colors';
+          const activeSpans = row.querySelectorAll('span');
+          activeSpans[0].className = 'font-mono text-xs font-bold text-primary-container';
+          activeSpans[1].className = 'font-mono text-[10px] text-primary-container';
+
+          selectedName.textContent = row.getAttribute('data-zone');
+          selectedOffset.textContent = row.getAttribute('data-offset');
+        });
+      });
+    })();
+  </script>
+</body></html>

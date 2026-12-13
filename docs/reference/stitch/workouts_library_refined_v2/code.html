@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MONOLITH | Workouts Library</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#0d1d2a",
+                        "on-tertiary-fixed-variant": "#374956",
+                        "on-tertiary-container": "#556774",
+                        "inverse-surface": "#e5e2e1",
+                        "background": "#131313",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-bright": "#393939",
+                        "tertiary-fixed": "#d2e5f5",
+                        "primary": "#ffffff",
+                        "on-surface": "#e5e2e1",
+                        "surface-variant": "#353534",
+                        "on-surface-variant": "#c4c9ac",
+                        "on-secondary": "#223240",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "secondary-fixed-dim": "#b8c8da",
+                        "secondary-container": "#394857",
+                        "surface-container-high": "#2a2a2a",
+                        "tertiary-fixed-dim": "#b6c9d8",
+                        "on-primary-container": "#556d00",
+                        "on-secondary-container": "#a7b7c8",
+                        "on-primary-fixed": "#161e00",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#d2e5f5",
+                        "tertiary": "#ffffff",
+                        "primary-container": "#c3f400",
+                        "surface-tint": "#abd600",
+                        "outline-variant": "#444933",
+                        "outline": "#8e9379",
+                        "on-error-container": "#ffdad6",
+                        "inverse-on-surface": "#313030",
+                        "on-tertiary": "#21323e",
+                        "surface-container": "#201f1f",
+                        "primary-fixed-dim": "#abd600",
+                        "primary-fixed": "#c3f400",
+                        "surface-dim": "#131313",
+                        "on-secondary-fixed-variant": "#394857",
+                        "surface-container-highest": "#353534",
+                        "on-primary": "#283500",
+                        "on-tertiary-fixed": "#0b1d29",
+                        "surface": "#131313",
+                        "secondary-fixed": "#d4e4f6",
+                        "inverse-primary": "#506600",
+                        "secondary": "#b8c8da",
+                        "on-background": "#e5e2e1",
+                        "error": "#ffb4ab",
+                        "surface-container-low": "#1c1b1b",
+                        "on-error": "#690005"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "8px",
+                        "lg": "8px",
+                        "xl": "8px",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Space Grotesk"],
+                        "label": ["Space Grotesk"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="bg-black">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#131313] text-[#C3F400] flex justify-between items-center px-6 py-4 transition-colors duration-200">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined cursor-pointer hover:bg-[#353534]/50" data-icon="menu">menu</span>
+<h1 class="text-2xl font-bold tracking-widest text-[#C3F400] font-['Space_Grotesk'] tracking-tighter uppercase">MONOLITH</h1>
+</div>
+</header>
+<main class="pt-20 pb-24 px-6">
+<!-- Header Section -->
+<section class="mb-10 mt-4">
+<h2 class="text-4xl md:text-5xl font-bold tracking-tighter uppercase leading-none border-l-4 border-[#C3F400] pl-4">Library</h2>
+</section>
+<!-- Technical Search -->
+<section class="mb-8">
+<div class="relative flex items-center border border-outline-variant/30 bg-surface-container-low focus-within:border-[#C3F400] transition-colors">
+<span class="material-symbols-outlined absolute left-4 text-on-surface-variant text-sm" data-icon="search">search</span>
+<input class="w-full bg-transparent border-none focus:ring-0 text-sm font-label tracking-widest py-4 pl-12 pr-4 placeholder:text-on-surface-variant/50 uppercase" placeholder="FILTER BY PROTOCOL OR MUSCLE" type="text"/>
+</div>
+</section>
+<!-- Filters -->
+<section class="mb-12 overflow-x-auto">
+<div class="flex gap-3 whitespace-nowrap pb-2">
+<!-- Active Chip -->
+<button class="bg-primary-container text-on-primary-fixed px-6 py-2 flex items-center gap-2 group transition-all">
+<span class="w-1.5 h-1.5 bg-on-primary-fixed block"></span>
+<span class="text-[11px] font-bold tracking-[0.1em] uppercase">ALL</span>
+</button>
+<button class="bg-surface-container-highest text-on-surface px-6 py-2 hover:bg-[#C3F400] hover:text-black transition-all">
+<span class="text-[11px] font-bold tracking-[0.1em] uppercase">STRENGTH</span>
+</button>
+<button class="bg-surface-container-highest text-on-surface px-6 py-2 hover:bg-[#C3F400] hover:text-black transition-all">
+<span class="text-[11px] font-bold tracking-[0.1em] uppercase">ENDURANCE</span>
+</button>
+<button class="bg-surface-container-highest text-on-surface px-6 py-2 hover:bg-[#C3F400] hover:text-black transition-all">
+<span class="text-[11px] font-bold tracking-[0.1em] uppercase">MOBILITY</span>
+</button>
+</div>
+</section>
+<!-- Today's Workout Section (Replaced from Screen 48) -->
+<section class="mb-16 space-y-4">
+<div class="flex items-center justify-between border-b border-outline-variant/10 pb-2">
+<h3 class="text-[12px] font-bold tracking-[0.2em] text-white uppercase">TODAY'S WORKOUT</h3>
+</div>
+<div class="relative aspect-video bg-surface-container w-full group overflow-hidden cursor-pointer rounded-lg">
+<img alt="cinematic shot of a heavy barbell on a dark gym floor with dramatic overhead spotlighting" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBN781DFWGSHpWQRe4ZheoIpwOJevdiFTDJmdD0lfR5g0N0OWxObvJo7jRNNbl2akQRdlW64-89-y3kDs96HJ3XQsBjtSAziiuMj9FbT9T7pyLTEdBaStnouwNmZpNV0GBiWZcXD6Rhr3hGTLUcO1Botv8saWZKL96XZHwGh6E51jUHiH1y7Ho3p1X-ZQxOgwjgEasvrNR9t0g-USiH2GH9Bfk2VZktkxmq4U6wQRg5fcSgxZv6r896vw6jRYVS6CNf3N1UTRP0xXKX"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-6 w-full">
+<div class="flex gap-2 mb-3">
+<span class="bg-[#C3F400] text-black text-[9px] font-black px-2 py-0.5 tracking-tighter uppercase">STRENGTH</span>
+<span class="bg-white/10 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 tracking-tighter uppercase">65 MIN</span>
+<span class="bg-[#C3F400] text-black text-[9px] font-black px-2 py-0.5 tracking-tighter uppercase">DAY 1</span>
+</div>
+<h4 class="text-3xl font-bold tracking-tighter uppercase mb-1">BIG MAN ON CAMPUS</h4>
+<p class="text-[11px] text-on-surface-variant tracking-wider uppercase">Linear progression • compound focus</p>
+</div>
+</div>
+</section>
+<!-- Library List -->
+<section class="mb-8">
+<h3 class="text-[12px] font-bold tracking-[0.2em] text-on-surface-variant uppercase mb-6">ALL PROTOCOLS</h3>
+<div class="grid grid-cols-1 gap-4">
+<!-- Card 1 -->
+<div class="flex bg-surface-container-low hover:bg-surface-container-high transition-colors group cursor-pointer overflow-hidden rounded-lg">
+<div class="w-32 h-32 flex-shrink-0 relative">
+<img class="w-full h-full object-cover grayscale opacity-60 group-hover:opacity-100 transition-opacity" data-alt="dramatic low angle monochrome photo of an athlete performing a heavy deadlift with chalk dust in the air" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVCZr6SAC7p1x5fdBaUzbnrjoemqJ1vQ6mwx3UxjloQav9x6ENk0dVjtBNdQfdDz8dfGMoX4Ew0TGyhTWQIP8F6p5AUEpSxxZTGN4OIYswggCj2rYllZKB05SXANXTTDuGW5oHTe_yQKhpcxNmJa2lRUf6UXLvIBk0-q2BCNTRkovr2Gn7AoboC7HMXLR10NZ4gGrsUIachaKppM1cachFIjoElcEbRA0gZMj1CAq5A2HrxgjadiJarYToNEniZ_biLwTfvfau809f"/>
+</div>
+<div class="flex-grow p-4 flex flex-col justify-between">
+<div>
+<h5 class="text-lg font-bold tracking-tighter uppercase">Powerbuilding</h5>
+<p class="text-[10px] text-on-surface-variant tracking-widest uppercase">POSTERIOR CHAIN EVOLUTION</p>
+</div>
+<div class="flex gap-3 items-center"><span class="bg-[#C3F400] text-black text-[9px] font-black px-2 py-0.5 tracking-tighter uppercase">LVL 03</span><span class="bg-white/10 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 tracking-tighter uppercase">45 MIN</span></div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="flex bg-surface-container-low hover:bg-surface-container-high transition-colors group cursor-pointer overflow-hidden rounded-lg">
+<div class="w-32 h-32 flex-shrink-0 relative">
+<img class="w-full h-full object-cover grayscale opacity-60 group-hover:opacity-100 transition-opacity" data-alt="monochrome close up of muscular arms during a functional training session with high contrast shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUhD75uwmWRjGj3oOVwob-3xPniNfzUGNjPQNzBkjB6kZ0sptqhRtn8oePO1dsxl3MHyesjQIyMuwtOSF-m2Ys7Su2_ArrVuVsw-amcu-b_h9jzxeDz3cMX5pB7bKROldXSzlG7c8SA4dKWrAGCQ1VKzyhMKpX6JYhn-_e3sEfwjW4uQJI3v0oJB4nHAqxyar1REYEmwon1bCM1cf6x8TBi8Lqq01M7Zu-pfdn2DU7-UaaGJHmVx2eADlkgT7-zYYaQ-dpgyKGQGis"/>
+</div>
+<div class="flex-grow p-4 flex flex-col justify-between">
+<div>
+<h5 class="text-lg font-bold tracking-tighter uppercase">Quick Pump</h5>
+<p class="text-[10px] text-on-surface-variant tracking-widest uppercase">AEROBIC THRESHOLD WORK</p>
+</div>
+<div class="flex gap-3 items-center"><span class="bg-[#C3F400] text-black text-[9px] font-black px-2 py-0.5 tracking-tighter uppercase">LVL 02</span><span class="bg-white/10 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 tracking-tighter uppercase">30 MIN</span></div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="flex bg-surface-container-low hover:bg-surface-container-high transition-colors group cursor-pointer overflow-hidden rounded-lg">
+<div class="w-32 h-32 flex-shrink-0 relative">
+<img class="w-full h-full object-cover grayscale opacity-60 group-hover:opacity-100 transition-opacity" data-alt="minimalist black and white photo of a person performing a deep yoga stretch in an empty concrete room" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvlyy0VLS0CAn440WSXMc5rwXNLm_29nMmJzq5Yiocjn0MWbS1dJNyz9qy8ErlQ7ufqojUG3K7aN18dWZ_QAJW3zqV7Q7lGEPj4O3PLY7jtBjb-aEbVd_F4CnByPBRb7Tlt0jXpuoWxqeq5d_AbnOHT3eHHzmpa5EHjD5gg8B7dNNCS3Z7fjgHkkjwHqIsJVgSTWP1d-nGX0Py6ZTAG5rQ6SiUQcOcifZrPwbSSDGToqbc6h1n3jA_VmGT-gi36Mo08xZ-OKBCp6ja"/>
+</div>
+<div class="flex-grow p-4 flex flex-col justify-between">
+<div>
+<h5 class="text-lg font-bold tracking-tighter uppercase">Structural Flow Yoga</h5>
+<p class="text-[10px] text-on-surface-variant tracking-widest uppercase">JOINT INTEGRITY &amp; STABILITY</p>
+</div>
+<div class="flex gap-3 items-center"><span class="bg-[#C3F400] text-black text-[9px] font-black px-2 py-0.5 tracking-tighter uppercase">LVL 01</span><span class="bg-white/10 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 tracking-tighter uppercase">20 MIN</span></div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="flex bg-surface-container-low hover:bg-surface-container-high transition-colors group cursor-pointer overflow-hidden rounded-lg">
+<div class="w-32 h-32 flex-shrink-0 relative">
+<img class="w-full h-full object-cover grayscale opacity-60 group-hover:opacity-100 transition-opacity" data-alt="top down monochrome view of heavy metal plates stacked in a dark industrial gym setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCM83A5rhpCMuQZCP3a7sep6MfvVuXww4Z_ipLEG6pn3euhJmxPzByXgJuitakrKyG9sKGFrELLX8hf-tIgRA2-9cuvxVPV1MbuNfWpJLn0GuajAiQPPhskDLGcPFXxcQKiRmyQe9w3A4gNBf7rN6oeyO0b_rnO-flXj6XNJvgVOWrFJQHRdQXTIBlIKax8yPZljLpE07CQ8m30X-E6i7BTf2LacNC4LNZMpY7slnwRV-tH7D_poOa6vft0IP2VoGhKTlpFvzhes-Ar"/>
+</div>
+<div class="flex-grow p-4 flex flex-col justify-between">
+<div>
+<h5 class="text-lg font-bold tracking-tighter uppercase">Perfect Technique</h5>
+<p class="text-[10px] text-on-surface-variant tracking-widest uppercase">MAXIMAL STRENGTH OVERLOAD</p>
+</div>
+<div class="flex gap-3 items-center"><span class="bg-[#C3F400] text-black text-[9px] font-black px-2 py-0.5 tracking-tighter uppercase">LVL 05</span><span class="bg-white/10 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 tracking-tighter uppercase">75 MIN</span></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-stretch h-20 bg-[#000000] z-50 border-t border-[#444933]/20">
+<a class="flex flex-col items-center justify-center text-[#C4C9AC] pt-2 pb-safe opacity-60 hover:bg-[#1C1B1B] transition-opacity duration-75 w-1/4" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="grid_view">grid_view</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-widest uppercase">DASHBOARD</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#C3FF00] border-t-2 border-[#C3FF00] pt-2 pb-safe w-1/4" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="fitness_center">fitness_center</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-widest uppercase">LIBRARY</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#C4C9AC] pt-2 pb-safe opacity-60 hover:bg-[#1C1B1B] transition-opacity duration-75 w-1/4" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="vital_signs">vital_signs</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-widest uppercase">NUTRITION</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#C4C9AC] pt-2 pb-safe opacity-60 hover:bg-[#1C1B1B] transition-opacity duration-75 w-1/4" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="person">person</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-widest uppercase">PROFILE</span>
+</a>
+</nav>
+<button class="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-[#C3F400] flex items-center justify-center shadow-lg shadow-black/50 z-50 hover:scale-110 active:scale-95 transition-transform duration-200">
+<span class="material-symbols-outlined text-black font-bold" style="font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24;">add</span>
+</button>
+</body></html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Active Session Tracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800;900&amp;family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-tertiary-fixed-variant": "#675700",
+                        "outline": "#757575",
+                        "on-secondary-fixed": "#403f3f",
+                        "primary-dim": "#c7ef00",
+                        "on-tertiary-fixed": "#473b00",
+                        "primary": "#f4ffc6",
+                        "surface-container": "#191919",
+                        "outline-variant": "#484848",
+                        "on-tertiary": "#665600",
+                        "primary-container": "#d1fc00",
+                        "surface-container-high": "#1f1f1f",
+                        "surface-tint": "#f4ffc6",
+                        "error-dim": "#d53d18",
+                        "secondary": "#e5e2e1",
+                        "inverse-surface": "#f9f9f9",
+                        "on-tertiary-container": "#5c4e00",
+                        "surface-bright": "#2c2c2c",
+                        "on-surface": "#ffffff",
+                        "surface": "#0e0e0e",
+                        "background": "#0e0e0e",
+                        "surface-variant": "#262626",
+                        "tertiary-dim": "#edce35",
+                        "tertiary-fixed-dim": "#edce35",
+                        "on-primary": "#546600",
+                        "on-error": "#450900",
+                        "on-secondary": "#525151",
+                        "secondary-container": "#474746",
+                        "error-container": "#b92902",
+                        "on-secondary-container": "#d2d0cf",
+                        "surface-dim": "#0e0e0e",
+                        "secondary-fixed": "#e5e2e1",
+                        "secondary-dim": "#d6d4d3",
+                        "inverse-on-surface": "#555555",
+                        "on-primary-fixed": "#3c4a00",
+                        "on-primary-fixed-variant": "#556800",
+                        "tertiary-fixed": "#fcdc43",
+                        "on-surface-variant": "#ababab",
+                        "primary-fixed": "#d1fc00",
+                        "surface-container-highest": "#262626",
+                        "tertiary-container": "#fcdc43",
+                        "surface-container-lowest": "#000000",
+                        "surface-container-low": "#131313",
+                        "secondary-fixed-dim": "#d6d4d3",
+                        "tertiary": "#ffeb9c",
+                        "on-background": "#ffffff",
+                        "on-error-container": "#ffd2c8",
+                        "primary-fixed-dim": "#c4ec00",
+                        "on-primary-container": "#4c5d00",
+                        "error": "#ff7351",
+                        "on-secondary-fixed-variant": "#5c5b5b",
+                        "inverse-primary": "#546600"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Space Grotesk"],
+                        "label": ["Space Grotesk"],
+                        "mono": ["Space Grotesk"]
+                    }
+                },
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .brutalist-border {
+            border: 2px solid #484848;
+        }
+        .primary-glow {
+            box-shadow: 0 0 20px rgba(212, 255, 0, 0.15);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-black text-white selection:bg-primary-container selection:text-black min-h-screen">
+<!-- Full Bleed Timer Section -->
+<div class="w-full h-40 flex items-center justify-center relative overflow-hidden bg-[url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&amp;w=1470&amp;auto=format&amp;fit=crop')] bg-cover bg-center grayscale mix-blend-luminosity">
+<div class="absolute inset-0 bg-gradient-to-b from-transparent to-black"></div>
+<h1 class="text-6xl font-headline font-bold tracking-tighter text-[#D4FF00] relative z-10">00:14:22</h1>
+</div>
+<main class="pb-24 px-4 max-w-md mx-auto pt-8">
+<!-- Exercise 01 Section -->
+<section class="mb-12">
+<!-- Identity Section -->
+<div class="mb-6">
+<div class="text-center mb-4">
+<span class="text-2xl font-headline font-black italic text-white tracking-tighter uppercase">The Kinetic Method</span>
+</div>
+<div class="flex justify-between items-end gap-4">
+<div class="flex items-center gap-3 text-left">
+<div class="w-2 h-6 bg-[#D4FF00]"></div>
+<h2 class="text-xl font-headline font-black uppercase tracking-tighter leading-none text-[#D4FF00] font-['Inter'] font-[900]">BARBELL BENCH PRESS</h2>
+</div>
+<button class="w-fit px-3 py-1.5 bg-surface-container text-[#708090] font-headline text-[10px] border border-[#484848] flex items-center gap-1 hover:text-[#D4FF00] hover:border-[#D4FF00] transition-colors shrink-0 mb-0.5">
+<span class="material-symbols-outlined text-xs">sync</span>
+        SUB EXERCISE
+    </button>
+</div>
+</div>
+<!-- Tracking Grid -->
+<div class="mb-4 overflow-hidden">
+<div class="grid grid-cols-[1fr_1fr_1fr_4rem] gap-px bg-[#484848]/30">
+<!-- Headers -->
+<div class="bg-black py-2 px-2 text-left text-[10px] font-headline font-bold text-[#708090] uppercase">LBS</div>
+<div class="bg-black py-2 px-2 text-left text-[10px] font-headline font-bold text-[#708090] uppercase">REPS</div>
+<div class="bg-black py-2 px-2 text-left text-[10px] font-headline font-bold text-[#708090] uppercase">RPE</div>
+<div class="bg-black py-2 text-center text-[10px] font-headline font-bold text-[#708090] uppercase">DONE</div>
+<!-- Row 01 (Completed) -->
+<div class="bg-[#262626] border-l-2 border-[#D4FF00] py-3 px-2">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#D4FF00]" type="number" value="225"/>
+</div>
+<div class="bg-[#262626] py-3 px-2">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#D4FF00]" type="number" value="5"/>
+</div>
+<div class="bg-[#262626] py-3 px-2">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#D4FF00]" type="number" value="8"/>
+</div>
+<div class="bg-[#262626] flex items-center justify-center">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-[#D4FF00] flex items-center justify-center"><span class="material-symbols-outlined text-black text-sm font-bold">check</span></div>
+<div class="flex flex-col gap-1">
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center hover:border-[#D4FF00] transition-colors"><span class="material-symbols-outlined text-[12px]">add</span></button>
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center hover:border-[#D4FF00] transition-colors"><span class="material-symbols-outlined text-[12px]">remove</span></button>
+</div>
+</div>
+</div>
+<!-- Row 02 (Active) -->
+<div class="bg-black py-3 px-2 border-b border-[#484848]">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#708090] placeholder:text-[#708090]" placeholder="225" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 border-b border-[#484848]">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#708090] placeholder:text-[#708090]" placeholder="5" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 border-b border-[#484848]">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#708090] placeholder:text-[#708090]" placeholder="8" type="number"/>
+</div>
+<div class="bg-black flex items-center justify-center border-b border-[#484848]">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 border-2 border-[#484848] rounded-md"></div>
+<div class="flex flex-col gap-1">
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center hover:border-[#D4FF00] transition-colors"><span class="material-symbols-outlined text-[12px]">add</span></button>
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center hover:border-[#D4FF00] transition-colors"><span class="material-symbols-outlined text-[12px]">remove</span></button>
+</div>
+</div>
+</div>
+<!-- Row 03 (Pending) -->
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black flex items-center justify-center opacity-40">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 border-2 border-[#484848] rounded-md"></div>
+<div class="flex flex-col gap-1">
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">add</span></button>
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">remove</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Exercise 02 Section -->
+<section class="mb-12">
+<!-- Identity Section -->
+<div class="mb-6">
+<div class="flex justify-between items-end gap-4">
+<div class="flex items-center gap-3 text-left">
+<div class="w-2 h-6 bg-[#D4FF00]"></div>
+<h2 class="text-xl font-headline font-black uppercase tracking-tighter leading-none text-[#D4FF00] font-['Inter'] font-[900]">LATERAL SHOULDER RAISES</h2>
+</div>
+<button class="w-fit px-3 py-1.5 bg-surface-container text-[#708090] font-headline text-[10px] border border-[#484848] flex items-center gap-1 hover:text-[#D4FF00] hover:border-[#D4FF00] transition-colors shrink-0 mb-0.5">
+<span class="material-symbols-outlined text-xs">sync</span>
+        SUB EXERCISE
+    </button>
+</div>
+</div>
+<!-- Tracking Grid -->
+<div class="mb-4 overflow-hidden">
+<div class="grid grid-cols-[1fr_1fr_1fr_4rem] gap-px bg-[#484848]/30">
+<!-- Headers -->
+<div class="bg-black py-2 px-2 text-left text-[10px] font-headline font-bold text-[#708090] uppercase">LBS</div>
+<div class="bg-black py-2 px-2 text-left text-[10px] font-headline font-bold text-[#708090] uppercase">REPS</div>
+<div class="bg-black py-2 px-2 text-left text-[10px] font-headline font-bold text-[#708090] uppercase">RPE</div>
+<div class="bg-black py-2 text-center text-[10px] font-headline font-bold text-[#708090] uppercase">DONE</div>
+<!-- Row 01 (Active) -->
+<div class="bg-black py-3 px-2 border-b border-[#484848]">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#708090] placeholder:text-[#708090]" placeholder="35" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 border-b border-[#484848]">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#708090] placeholder:text-[#708090]" placeholder="15" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 border-b border-[#484848]">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#708090] placeholder:text-[#708090]" placeholder="8" type="number"/>
+</div>
+<div class="bg-black flex items-center justify-center border-b border-[#484848]">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 border-2 border-[#484848] rounded-md"></div>
+<div class="flex flex-col gap-1">
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center hover:border-[#D4FF00] transition-colors"><span class="material-symbols-outlined text-[12px]">add</span></button>
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center hover:border-[#D4FF00] transition-colors"><span class="material-symbols-outlined text-[12px]">remove</span></button>
+</div>
+</div>
+</div>
+<!-- Row 02 (Pending) -->
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black flex items-center justify-center opacity-40">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 border-2 border-[#484848] rounded-md"></div>
+<div class="flex flex-col gap-1">
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">add</span></button>
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">remove</span></button>
+</div>
+</div>
+</div>
+<!-- Row 03 (Pending) -->
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black flex items-center justify-center opacity-40">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 border-2 border-[#484848] rounded-md"></div>
+<div class="flex flex-col gap-1">
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">add</span></button>
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">remove</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Exercise 03 Section -->
+<section class="mb-12">
+<!-- Identity Section -->
+<div class="mb-6">
+<div class="flex justify-between items-end gap-4">
+<div class="flex items-center gap-3 text-left">
+<div class="w-2 h-6 bg-[#D4FF00]"></div>
+<h2 class="text-xl font-headline font-black uppercase tracking-tighter leading-none text-[#D4FF00] font-['Inter'] font-[900]">DUMBBELL FLYES</h2>
+</div>
+<button class="w-fit px-3 py-1.5 bg-surface-container text-[#708090] font-headline text-[10px] border border-[#484848] flex items-center gap-1 hover:text-[#D4FF00] hover:border-[#D4FF00] transition-colors shrink-0 mb-0.5">
+<span class="material-symbols-outlined text-xs">sync</span>
+        SUB EXERCISE
+    </button>
+</div>
+</div>
+<!-- Tracking Grid -->
+<div class="mb-4 overflow-hidden">
+<div class="grid grid-cols-[1fr_1fr_1fr_4rem] gap-px bg-[#484848]/30">
+<!-- Headers -->
+<div class="bg-black py-2 px-2 text-left text-[10px] font-headline font-bold text-[#708090] uppercase">LBS</div>
+<div class="bg-black py-2 px-2 text-left text-[10px] font-headline font-bold text-[#708090] uppercase">REPS</div>
+<div class="bg-black py-2 px-2 text-left text-[10px] font-headline font-bold text-[#708090] uppercase">RPE</div>
+<div class="bg-black py-2 text-center text-[10px] font-headline font-bold text-[#708090] uppercase">DONE</div>
+<!-- Row 01 (Active) -->
+<div class="bg-black py-3 px-2 border-b border-[#484848]">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#708090] placeholder:text-[#708090]" placeholder="40" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 border-b border-[#484848]">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#708090] placeholder:text-[#708090]" placeholder="12" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 border-b border-[#484848]">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm focus:ring-0 text-[#708090] placeholder:text-[#708090]" placeholder="8" type="number"/>
+</div>
+<div class="bg-black flex items-center justify-center border-b border-[#484848]">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 border-2 border-[#484848] rounded-md"></div>
+<div class="flex flex-col gap-1">
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center hover:border-[#D4FF00] transition-colors"><span class="material-symbols-outlined text-[12px]">add</span></button>
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center hover:border-[#D4FF00] transition-colors"><span class="material-symbols-outlined text-[12px]">remove</span></button>
+</div>
+</div>
+</div>
+<!-- Row 02 (Pending) -->
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black flex items-center justify-center opacity-40">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 border-2 border-[#484848] rounded-md"></div>
+<div class="flex flex-col gap-1">
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">add</span></button>
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">remove</span></button>
+</div>
+</div>
+</div>
+<!-- Row 03 (Pending) -->
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black py-3 px-2 opacity-40">
+<input class="w-full bg-transparent border-0 p-0 font-headline text-sm" disabled="" type="number"/>
+</div>
+<div class="bg-black flex items-center justify-center opacity-40">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 border-2 border-[#484848] rounded-md"></div>
+<div class="flex flex-col gap-1">
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">add</span></button>
+<button class="w-5 h-5 rounded-full bg-[#262626] border border-[#484848] flex items-center justify-center"><span class="material-symbols-outlined text-[12px]">remove</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Complete Exercise Footer -->
+<div class="fixed bottom-0 w-full z-40 bg-black border-t border-[#484848]/30 flex flex-col">
+<button class="w-full py-6 bg-[#FF3B30] text-black font-headline font-black text-xl uppercase tracking-tighter flex items-center justify-center gap-3 active:scale-[0.98] transition-transform mb-px border-b border-black/10">END WORKOUT EARLY</button><button class="w-full py-6 bg-[#D4FF00] text-black font-headline font-black text-xl uppercase tracking-tighter flex items-center justify-center gap-3 active:scale-[0.98] transition-transform">
+        COMPLETE WORKOUT ➔
+    </button>
+</div>
+</body></html>

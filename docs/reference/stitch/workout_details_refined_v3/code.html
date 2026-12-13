@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>APEX_MONOLITH | WORKOUT_DETAILS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&amp;family=Space+Grotesk:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#D4FF00",
+                        "on-primary": "#000000",
+                        surface: "#0e0e0e",
+                        "surface-container-low": "#131313",
+                        "surface-container-high": "#1f1f1f",
+                        "surface-container-highest": "#262626",
+                        "on-surface": "#ffffff",
+                        "on-surface-variant": "#ababab",
+                        "outline-variant": "#484848",
+                        background: "#0e0e0e",
+                        "on-primary-container": "#4c5d00",
+                        "surface-tint": "#D4FF00",
+                        "primary-dim": "#c7ef00",
+                        "tertiary-dim": "#edce35",
+                        "on-tertiary-container": "#5c4e00",
+                        "on-background": "#ffffff",
+                        "surface-container-lowest": "#000000",
+                        "surface-variant": "#262626",
+                        secondary: "#e5e2e1",
+                        "on-secondary-fixed-variant": "#5c5b5b",
+                        "tertiary-container": "#fcdc43",
+                        "surface-bright": "#2c2c2c",
+                        "on-secondary-fixed": "#403f3f",
+                        "on-error-container": "#ffd2c8",
+                        "surface-dim": "#0e0e0e",
+                        "on-primary-fixed": "#3c4a00",
+                        "on-tertiary-fixed-variant": "#675700",
+                        "on-primary-fixed-variant": "#556800",
+                        "primary-container": "#d1fc00",
+                        "secondary-container": "#474746",
+                        "error-container": "#b92902",
+                        "secondary-fixed": "#e5e2e1",
+                        "tertiary-fixed-dim": "#edce35",
+                        "secondary-dim": "#d6d4d3",
+                        "on-error": "#450900",
+                        "surface-container": "#191919",
+                        "on-tertiary": "#665600",
+                        "on-secondary-container": "#d2d0cf",
+                        "inverse-primary": "#546600",
+                        "primary-fixed-dim": "#c4ec00",
+                        "on-secondary": "#525151",
+                        "inverse-surface": "#f9f9f9",
+                        error: "#ff7351",
+                        outline: "#757575",
+                        "secondary-fixed-dim": "#d6d4d3",
+                        tertiary: "#ffeb9c",
+                        "error-dim": "#d53d18",
+                        "tertiary-fixed": "#fcdc43",
+                        "inverse-on-surface": "#555555",
+                        "primary-fixed": "#d1fc00",
+                        "on-tertiary-fixed": "#473b00"
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        full: "9999px"
+                    },
+                    fontFamily: {
+                        headline: ["Space Grotesk"],
+                        body: ["Inter"],
+                        label: ["Space Grotesk"],
+                        display: "Space Grotesk"
+                    }
+                }
+            }
+        };
+    </script>
+<style>
+        body {
+            background-color: #000000;
+            color: #e5e2e1;
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100dvh;
+        }
+        .grain-overlay {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.015;
+            pointer-events: none;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .vertical-text {
+            writing-mode: vertical-rl;
+        }
+        .neon-glow {
+            text-shadow: 0 0 10px rgba(195, 255, 0, 0.4);
+        }
+        .neon-border-glow {
+            box-shadow: 0 0 15px rgba(195, 255, 0, 0.2);
+        }
+        .stat-tile {
+            aspect-ratio: 1 / 1;
+        }
+    </style>
+</head>
+<body class="bg-background selection:bg-[#C3FF00] selection:text-black">
+<div class="fixed inset-0 grain-overlay z-[60]"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full flex justify-between items-center px-4 h-16 bg-[#000000] z-50 border-b border-outline-variant/10">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#C3FF00] cursor-pointer hover:bg-surface-container-highest transition-colors p-2">arrow_back</span>
+<h1 class="text-xl font-['Space_Grotesk'] font-bold uppercase tracking-tighter text-[#C3FF00] neon-glow">MONOLITH</h1>
+</div>
+<div class="flex items-center">
+</div>
+</header>
+<main class="pt-16 pb-32">
+<!-- Hero Section -->
+<section class="relative h-[530px] w-full overflow-hidden">
+<img alt="Athlete performing a heavy barbell squat" class="absolute inset-0 w-full h-full object-cover grayscale brightness-[0.35]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4Yd2ZHx6h0wpsS4CC9L9mwEfF7UruuW0XjtD-Ko1hB_saiQvoMQPtM3IkkeVrCeVfWN4MP5fjjXjiPSExho7EDf8vSOsgtC4keoY3Ys-ah2tG5GPcmtGYG8nzxkAoggvQshp_rn06JveNj6Qo3NIH_LS31sAme_eonwz1ZjWeetzw8qeXq9CvDiaCmBTT7Kj2Z6OwF5X10s-v0n-P-QVJDRhiwyb4uoJm4Ukoabm6q9kLB9KDfhXBJJj-26eXqxLkDGajKYVeln1a"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-6 md:p-12 w-full max-w-4xl">
+<div class="flex gap-0 mb-4 flex-row">
+<div class="bg-[#D4FF00] px-3 py-1 self-start rounded-none">
+<p class="font-['Space_Grotesk'] text-black font-bold tracking-[0.2em] uppercase text-[10px]">ENDURANCE</p>
+</div>
+<div class="bg-[#1A1A1A] px-3 py-1 self-start rounded-none">
+<p class="font-['Space_Grotesk'] text-white font-bold tracking-[0.2em] uppercase text-[10px]">PHASE 01</p>
+</div>
+</div>
+<h2 class="font-['Space_Grotesk'] font-extrabold uppercase text-5xl md:text-8xl tracking-tighter leading-none text-white flex items-end gap-3">THE KINETIC METHOD <span class="material-symbols-outlined text-[#D4FF00] text-3xl md:text-5xl cursor-pointer hover:scale-110 transition-transform mb-1">auto_awesome</span></h2>
+</div>
+</section>
+<!-- Stats Grid (Square Tiles) -->
+<section class="px-6 mt-8 grid grid-cols-3 gap-2">
+<div class="bg-surface-container-low border border-outline-variant/20 p-4 flex flex-col justify-between stat-tile">
+<span class="font-['Space_Grotesk'] text-on-surface-variant text-[8px] tracking-[0.15em] uppercase font-medium leading-tight">DURATION<br/>EST</span>
+<span class="font-['Space_Grotesk'] font-bold text-xl md:text-3xl text-white uppercase tracking-tighter">45 MIN</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant/20 p-4 flex flex-col justify-between stat-tile">
+<span class="font-['Space_Grotesk'] text-on-surface-variant text-[8px] tracking-[0.15em] uppercase font-medium leading-tight">DIFFICULTY<br/>RATING</span>
+<div class="flex flex-col gap-1">
+<span class="font-['Space_Grotesk'] font-bold text-xl md:text-3xl text-white uppercase tracking-tighter">ADV III</span>
+<div class="flex gap-0.5">
+<div class="w-1 h-2.5 bg-[#C3FF00]"></div>
+<div class="w-1 h-2.5 bg-[#C3FF00]"></div>
+<div class="w-1 h-2.5 bg-[#C3FF00]"></div>
+<div class="w-1 h-2.5 bg-surface-container-highest"></div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low border border-outline-variant/20 p-4 flex flex-col justify-between stat-tile">
+<span class="font-['Space_Grotesk'] text-on-surface-variant text-[8px] tracking-[0.15em] uppercase font-medium leading-tight">BURN<br/>ESTIMATE</span>
+<span class="font-['Space_Grotesk'] font-bold text-xl md:text-3xl text-white uppercase tracking-tighter">640 KCAL</span>
+</div>
+</section>
+<!-- Overview Section -->
+<section class="px-6 mt-16 max-w-4xl mx-auto flex flex-col items-center">
+<div class="mb-6 flex justify-center w-full">
+<h3 class="font-['Space_Grotesk'] font-bold text-[#C3FF00] text-xs tracking-[0.2em] uppercase border-x-[3px] border-[#C3FF00] px-4">PROGRAM OVERVIEW</h3>
+</div>
+<p class="font-body text-on-surface-variant text-base leading-relaxed text-center">
+                This high-intensity protocol is engineered for maximum <span class="text-white font-bold">neurological adaptation</span> and metabolic stress. By leveraging complex movement chains, we force the central nervous system to recalibrate output under extreme fatigue.
+            </p>
+</section>
+<!-- Objectives Section -->
+<section class="px-6 mt-16">
+<h3 class="font-['Space_Grotesk'] font-bold text-[#D4FF00] text-sm tracking-[0.2em] uppercase mb-8">CORE OBJECTIVES</h3>
+<div class="space-y-10">
+<div class="flex gap-6 group">
+<span class="font-['Inter'] italic font-black text-4xl text-[#C3FF00] group-hover:opacity-100 transition-opacity" style="color: #D4FF00;">01</span>
+<div>
+<h4 class="font-['Space_Grotesk'] font-bold text-white uppercase text-xl mb-1 tracking-tighter">HYPERTROPHIC TENSION</h4>
+<p class="font-body text-on-surface-variant/80 text-sm leading-relaxed">Maintain constant muscle engagement through controlled eccentric phases.</p>
+</div>
+</div>
+<div class="flex gap-6 group">
+<span class="font-['Inter'] italic font-black text-4xl text-[#C3FF00] group-hover:opacity-100 transition-opacity" style="color: #D4FF00;">02</span>
+<div>
+<h4 class="font-['Space_Grotesk'] font-bold text-white uppercase text-xl mb-1 tracking-tighter">ANAEROBIC THRESHOLD</h4>
+<p class="font-body text-on-surface-variant/80 text-sm leading-relaxed">Push beyond the lactate threshold to trigger systemic metabolic response.</p>
+</div>
+</div>
+<div class="flex gap-6 group">
+<span class="font-['Inter'] italic font-black text-4xl text-[#C3FF00] group-hover:opacity-100 transition-opacity" style="color: #D4FF00;">03</span>
+<div>
+<h4 class="font-['Space_Grotesk'] font-bold text-white uppercase text-xl mb-1 tracking-tighter">HYPERTROPHIC TENSION</h4>
+<p class="font-body text-on-surface-variant/80 text-sm leading-relaxed">Refine motor patterns under duress to optimize biomechanical output.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Gear Section -->
+<section class="px-6 mt-16">
+<div class="bg-surface-container-low border border-outline-variant/20 p-8">
+<h3 class="font-['Space_Grotesk'] font-bold text-on-surface text-xs tracking-[0.2em] uppercase mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">build</span> REQUIRED_EQUIPMENT
+                </h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+<div class="flex items-center gap-4 py-4 bg-surface-container-highest px-4 border border-outline-variant/10">
+<span class="material-symbols-outlined text-[#C3FF00]">fitness_center</span>
+<span class="font-['Space_Grotesk'] font-bold text-xs uppercase tracking-widest text-white">Precision Dumbbells</span>
+</div>
+<div class="flex items-center gap-4 py-4 bg-surface-container-highest px-4 border border-outline-variant/10">
+<span class="material-symbols-outlined text-[#C3FF00]">watch</span>
+<span class="font-['Space_Grotesk'] font-bold text-xs uppercase tracking-widest text-white">Kinetic Tracker</span>
+</div>
+<div class="flex items-center gap-4 py-4 bg-surface-container-highest px-4 border border-outline-variant/10 md:col-span-2">
+<span class="material-symbols-outlined text-[#C3FF00]">texture</span>
+<span class="font-['Space_Grotesk'] font-bold text-xs uppercase tracking-widest text-white">Grip Surface (Mat)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Pro Tip Section -->
+<section class="px-6 mt-12 mb-12">
+<div class="border-l-[4px] border-[#C3FF00] bg-surface-container-low p-6 flex gap-4 items-start">
+<span class="material-symbols-outlined text-[#C3FF00] font-bold" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<div>
+<p class="font-['Space_Grotesk'] font-bold text-[#C3FF00] uppercase text-[10px] tracking-[0.3em] mb-2">PRO_TIP_094</p>
+<p class="font-body text-on-surface text-sm leading-relaxed">
+                        Exhale sharply at the peak of the concentric contraction to maximize core stability and intra-abdominal pressure.
+                    </p>
+</div>
+</div>
+</section>
+</main>
+<!-- Sticky Footer CTA -->
+<footer class="fixed bottom-0 left-0 w-full z-50">
+<button class="w-full bg-[#D4FF00] text-black py-8 flex items-center justify-center gap-3 active:scale-[0.99] transition-transform duration-75 group neon-border-glow">
+<span class="font-['Space_Grotesk'] font-black uppercase text-xl tracking-tighter">START WORKOUT</span>
+<span class="material-symbols-outlined font-bold group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</footer>
+<!-- Telemetry Strip -->
+<aside class="fixed right-4 top-1/2 -translate-y-1/2 flex flex-col gap-10 z-40 hidden lg:flex">
+<div class="flex flex-col items-center">
+<span class="font-['Space_Grotesk'] text-[9px] text-[#C3FF00] font-bold vertical-text rotate-180 mb-3 tracking-[0.2em]">BPM_STATUS</span>
+<span class="font-['Space_Grotesk'] text-white font-bold text-xs">142</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="font-['Space_Grotesk'] text-[9px] text-[#C3FF00] font-bold vertical-text rotate-180 mb-3 tracking-[0.2em]">GPS_SYNC</span>
+<span class="material-symbols-outlined text-[16px] text-white" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+</aside>
+</body></html>
