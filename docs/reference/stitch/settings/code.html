@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MONOLITH // SYSTEM // SETTINGS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:ital,wght@0,500;0,700;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#262626",
+            "secondary-fixed-dim": "#d6d4d3",
+            "error": "#ff7351",
+            "on-secondary-fixed-variant": "#5c5b5b",
+            "surface-bright": "#2c2c2c",
+            "primary-fixed": "#d1fc00",
+            "on-secondary-container": "#d2d0cf",
+            "on-secondary-fixed": "#403f3f",
+            "inverse-surface": "#f9f9f9",
+            "on-tertiary-fixed-variant": "#675700",
+            "tertiary-container": "#fcdc43",
+            "on-surface-variant": "#ababab",
+            "surface": "#0e0e0e",
+            "on-primary-fixed": "#3c4a00",
+            "outline-variant": "#484848",
+            "primary-fixed-dim": "#c4ec00",
+            "surface-tint": "#f4ffc6",
+            "secondary": "#e5e2e1",
+            "on-secondary": "#525151",
+            "on-error-container": "#ffd2c8",
+            "on-tertiary-fixed": "#473b00",
+            "on-primary": "#546600",
+            "on-tertiary-container": "#5c4e00",
+            "on-primary-container": "#4c5d00",
+            "on-background": "#ffffff",
+            "secondary-container": "#474746",
+            "secondary-fixed": "#e5e2e1",
+            "tertiary-dim": "#edce35",
+            "primary-container": "#d1fc00",
+            "surface-container": "#191919",
+            "primary-dim": "#c7ef00",
+            "surface-container-highest": "#262626",
+            "tertiary": "#ffeb9c",
+            "surface-container-lowest": "#000000",
+            "outline": "#757575",
+            "background": "#0e0e0e",
+            "inverse-on-surface": "#555555",
+            "tertiary-fixed-dim": "#edce35",
+            "surface-container-low": "#131313",
+            "primary": "#f4ffc6",
+            "on-primary-fixed-variant": "#556800",
+            "error-dim": "#d53d18",
+            "surface-container-high": "#1f1f1f",
+            "on-tertiary": "#665600",
+            "surface-dim": "#0e0e0e",
+            "on-surface": "#ffffff",
+            "tertiary-fixed": "#fcdc43",
+            "secondary-dim": "#d6d4d3",
+            "on-error": "#450900",
+            "inverse-primary": "#546600",
+            "error-container": "#b92902"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Space Grotesk"
+            ],
+            "mono": [
+              "JetBrains Mono",
+              "monospace"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    * {
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest h-14 px-4 flex items-center justify-between border-b border-outline-variant">
+<div class="flex items-center gap-3">
+<button aria-label="Back" class="w-9 h-9 flex items-center justify-center bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container-highest transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+<h1 class="font-mono text-sm font-bold tracking-wider text-on-surface uppercase">SYSTEM // SETTINGS</h1>
+</div>
+<div class="font-mono text-[10px] text-[#708090] tracking-widest uppercase">
+      MONOLITH
+    </div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 pt-16 pb-10 px-4 max-w-md w-full mx-auto space-y-6">
+<!-- 1) PROFILE -->
+<section class="space-y-2">
+<h2 class="font-mono text-[11px] font-semibold tracking-widest uppercase text-[#708090] px-1">
+        PROFILE
+      </h2>
+<div class="bg-surface-container-low border border-outline-variant divide-y divide-outline-variant">
+<button class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container transition-colors" type="button">
+<span class="text-sm font-medium text-on-surface">Experience</span>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs text-on-surface-variant uppercase">INTERMEDIATE</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+</div>
+</button>
+<button class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container transition-colors" type="button">
+<span class="text-sm font-medium text-on-surface">Days per week</span>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs text-on-surface-variant">4</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+</div>
+</button>
+<button class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container transition-colors" type="button">
+<span class="text-sm font-medium text-on-surface">Equipment</span>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+</div>
+</button>
+</div>
+</section>
+<!-- 2) TIME ZONE -->
+<section class="space-y-2">
+<h2 class="font-mono text-[11px] font-semibold tracking-widest uppercase text-[#708090] px-1">
+        TIME ZONE
+      </h2>
+<div class="bg-surface-container-low border border-outline-variant px-4 py-3.5 flex items-center justify-between">
+<span class="font-mono text-sm text-on-surface">America/Chicago</span>
+<button class="font-mono text-xs font-bold tracking-wider uppercase px-2.5 py-1 bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-highest transition-colors" type="button">
+          CHANGE
+        </button>
+</div>
+</section>
+<!-- 3) UNITS -->
+<section class="space-y-2">
+<h2 class="font-mono text-[11px] font-semibold tracking-widest uppercase text-[#708090] px-1">
+        UNITS
+      </h2>
+<div aria-label="Units" class="grid grid-cols-2 border border-outline-variant bg-surface-container" role="group">
+<button class="py-3 font-mono text-xs font-bold tracking-wider uppercase bg-[#CCFF00] text-surface-container-lowest border-r border-outline-variant transition-colors" id="unit-kg" onclick="setUnit('KG')" type="button">
+          KG
+        </button>
+<button class="py-3 font-mono text-xs font-bold tracking-wider uppercase bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" id="unit-lb" onclick="setUnit('LB')" type="button">
+          LB
+        </button>
+</div>
+</section>
+<!-- 4) CHECK-INS -->
+<section class="space-y-2">
+<h2 class="font-mono text-[11px] font-semibold tracking-widest uppercase text-[#708090] px-1">
+        CHECK-INS
+      </h2>
+<div class="bg-surface-container-low border border-outline-variant divide-y divide-outline-variant">
+<div class="px-4 py-3.5 flex items-center justify-between gap-4">
+<span class="text-sm font-medium text-on-surface">Mandatory body-comp check-ins</span>
+<button aria-checked="true" class="w-11 h-6 bg-[#CCFF00] border border-outline-variant p-0.5 flex items-center justify-end transition-colors shrink-0" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="w-4 h-4 bg-surface-container-lowest block"></span>
+</button>
+</div>
+<div class="px-4 py-3.5 flex items-center justify-between gap-4">
+<span class="text-sm font-medium text-on-surface">Pre-workout soreness check</span>
+<button aria-checked="true" class="w-11 h-6 bg-[#CCFF00] border border-outline-variant p-0.5 flex items-center justify-end transition-colors shrink-0" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="w-4 h-4 bg-surface-container-lowest block"></span>
+</button>
+</div>
+</div>
+</section>
+<!-- 5) HEALTH -->
+<section class="space-y-2">
+<h2 class="font-mono text-[11px] font-semibold tracking-widest uppercase text-[#708090] px-1">
+        HEALTH
+      </h2>
+<div class="bg-surface-container-low border border-outline-variant">
+<button class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container transition-colors" type="button">
+<span class="text-sm font-medium text-on-surface">Apple Health</span>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold tracking-wider text-[#CCFF00] uppercase">CONNECTED</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+</div>
+</button>
+</div>
+</section>
+<!-- 6) SUBSCRIPTION -->
+<section class="space-y-2">
+<h2 class="font-mono text-[11px] font-semibold tracking-widest uppercase text-[#708090] px-1">
+        SUBSCRIPTION
+      </h2>
+<div class="bg-surface-container-low border border-outline-variant">
+<button class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container transition-colors" type="button">
+<span class="font-mono text-sm font-bold tracking-wide text-on-surface uppercase">MONOLITH PRO</span>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs text-on-surface-variant">Manage</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+</div>
+</button>
+</div>
+</section>
+<!-- 7) DATA -->
+<section class="space-y-2">
+<h2 class="font-mono text-[11px] font-semibold tracking-widest uppercase text-[#708090] px-1">
+        DATA
+      </h2>
+<div class="bg-surface-container-low border border-outline-variant divide-y divide-outline-variant">
+<button class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-surface-container transition-colors" type="button">
+<span class="text-sm font-medium text-on-surface">Export my data</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">chevron_right</span>
+</button>
+<button class="w-full px-4 py-3.5 flex items-center justify-start text-left hover:bg-surface-container transition-colors" type="button">
+<span class="text-sm font-medium text-error-dim">Delete account</span>
+</button>
+</div>
+</section>
+<!-- Footer -->
+<footer class="pt-4 pb-6 text-center">
+<p class="font-mono text-xs text-[#708090] tracking-wider">v0.1.0 (1)</p>
+</footer>
+</main>
+<script>
+    function setUnit(unit) {
+      const kgBtn = document.getElementById('unit-kg');
+      const lbBtn = document.getElementById('unit-lb');
+      if (unit === 'KG') {
+        kgBtn.className = 'py-3 font-mono text-xs font-bold tracking-wider uppercase bg-[#CCFF00] text-surface-container-lowest border-r border-outline-variant transition-colors';
+        lbBtn.className = 'py-3 font-mono text-xs font-bold tracking-wider uppercase bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors';
+      } else {
+        lbBtn.className = 'py-3 font-mono text-xs font-bold tracking-wider uppercase bg-[#CCFF00] text-surface-container-lowest transition-colors';
+        kgBtn.className = 'py-3 font-mono text-xs font-bold tracking-wider uppercase bg-surface-container text-on-surface-variant border-r border-outline-variant hover:text-on-surface transition-colors';
+      }
+    }
+
+    function toggleSwitch(btn) {
+      const isChecked = btn.getAttribute('aria-checked') === 'true';
+      const knob = btn.querySelector('span');
+      if (isChecked) {
+        btn.setAttribute('aria-checked', 'false');
+        btn.classList.remove('bg-[#CCFF00]', 'justify-end');
+        btn.classList.add('bg-surface-container', 'justify-start');
+        knob.classList.remove('bg-surface-container-lowest');
+        knob.classList.add('bg-on-surface-variant');
+      } else {
+        btn.setAttribute('aria-checked', 'true');
+        btn.classList.remove('bg-surface-container', 'justify-start');
+        btn.classList.add('bg-[#CCFF00]', 'justify-end');
+        knob.classList.remove('bg-on-surface-variant');
+        knob.classList.add('bg-surface-container-lowest');
+      }
+    }
+  </script>
+</body></html>

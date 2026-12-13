@@ -1,0 +1,261 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CHECK-IN DUE - LOCK // MONOLITH</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:ital,wght@0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#546600",
+            "on-primary-container": "#4c5d00",
+            "primary": "#f4ffc6",
+            "on-primary-fixed": "#3c4a00",
+            "outline": "#757575",
+            "tertiary-fixed": "#fcdc43",
+            "on-background": "#ffffff",
+            "outline-variant": "#484848",
+            "tertiary-dim": "#edce35",
+            "primary-fixed-dim": "#c4ec00",
+            "on-surface": "#ffffff",
+            "surface-container-highest": "#262626",
+            "on-error-container": "#ffd2c8",
+            "tertiary": "#ffeb9c",
+            "on-secondary-container": "#d2d0cf",
+            "on-tertiary-fixed": "#473b00",
+            "surface-bright": "#2c2c2c",
+            "surface-dim": "#0e0e0e",
+            "on-primary-fixed-variant": "#556800",
+            "on-surface-variant": "#ababab",
+            "surface": "#0e0e0e",
+            "on-tertiary-fixed-variant": "#675700",
+            "on-tertiary-container": "#5c4e00",
+            "secondary-fixed": "#e5e2e1",
+            "primary-container": "#d1fc00",
+            "error-dim": "#d53d18",
+            "surface-container-high": "#1f1f1f",
+            "secondary-container": "#474746",
+            "on-tertiary": "#665600",
+            "surface-tint": "#f4ffc6",
+            "tertiary-fixed-dim": "#edce35",
+            "secondary": "#e5e2e1",
+            "on-secondary": "#525151",
+            "secondary-fixed-dim": "#d6d4d3",
+            "surface-container": "#191919",
+            "primary-fixed": "#d1fc00",
+            "error": "#ff7351",
+            "background": "#0e0e0e",
+            "secondary-dim": "#d6d4d3",
+            "on-error": "#450900",
+            "tertiary-container": "#fcdc43",
+            "on-secondary-fixed": "#403f3f",
+            "inverse-surface": "#f9f9f9",
+            "inverse-on-surface": "#555555",
+            "surface-container-lowest": "#000000",
+            "error-container": "#b92902",
+            "primary-dim": "#c7ef00",
+            "on-primary": "#546600",
+            "on-secondary-fixed-variant": "#5c5b5b",
+            "surface-variant": "#262626",
+            "surface-container-low": "#131313"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Space Grotesk"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    * {
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body min-h-screen flex justify-center selection:bg-primary-container selection:text-surface-container-lowest overflow-hidden">
+<!-- Mobile Viewport Container -->
+<div class="relative w-full max-w-[430px] min-h-screen bg-surface-container-lowest overflow-hidden flex flex-col">
+<!-- Dimmed Command Center Dashboard Background -->
+<div aria-hidden="true" class="absolute inset-0 flex flex-col opacity-25 pointer-events-none select-none">
+<!-- TopAppBar (Dimmed) -->
+<header class="w-full flex justify-between items-center px-4 h-16 bg-surface">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface" data-icon="arrow_back">arrow_back</span>
+<span class="font-headline italic font-bold uppercase tracking-tighter text-xl text-primary-container">MONOLITH</span>
+</div>
+<span class="material-symbols-outlined text-primary-container" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+</header>
+<!-- Telemetry Strip -->
+<div class="px-4 py-2 bg-surface-container-low flex justify-between items-center font-mono-tech text-[11px] text-on-surface-variant">
+<span>SYS_TELEMETRY // 06.44.12</span>
+<span>HR: 62 BPM</span>
+</div>
+<!-- Command Center Content -->
+<div class="p-4 space-y-4 flex-1 bg-surface-container-lowest">
+<div class="bg-surface-container-low p-4 border border-outline-variant">
+<div class="font-mono-tech text-[10px] text-primary-container mb-1">PHASE_02 // HYPERTROPHY</div>
+<div class="font-headline italic font-bold uppercase text-2xl tracking-tight">LOWER_BODY_A</div>
+<div class="mt-3 grid grid-cols-3 gap-2 font-mono-tech text-xs">
+<div class="bg-surface-container p-2">
+<div class="text-on-surface-variant text-[10px]">SETS</div>
+<div class="text-on-surface font-bold">18</div>
+</div>
+<div class="bg-surface-container p-2">
+<div class="text-on-surface-variant text-[10px]">RPE_AVG</div>
+<div class="text-on-surface font-bold">8.5</div>
+</div>
+<div class="bg-surface-container p-2">
+<div class="text-on-surface-variant text-[10px]">LOAD</div>
+<div class="text-on-surface font-bold">14,220</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low p-4 border border-outline-variant space-y-3">
+<div class="flex justify-between items-center">
+<span class="font-mono-tech text-xs text-on-surface-variant">READINESS_INDEX</span>
+<span class="font-mono-tech text-xs text-primary-container">88%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-highest">
+<div class="h-full w-[88%] bg-primary-container"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-surface-container p-4 border border-outline-variant">
+<div class="font-mono-tech text-[10px] text-on-surface-variant">BODYWEIGHT</div>
+<div class="font-headline italic font-bold text-xl mt-1">84.2 KG</div>
+</div>
+<div class="bg-surface-container p-4 border border-outline-variant">
+<div class="font-mono-tech text-[10px] text-on-surface-variant">STREAK</div>
+<div class="font-headline italic font-bold text-xl mt-1">41 DAYS</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Darkened Overlay Scrim -->
+<div class="absolute inset-0 bg-surface-container-lowest/80 z-10 flex items-center justify-center p-5">
+<!-- Modal / Overlay Card -->
+<main aria-labelledby="checkin-heading" aria-modal="true" class="w-full bg-surface border border-outline-variant border-t-4 border-t-primary-container p-6 flex flex-col gap-6" role="dialog">
+<!-- Header Row -->
+<div class="flex items-center justify-between">
+<span class="font-mono-tech text-xs font-bold tracking-wider text-primary-container uppercase">
+            CHECK-IN // WEEK 06
+          </span>
+<span class="material-symbols-outlined text-on-surface-variant text-lg" data-icon="lock">lock</span>
+</div>
+<!-- Heading & Body -->
+<div class="space-y-2.5">
+<h1 class="font-headline italic font-bold uppercase text-[28px] leading-[1.05] tracking-[-0.02em] text-on-surface" id="checkin-heading">
+            YOUR CHECK-IN IS DUE
+          </h1>
+<p class="font-body text-sm leading-[1.45] text-on-surface-variant">
+            Workouts stay available; program changes wait for this check-in.
+          </p>
+</div>
+<!-- Checklist Section -->
+<div aria-label="Check-in requirements" class="flex flex-col gap-2" role="group">
+<!-- Row 1: WEIGHT -->
+<button class="w-full bg-surface-container hover:bg-surface-container-highest transition-colors px-4 py-3.5 flex items-center justify-between text-left border border-outline-variant/40" onclick="toggleCheck(this)" type="button">
+<div class="flex items-center gap-3.5">
+<span class="check-box w-4 h-4 border border-outline flex items-center justify-center shrink-0">
+<span class="check-mark hidden w-2 h-2 bg-primary-container"></span>
+</span>
+<span class="font-mono-tech text-xs font-medium tracking-wide text-on-surface uppercase">
+                WEIGHT
+              </span>
+</div>
+<span class="font-mono-tech text-[10px] text-[#708090] uppercase">REQ</span>
+</button>
+<!-- Row 2: 3 PHOTOS (FRONT / SIDE / BACK) -->
+<button class="w-full bg-surface-container hover:bg-surface-container-highest transition-colors px-4 py-3.5 flex items-center justify-between text-left border border-outline-variant/40" onclick="toggleCheck(this)" type="button">
+<div class="flex items-center gap-3.5">
+<span class="check-box w-4 h-4 border border-outline flex items-center justify-center shrink-0">
+<span class="check-mark hidden w-2 h-2 bg-primary-container"></span>
+</span>
+<span class="font-mono-tech text-xs font-medium tracking-wide text-on-surface uppercase">
+                3 PHOTOS (FRONT / SIDE / BACK)
+              </span>
+</div>
+<span class="font-mono-tech text-[10px] text-[#708090] uppercase">REQ</span>
+</button>
+<!-- Row 3: OPTIONAL SCAN -->
+<button class="w-full bg-surface-container hover:bg-surface-container-highest transition-colors px-4 py-3.5 flex items-center justify-between text-left border border-outline-variant/40" onclick="toggleCheck(this)" type="button">
+<div class="flex items-center gap-3.5">
+<span class="check-box w-4 h-4 border border-outline flex items-center justify-center shrink-0">
+<span class="check-mark hidden w-2 h-2 bg-primary-container"></span>
+</span>
+<span class="font-mono-tech text-xs font-medium tracking-wide text-on-surface uppercase">
+                OPTIONAL SCAN
+              </span>
+</div>
+<span class="font-mono-tech text-[10px] text-[#708090] border border-outline-variant px-1.5 py-0.5 uppercase">
+              OPTIONAL
+            </span>
+</button>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-3 pt-1">
+<button class="w-full bg-primary-container hover:bg-primary-dim active:scale-[0.99] transition-transform text-surface-container-lowest font-headline font-bold uppercase tracking-wider text-sm py-4 text-center" type="button">
+            START CHECK-IN
+          </button>
+<button class="w-full bg-surface-container hover:bg-surface-container-highest active:scale-[0.99] transition-transform border border-outline-variant text-on-surface font-headline font-bold uppercase tracking-wider text-sm py-3.5 text-center" type="button">
+            DEFER 24 H
+          </button>
+<p class="font-mono-tech text-[11px] text-[#708090] text-left pt-0.5">
+            Deferred 1 of 2 times
+          </p>
+</div>
+</main>
+</div>
+</div>
+<script>
+    function toggleCheck(btn) {
+      const box = btn.querySelector('.check-box');
+      const mark = btn.querySelector('.check-mark');
+      const isChecked = !mark.classList.contains('hidden');
+      if (isChecked) {
+        mark.classList.add('hidden');
+        box.classList.remove('border-primary-container');
+        box.classList.add('border-outline');
+      } else {
+        mark.classList.remove('hidden');
+        box.classList.remove('border-outline');
+        box.classList.add('border-primary-container');
+      }
+    }
+  </script>
+
+
+</body></html>

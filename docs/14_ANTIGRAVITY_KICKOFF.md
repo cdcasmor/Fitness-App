@@ -9,7 +9,7 @@ Active Session → Nutrition → Profile/Settings → Onboarding (Goal Selection
 
 For each screen:
 
-1. Pull the screen's HTML/CSS from Stitch via the Stitch MCP. Treat it as the visual spec only.
+1. Spec: docs/reference/stitch/<screen>/code.html + screen.png (exported 13 Dec), else pull from Stitch via MCP (Command Center, Library, Nutrition Hub, Workout Details, Active Session, Goal Selection, Athlete Setup aren't in the export yet). Download any lh3.googleusercontent.com images into Assets.xcassets.
 2. Implement in SwiftUI under apps/ios/Monolith/UI using only DesignSystem tokens and MonoFont.
    Keep all existing logic (NSOD calls, check-ins, swap, SwiftData models): restyle, don't rewrite.
 3. Images: use assets in apps/ios/Monolith/Assets.xcassets (one image set per asset; no remote URLs).
