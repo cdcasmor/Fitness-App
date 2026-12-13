@@ -7,6 +7,7 @@ import { LastExercisePerformance, NsodContext } from "@monolith/schemas";
 import { Hono } from "hono";
 import { z } from "zod";
 import { handleAiFood } from "./ai-food";
+import { handleAiProgram } from "./ai-program";
 import { handleAiRefine } from "./ai-refine";
 import { requireUser } from "./auth";
 
@@ -16,6 +17,8 @@ export type Env = {
   SUPABASE_ANON_KEY?: string;
   GEMINI_API_KEY?: string;
   AI_GATEWAY_ID?: string;
+  CF_ACCOUNT_ID?: string;
+  AI_MODEL_REASONING?: string;
   AI_MODEL_FAST?: string;
   AI_MODEL_VISION?: string;
 };
@@ -46,6 +49,7 @@ app.post("/v1/nsod/next", async (c) => {
 });
 
 app.use("/v1/ai/*", requireUser);
+app.post("/v1/ai/program", (c) => handleAiProgram(c));
 app.post("/v1/ai/refine", (c) => handleAiRefine(c));
 app.post("/v1/ai/food", (c) => handleAiFood(c));
 
