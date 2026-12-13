@@ -140,8 +140,9 @@ struct TrainingSettingsView: View {
     }
 
     private func rebuild() {
-        planned.forEach { context.delete($0) }
-        ProgramTemplate.build(owned: profile.ownedEquipment).forEach { context.insert($0) }
-        try? context.save()
+        let program = ProgramTemplate.buildProgram(
+            owned: profile.ownedEquipment, goal: profile.goal, daysPerWeek: profile.daysPerWeek
+        )
+        ProgramStore.replaceProgram(with: program, in: context)
     }
 }

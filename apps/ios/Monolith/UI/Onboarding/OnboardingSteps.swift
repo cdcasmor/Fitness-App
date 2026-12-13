@@ -107,7 +107,10 @@ struct ReviewStep: View {
     private func create() {
         let profile = draft.makeProfile()
         context.insert(profile)
-        ProgramTemplate.build(owned: draft.equipment).forEach { context.insert($0) }
+        let program = ProgramTemplate.buildProgram(
+            owned: draft.equipment, goal: draft.goal, daysPerWeek: draft.days
+        )
+        context.insert(program)
         try? context.save()
     }
 }
