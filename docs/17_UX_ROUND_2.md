@@ -3,12 +3,14 @@
 Priority order. One task = one branch from fresh origin/main = one PR. Tokens only, native SwiftUI, files ≤ 200 lines, tests first. NSOD / deterministic formulas own every number; Gemini never sets numbers.
 
 ## U1 Sign-in (`feat/U1-signin-polish`)
+
 - Native-looking Google and email buttons (Apple HIG style), one line on why an account is needed.
 - Fix: email "Continue" must enable as soon as a valid email is typed; if it was disabled for another reason, fix that.
 - Remember the last sign-in method and show it first.
 - **Stay signed in:** store the Supabase session (access + refresh token) in the Keychain, auto-refresh before expiry, restore on launch. The user signs in once per device; only Log out / Delete account / a revoked refresh token sends them back to Welcome. Test: relaunch → still signed in; expired access token → silently refreshed.
 
 ## U2 Onboarding (`feat/U2-onboarding-goals-tdee`)
+
 - Prefill from Google: name, email, photo from the Supabase user metadata after Google sign-in (editable). Age stays a quick picker.
 - Progress bar + back button on every step; units defaulted from region (UK → kg, metric); trim to the fewest screens.
 - New intake: overall goal (cut, recomp, lean bulk, bulk, maintain, strength), target rate (e.g. 0.25/0.5/0.75 %BW per week), activity level (job type + typical daily steps), training days and session length, plus existing biometrics.
@@ -17,24 +19,30 @@ Priority order. One task = one branch from fresh origin/main = one PR. Tokens on
 - Programming goal (hypertrophy/strength) stays separate from the body goal.
 
 ## U3 Nutrition targets (`feat/U3-targets-calc-or-manual`)
+
 - Tapping Daily targets opens a choice sheet: **Calculate for me** (U2 formula from the user's data; a ✦ Gemini line may explain the numbers in plain language but never changes them) or **Set manually** (current editor). Show the inputs used and allow edits.
 
 ## U4 Full-screen camera (`feat/U4-live-camera`)
+
 - AVFoundation live camera, full screen, for body check-ins (front/side/back), InBody/DEXA printouts and food photos.
 - Controls: shutter, upload from library, flip camera, flash, 3-2-1 self-timer (for body photos), retake/use.
 - The silhouette/blocks are a translucent overlay on the live preview to guide pose and framing only.
 - Permission-denied state with a button to Settings. Photos go only to the private `user_media` bucket.
 
 ## U5 AI cues (`feat/U5-ai-sparkle-transparency`)
+
 - A small Gemini-style sparkle icon (✦, SF Symbol `sparkle` tinted with the accent token, or an original sparkle asset — do not copy Google's logo) next to every AI-powered title/button: program generation, Refine, AI food, scans, body-fat estimate, insights, import.
 - Every AI result shows "AI estimate · review before saving" plus a confidence label, and stays editable before save.
 
 ## U6 Start Workout flow (`feat/U6-start-workout`)
+
 - Today card: one big Start button, estimated duration, exercise count, "last time: 80 kg × 8" per exercise.
 - Warm-up set suggestions (deterministic percentages of the working weight) and a plate calculator (bar weight + plates available, per kg/lb).
 
 ## U7 Session feel (`feat/U7-session-feel`)
+
 - Haptics on set complete; rest timer auto-starts after a set (and drives the Live Activity); swipe a set row to complete or skip; PR detection + celebration (e1RM or rep PR) using a pure tested function.
 
 ## U8 Smarter dashboard (`feat/U8-dashboard`)
+
 - Hide "coming soon"/milestone tiles (no M5/M6 labels anywhere); show streak, weekly sets/volume and sessions done; helpful empty states with one clear action instead of blank areas.
