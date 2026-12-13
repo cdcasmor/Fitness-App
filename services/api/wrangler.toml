@@ -9,4 +9,4 @@ ENVIRONMENT = "local"
 
 [env.staging]
 name = "monolith-api-staging"
-vars = { ENVIRONMENT = "staging" }
+vars = { ENVIRONMENT = "staging", SUPABASE_URL = "https://evlqcsfcyigwsamaeyng.supabase.co" }

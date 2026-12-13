@@ -11,6 +11,15 @@ struct MonolithApp: App {
             RootView()
                 .preferredColorScheme(.dark)
         }
-        .modelContainer(for: [Profile.self, PlannedExercise.self, WorkoutLog.self, FoodEntry.self])
+        .modelContainer(for: [
+            Profile.self,
+            TrainingProgram.self,
+            ProgramWeek.self,
+            ProgramDay.self,
+            PlannedExercise.self,
+            PendingNsodSync.self,
+            WorkoutLog.self,
+            FoodEntry.self
+        ])
     }
 }
