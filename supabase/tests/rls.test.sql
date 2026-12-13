@@ -50,6 +50,8 @@ insert into health_samples (user_id, type, value, unit, start_at, end_at, hk_uui
 insert into nutrition_targets (user_id, effective_from, kcal, protein_g, carbs_g, fat_g) values
   ('00000000-0000-4000-8000-00000000000a', '2026-01-01', 2500, 180, 250, 80);
 insert into food_logs (user_id, source, kcal) values ('00000000-0000-4000-8000-00000000000a', 'manual', 600);
+insert into custom_foods (user_id, client_id, name, kcal) values
+  ('00000000-0000-4000-8000-00000000000a', 'test-custom-1', 'Test Shake', 300);
 insert into body_comp (id, user_id, modality) values
   ('00000000-0000-4000-8000-0000000000a5', '00000000-0000-4000-8000-00000000000a', 'manual');
 insert into media (user_id, kind, storage_path) values
