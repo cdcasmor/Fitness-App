@@ -1,7 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Ends a workout: logs sets, asks NSOD for next targets, applies check-in set changes (F-32).
+/// Ends a workout: saves logged sets, asks NSOD for next week's targets, queues offline retries,
+/// and applies check-in set changes (F-32) to the next occurrence in the 6-week program.
 @MainActor
 enum WorkoutFinisher {
     struct Result: Identifiable {
@@ -12,29 +13,76 @@ enum WorkoutFinisher {
         let reason: String
     }
 
+    private struct PendingItem {
+        let index: Int
+        let order: Int
+        let nextSets: Int
+        let nextPrevTooHard: Bool
+        let last: NsodClient.Last
+    }
+
     static func finish(model: ActiveSessionModel, profile: Profile, answers: PostCheckInAnswers,
-                       client: NsodClient = NsodClient()) async -> [Result] {
-        var calls: [Bool: [(Int, NsodClient.Last)]] = [:]
+                       client: any NsodServicing = NsodClient()) async -> [Result] {
+        let context = profile.modelContext
+        let currentWeek = model.weekNumber
+        let targetWeek = ProgramStore.nextWeek(after: currentWeek)
+        let isDeload = targetWeek == ProgramTemplate.totalWeeks
+
+        var grouped: [Bool: [PendingItem]] = [:]
+        var perfByIndex: [Int: SessionSummary.Performance] = [:]
+        var nextSetsByIndex: [Int: Int] = [:]
+
         for (i, ex) in model.exercises.enumerated() {
             guard let perf = SessionSummary.performance(of: model.logged(for: i)),
                   let exercise = ExerciseCatalog.exercise(ex.exerciseId) else { continue }
+            perfByIndex[i] = perf
             let p = ex.planned
-            let last = NsodClient.Last(exerciseId: ex.exerciseId, sets: p.sets, reps: perf.reps,
-                                       loadKg: perf.loadKg, avgRpe: perf.avgRpe, repMin: p.repMin,
-                                       repMax: p.repMax, rpeTarget: p.rpeTarget, block: p.block,
-                                       equipment: exercise.equipment.rawValue)
-            calls[p.prevTooHard, default: []].append((i, last))
+            if ex.swapPermanent, let context {
+                ProgramStore.propagatePermanentSwap(
+                    from: currentWeek, sessionIndex: p.sessionIndex, order: p.order,
+                    exerciseId: ex.exerciseId, in: context
+                )
+            }
+            let nextSets = CheckInRules.nextSets(
+                current: p.sets, soreness: model.soreness, difficulty: answers.difficulty
+            )
+            nextSetsByIndex[i] = nextSets
+            let swappedToday = ex.exerciseId != p.exerciseId && !ex.swapPermanent
+            guard !swappedToday else { continue }
+
+            let last = NsodClient.Last(
+                exerciseId: ex.exerciseId, sets: p.sets, reps: perf.reps, loadKg: perf.loadKg,
+                avgRpe: perf.avgRpe, repMin: p.repMin, repMax: p.repMax, rpeTarget: p.rpeTarget,
+                block: p.block, equipment: exercise.equipment.rawValue
+            )
+            grouped[p.prevTooHard, default: []].append(
+                PendingItem(index: i, order: p.order, nextSets: nextSets,
+                            nextPrevTooHard: perf.avgRpe >= 9.5, last: last)
+            )
         }
 
         var targets: [Int: NsodClient.Target] = [:]
-        var offline = false
-        for (prevTooHard, items) in calls {
-            let ctx = NsodClient.Context(experience: profile.experienceRaw, weekInMeso: profile.week,
-                                         isDeloadWeek: profile.week == 6, prevTooHard: prevTooHard)
+        var queuedIndices = Set<Int>()
+        for (prevTooHard, items) in grouped {
+            let ctx = NsodClient.Context(
+                experience: profile.experienceRaw, weekInMeso: targetWeek,
+                isDeloadWeek: isDeload, prevTooHard: prevTooHard
+            )
             do {
-                let out = try await client.next(context: ctx, items: items.map(\.1))
-                for (k, t) in zip(items.map(\.0), out) { targets[k] = t }
-            } catch { offline = true }
+                let out = try await client.next(context: ctx, items: items.map(\.last))
+                for (item, target) in zip(items, out) { targets[item.index] = target }
+            } catch {
+                items.forEach { queuedIndices.insert($0.index) }
+                if let context {
+                    let syncJob = PendingNsodSync(
+                        targetWeek: targetWeek, sessionIndex: model.sessionIndex, context: ctx,
+                        items: items.map(\.last), exerciseOrders: items.map(\.order),
+                        checkInSets: items.map(\.nextSets), prevTooHardNext: items.map(\.nextPrevTooHard),
+                        jointPainExerciseId: answers.jointPainExerciseId
+                    )
+                    context.insert(syncJob)
+                }
+            }
         }
 
         var results: [Result] = []
@@ -42,39 +90,47 @@ enum WorkoutFinisher {
         for (i, ex) in model.exercises.enumerated() {
             let logged = model.logged(for: i)
             allSets += logged
-            guard let perf = SessionSummary.performance(of: logged) else { continue }
+            guard let perf = perfByIndex[i] else { continue }
             let p = ex.planned
+            let nextSlot = context.flatMap {
+                ProgramStore.slot(week: targetWeek, sessionIndex: p.sessionIndex, order: p.order, in: $0)
+            } ?? p
             let swappedToday = ex.exerciseId != p.exerciseId && !ex.swapPermanent
-            if ex.swapPermanent { p.exerciseId = ex.exerciseId }
-            p.sets = CheckInRules.nextSets(current: p.sets, soreness: model.soreness, difficulty: answers.difficulty)
-            if let t = targets[i], !swappedToday {
-                p.loadKg = t.loadKg
-                p.repsTarget = t.repsTarget
-                p.prevTooHard = perf.avgRpe >= 9.5
-                p.reason = t.reason
+            let nextSets = nextSetsByIndex[i] ?? nextSlot.sets
+            let jointPain = answers.jointPainExerciseId == ex.exerciseId
+
+            if let target = targets[i], !swappedToday {
+                ProgramStore.apply(target: target, sets: nextSets, prevTooHard: perf.avgRpe >= 9.5,
+                                   jointPain: jointPain, to: nextSlot)
             } else {
-                p.reason = swappedToday ? "Swapped today only — target unchanged."
-                    : offline ? "Engine offline — target unchanged." : p.reason
-                if p.loadKg == 0 { p.loadKg = perf.loadKg }
+                nextSlot.sets = nextSets
+                if nextSlot.loadKg == 0 && !swappedToday { nextSlot.loadKg = perf.loadKg }
+                let baseReason = swappedToday ? "Swapped today only — target unchanged."
+                    : queuedIndices.contains(i) ? "Queued for progression sync when back online."
+                    : nextSlot.reason
+                nextSlot.reason = (jointPain ? "Joint pain reported — tap swap before your first set. " : "") + baseReason
+                nextSlot.syncPlannedSets()
             }
-            if answers.jointPainExerciseId == ex.exerciseId {
-                p.reason = "Joint pain reported — tap swap before your first set. " + p.reason
-            }
+
             let name = ExerciseCatalog.exercise(ex.exerciseId)?.name ?? ex.exerciseId
-            results.append(Result(name: name,
-                                   did: "\(perf.sets) × \(perf.reps) @ \(Format.kg(perf.loadKg)) KG · RPE \(Format.kg(perf.avgRpe))",
-                                   next: "\(p.sets) × \(p.repsTarget) @ \(Format.kg(p.loadKg)) KG",
-                                   reason: p.reason))
+            results.append(Result(
+                name: name,
+                did: "\(perf.sets) × \(perf.reps) @ \(Format.kg(perf.loadKg)) KG · RPE \(Format.kg(perf.avgRpe))",
+                next: "W\(targetWeek): \(nextSlot.sets) × \(nextSlot.repsTarget) @ \(Format.kg(nextSlot.loadKg)) KG",
+                reason: nextSlot.reason
+            ))
         }
 
-        let log = WorkoutLog(sessionLabel: model.label, startedAt: model.startedAt, endedAt: .now, sets: allSets)
+        let log = WorkoutLog(sessionLabel: model.label, weekNumber: currentWeek,
+                             sessionIndex: model.sessionIndex, startedAt: model.startedAt,
+                             endedAt: .now, sets: allSets)
         log.sorenessRaw = model.soreness.rawValue
         log.difficultyRaw = answers.difficulty?.rawValue
         log.pumpRaw = answers.pump?.rawValue
         log.jointPainExerciseId = answers.jointPainExerciseId
-        profile.modelContext?.insert(log)
+        context?.insert(log)
         profile.completedSessions += 1
-        try? profile.modelContext?.save()
+        try? context?.save()
         return results
     }
 }

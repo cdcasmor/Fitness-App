@@ -116,7 +116,6 @@ struct NutritionView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(MonoSpacing.s12)
                     .background(MonoColor.surfaceLow)
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             } else {
                 ForEach(today) { entry in
                     foodRow(entry)
@@ -159,7 +158,6 @@ struct NutritionTopBar: View {
                     .foregroundStyle(MonoColor.textPrimary)
                     .frame(width: 36, height: 36)
                     .background(MonoColor.surfaceLow)
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
             .buttonStyle(.plain)
             Text("MONOLITH")
