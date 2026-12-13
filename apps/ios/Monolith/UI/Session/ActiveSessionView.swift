@@ -1,9 +1,10 @@
 import DesignSystem
 import SwiftUI
 
-/// Active Session logger (PRD F-07, A1–A3): telemetry strip, block headers with durations,
-/// expandable Stitch exercise cards, inline rest timer, swap, check-in, and summary flow.
+/// Active Session logger (PRD F-07, C3): auto-persists snapshot across app kill/relaunch,
+/// supports skip exercise, add set, edit completed set, and discard with confirmation.
 struct ActiveSessionView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @Bindable var model: ActiveSessionModel
     let profile: Profile
     let onClose: () -> Void
@@ -16,7 +17,6 @@ struct ActiveSessionView: View {
     @State private var results: [WorkoutFinisher.Result]?
     @State private var confirmDiscard = false
 
-    private var totalSets: Int { model.exercises.reduce(0) { $0 + $1.sets.count } }
     private var dayNumber: Int {
         ActiveSessionMetrics.dayNumber(completedSessions: profile.completedSessions, daysPerWeek: profile.daysPerWeek)
     }
@@ -30,7 +30,7 @@ struct ActiveSessionView: View {
                         week: profile.week,
                         day: dayNumber,
                         completedSets: model.completedSets,
-                        totalSets: totalSets
+                        totalSets: model.totalSets
                     )
                     if model.mobility { MobilityCard() }
                     if let restEnds {
@@ -38,7 +38,7 @@ struct ActiveSessionView: View {
                             restEnds: restEnds,
                             onAdd15s: {
                                 self.restEnds = restEnds.addingTimeInterval(15)
-                                syncLiveActivity()
+                                persistAndSync()
                             },
                             onSkip: { finishRest() }
                         )
@@ -67,31 +67,29 @@ struct ActiveSessionView: View {
                         .foregroundStyle(MonoColor.secondary)
                 }
             }
-            .onAppear {
-                if expandedExerciseId == nil { expandedExerciseId = model.exercises.first?.id }
-                WorkoutLiveActivityManager.start(
-                    sessionLabel: model.label,
-                    state: WorkoutLiveActivityManager.makeState(
-                        from: model,
-                        expandedExerciseId: expandedExerciseId,
-                        restEnds: restEnds
-                    )
-                )
+            .onAppear { restoreAndStart() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .inactive || phase == .background { persistSnapshot() }
             }
-            .onDisappear { WorkoutLiveActivityManager.end() }
             .confirmationDialog("Discard this workout? Logged sets won't be saved.", isPresented: $confirmDiscard,
                                 titleVisibility: .visible) {
                 Button("Discard workout", role: .destructive) {
+                    ActiveSessionStore.shared.clear()
                     WorkoutLiveActivityManager.end()
                     onClose()
                 }
             }
             .sheet(item: Binding(get: { swapIndex.map { SwapTarget(index: $0) } }, set: { swapIndex = $0?.index })) { t in
-                SwapSheet(draft: $model.exercises[t.index], owned: profile.ownedEquipment) { swapIndex = nil }
+                SwapSheet(draft: $model.exercises[t.index], owned: profile.ownedEquipment) {
+                    swapIndex = nil
+                    persistAndSync()
+                }
             }
             .sheet(isPresented: $showPost) {
-                PostCheckInView(exercises: model.exercises.map(\.exerciseId), soreness: model.soreness) { answers in
+                let activeIds = model.exercises.filter { !$0.skipped }.map(\.exerciseId)
+                PostCheckInView(exercises: activeIds, soreness: model.soreness) { answers in
                     showPost = false
+                    ActiveSessionStore.shared.clear()
                     WorkoutLiveActivityManager.end()
                     Task {
                         results = await WorkoutFinisher.finish(model: model, profile: profile, answers: answers)
@@ -109,41 +107,47 @@ struct ActiveSessionView: View {
         ForEach([1, 2, 3], id: \.self) { block in
             let indices = model.exercises.indices.filter { model.exercises[$0].planned.block == block }
             if !indices.isEmpty {
-                let blockSpecs = indices.map { idx in
-                    let p = model.exercises[idx].planned
-                    return WorkoutEstimates.SlotSpec(
-                        block: p.block,
-                        sets: model.exercises[idx].sets.count,
-                        rpeTarget: p.rpeTarget,
-                        equipment: p.exercise?.equipment
-                    )
-                }
-                let blockMin = WorkoutEstimates.blockDurationMinutes(for: blockSpecs)
                 VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                    HStack {
-                        MonoLabel(text: ActiveSessionMetrics.blockTitle(for: block), color: MonoColor.secondary)
-                        Spacer()
-                        MonoLabel(text: "\(blockMin) MIN", color: MonoColor.primary)
-                    }
+                    SessionBlockHeader(block: block, exercises: indices.map { model.exercises[$0] })
                     ForEach(indices, id: \.self) { idx in
                         let id = model.exercises[idx].id
                         ExerciseCard(
-                            draft: $model.exercises[idx],
-                            isExpanded: expandedExerciseId == id,
-                            onToggleExpand: {
-                                expandedExerciseId = (expandedExerciseId == id) ? nil : id
-                                syncLiveActivity()
-                            },
-                            onSwap: { swapIndex = idx }
-                        ) { completedBlock in
-                            startRest(for: completedBlock)
-                            advanceIfExerciseFinished(at: idx)
-                            syncLiveActivity()
-                        }
+                            draft: $model.exercises[idx], isExpanded: expandedExerciseId == id,
+                            onToggleExpand: { expandedExerciseId = (expandedExerciseId == id) ? nil : id; persistAndSync() },
+                            onSwap: { swapIndex = idx },
+                            onToggleSkip: { model.toggleSkip(at: idx); advanceIfExerciseFinished(at: idx); persistAndSync() },
+                            onAddSet: { model.addSet(at: idx); persistAndSync() },
+                            onMutate: { persistAndSync() },
+                            onSetDone: { b in startRest(for: b); advanceIfExerciseFinished(at: idx); persistAndSync() }
+                        )
                     }
                 }
             }
         }
+    }
+
+    private func restoreAndStart() {
+        if accumulatedRestSeconds == 0 && model.initialAccumulatedRestSeconds > 0 {
+            accumulatedRestSeconds = model.initialAccumulatedRestSeconds
+        }
+        if restEnds == nil, let savedEnd = model.initialRestEnds, savedEnd > .now {
+            restEnds = savedEnd
+        }
+        if expandedExerciseId == nil {
+            if let order = model.initialExpandedOrder,
+               let match = model.exercises.first(where: { $0.planned.order == order }) {
+                expandedExerciseId = match.id
+            } else {
+                expandedExerciseId = model.exercises.first(where: { !$0.skipped })?.id ?? model.exercises.first?.id
+            }
+        }
+        persistSnapshot()
+        WorkoutLiveActivityManager.start(
+            sessionLabel: model.label,
+            state: WorkoutLiveActivityManager.makeState(
+                from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds
+            )
+        )
     }
 
     private func startRest(for block: Int) {
@@ -159,22 +163,31 @@ struct ActiveSessionView: View {
         }
         restStartedAt = nil
         restEnds = nil
-        syncLiveActivity()
+        persistAndSync()
     }
 
-    private func syncLiveActivity() {
+    private func persistSnapshot() {
+        let snapshot = model.makeSnapshot(
+            accumulatedRestSeconds: accumulatedRestSeconds,
+            restEnds: restEnds,
+            expandedExerciseId: expandedExerciseId
+        )
+        ActiveSessionStore.shared.save(snapshot)
+    }
+
+    private func persistAndSync() {
+        persistSnapshot()
         WorkoutLiveActivityManager.update(
             state: WorkoutLiveActivityManager.makeState(
-                from: model,
-                expandedExerciseId: expandedExerciseId,
-                restEnds: restEnds
+                from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds
             )
         )
     }
 
     private func advanceIfExerciseFinished(at idx: Int) {
-        guard model.exercises[idx].sets.allSatisfy(\.done) else { return }
-        if let next = model.exercises.first(where: { !$0.sets.allSatisfy(\.done) }) {
+        let ex = model.exercises[idx]
+        guard ex.skipped || ex.sets.allSatisfy(\.done) else { return }
+        if let next = model.exercises.first(where: { !$0.skipped && !$0.sets.allSatisfy(\.done) }) {
             expandedExerciseId = next.id
         }
     }

@@ -45,36 +45,22 @@ struct SettingsTopBar: View {
     }
 }
 
-/// G6 / P1: Square 0 px radius Hyper-Lime toggle matching Stitch `settings/screen.png`.
-struct SquareLimeToggleRow: View {
+/// T1: Native iOS SwiftUI `Toggle` (standard Apple switch) tinted with `MonoColor.primary`.
+struct SettingsToggleRow: View {
     let title: String
     @Binding var isOn: Bool
 
     var body: some View {
-        Button { isOn.toggle() } label: {
-            HStack(spacing: MonoSpacing.s12) {
-                Text(title)
-                    .font(MonoFont.body())
-                    .foregroundStyle(MonoColor.textPrimary)
-                    .multilineTextAlignment(.leading)
-                Spacer()
-                ZStack(alignment: isOn ? .trailing : .leading) {
-                    Rectangle()
-                        .fill(isOn ? MonoColor.primary : MonoColor.surfaceHighest)
-                        .frame(width: 44, height: 24)
-                    Rectangle()
-                        .fill(isOn ? MonoColor.onPrimary : MonoColor.secondary)
-                        .frame(width: 16, height: 16)
-                        .padding(MonoSpacing.s4)
-                }
-            }
-            .padding(.horizontal, MonoSpacing.s16)
-            .padding(.vertical, MonoSpacing.s12)
-            .contentShape(Rectangle())
+        Toggle(isOn: $isOn) {
+            Text(title)
+                .font(MonoFont.body())
+                .foregroundStyle(MonoColor.textPrimary)
+                .multilineTextAlignment(.leading)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityValue(isOn ? "On" : "Off")
+        .toggleStyle(.switch)
+        .tint(MonoColor.primary)
+        .padding(.horizontal, MonoSpacing.s16)
+        .padding(.vertical, MonoSpacing.s12)
     }
 }
 
