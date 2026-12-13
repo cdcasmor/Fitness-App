@@ -31,9 +31,9 @@ jobs:
         with:
           version: 3.6.0
       - if: steps.gate.outputs.go == 'true'
-        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" -p "$SUPABASE_DB_PASSWORD"
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - if: steps.gate.outputs.go == 'true'
-        run: supabase db push -p "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --remote -p "$SUPABASE_DB_PASSWORD"
   api:
     name: API Worker (staging)
     runs-on: ubuntu-latest
