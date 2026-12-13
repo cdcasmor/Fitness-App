@@ -131,11 +131,10 @@ struct ProtocolRowCard: View {
                 .foregroundStyle(MonoColor.secondary)
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .monoGlassTile()
         .overlay(alignment: .leading) {
             if isActiveToday { Rectangle().fill(MonoColor.primary).frame(width: 2) }
         }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 }
 
@@ -165,8 +164,7 @@ struct ExerciseRowCard: View {
                 .foregroundStyle(MonoColor.secondary)
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+        .monoGlassTile()
     }
 }
 

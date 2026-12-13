@@ -53,8 +53,7 @@ struct ConsistencyHeatmapCard: View {
             }
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+        .monoGlassTile()
     }
 
     private func cellColor(for tier: NutritionDays.CellIntensity) -> Color {
@@ -125,9 +124,8 @@ struct TodaysFuelCard: View {
             }
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .monoGlassTile()
         .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func barTint(for id: String) -> Color {
@@ -170,14 +168,7 @@ struct VisionCameraTile: View {
             }
             .padding(MonoSpacing.s12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(MonoColor.surfaceLow)
-            .overlay(
-                Rectangle()
-                    .strokeBorder(
-                        MonoColor.outlineGhost,
-                        style: StrokeStyle(lineWidth: 1, dash: [6, 4])
-                    )
-            )
+            .monoGlassTile()
         }
         .buttonStyle(.plain)
     }
