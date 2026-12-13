@@ -22,8 +22,9 @@ final class ActiveSessionModel: Identifiable {
     }
 
     let id = UUID()
-    let sessionIndex: Int
     let label: String
+    let weekNumber: Int
+    let sessionIndex: Int
     let startedAt: Date
     let soreness: Soreness
     let mobility: Bool
@@ -33,8 +34,9 @@ final class ActiveSessionModel: Identifiable {
     var initialExpandedOrder: Int?
 
     init(label: String, planned: [PlannedExercise], soreness: Soreness, mobility: Bool,
-         sessionIndex: Int? = nil, startedAt: Date = Date()) {
+         weekNumber: Int? = nil, sessionIndex: Int? = nil, startedAt: Date = Date()) {
         self.label = label
+        self.weekNumber = weekNumber ?? planned.first?.weekNumber ?? 1
         self.sessionIndex = sessionIndex ?? planned.first?.sessionIndex ?? 0
         self.startedAt = startedAt
         self.soreness = soreness
@@ -151,6 +153,7 @@ final class ActiveSessionModel: Identifiable {
             planned: [],
             soreness: snapshot.soreness,
             mobility: snapshot.mobility,
+            weekNumber: drafts.first?.planned.weekNumber ?? 1,
             sessionIndex: snapshot.sessionIndex,
             startedAt: snapshot.startedAt
         )

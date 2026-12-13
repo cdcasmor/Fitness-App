@@ -55,25 +55,8 @@ export const NextTarget = z.object({
   reason: z.string().min(1),
 });
 
-/** Gemini A2 output, validated before NSOD applies it (docs/06). */
-export const RefineIntent = z.object({
-  scope: z.enum(["program", "session", "exercise"]),
-  targets: z.array(z.string()).min(1),
-  action: z.enum([
-    "reduce_volume",
-    "increase_volume",
-    "reduce_load",
-    "swap",
-    "add_focus",
-    "add_modality",
-  ]),
-  magnitude: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-  constraints: z.array(z.string()),
-  safety_flag: z.enum(["none", "pain", "injury"]),
-  confidence: z.number().min(0).max(1),
-});
-
 export type LastExercisePerformance = z.infer<typeof LastExercisePerformance>;
 export type NsodContext = z.infer<typeof NsodContext>;
 export type NextTarget = z.infer<typeof NextTarget>;
-export type RefineIntent = z.infer<typeof RefineIntent>;
+
+export * from "./ai-refine";
