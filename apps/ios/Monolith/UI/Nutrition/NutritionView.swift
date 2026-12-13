@@ -82,7 +82,7 @@ struct NutritionView: View {
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $adding) {
-            AddFoodSheet {
+            AddFoodSheet(profile: profile, entries: entries) {
                 context.insert($0)
                 adding = false
             }

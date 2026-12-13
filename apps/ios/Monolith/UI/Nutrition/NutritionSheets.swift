@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// N4: Stitch-styled input field (`surfaceHigh`, top-right `INPUT_XX` tag, 2 px lime focus bar).
+/// Input field used by Nutrition sheets (`AddFoodSheet`, `TargetsSheet`).
 struct StitchInputField: View {
     let label: String
     let tag: String
@@ -11,21 +11,14 @@ struct StitchInputField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-            HStack {
-                MonoLabel(text: label, color: MonoColor.secondary)
-                Spacer()
-                Text(tag)
-                    .font(MonoFont.mono(MonoTypeSize.label3))
-                    .foregroundStyle(focused ? MonoColor.primary : MonoColor.secondary)
-            }
+            MonoLabel(text: label, color: MonoColor.secondary)
             TextField("", text: $text)
                 .focused($focused)
                 .keyboardType(keyboard)
-                .font(MonoFont.mono(MonoTypeSize.body))
+                .font(MonoFont.body())
                 .foregroundStyle(MonoColor.textPrimary)
                 .padding(MonoSpacing.s12)
                 .background(MonoColor.surfaceHigh)
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 .overlay(alignment: .bottom) {
                     if focused || !text.isEmpty {
                         Rectangle().fill(MonoColor.primary).frame(height: 2)
@@ -35,48 +28,7 @@ struct StitchInputField: View {
     }
 }
 
-/// N4: Add Food modal with Stitch title bar (`×` close button) and Stitch input fields.
-struct AddFoodSheet: View {
-    let onAdd: (FoodEntry) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var kcal = ""
-    @State private var p = ""
-    @State private var c = ""
-    @State private var f = ""
-
-    var body: some View {
-        VStack(spacing: 0) {
-            sheetHeader(title: "FOOD_LOG // ADD ENTRY") { dismiss() }
-            ScrollView {
-                VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                    MonoHeading(text: "Add food", size: MonoTypeSize.display3)
-                    StitchInputField(label: "MEAL OR ITEM NAME", tag: "INPUT_01", text: $name)
-                    StitchInputField(label: "CALORIES (KCAL)", tag: "INPUT_02", text: $kcal, keyboard: .numberPad)
-                    StitchInputField(label: "PROTEIN (G)", tag: "INPUT_03", text: $p, keyboard: .decimalPad)
-                    StitchInputField(label: "CARBS (G)", tag: "INPUT_04", text: $c, keyboard: .decimalPad)
-                    StitchInputField(label: "FAT (G)", tag: "INPUT_05", text: $f, keyboard: .decimalPad)
-                    PrimaryButton(
-                        title: "Log entry →",
-                        enabled: !name.trimmingCharacters(in: .whitespaces).isEmpty && Int(kcal) != nil
-                    ) {
-                        onAdd(FoodEntry(
-                            name: name.trimmingCharacters(in: .whitespaces),
-                            kcal: Int(kcal) ?? 0,
-                            proteinG: Double(p) ?? 0,
-                            carbsG: Double(c) ?? 0,
-                            fatG: Double(f) ?? 0
-                        ))
-                    }
-                }
-                .padding(MonoSpacing.s16)
-            }
-        }
-        .monoScreen()
-    }
-}
-
-/// N2/N4: Daily macro targets editor for CALORIES, PROTEIN, CARBS, and FAT.
+/// Daily macro targets editor for calories, protein, carbs, and fat.
 struct TargetsSheet: View {
     @Bindable var profile: Profile
     @Environment(\.dismiss) private var dismiss
@@ -87,18 +39,18 @@ struct TargetsSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            sheetHeader(title: "FUEL // DAILY TARGETS") { dismiss() }
+            nutritionSheetHeader(title: "Daily targets") { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     MonoHeading(text: "Daily targets", size: MonoTypeSize.display3)
-                    Text("Set your daily targets now. Automatic targets that adapt to your weight trend arrive in M6.")
+                    Text("Set your daily targets now. Automatic targets that adapt to your weight trend are coming soon.")
                         .font(MonoFont.body(MonoTypeSize.label1))
                         .foregroundStyle(MonoColor.secondary)
-                    StitchInputField(label: "CALORIES (KCAL)", tag: "INPUT_01", text: $kcal, keyboard: .numberPad)
-                    StitchInputField(label: "PROTEIN (G)", tag: "INPUT_02", text: $protein, keyboard: .numberPad)
-                    StitchInputField(label: "CARBS (G)", tag: "INPUT_03", text: $carbs, keyboard: .numberPad)
-                    StitchInputField(label: "FAT (G)", tag: "INPUT_04", text: $fat, keyboard: .numberPad)
-                    PrimaryButton(title: "Save targets →") {
+                    StitchInputField(label: "Calories (kcal)", tag: "", text: $kcal, keyboard: .numberPad)
+                    StitchInputField(label: "Protein (g)", tag: "", text: $protein, keyboard: .numberPad)
+                    StitchInputField(label: "Carbs (g)", tag: "", text: $carbs, keyboard: .numberPad)
+                    StitchInputField(label: "Fat (g)", tag: "", text: $fat, keyboard: .numberPad)
+                    PrimaryButton(title: "Save targets") {
                         profile.kcalTarget = Int(kcal) ?? 0
                         profile.proteinTargetG = Int(protein) ?? 0
                         profile.carbsTargetG = Int(carbs) ?? 0
@@ -119,21 +71,21 @@ struct TargetsSheet: View {
     }
 }
 
-/// N3: Preview sheet when tapping the dashed AI Food Camera tile (ships in M6).
+/// Preview sheet when tapping the meal photo tile.
 struct VisionPreviewSheet: View {
     let onManualEntry: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: 0) {
-            sheetHeader(title: "FOOD_LOG // VISION") { dismiss() }
+            nutritionSheetHeader(title: "Photo meal log") { dismiss() }
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                MonoHeading(text: "AI Food Camera", size: MonoTypeSize.display3)
-                Text("Photo-based meal recognition with portion sliders and user confirmation ships in M6. Nothing is ever logged until you confirm.")
+                MonoHeading(text: "Photo meal log", size: MonoTypeSize.display3)
+                Text("Photo-based meal recognition with portion sliders and user confirmation is coming soon. Nothing is ever logged until you confirm.")
                     .font(MonoFont.body())
                     .foregroundStyle(MonoColor.secondary)
                 Spacer()
-                PrimaryButton(title: "Type it instead →") {
+                PrimaryButton(title: "Search or quick add") {
                     dismiss()
                     onManualEntry()
                 }
@@ -144,7 +96,7 @@ struct VisionPreviewSheet: View {
     }
 }
 
-private func sheetHeader(title: String, onClose: @escaping () -> Void) -> some View {
+func nutritionSheetHeader(title: String, onClose: @escaping () -> Void) -> some View {
     HStack {
         MonoLabel(text: title, color: MonoColor.primary)
         Spacer()
@@ -154,7 +106,6 @@ private func sheetHeader(title: String, onClose: @escaping () -> Void) -> some V
                 .foregroundStyle(MonoColor.secondary)
                 .frame(width: 36, height: 36)
                 .background(MonoColor.surfaceLow)
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close")
@@ -162,7 +113,4 @@ private func sheetHeader(title: String, onClose: @escaping () -> Void) -> some V
     .padding(.horizontal, MonoSpacing.s16)
     .padding(.vertical, MonoSpacing.s12)
     .background(MonoColor.surface)
-    .overlay(alignment: .bottom) {
-        Rectangle().fill(MonoColor.outlineGhost).frame(height: 1)
-    }
 }
