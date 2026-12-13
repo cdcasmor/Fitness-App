@@ -109,9 +109,9 @@ Each feature gets a spec card in this format; agents must satisfy every AC befor
 
 - See state machine `graphs/16_checkin_state.mmd`. **AC:** the lock can always be lifted by submitting; the toggle defaults OFF; copy avoids shame language (no dark patterns).
 
-### F-03 / F-10 HealthKit Reads & Readiness Score (`risk:logic` — awaiting Cesar approval)
+### F-03 / F-10 HealthKit Reads & Readiness Score (`risk:logic` — APPROVED by Cesar 13 Dec 2026, D-35)
 
-> **Status:** `PROPOSED` · **Risk label:** `risk:logic` · **Approval gate:** Cesar must review and approve the weights, floors, thresholds, and test matrix expected values below (per D-06 & NSOD Stage 7a) before any HealthKit or readiness code is written. Pure math lives in `/packages/nsod` (zero I/O); iOS reads HealthKit and passes aggregated daily scalars only.
+> **Status:** `APPROVED` (D-35: 5-signal weights as proposed; −15% READINESS_DELOAD; surplus disabled for the user's first 30 days with readiness data (down-only); band label follows the displayed integer score) · was `PROPOSED` · **Risk label:** `risk:logic` · **Approval gate:** Cesar must review and approve the weights, floors, thresholds, and test matrix expected values below (per D-06 & NSOD Stage 7a) before any HealthKit or readiness code is written. Pure math lives in `/packages/nsod` (zero I/O); iOS reads HealthKit and passes aggregated daily scalars only.
 
 #### 1. HealthKit read scope & aggregation (F-03)
 
