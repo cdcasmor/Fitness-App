@@ -2,12 +2,15 @@ import DesignSystem
 import SwiftUI
 import UIKit
 
-/// A3: Expandable Stitch exercise card with demo thumbnail, SWAP action, and lime-highlight set table.
+/// A3/C3: Expandable Stitch exercise card with SWAP, SKIP, + ADD SET, and editable set rows.
 struct ExerciseCard: View {
     @Binding var draft: ActiveSessionModel.ExerciseDraft
     let isExpanded: Bool
     let onToggleExpand: () -> Void
     let onSwap: () -> Void
+    let onToggleSkip: () -> Void
+    let onAddSet: () -> Void
+    let onMutate: () -> Void
     let onSetDone: (Int) -> Void
 
     private var exercise: Exercise? { ExerciseCatalog.exercise(draft.exerciseId) }
@@ -17,14 +20,19 @@ struct ExerciseCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             headerRow
-            if isExpanded {
+            if isExpanded && !draft.skipped {
                 setTable
+            } else if isExpanded && draft.skipped {
+                Text("Skipped for this session. Tap RESTORE above to include it again.")
+                    .font(MonoFont.body(MonoTypeSize.label1))
+                    .foregroundStyle(MonoColor.secondary)
             }
         }
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer)
+        .opacity(draft.skipped ? 0.65 : 1)
         .overlay(alignment: .leading) {
-            if isExpanded || completedCount == draft.sets.count {
+            if !draft.skipped && (isExpanded || completedCount == draft.sets.count) {
                 Rectangle().fill(MonoColor.primary).frame(width: 2)
             }
         }
@@ -32,7 +40,7 @@ struct ExerciseCard: View {
     }
 
     private var headerRow: some View {
-        HStack(spacing: MonoSpacing.s12) {
+        HStack(spacing: MonoSpacing.s8) {
             Button(action: onToggleExpand) {
                 HStack(spacing: MonoSpacing.s12) {
                     thumbnail(size: isExpanded ? 54 : 44)
@@ -43,7 +51,7 @@ struct ExerciseCard: View {
                             .multilineTextAlignment(.leading)
                         Text(subtitleText)
                             .font(MonoFont.mono(MonoTypeSize.label2))
-                            .foregroundStyle(completedCount == draft.sets.count ? MonoColor.primary : MonoColor.secondary)
+                            .foregroundStyle(draft.skipped ? MonoColor.secondary : (completedCount == draft.sets.count ? MonoColor.primary : MonoColor.secondary))
                     }
                     Spacer(minLength: 0)
                 }
@@ -51,33 +59,49 @@ struct ExerciseCard: View {
             .buttonStyle(.plain)
 
             if isExpanded {
-                Button(action: onSwap) {
-                    HStack(spacing: MonoSpacing.s4) {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: MonoTypeSize.label2, weight: .semibold))
-                        Text("SWAP")
-                            .font(MonoFont.mono(MonoTypeSize.label3))
+                HStack(spacing: MonoSpacing.s4) {
+                    if !draft.skipped {
+                        headerAction(icon: "arrow.triangle.2.circlepath", label: "SWAP", accent: true, action: onSwap)
                     }
-                    .foregroundStyle(MonoColor.primary)
-                    .padding(.horizontal, MonoSpacing.s8)
-                    .padding(.vertical, MonoSpacing.s8)
-                    .background(MonoColor.surfaceLow)
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+                    headerAction(
+                        icon: draft.skipped ? "arrow.uturn.backward" : "forward.end",
+                        label: draft.skipped ? "RESTORE" : "SKIP",
+                        accent: false,
+                        action: onToggleSkip
+                    )
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Swap exercise")
             } else {
                 Button(action: onToggleExpand) {
-                    Image(systemName: completedCount == draft.sets.count ? "checkmark.square.fill" : "chevron.right")
-                        .font(.system(size: MonoTypeSize.label1, weight: .semibold))
-                        .foregroundStyle(completedCount == draft.sets.count ? MonoColor.primary : MonoColor.secondary)
+                    if draft.skipped {
+                        MonoLabel(text: "SKIPPED", color: MonoColor.secondary)
+                    } else {
+                        Image(systemName: completedCount == draft.sets.count ? "checkmark.square.fill" : "chevron.right")
+                            .font(.system(size: MonoTypeSize.label1, weight: .semibold))
+                            .foregroundStyle(completedCount == draft.sets.count ? MonoColor.primary : MonoColor.secondary)
+                    }
                 }
                 .buttonStyle(.plain)
             }
         }
     }
 
+    private func headerAction(icon: String, label: String, accent: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: MonoSpacing.s4) {
+                Image(systemName: icon).font(.system(size: MonoTypeSize.label3, weight: .semibold))
+                Text(label).font(MonoFont.mono(MonoTypeSize.label3))
+            }
+            .foregroundStyle(accent ? MonoColor.primary : MonoColor.secondary)
+            .padding(.horizontal, MonoSpacing.s8)
+            .padding(.vertical, MonoSpacing.s8)
+            .background(MonoColor.surfaceLow)
+            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
     private var subtitleText: String {
+        if draft.skipped { return "SKIPPED TODAY" }
         let loadPart = draft.planned.loadKg > 0 ? " @ \(Format.kg(draft.planned.loadKg)) KG" : ""
         if isExpanded {
             return "\(draft.sets.count) × \(draft.planned.repMin)–\(draft.planned.repMax)\(loadPart) · RPE \(Format.kg(draft.planned.rpeTarget))"
@@ -102,11 +126,27 @@ struct ExerciseCard: View {
                 SetRow(
                     index: i,
                     set: $draft.sets[i],
-                    isActive: activeSetIndex == i
-                ) {
-                    onSetDone(draft.planned.block)
-                }
+                    isActive: activeSetIndex == i,
+                    onDone: { onSetDone(draft.planned.block) },
+                    onMutate: onMutate
+                )
             }
+
+            Button(action: onAddSet) {
+                HStack(spacing: MonoSpacing.s8) {
+                    Image(systemName: "plus")
+                        .font(.system(size: MonoTypeSize.label2, weight: .bold))
+                    Text("ADD SET")
+                        .font(MonoFont.mono(MonoTypeSize.label2))
+                        .tracking(1)
+                }
+                .foregroundStyle(MonoColor.primary)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(MonoColor.surfaceLow)
+                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, MonoSpacing.s4)
         }
     }
 
@@ -128,67 +168,5 @@ struct ExerciseCard: View {
             .frame(width: size, height: size)
             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
-    }
-}
-
-/// Single set logging row matching Stitch `active_session` (full lime when done, lime bottom rule when active).
-struct SetRow: View {
-    let index: Int
-    @Binding var set: ActiveSessionModel.SetDraft
-    let isActive: Bool
-    let onDone: () -> Void
-
-    var body: some View {
-        HStack(spacing: MonoSpacing.s4) {
-            Text(ActiveSessionMetrics.setNumber(index))
-                .font(MonoFont.mono(MonoTypeSize.label1))
-                .foregroundStyle(set.done ? MonoColor.onPrimary : (isActive ? MonoColor.primary : MonoColor.secondary))
-                .frame(maxWidth: .infinity)
-
-            numericField($set.load, pad: .decimalPad)
-            numericField($set.reps, pad: .numberPad)
-
-            Menu {
-                ForEach(Array(stride(from: 6.0, through: 10.0, by: 0.5)), id: \.self) { v in
-                    Button(Format.kg(v)) { set.rpe = v }
-                }
-            } label: {
-                Text(Format.kg(set.rpe))
-                    .font(MonoFont.mono(MonoTypeSize.label1))
-                    .foregroundStyle(set.done ? MonoColor.onPrimary : MonoColor.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 38)
-                    .background(set.done ? MonoColor.primary : MonoColor.surfaceLow)
-            }
-
-            Button {
-                set.done.toggle()
-                if set.done { onDone() }
-            } label: {
-                Image(systemName: set.done ? "checkmark.square.fill" : "square")
-                    .font(.system(size: MonoTypeSize.headline2, weight: .semibold))
-                    .foregroundStyle(set.done ? MonoColor.onPrimary : (isActive ? MonoColor.primary : MonoColor.outlineGhost))
-                    .frame(maxWidth: .infinity, minHeight: 38)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(set.done ? "Set complete" : "Complete set")
-        }
-        .padding(.vertical, MonoSpacing.s4)
-        .padding(.horizontal, MonoSpacing.s4)
-        .background(set.done ? MonoColor.primary : (isActive ? MonoColor.surfaceHigh : MonoColor.surfaceLow))
-        .overlay(alignment: .bottom) {
-            if isActive && !set.done {
-                Rectangle().fill(MonoColor.primary).frame(height: 2)
-            }
-        }
-    }
-
-    private func numericField(_ text: Binding<String>, pad: UIKeyboardType) -> some View {
-        TextField("—", text: text)
-            .keyboardType(pad)
-            .multilineTextAlignment(.center)
-            .font(MonoFont.mono(MonoTypeSize.label1))
-            .foregroundStyle(set.done ? MonoColor.onPrimary : MonoColor.textPrimary)
-            .frame(maxWidth: .infinity, minHeight: 38)
-            .background(set.done ? MonoColor.primary : MonoColor.surfaceLow)
     }
 }
