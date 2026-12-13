@@ -35,7 +35,6 @@ struct ReadinessDialCard: View {
                         .padding(.vertical, MonoSpacing.s4)
                         .foregroundStyle(state.isConnected ? MonoColor.onPrimary : MonoColor.textPrimary)
                         .background(state.isConnected ? MonoColor.primary : MonoColor.surfaceHighest)
-                        .overlay(Rectangle().stroke(state.isConnected ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -46,14 +45,8 @@ struct ReadinessDialCard: View {
                 statTile(label: "HRV", value: state.hrv)
             }
         }
-        .padding(MonoSpacing.s12)
+        .padding(MonoSpacing.s16)
         .background(MonoColor.surfaceContainer)
-        .overlay(alignment: .leading) {
-            Rectangle()
-                .fill(state.isConnected ? MonoColor.primary : MonoColor.outlineGhost)
-                .frame(width: 2)
-        }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private var dialGauge: some View {
@@ -85,9 +78,8 @@ struct ReadinessDialCard: View {
                 .foregroundStyle(state.isConnected ? MonoColor.textPrimary : MonoColor.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(MonoSpacing.s8)
+        .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceLow)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 }
 
@@ -139,10 +131,6 @@ struct TodayWorkoutHeroCard: View {
             .padding(MonoSpacing.s12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .leading) {
-            Rectangle().fill(MonoColor.primary).frame(width: 2)
-        }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func tagChip(_ text: String, highlighted: Bool) -> some View {
@@ -153,7 +141,6 @@ struct TodayWorkoutHeroCard: View {
             .padding(.vertical, MonoSpacing.s4)
             .foregroundStyle(highlighted ? MonoColor.onPrimary : MonoColor.textPrimary)
             .background(highlighted ? MonoColor.primary : MonoColor.surfaceContainer.opacity(0.9))
-            .overlay(Rectangle().stroke(highlighted ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
     }
 }
 
@@ -174,14 +161,8 @@ struct WeekCadenceCard: View {
                 ForEach(segments) { seg in
                     VStack(spacing: MonoSpacing.s4) {
                         Rectangle()
-                            .fill(seg.isCompleted ? MonoColor.primary : MonoColor.surfaceHighest)
+                            .fill(seg.isCompleted ? MonoColor.primary : (seg.isToday ? MonoColor.surfaceHigh : MonoColor.surfaceHighest))
                             .frame(height: 10)
-                            .overlay(
-                                Rectangle().stroke(
-                                    seg.isToday ? MonoColor.primary : MonoColor.outlineGhost,
-                                    lineWidth: seg.isToday ? 1.5 : 0.5
-                                )
-                            )
                         Text(seg.letter)
                             .font(MonoFont.mono(MonoTypeSize.label3))
                             .foregroundStyle(seg.isCompleted || seg.isToday ? MonoColor.primary : MonoColor.secondary)
@@ -190,8 +171,7 @@ struct WeekCadenceCard: View {
                 }
             }
         }
-        .padding(MonoSpacing.s12)
+        .padding(MonoSpacing.s16)
         .background(MonoColor.surfaceContainer)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 }

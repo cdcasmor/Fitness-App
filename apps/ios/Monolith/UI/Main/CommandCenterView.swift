@@ -124,10 +124,9 @@ struct CommandCenterView: View {
             Text("No sessions yet. Launch today's workout above to record your first log.")
                 .font(MonoFont.body(MonoTypeSize.label1))
                 .foregroundStyle(MonoColor.secondary)
-                .padding(MonoSpacing.s12)
+                .padding(MonoSpacing.s16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(MonoColor.surfaceLow)
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+                .background(MonoColor.surfaceContainer)
         } else {
             ForEach(logs.prefix(5)) { log in
                 NavigationLink { WorkoutLogDetailView(log: log) } label: { LogRow(log: log) }

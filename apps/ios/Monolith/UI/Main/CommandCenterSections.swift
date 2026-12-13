@@ -95,9 +95,8 @@ struct MetabolicAdherenceCard: View {
                     .foregroundStyle(MonoColor.secondary)
             }
         }
-        .padding(MonoSpacing.s12)
+        .padding(MonoSpacing.s16)
         .background(MonoColor.surfaceContainer)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func barColor(for id: String) -> Color {
@@ -110,18 +109,20 @@ struct MetabolicAdherenceCard: View {
     }
 }
 
-/// C4: Body Composition Tracker with dashed "UPLOAD PROGRESS PICTURE" tile.
+/// C4 / F3: Body Composition Tracker with borderless surface-layered upload tile.
 struct BodyCompTrackerCard: View {
     let onUploadTap: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-            HStack {
-                MonoLabel(text: "BODY COMPOSITION TRACKER", color: MonoColor.textPrimary)
-                Spacer()
-                MonoLabel(text: "M6", color: MonoColor.primary)
-            }
-            Button(action: onUploadTap) {
+        Button(action: onUploadTap) {
+            VStack(spacing: MonoSpacing.s12) {
+                HStack {
+                    MonoLabel(text: "BODY COMPOSITION TRACKER", color: MonoColor.textPrimary)
+                    Spacer()
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: MonoTypeSize.label1, weight: .semibold))
+                        .foregroundStyle(MonoColor.primary)
+                }
                 VStack(spacing: MonoSpacing.s8) {
                     Image(systemName: "camera.viewfinder")
                         .font(.system(size: MonoTypeSize.headline1, weight: .regular))
@@ -139,19 +140,11 @@ struct BodyCompTrackerCard: View {
                 .padding(.vertical, MonoSpacing.s24)
                 .padding(.horizontal, MonoSpacing.s12)
                 .background(MonoColor.surfaceLow)
-                .overlay(
-                    Rectangle()
-                        .strokeBorder(
-                            MonoColor.outlineGhost,
-                            style: StrokeStyle(lineWidth: 1, dash: [6, 4])
-                        )
-                )
             }
-            .buttonStyle(.plain)
+            .padding(MonoSpacing.s16)
+            .background(MonoColor.surfaceContainer)
         }
-        .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+        .buttonStyle(.plain)
     }
 }
 
