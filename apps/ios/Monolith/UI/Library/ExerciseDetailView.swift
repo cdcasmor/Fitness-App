@@ -12,17 +12,17 @@ struct ExerciseDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                    MonoLabel(text: "\(exercise.pattern.label) // \(exercise.equipment.label)", color: MonoColor.primary)
+                    MonoLabel(text: "\(exercise.pattern.label) · \(exercise.equipment.label)", color: MonoColor.primary)
                     MonoHeading(text: exercise.name, size: MonoTypeSize.display2)
                 }
 
                 demoArea
 
                 if let cue {
-                    sectionCard(label: "01. SETUP", bodyText: cue.setup, bodyColor: MonoColor.textPrimary)
+                    sectionCard(label: "Setup", bodyText: cue.setup, bodyColor: MonoColor.textPrimary)
 
                     VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                        MonoLabel(text: "02. EXECUTION CUES", color: MonoColor.secondary)
+                        MonoLabel(text: "Execution cues", color: MonoColor.secondary)
                         VStack(alignment: .leading, spacing: MonoSpacing.s8) {
                             ForEach(Array(cue.cues.enumerated()), id: \.offset) { idx, line in
                                 HStack(alignment: .top, spacing: MonoSpacing.s8) {
@@ -42,7 +42,7 @@ struct ExerciseDetailView: View {
                         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
 
-                    sectionCard(label: "03. COMMON MISTAKE", bodyText: cue.mistake, bodyColor: MonoColor.secondary)
+                    sectionCard(label: "Common mistake", bodyText: cue.mistake, bodyColor: MonoColor.secondary)
                 }
 
                 swapSection
@@ -64,7 +64,7 @@ struct ExerciseDetailView: View {
                     .frame(maxWidth: .infinity)
                     .aspectRatio(1, contentMode: .fit)
                     .clipped()
-                MonoLabel(text: "DEMO // STILL", color: MonoColor.primary)
+                MonoLabel(text: "Demo photo", color: MonoColor.primary)
                     .padding(.horizontal, MonoSpacing.s8)
                     .padding(.vertical, MonoSpacing.s4)
                     .background(MonoColor.bgBase.opacity(0.85))
@@ -76,8 +76,8 @@ struct ExerciseDetailView: View {
                 Text(LibraryCatalog.equipmentBadge(for: exercise.equipment))
                     .font(MonoFont.display(MonoTypeSize.display1))
                     .foregroundStyle(MonoColor.primary)
-                MonoLabel(text: "DEMO MEDIA // BETA", color: MonoColor.textPrimary)
-                Text("Looping exercise demo and still photography pending beta capture.")
+                MonoLabel(text: "Demo coming soon", color: MonoColor.textPrimary)
+                Text("Exercise demo imagery will be added in an upcoming update.")
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.secondary)
                     .multilineTextAlignment(.center)
@@ -105,7 +105,7 @@ struct ExerciseDetailView: View {
     private var swapSection: some View {
         let alts = SwapEstimator.alternatives(for: exercise, owned: Set(Equipment.allCases))
         return VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-            MonoLabel(text: "04. SWAP OPTIONS", color: MonoColor.secondary)
+            MonoLabel(text: "Swap options", color: MonoColor.secondary)
             if alts.isEmpty {
                 Text("No same-pattern swaps in catalog.")
                     .font(MonoFont.body(MonoTypeSize.label1))

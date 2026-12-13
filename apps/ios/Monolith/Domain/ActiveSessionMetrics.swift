@@ -26,12 +26,12 @@ enum ActiveSessionMetrics {
         return (max(0, completedSessions) % safeDays) + 1
     }
 
-    /// Stitch block header title (`BLOCK 01 // HEAVY COMPOUND`, etc.).
+    /// Plain-language block header title (`Heavy compound`, `Accessory`, `Finisher`).
     static func blockTitle(for block: Int) -> String {
         switch block {
-        case 1: "BLOCK 01 // HEAVY COMPOUND"
-        case 2: "BLOCK 02 // ACCESSORY"
-        default: "BLOCK 03 // FINISHER"
+        case 1: "Heavy compound"
+        case 2: "Accessory"
+        default: "Finisher"
         }
     }
 

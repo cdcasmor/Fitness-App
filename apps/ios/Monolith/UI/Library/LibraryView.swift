@@ -9,6 +9,7 @@ struct LibraryView: View {
     @State private var query = ""
     @State private var selectedStandalone: LibraryCatalog.ProtocolItem?
     @State private var showQuickSheet = false
+    @State private var showMenu = false
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
     private var todayLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
@@ -33,7 +34,7 @@ struct LibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        MonoLabel(text: "PROTOCOL INDEX // \(profile.goal.label)", color: MonoColor.primary)
+                        MonoLabel(text: profile.goal.label, color: MonoColor.primary)
                         MonoHeading(text: "Library", size: MonoTypeSize.display2)
                     }
                     LibraryFilterHeader(query: $query, filter: $filter)
@@ -47,17 +48,21 @@ struct LibraryView: View {
             fabButton
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            LibraryTopBar(initials: initials) { showQuickSheet = true }
+            LibraryTopBar(initials: initials) { showMenu = true }
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $selectedStandalone) { ProtocolPreviewSheet(item: $0) }
         .sheet(isPresented: $showQuickSheet) { LibraryQuickSheet().presentationDetents([.medium]) }
+        .sheet(isPresented: $showMenu) {
+            AppMenuSheet(profile: profile)
+                .presentationDetents([.medium, .large])
+        }
     }
 
     private var todayHeroSection: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-            MonoLabel(text: "01. TODAY'S WORKOUT", color: MonoColor.secondary)
+            MonoLabel(text: "Today's workout", color: MonoColor.secondary)
             NavigationLink {
                 WorkoutDetailView(profile: profile, sessionIndex: todayIndex)
             } label: {
@@ -91,7 +96,7 @@ struct LibraryView: View {
     private var protocolsSection: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: "02. ALL PROTOCOLS", color: MonoColor.secondary)
+                MonoLabel(text: "All protocols", color: MonoColor.secondary)
                 Spacer()
                 MonoLabel(text: "\(filteredProtocols.count) FOUND", color: MonoColor.primary)
             }
@@ -121,7 +126,7 @@ struct LibraryView: View {
         let groups = Dictionary(grouping: filteredExercises, by: \.pattern)
         return VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: "02. EXERCISES // CATALOG", color: MonoColor.secondary)
+                MonoLabel(text: "Exercises", color: MonoColor.secondary)
                 Spacer()
                 MonoLabel(text: "\(filteredExercises.count) MOVEMENTS", color: MonoColor.primary)
             }

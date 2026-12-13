@@ -117,7 +117,7 @@ struct BodyCompTrackerCard: View {
         Button(action: onUploadTap) {
             VStack(spacing: MonoSpacing.s12) {
                 HStack {
-                    MonoLabel(text: "BODY COMPOSITION TRACKER", color: MonoColor.textPrimary)
+                    MonoLabel(text: "Body composition tracker", color: MonoColor.textPrimary)
                     Spacer()
                     Image(systemName: "arrow.right")
                         .font(.system(size: MonoTypeSize.label1, weight: .semibold))

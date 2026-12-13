@@ -17,7 +17,7 @@ struct CheckInDueLockView: View {
             MonoColor.bgBase.opacity(0.92).ignoresSafeArea()
             VStack(alignment: .leading, spacing: MonoSpacing.s24) {
                 HStack {
-                    MonoLabel(text: String(format: "CHECK-IN // WEEK %02d", week), color: MonoColor.primary)
+                    MonoLabel(text: "Check-in · Week \(week)", color: MonoColor.primary)
                     Spacer()
                     Image(systemName: "lock.fill")
                         .font(.system(size: MonoTypeSize.body, weight: .semibold))
@@ -57,7 +57,7 @@ struct CheckInDueLockView: View {
                             .font(MonoFont.mono(MonoTypeSize.label2))
                             .foregroundStyle(MonoColor.secondary)
                         Spacer()
-                        MonoLabel(text: "M6 PREVIEW", color: MonoColor.primary)
+                        MonoLabel(text: "Preview", color: MonoColor.primary)
                     }
                 }
             }

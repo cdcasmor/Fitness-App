@@ -10,11 +10,6 @@ struct WelcomeStep: View {
         ZStack {
             cornerBrackets
             VStack(spacing: MonoSpacing.s24) {
-                HStack {
-                    MonoLabel(text: "SECTOR 00 // MONOLITH", color: MonoColor.secondary)
-                    Spacer()
-                    MonoLabel(text: "V1.0", color: MonoColor.primary)
-                }
                 Spacer()
                 VStack(spacing: MonoSpacing.s16) {
                     Text("MONOLITH")
@@ -24,9 +19,8 @@ struct WelcomeStep: View {
                     Rectangle()
                         .fill(MonoColor.primary)
                         .frame(width: 220, height: 3)
-                    Text("ATHLETIC TELEMETRY. ENGINEERED PROGRESSION.")
-                        .font(MonoFont.mono(MonoTypeSize.label2))
-                        .tracking(1.2)
+                    Text("Engineered strength progression.")
+                        .font(MonoFont.body(MonoTypeSize.body))
                         .foregroundStyle(MonoColor.secondary)
                         .multilineTextAlignment(.center)
                 }
@@ -141,7 +135,7 @@ struct ProfileStep: View {
                     .overlay(alignment: .leading) { Rectangle().fill(MonoColor.tertiary).frame(width: 2) }
             }
 
-            MonoLabel(text: "ON-DEVICE PROFILE · ACCOUNTS ARRIVE IN M7", color: MonoColor.secondary)
+            MonoLabel(text: "Saved privately on this device", color: MonoColor.secondary)
                 .padding(.top, MonoSpacing.s8)
         }
     }

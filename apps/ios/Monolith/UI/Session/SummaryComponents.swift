@@ -17,13 +17,13 @@ struct SummaryHeroHeader: View {
 
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
                 if let sessionLabel, !sessionLabel.isEmpty {
-                    MonoLabel(text: "SESSION LOGGED // \(sessionLabel)", color: MonoColor.primary)
+                    MonoLabel(text: "Session logged · \(sessionLabel)", color: MonoColor.primary)
                 }
                 Text("WORKOUT\nCOMPLETE")
                     .font(MonoFont.display(MonoTypeSize.display1))
                     .foregroundStyle(MonoColor.textPrimary)
                     .lineSpacing(2)
-                Text("Great workout today. Here is your session telemetry and next NSOD targets:")
+                Text("Great workout today. Here is your summary and next session targets:")
                     .font(MonoFont.body())
                     .foregroundStyle(MonoColor.secondary)
             }
@@ -56,7 +56,7 @@ struct SummaryStatGrid: View {
                 .tracking(1)
                 .foregroundStyle(MonoColor.primary)
             Text(value)
-                .font(MonoFont.display(MonoTypeSize.display3))
+                .font(MonoFont.number(MonoTypeSize.display3))
                 .foregroundStyle(MonoColor.textPrimary)
                 .minimumScaleFactor(0.75)
                 .lineLimit(1)
