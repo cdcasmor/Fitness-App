@@ -75,20 +75,38 @@ struct EquipmentStep: View {
     }
 }
 
-/// Step 7: Final review and 6-week block generation.
+/// Step 7: Final review and AI-assisted 6-week block generation with offline template fallback.
 struct ReviewStep: View {
     @Environment(\.modelContext) private var context
     let draft: OnboardingDraft
+    @State private var isGenerating = false
+    @State private var statusNote: String?
 
     var body: some View {
-        StepShell(index: 7, title: "Review", next: "Generate my program →", enabled: draft.isAdult, action: create) {
+        StepShell(
+            index: 7,
+            title: "Review",
+            next: isGenerating ? "Generating program..." : "Generate my program →",
+            enabled: draft.isAdult && !isGenerating,
+            action: { Task { await create() } }
+        ) {
             row("NAME", draft.displayName.isEmpty ? "—" : draft.displayName)
             row("GOAL", draft.goal.label)
             row("EXPERIENCE", draft.experience.label)
             row("DAYS / WEEK", "\(draft.days)")
             row("EQUIPMENT", draft.equipment.map(\.label).sorted().joined(separator: ", "))
             row("TIME ZONE", "\(draft.timezoneId) (\(OnboardingFormatting.utcOffsetLabel(for: draft.timezoneId)))")
-            MonoLabel(text: "TAP BACK TO ADJUST ANYTHING. ALL SETTINGS CAN BE EDITED LATER IN PROFILE.")
+            if isGenerating {
+                HStack(spacing: MonoSpacing.s8) {
+                    ProgressView().tint(MonoColor.primary)
+                    MonoLabel(text: "Building your 6-week program...", color: MonoColor.primary)
+                }
+                .padding(.vertical, MonoSpacing.s8)
+            } else if let statusNote {
+                MonoLabel(text: statusNote, color: MonoColor.secondary)
+            } else {
+                MonoLabel(text: "TAP BACK TO ADJUST ANYTHING. ALL SETTINGS CAN BE EDITED LATER IN PROFILE.")
+            }
         }
     }
 
@@ -104,10 +122,30 @@ struct ReviewStep: View {
         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
-    private func create() {
+    private func create() async {
+        isGenerating = true
+        statusNote = nil
+        let request = AiProgramClient.Request(
+            goal: draft.goal.rawValue,
+            experience: draft.experience.rawValue,
+            daysPerWeek: draft.days,
+            equipment: draft.equipment.map(\.rawValue).sorted(),
+            sessionLengthMin: 60,
+            limitations: draft.limitations.isEmpty ? nil : draft.limitations
+        )
+        let response: AiProgramClient.ProgramResponse?
+        do {
+            response = try await AiProgramClient().generate(request: request)
+        } catch {
+            statusNote = "Offline — created starter template on device."
+            response = nil
+        }
+
         let profile = draft.makeProfile()
         context.insert(profile)
-        ProgramTemplate.build(owned: draft.equipment).forEach { context.insert($0) }
+        AiProgramClient.buildPlannedExercises(from: response, owned: draft.equipment)
+            .forEach { context.insert($0) }
         try? context.save()
+        isGenerating = false
     }
 }

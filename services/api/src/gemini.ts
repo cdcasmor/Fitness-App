@@ -1,0 +1,154 @@
+/**
+ * Shared Gemini REST client for Worker AI routes (docs/06_AI_SPEC.md).
+ * Key lives exclusively in Worker `env.GEMINI_API_KEY`. Logs only requestId & latency.
+ */
+import type { z } from "zod";
+import type { Env } from "./index";
+
+export type ModelTier = "reasoning" | "fast" | "vision";
+
+export interface GeminiPart {
+  text?: string;
+  inlineData?: { mimeType: string; data: string };
+}
+
+export type GeminiResult<T> =
+  | { ok: true; data: T; model: string; requestId: string; latencyMs: number }
+  | {
+      ok: false;
+      error: "ai_unconfigured" | "ai_upstream_error" | "ai_invalid_output";
+      status: 503 | 502 | 422;
+      requestId: string;
+      latencyMs: number;
+    };
+
+const rateWindows = new Map<string, number[]>();
+
+export function resetRateLimitsForTests(): void {
+  rateWindows.clear();
+}
+
+export function checkRateLimit(userKey: string, maxRequests = 20, windowMs = 60_000): boolean {
+  const now = Date.now();
+  const kept = (rateWindows.get(userKey) ?? []).filter((ts) => now - ts < windowMs);
+  if (kept.length >= maxRequests) {
+    rateWindows.set(userKey, kept);
+    return false;
+  }
+  kept.push(now);
+  rateWindows.set(userKey, kept);
+  return true;
+}
+
+export function resolveModel(env: Env | undefined, tier: ModelTier): string {
+  if (tier === "fast") return env?.AI_MODEL_FAST ?? "gemini-4-hydrogen";
+  if (tier === "vision") return env?.AI_MODEL_VISION ?? "gemini-4-neon";
+  return env?.AI_MODEL_REASONING ?? "gemini-4-neon";
+}
+
+function buildGeminiUrl(env: Env, model: string): string {
+  const key = encodeURIComponent(env.GEMINI_API_KEY ?? "");
+  if (env.AI_GATEWAY_ID && env.CF_ACCOUNT_ID) {
+    return `https://gateway.ai.cloudflare.com/v1/${env.CF_ACCOUNT_ID}/${env.AI_GATEWAY_ID}/google-ai-studio/v1beta/models/${model}:generateContent?key=${key}`;
+  }
+  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+}
+
+interface GeminiApiResponse {
+  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+}
+
+async function fetchOnce(
+  env: Env,
+  model: string,
+  systemPrompt: string,
+  parts: GeminiPart[],
+  seed?: number,
+): Promise<{ ok: true; text: string } | { ok: false }> {
+  const body: Record<string, unknown> = {
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: seed !== undefined ? 0 : 0.2,
+      ...(seed !== undefined ? { seed } : {}),
+    },
+  };
+  const res = await fetch(buildGeminiUrl(env, model), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) return { ok: false };
+  const payload = (await res.json().catch(() => null)) as GeminiApiResponse | null;
+  const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (typeof text !== "string" || text.trim().length === 0) return { ok: false };
+  return { ok: true, text };
+}
+
+/**
+ * Calls Gemini with structured JSON output, validates with Zod, retries ONCE on invalid JSON/schema,
+ * and logs only requestId, route, model, status, and latencyMs.
+ */
+export async function callGeminiStructured<T>(options: {
+  env: Env | undefined;
+  route: string;
+  tier: ModelTier;
+  systemPrompt: string;
+  parts: GeminiPart[];
+  schema: z.ZodType<T>;
+  seed?: number;
+  extraValidate?: (parsed: T) => string | null;
+}): Promise<GeminiResult<T>> {
+  const requestId = crypto.randomUUID();
+  const startedAt = Date.now();
+  const model = resolveModel(options.env, options.tier);
+
+  if (!options.env?.GEMINI_API_KEY) {
+    return {
+      ok: false,
+      error: "ai_unconfigured",
+      status: 503,
+      requestId,
+      latencyMs: Date.now() - startedAt,
+    };
+  }
+
+  let parts = options.parts;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const raw = await fetchOnce(options.env, model, options.systemPrompt, parts, options.seed);
+    if (!raw.ok) {
+      const latencyMs = Date.now() - startedAt;
+      console.log(
+        JSON.stringify({ requestId, route: options.route, model, status: 502, latencyMs }),
+      );
+      return { ok: false, error: "ai_upstream_error", status: 502, requestId, latencyMs };
+    }
+
+    let json: unknown = null;
+    try {
+      json = JSON.parse(raw.text);
+    } catch {
+      json = null;
+    }
+
+    const parsed = json !== null ? options.schema.safeParse(json) : null;
+    const semanticErr = parsed?.success ? (options.extraValidate?.(parsed.data) ?? null) : null;
+    if (parsed?.success && semanticErr === null) {
+      const latencyMs = Date.now() - startedAt;
+      console.log(
+        JSON.stringify({ requestId, route: options.route, model, status: 200, latencyMs }),
+      );
+      return { ok: true, data: parsed.data, model, requestId, latencyMs };
+    }
+
+    const repairHint = semanticErr
+      ? `Previous JSON violated rule: ${semanticErr}. Return ONLY valid JSON adhering strictly to the schema and catalogue.`
+      : "Previous output was invalid JSON or did not match the schema. Return ONLY valid JSON.";
+    parts = [...options.parts, { text: repairHint }];
+  }
+
+  const latencyMs = Date.now() - startedAt;
+  console.log(JSON.stringify({ requestId, route: options.route, model, status: 422, latencyMs }));
+  return { ok: false, error: "ai_invalid_output", status: 422, requestId, latencyMs };
+}
