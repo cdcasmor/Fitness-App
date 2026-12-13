@@ -130,24 +130,24 @@ struct ActiveSessionView: View {
         if accumulatedRestSeconds == 0 && model.initialAccumulatedRestSeconds > 0 {
             accumulatedRestSeconds = model.initialAccumulatedRestSeconds
         }
-        if restEnds == nil, let savedEnd = model.initialRestEnds, savedEnd > .now {
-            restEnds = savedEnd
-        }
+        if restEnds == nil, let savedEnd = model.initialRestEnds, savedEnd > .now { restEnds = savedEnd }
         if expandedExerciseId == nil {
-            if let order = model.initialExpandedOrder,
-               let match = model.exercises.first(where: { $0.planned.order == order }) {
-                expandedExerciseId = match.id
-            } else {
-                expandedExerciseId = model.exercises.first(where: { !$0.skipped })?.id ?? model.exercises.first?.id
-            }
+            let match = model.initialExpandedOrder.flatMap { ord in model.exercises.first { $0.planned.order == ord } }
+            expandedExerciseId = match?.id ?? model.exercises.first { !$0.skipped }?.id ?? model.exercises.first?.id
         }
         persistSnapshot()
+        WatchSessionBridge.shared.onCompleteSetFromWatch = { handleWatchCompleteSet() }
         WorkoutLiveActivityManager.start(
             sessionLabel: model.label,
-            state: WorkoutLiveActivityManager.makeState(
-                from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds
-            )
+            state: WorkoutLiveActivityManager.makeState(from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds)
         )
+    }
+
+    private func handleWatchCompleteSet() {
+        guard let block = WatchSessionBridge.completeNextSet(in: model, expandedExerciseId: expandedExerciseId) else { return }
+        startRest(for: block)
+        if let idx = model.exercises.firstIndex(where: { $0.id == expandedExerciseId }) { advanceIfExerciseFinished(at: idx) }
+        persistAndSync()
     }
 
     private func startRest(for block: Int) {
@@ -167,12 +167,12 @@ struct ActiveSessionView: View {
     }
 
     private func persistSnapshot() {
-        let snapshot = model.makeSnapshot(
-            accumulatedRestSeconds: accumulatedRestSeconds,
-            restEnds: restEnds,
-            expandedExerciseId: expandedExerciseId
+        ActiveSessionStore.shared.save(
+            model.makeSnapshot(accumulatedRestSeconds: accumulatedRestSeconds, restEnds: restEnds, expandedExerciseId: expandedExerciseId)
         )
-        ActiveSessionStore.shared.save(snapshot)
+        WatchSessionBridge.shared.push(
+            state: WatchSessionBridge.makeState(from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds)
+        )
     }
 
     private func persistAndSync() {
