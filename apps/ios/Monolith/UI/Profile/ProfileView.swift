@@ -2,8 +2,8 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// Profile & Settings (`settings/screen.png`, F-17, P1–P3): grouped Stitch settings sections,
-/// square lime toggles, red-muted delete action, no version footer. Preserves glass tab bar & back nav.
+/// Profile & Settings (`settings/screen.png`, F-17, P1–P3): grouped settings sections,
+/// native iOS switch toggles tinted with primary lime, red-muted delete action, no version footer.
 struct ProfileView: View {
     @Bindable var profile: Profile
     @Environment(\.modelContext) private var context
@@ -76,9 +76,9 @@ struct ProfileView: View {
                 }
 
                 SettingsSectionBox(title: "CHECK-INS") {
-                    SquareLimeToggleRow(title: "Mandatory body-comp check-ins", isOn: $profile.checkinsMandatory)
+                    SettingsToggleRow(title: "Mandatory body-comp check-ins", isOn: $profile.checkinsMandatory)
                     SettingsRowDivider()
-                    SquareLimeToggleRow(title: "Pre-workout soreness check", isOn: $profile.sorenessCheck)
+                    SettingsToggleRow(title: "Pre-workout soreness check", isOn: $profile.sorenessCheck)
                 }
 
                 SettingsSectionBox(title: "HEALTH") {
