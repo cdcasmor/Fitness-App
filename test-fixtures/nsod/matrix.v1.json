@@ -1,5 +1,5 @@
 {
-  "_readme": "Hand-written by Cesar (T0.10). Agents must never edit 'expected'. Fill 'expected' as {sets, repsTarget, loadKg, rule}. Units kg.",
+  "_readme": "NSOD v1 answer key (T0.10). v1 is PROVISIONAL: drafted by Claude from docs/05, approved by Cesar 13 Dec 2026 (D-30), to be recalibrated after his real training sessions. Loads are sized for a heavy intermediate lifter. The builder (Antigravity/Gemini) must never edit 'expected'; only Cesar changes it. Units kg. expected = {sets, repsTarget, loadKg, rule, why}.",
   "rows": [
     {
       "id": "T01",
@@ -16,7 +16,13 @@
         "rpeTarget": 8.5,
         "week": 2
       },
-      "expected": null
+      "expected": {
+        "sets": 3,
+        "repsTarget": 6,
+        "loadKg": 100,
+        "rule": "REP",
+        "why": "5 < repMax 6, RPE under cap: add a rep"
+      }
     },
     {
       "id": "T02",
@@ -33,7 +39,13 @@
         "rpeTarget": 8.5,
         "week": 2
       },
-      "expected": null
+      "expected": {
+        "sets": 4,
+        "repsTarget": 3,
+        "loadKg": 102.5,
+        "rule": "LOAD_VOLUME_COMP",
+        "why": "100 x 1.025 = 102.5; reps reset to 3; workload 1800 -> 922.5 (-49%) and 3 < cap 5: +1 set"
+      }
     },
     {
       "id": "T03",
@@ -50,7 +62,13 @@
         "rpeTarget": 8.5,
         "week": 3
       },
-      "expected": null
+      "expected": {
+        "sets": 3,
+        "repsTarget": 3,
+        "loadKg": 162.5,
+        "rule": "MICRO_DELOAD",
+        "why": "advanced, RPE 9.6 >= 9.5: sets -1, 180 x 0.9 = 162 -> nearest 2.5 = 162.5"
+      }
     },
     {
       "id": "T04",
@@ -67,7 +85,13 @@
         "rpeTarget": 9.5,
         "week": 2
       },
-      "expected": null
+      "expected": {
+        "sets": 3,
+        "repsTarget": 8,
+        "loadKg": 12,
+        "rule": "LOAD",
+        "why": "10 x 1.05 = 10.5 -> nearest 2 = 10 (no change) -> min increment +2 = 12; workload 360 -> 288 is exactly -20%, not more: no extra set"
+      }
     },
     {
       "id": "T05",
@@ -84,7 +108,13 @@
         "rpeTarget": 9.5,
         "week": 3
       },
-      "expected": null
+      "expected": {
+        "sets": 3,
+        "repsTarget": 11,
+        "loadKg": 40,
+        "rule": "REP",
+        "why": "block 2 cap is 10, so RPE 9.8 is not a hold: add a rep"
+      }
     },
     {
       "id": "T06",
@@ -101,7 +131,251 @@
         "rpeTarget": 8.5,
         "week": 6
       },
-      "expected": null
+      "expected": {
+        "sets": 2,
+        "repsTarget": 5,
+        "loadKg": 107.5,
+        "rule": "DELOAD_WEEK",
+        "why": "week 6: 4 x 0.6 = 2.4 -> 2 sets; 120 x 0.9 = 108 -> nearest 2.5 = 107.5"
+      }
+    },
+    {
+      "id": "T07",
+      "input": {
+        "experience": "intermediate",
+        "block": 1,
+        "equipment": "barbell",
+        "sets": 3,
+        "reps": 5,
+        "loadKg": 140,
+        "avgRpe": 9.5,
+        "repMin": 3,
+        "repMax": 6,
+        "rpeTarget": 8.5,
+        "week": 3
+      },
+      "expected": {
+        "sets": 3,
+        "repsTarget": 5,
+        "loadKg": 140,
+        "rule": "AUTOREG_HOLD",
+        "why": "RPE exactly 9.5 = block 1 cap: repeat last"
+      }
+    },
+    {
+      "id": "T08",
+      "input": {
+        "experience": "intermediate",
+        "block": 2,
+        "equipment": "dumbbell",
+        "sets": 3,
+        "reps": 10,
+        "loadKg": 30,
+        "avgRpe": 10,
+        "repMin": 8,
+        "repMax": 12,
+        "rpeTarget": 9.5,
+        "week": 3
+      },
+      "expected": {
+        "sets": 3,
+        "repsTarget": 10,
+        "loadKg": 30,
+        "rule": "AUTOREG_HOLD",
+        "why": "RPE exactly 10 = block 2 cap: repeat last"
+      }
+    },
+    {
+      "id": "T09",
+      "input": {
+        "experience": "intermediate",
+        "block": 2,
+        "equipment": "machine",
+        "sets": 3,
+        "reps": 12,
+        "loadKg": 200,
+        "avgRpe": 9.5,
+        "repMin": 8,
+        "repMax": 12,
+        "rpeTarget": 9.5,
+        "week": 2
+      },
+      "expected": {
+        "sets": 4,
+        "repsTarget": 8,
+        "loadKg": 205,
+        "rule": "LOAD_VOLUME_COMP",
+        "why": "9.5 is under the block 2 cap; 200 x 1.025 = 205; workload 7200 -> 4920 (-32%) and 3 < cap 4: +1 set"
+      }
+    },
+    {
+      "id": "T10",
+      "input": {
+        "experience": "intermediate",
+        "block": 1,
+        "equipment": "barbell",
+        "sets": 5,
+        "reps": 6,
+        "loadKg": 90,
+        "avgRpe": 8.0,
+        "repMin": 3,
+        "repMax": 6,
+        "rpeTarget": 8.5,
+        "week": 4
+      },
+      "expected": {
+        "sets": 5,
+        "repsTarget": 3,
+        "loadKg": 92.5,
+        "rule": "LOAD",
+        "why": "90 x 1.025 = 92.25 -> nearest 2.5 = 92.5; already at block 1 cap of 5 sets: no extra set"
+      }
+    },
+    {
+      "id": "T11",
+      "input": {
+        "experience": "intermediate",
+        "block": 3,
+        "equipment": "cable",
+        "sets": 3,
+        "reps": 15,
+        "loadKg": 50,
+        "avgRpe": 8.0,
+        "repMin": 12,
+        "repMax": 15,
+        "rpeTarget": 8.5,
+        "week": 2
+      },
+      "expected": {
+        "sets": 3,
+        "repsTarget": 12,
+        "loadKg": 55,
+        "rule": "LOAD",
+        "why": "50 x 1.025 = 51.25 -> nearest 5 = 50 (no change) -> min increment +5 = 55; workload 2250 -> 1980 (-12%): no extra set"
+      }
+    },
+    {
+      "id": "T12",
+      "input": {
+        "experience": "advanced",
+        "block": 1,
+        "equipment": "barbell",
+        "sets": 4,
+        "reps": 4,
+        "loadKg": 180,
+        "avgRpe": 8.5,
+        "repMin": 2,
+        "repMax": 4,
+        "rpeTarget": 8.5,
+        "week": 2
+      },
+      "expected": {
+        "sets": 5,
+        "repsTarget": 2,
+        "loadKg": 182.5,
+        "rule": "LOAD_VOLUME_COMP",
+        "why": "180 x 1.0125 = 182.25 -> nearest 2.5 = 182.5; workload 2880 -> 1460 (-49%) and 4 < cap 5: +1 set"
+      }
+    },
+    {
+      "id": "T13",
+      "input": {
+        "experience": "advanced",
+        "block": 3,
+        "equipment": "dumbbell",
+        "sets": 1,
+        "reps": 10,
+        "loadKg": 20,
+        "avgRpe": 9.7,
+        "repMin": 8,
+        "repMax": 12,
+        "rpeTarget": 8.5,
+        "week": 4
+      },
+      "expected": {
+        "sets": 1,
+        "repsTarget": 10,
+        "loadKg": 18,
+        "rule": "MICRO_DELOAD",
+        "why": "sets 1 - 1 floors at 1; 20 x 0.9 = 18 (already a 2 kg step)"
+      }
+    },
+    {
+      "id": "T14",
+      "input": {
+        "experience": "beginner",
+        "block": 1,
+        "equipment": "barbell",
+        "sets": 3,
+        "reps": 5,
+        "loadKg": 60,
+        "avgRpe": 9.6,
+        "repMin": 3,
+        "repMax": 6,
+        "rpeTarget": 8.5,
+        "week": 3
+      },
+      "expected": {
+        "sets": 3,
+        "repsTarget": 5,
+        "loadKg": 60,
+        "rule": "AUTOREG_HOLD",
+        "why": "beginner over the cap holds (only advanced micro-deloads)"
+      }
+    },
+    {
+      "id": "T15",
+      "input": {
+        "experience": "intermediate",
+        "block": 2,
+        "equipment": "cable",
+        "sets": 1,
+        "reps": 12,
+        "loadKg": 60,
+        "avgRpe": 10,
+        "repMin": 8,
+        "repMax": 12,
+        "rpeTarget": 9.5,
+        "week": 6
+      },
+      "expected": {
+        "sets": 1,
+        "repsTarget": 12,
+        "loadKg": 55,
+        "rule": "DELOAD_WEEK",
+        "why": "deload wins over everything: 1 x 0.6 -> min 1 set; 60 x 0.9 = 54 -> nearest 5 = 55"
+      }
+    },
+    {
+      "id": "T16",
+      "input": {
+        "experience": "intermediate",
+        "block": 1,
+        "equipment": "barbell",
+        "sets": 3,
+        "reps": 6,
+        "loadKg": 140,
+        "avgRpe": 7.0,
+        "repMin": 3,
+        "repMax": 6,
+        "rpeTarget": 8.5,
+        "week": 6
+      },
+      "expected": {
+        "sets": 1,
+        "repsTarget": 6,
+        "loadKg": 125,
+        "rule": "DELOAD_WEEK",
+        "why": "3 x 0.6 = 1.8 -> 1 set; 140 x 0.9 = 126 -> nearest 2.5 = 125"
+      }
     }
+  ],
+  "_assumptions": [
+    "A1 'reps' = reps achieved on the worst set.",
+    "A2 Rounding = nearest equipment increment, halves round up; the min-increment rule applies after rounding.",
+    "A3 HOLD and MICRO_DELOAD keep last reps; DELOAD_WEEK keeps last reps; LOAD resets repsTarget to repMin.",
+    "A4 Workload = sets x reps x load, next session vs last; volume comp needs a drop of MORE than 20%.",
+    "A5 Set cap (not defined in docs/05): 5 sets in block 1, 4 in blocks 2 and 3. PROVISIONAL, see Q-11.",
+    "A6 Deload week (week 6) is checked first and wins over the RPE caps."
   ]
 }

@@ -58,7 +58,7 @@ Per user, 28-day rolling baseline (min 7 days of data, else Rf = neutral):
 
 ## 5. Test-matrix protocol (Stage 7 protocol, kept)
 
-- **7a (Cesar, by hand, before code):** fill `test-fixtures/nsod/matrix.v1.json`, 10–16 rows covering every rule above plus boundaries (reps exactly at repMax; RPE exactly 9.5 / 10; dumbbell rounding; deload week; advanced micro-deload). The template is below; this is domain judgement, so agents don't invent expected values.
+- **7a (v1: drafted by Claude and approved by Cesar, D-30; later versions recalibrated by Cesar from real sessions):** fill `test-fixtures/nsod/matrix.v1.json`, 10–16 rows covering every rule above plus boundaries (reps exactly at repMax; RPE exactly 9.5 / 10; dumbbell rounding; deload week; advanced micro-deload). The template is below; this is domain judgement, so agents don't invent expected values.
 - **7b (builder, Antigravity/Gemini):** implement `nsod.ts` + `nsod.test.ts` running every fixture. Binary pass/fail.
 - **7c (adversary, Claude — a different model from the Gemini builder):** given the spec + code, propose scenarios the matrix misses. Cesar decides whether each becomes a new row.
 - Property tests (fast-check): load never negative; sets ≥ 1; output always within block caps; a deload never increases anything.
