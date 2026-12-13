@@ -19,7 +19,8 @@ struct MonolithApp: App {
             PlannedExercise.self,
             PendingNsodSync.self,
             WorkoutLog.self,
-            FoodEntry.self
+            FoodEntry.self,
+            CustomFood.self
         ])
     }
 }
