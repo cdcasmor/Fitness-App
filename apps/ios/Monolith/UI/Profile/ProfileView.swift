@@ -36,7 +36,6 @@ struct ProfileView: View {
                     .font(MonoFont.mono()).foregroundStyle(MonoColor.tertiary)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
-                MonoLabel(text: AppInfo.buildLabel)
             }
             .padding(MonoSpacing.s16)
         }

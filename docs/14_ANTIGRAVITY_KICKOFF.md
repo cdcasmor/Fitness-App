@@ -8,6 +8,7 @@ Order: G2 tab bar + G3 back button + G4 top bar → Command Center → Library �
 Active Session → Nutrition → Profile/Settings → Onboarding (Goal Selection, Athlete Setup, Sign In).
 
 For each screen:
+
 1. Pull the screen's HTML/CSS from Stitch via the Stitch MCP. Treat it as the visual spec only.
 2. Implement in SwiftUI under apps/ios/Monolith/UI using only DesignSystem tokens and MonoFont.
    Keep all existing logic (NSOD calls, check-ins, swap, SwiftData models): restyle, don't rewrite.

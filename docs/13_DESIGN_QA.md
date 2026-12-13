@@ -50,18 +50,32 @@ Goal: 1:1 with Stitch, including fonts and imagery. Each item: what's wrong → 
 - N1 Heatmap: Stitch shows lime intensity cells with a legend and "CURRENT STREAK" chip; ours is all dark (correct with no data, but needs legend + empty-state copy).
 - N2 `02. TODAY'S FUEL`: four bars (CALORIES / PROTEIN / CARBS / FAT) with "value / target" in mono — we show only kcal and protein.
 - N3 Camera button tile (dashed) as in Stitch; AI part ships in M6.
+- N0 Match Stitch Nutrition Hub 1:1 (glass tab bar/back button excepted).
 - N4 Add Food sheet needs a title bar with close `×` and the Stitch input style.
 
 ## Profile / Settings
 
 - P1 Match the new Stitch Settings screen: `SYSTEM // SETTINGS` header, grouped sections, square toggles, red-muted delete.
 - P2 Edit Profile: date of birth as a Stitch-styled field, not the iOS pill.
-- P3 Version footer in mono at the bottom (present, but clipped behind the tab bar).
+- P3 Remove the version label (Cesar, 13 Dec).
 
 ## Onboarding
 
 - O1 Match Stitch "Goal Selection" (OVERRIDE CURRENT PROGRAM layout with expandable options) and "Athlete Setup / Your Starting Point".
 - O2 Splash with the large wordmark (Sign In screen design).
+
+## Brand (new, 13 Dec)
+
+- B1 Logo: wordmark + monogram; then the top app bar (G4) uses it.
+- B2 App icon: 1024 px master + all iOS/watchOS sizes; Stitch/Nano Banana drafts → Cesar picks.
+
+## Priorities today (Cesar, 13 Dec)
+
+1. Readiness dial (Command Center) — UI now; real data needs HealthKit (M5 logic, Rf engine).
+2. Library — functional with on-device protocol data (no new backend needed for v1).
+3. Workout Details — Stitch layout; duration/kcal are display estimates from sets × rest.
+4. Nutrition — Stitch 1:1.
+5. Images via Nano Banana using docs/15_IMAGE_PROMPTS.md.
 
 ## How we close this
 
