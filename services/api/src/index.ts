@@ -7,6 +7,7 @@ import { LastExercisePerformance, NsodContext } from "@monolith/schemas";
 import { Hono } from "hono";
 import { z } from "zod";
 import { handleDeleteAccount } from "./account";
+import { handleAiProgram } from "./ai-program";
 import { handleAiRefine } from "./ai-refine";
 import { requireUser } from "./auth";
 
@@ -17,7 +18,10 @@ export type Env = {
   SUPABASE_SERVICE_ROLE_KEY?: string;
   GEMINI_API_KEY?: string;
   AI_GATEWAY_ID?: string;
+  CF_ACCOUNT_ID?: string;
+  AI_MODEL_REASONING?: string;
   AI_MODEL_FAST?: string;
+  AI_MODEL_VISION?: string;
 };
 
 const app = new Hono<{ Bindings: Env }>();
@@ -48,6 +52,7 @@ app.post("/v1/nsod/next", async (c) => {
 app.delete("/v1/account", (c) => handleDeleteAccount(c));
 
 app.use("/v1/ai/*", requireUser);
+app.post("/v1/ai/program", (c) => handleAiProgram(c));
 app.post("/v1/ai/refine", (c) => handleAiRefine(c));
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));

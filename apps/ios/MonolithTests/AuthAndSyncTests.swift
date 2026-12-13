@@ -119,7 +119,16 @@ struct AuthAndSyncTests {
 
     @MainActor
     @Test func signOutClearsKeychainSessionAndLocalSwiftData() async throws {
-        let schema = Schema([Profile.self, PlannedExercise.self, WorkoutLog.self, FoodEntry.self])
+        let schema = Schema([
+            Profile.self,
+            TrainingProgram.self,
+            ProgramWeek.self,
+            ProgramDay.self,
+            PlannedExercise.self,
+            PendingNsodSync.self,
+            WorkoutLog.self,
+            FoodEntry.self
+        ])
         let container = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         context.insert(Profile(experience: .beginner, daysPerWeek: 3, timezoneId: "UTC", units: .metric, equipment: [.dumbbell]))

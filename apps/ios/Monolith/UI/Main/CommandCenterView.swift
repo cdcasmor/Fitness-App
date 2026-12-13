@@ -76,7 +76,14 @@ struct CommandCenterView: View {
                 sectionLabel("Body composition")
                 BodyCompTrackerCard { showBodyCompFlow = true }
 
-                sectionLabel("Recent sessions")
+                HStack {
+                    sectionLabel("Recent sessions")
+                    Spacer()
+                    NavigationLink { HistoryView() } label: {
+                        MonoLabel(text: "ALL HISTORY →", color: MonoColor.primary)
+                    }
+                    .buttonStyle(.plain)
+                }
                 recentSessions
             }
             .padding(MonoSpacing.s16)

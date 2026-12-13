@@ -138,7 +138,7 @@ struct NutritionView: View {
             MonoLabel(text: "\(entry.kcal) KCAL", color: MonoColor.primary)
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .monoGlassTile()
         .contextMenu {
             Button("Delete", role: .destructive) { context.delete(entry) }
         }
