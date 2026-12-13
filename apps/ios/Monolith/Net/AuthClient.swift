@@ -13,13 +13,6 @@ struct URLSessionTransport: HTTPTransport, Sendable {
     }
 }
 
-enum AuthError: Error, Equatable, Sendable {
-    case notConfigured
-    case invalidCallback
-    case serverError(Int)
-    case missingSession
-}
-
 /// Supabase Auth REST client: Email OTP, Google OAuth callback parsing, Apple ID token, sign-out,
 /// and Worker-backed account deletion (`DELETE /v1/account`).
 struct AuthClient: Sendable {
@@ -48,21 +41,51 @@ struct AuthClient: Sendable {
 
     private struct UserResponse: Decodable { let id: String; let email: String? }
 
-    /// Sends a 6-digit one-time login code via email (works without paid Apple Developer capability).
+    /// Sends a 6-digit one-time login code via Supabase `signInWithOtp` (not a magic link).
     func sendEmailCode(email: String) async throws {
-        let req = try supabaseRequest(path: "auth/v1/otp", method: "POST",
-                                      body: OtpRequest(email: email, create_user: true))
-        let (_, resp) = try await transport.send(req)
-        guard (200..<300).contains(resp.statusCode) else { throw AuthError.serverError(resp.statusCode) }
+        try await signInWithOtp(email: email)
     }
 
-    /// Verifies the email OTP code and returns an authenticated session.
+    func signInWithOtp(email: String) async throws {
+        let normalized = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard Self.isValidEmail(normalized) else { throw AuthError.invalidEmail }
+        let req = try supabaseRequest(path: "auth/v1/otp", method: "POST",
+                                      body: OtpRequest(email: normalized, create_user: true))
+        let (_, resp) = try await transport.send(req)
+        guard (200..<300).contains(resp.statusCode) else {
+            throw resp.statusCode == 429 ? AuthError.rateLimited : AuthError.serverError(resp.statusCode)
+        }
+    }
+
+    /// Verifies the 6-digit email OTP code via `verifyOtp(type: "email")` and returns a session.
     func verifyEmailCode(email: String, code: String) async throws -> AuthSession {
+        try await verifyOtp(email: email, code: code)
+    }
+
+    func verifyOtp(email: String, code: String) async throws -> AuthSession {
+        let normalized = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let digits = String(code.filter(\.isNumber).prefix(6))
+        guard Self.isValidEmail(normalized) else { throw AuthError.invalidEmail }
+        guard digits.count == 6 else { throw AuthError.invalidOrExpiredCode }
         let req = try supabaseRequest(path: "auth/v1/verify", method: "POST",
-                                      body: VerifyRequest(email: email, token: code, type: "email"))
+                                      body: VerifyRequest(email: normalized, token: digits, type: "email"))
         let (data, resp) = try await transport.send(req)
-        guard (200..<300).contains(resp.statusCode) else { throw AuthError.serverError(resp.statusCode) }
+        guard (200..<300).contains(resp.statusCode) else {
+            if resp.statusCode == 429 { throw AuthError.rateLimited }
+            if resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 403 {
+                throw AuthError.invalidOrExpiredCode
+            }
+            throw AuthError.serverError(resp.statusCode)
+        }
         return try decodeSession(from: data)
+    }
+
+    static func isValidEmail(_ email: String) -> Bool {
+        let parts = email.split(separator: "@")
+        guard parts.count == 2, !parts[0].isEmpty, parts[1].contains("."), !parts[1].hasPrefix("."), !parts[1].hasSuffix(".") else {
+            return false
+        }
+        return !email.contains(" ")
     }
 
     /// Builds the Supabase Google OAuth authorization URL for ASWebAuthenticationSession.
