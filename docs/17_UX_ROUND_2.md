@@ -46,3 +46,25 @@ Priority order. One task = one branch from fresh origin/main = one PR. Tokens on
 ## U8 Smarter dashboard (`feat/U8-dashboard`)
 
 - Hide "coming soon"/milestone tiles (no M5/M6 labels anywhere); show streak, weekly sets/volume and sessions done; helpful empty states with one clear action instead of blank areas.
+
+## Round 2b — from Cesar's 21:52 screen recording (approved 22:15)
+
+Do **U0 first** (before U1), then continue U1 → U8, then U9–U10.
+
+### U0 Must-fix (`fix/U0-legibility-and-bugs`)
+
+- Legibility: no text below 13 pt; secondary text contrast ≥ 4.5:1 on the dark background; brighter field placeholders. Fix the tiny grey labels, table rows and descriptions across Dashboard, Nutrition, Library, Refine, Settings. Adjust tokens, not one-off values.
+- Bug: the ≡ app menu sheet opens twice (stacked). It must present once.
+- Remove the remaining grey borders on Dashboard tiles (weekly target, fuel adherence, body composition).
+- Use the native iOS segmented control (lime tint) for KG/LB and similar switches instead of full-lime blocks.
+
+### U9 Layout (`feat/U9-layout`) — merge with U8 if simpler
+
+- Dashboard: Today's workout is the top hero. The empty readiness dial becomes a slim "Connect Apple Health" row until data exists.
+- Nutrition: today's calories + macro rings and Set targets at the top; the 28-day heatmap moves below and only appears after 3+ logged days.
+- Replace the repeated MONOLITH wordmark header with iOS large titles per tab plus a profile avatar button; the ≡ menu moves into the avatar.
+- Workout detail: exercise list first; long description collapses to 2 lines with "more".
+
+### U10 Refine screen (`feat/U10-refine-ux`)
+
+- Close (X) top-right like other sheets; suggestion chips wrap instead of truncating; tapping a chip fills the text box and enables Preview.
