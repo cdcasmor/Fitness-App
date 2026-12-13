@@ -10,5 +10,8 @@
   },
   "dependencies": {
     "@monolith/schemas": "workspace:*"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0"
   }
 }
