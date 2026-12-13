@@ -5,6 +5,7 @@ import app from "../src/index";
 const env = {
   ENVIRONMENT: "test",
   SUPABASE_URL: "https://staging.supabase.co",
+  SUPABASE_ANON_KEY: "test-anon-key",
   GEMINI_API_KEY: "test-fake-gemini-key",
   AI_MODEL_FAST: "gemini-4-hydrogen",
   AI_MODEL_VISION: "gemini-4-neon",
@@ -41,7 +42,11 @@ describe("POST /v1/ai/food", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: string | URL | Request) => {
-        urls.push(String(input));
+        const url = String(input);
+        if (url.includes("/auth/v1/user")) {
+          return new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 });
+        }
+        urls.push(url);
         return geminiJson(JSON.stringify(mealReply));
       }),
     );
@@ -50,7 +55,7 @@ describe("POST /v1/ai/food", () => {
       "/v1/ai/food",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        headers: { "content-type": "application/json", Authorization: "Bearer test-token" },
         body: JSON.stringify({ text: "200g grilled chicken and 150g jasmine rice" }),
       },
       env,
@@ -69,6 +74,9 @@ describe("POST /v1/ai/food", () => {
       "fetch",
       vi.fn(async (input: string | URL | Request) => {
         const url = String(input);
+        if (url.includes("/auth/v1/user")) {
+          return new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 });
+        }
         urls.push(url);
         if (url.startsWith("https://staging.supabase.co/storage")) {
           return new Response(new Uint8Array([255, 216, 255]), {
@@ -84,7 +92,7 @@ describe("POST /v1/ai/food", () => {
       "/v1/ai/food",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        headers: { "content-type": "application/json", Authorization: "Bearer test-token" },
         body: JSON.stringify({
           signedImageUrl:
             "https://staging.supabase.co/storage/v1/object/sign/user_media/test-user-1/meal.jpg?token=abc",
@@ -97,11 +105,15 @@ describe("POST /v1/ai/food", () => {
   });
 
   it("rejects untrusted signedImageUrl hosts to prevent SSRF", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 })),
+    );
     const res = await app.request(
       "/v1/ai/food",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        headers: { "content-type": "application/json", Authorization: "Bearer test-token" },
         body: JSON.stringify({ signedImageUrl: "https://evil.example.com/photo.jpg" }),
       },
       env,

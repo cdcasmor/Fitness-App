@@ -95,6 +95,7 @@ final class Profile {
 /// One exercise slot in the program with its current NSOD target (mirrors `prescriptions`).
 @Model
 final class PlannedExercise {
+    var weekNumber: Int = 1
     var sessionIndex: Int
     var order: Int
     var block: Int
@@ -107,9 +108,13 @@ final class PlannedExercise {
     var rpeTarget: Double
     var prevTooHard: Bool
     var reason: String
+    var plannedSets: [PlannedSet] = []
+    var updatedAt: Date = Date.now
+    var day: ProgramDay?
 
-    init(sessionIndex: Int, order: Int, block: Int, exerciseId: String, sets: Int,
+    init(weekNumber: Int = 1, sessionIndex: Int, order: Int, block: Int, exerciseId: String, sets: Int,
          repMin: Int, repMax: Int, rpeTarget: Double) {
+        self.weekNumber = weekNumber
         self.sessionIndex = sessionIndex
         self.order = order
         self.block = block
@@ -121,7 +126,16 @@ final class PlannedExercise {
         loadKg = 0
         self.rpeTarget = rpeTarget
         prevTooHard = false
-        reason = "Enter your working weight on the first session."
+        reason = weekNumber == 6 ? "Deload week: -15% load after week 5."
+            : "Enter your working weight on the first session."
+        syncPlannedSets()
+    }
+
+    func syncPlannedSets() {
+        plannedSets = (0..<max(0, sets)).map { idx in
+            PlannedSet(setIndex: idx, targetReps: repsTarget, targetLoadKg: loadKg, targetRpe: rpeTarget)
+        }
+        updatedAt = .now
     }
 
     var exercise: Exercise? { ExerciseCatalog.exercise(exerciseId) }
@@ -139,6 +153,8 @@ struct LoggedSet: Codable, Hashable, Sendable {
 @Model
 final class WorkoutLog {
     var sessionLabel: String
+    var weekNumber: Int = 1
+    var sessionIndex: Int = 0
     var startedAt: Date
     var endedAt: Date
     var sets: [LoggedSet]
@@ -147,8 +163,11 @@ final class WorkoutLog {
     var pumpRaw: String?
     var jointPainExerciseId: String?
 
-    init(sessionLabel: String, startedAt: Date, endedAt: Date, sets: [LoggedSet]) {
+    init(sessionLabel: String, weekNumber: Int = 1, sessionIndex: Int = 0,
+         startedAt: Date, endedAt: Date, sets: [LoggedSet]) {
         self.sessionLabel = sessionLabel
+        self.weekNumber = weekNumber
+        self.sessionIndex = sessionIndex
         self.startedAt = startedAt
         self.endedAt = endedAt
         self.sets = sets

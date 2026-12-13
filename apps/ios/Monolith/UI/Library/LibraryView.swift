@@ -35,9 +35,19 @@ struct LibraryView: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                    VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        MonoLabel(text: profile.goal.label, color: MonoColor.primary)
-                        MonoHeading(text: "Library", size: MonoTypeSize.display2)
+                    HStack(alignment: .bottom) {
+                        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+                            MonoLabel(text: profile.goal.label, color: MonoColor.primary)
+                            MonoHeading(text: "Library", size: MonoTypeSize.display2)
+                        }
+                        Spacer()
+                        Button { showQuickSheet = true } label: {
+                            MonoLabel(text: "REFINE →", color: MonoColor.onPrimary)
+                                .padding(.horizontal, MonoSpacing.s12)
+                                .padding(.vertical, MonoSpacing.s8)
+                                .background(MonoColor.primary)
+                        }
+                        .buttonStyle(.plain)
                     }
                     LibraryFilterHeader(query: $query, filter: $filter)
                     modeChips
@@ -58,7 +68,10 @@ struct LibraryView: View {
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showQuickSheet) { LibraryQuickSheet().presentationDetents([.medium]) }
+        .sheet(isPresented: $showQuickSheet) {
+            RefineProgramSheet(profile: profile)
+                .presentationDetents([.large])
+        }
         .sheet(isPresented: $showMenu) {
             AppMenuSheet(profile: profile)
                 .presentationDetents([.medium, .large])
@@ -68,9 +81,7 @@ struct LibraryView: View {
     private var todayHeroSection: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s8) {
             MonoLabel(text: "Today's workout", color: MonoColor.secondary)
-            NavigationLink {
-                WorkoutDetailView(profile: profile, sessionIndex: todayIndex)
-            } label: {
+            NavigationLink { WorkoutDetailView(profile: profile, sessionIndex: todayIndex) } label: {
                 LibraryTodayHeroCard(sessionLabel: todayLabel, week: profile.week, exerciseCount: todayCount)
             }
             .buttonStyle(.plain)
@@ -83,14 +94,11 @@ struct LibraryView: View {
                 let active = mode == item
                 Button { mode = item } label: {
                     Text(item.rawValue)
-                        .font(MonoFont.mono(MonoTypeSize.label1))
-                        .tracking(1)
+                        .font(MonoFont.mono(MonoTypeSize.label1)).tracking(1)
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .foregroundStyle(active ? MonoColor.primary : MonoColor.secondary)
                         .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
-                        .overlay(alignment: .leading) {
-                            if active { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-                        }
+                        .overlay(alignment: .leading) { if active { Rectangle().fill(MonoColor.primary).frame(width: 2) } }
                 }
                 .buttonStyle(.plain)
             }
@@ -126,27 +134,18 @@ struct LibraryView: View {
     private func inlineStandaloneRow(_ item: LibraryCatalog.ProtocolItem) -> some View {
         let expanded = expandedProtocolId == item.id
         return VStack(alignment: .leading, spacing: 0) {
-            Button {
-                expandedProtocolId = expanded ? nil : item.id
-            } label: {
+            Button { expandedProtocolId = expanded ? nil : item.id } label: {
                 ProtocolRowCard(item: item, isActiveToday: expanded)
             }
             .buttonStyle(.plain)
-
             if expanded {
                 VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                    Text(item.overview)
-                        .font(MonoFont.body(MonoTypeSize.label1))
-                        .foregroundStyle(MonoColor.secondary)
+                    Text(item.overview).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
                     ForEach(item.blocks, id: \.self) { block in
-                        Text("▸ \(block)")
-                            .font(MonoFont.mono(MonoTypeSize.label2))
-                            .foregroundStyle(MonoColor.textPrimary)
+                        Text("▸ \(block)").font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.textPrimary)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(MonoSpacing.s12)
-                .background(MonoColor.surfaceLow)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceLow)
             }
         }
     }

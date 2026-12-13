@@ -25,7 +25,6 @@ struct ConsistencyHeatmapCard: View {
                 .padding(.vertical, MonoSpacing.s4)
                 .background(MonoColor.surfaceLow)
                 .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: MonoSpacing.s4), count: 7), spacing: MonoSpacing.s4) {
@@ -33,7 +32,6 @@ struct ConsistencyHeatmapCard: View {
                     Rectangle()
                         .fill(cellColor(for: tier))
                         .aspectRatio(1, contentMode: .fit)
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost.opacity(0.35), lineWidth: 0.5))
                 }
             }
 
@@ -54,7 +52,6 @@ struct ConsistencyHeatmapCard: View {
         }
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func cellColor(for tier: NutritionDays.CellIntensity) -> Color {
@@ -70,7 +67,6 @@ struct ConsistencyHeatmapCard: View {
             Rectangle()
                 .fill(color)
                 .frame(width: 10, height: 10)
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 0.5))
             Text(label)
                 .font(MonoFont.mono(MonoTypeSize.label3))
                 .foregroundStyle(MonoColor.secondary)
@@ -127,7 +123,6 @@ struct TodaysFuelCard: View {
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer)
         .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func barTint(for id: String) -> Color {
@@ -151,8 +146,7 @@ struct VisionCameraTile: View {
                     .font(.system(size: MonoTypeSize.headline1, weight: .regular))
                     .foregroundStyle(MonoColor.primary)
                     .frame(width: 44, height: 44)
-                    .background(MonoColor.surfaceContainer)
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+                    .background(MonoColor.surfaceLow)
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
                     HStack {
                         Text("SCAN OR DESCRIBE MEAL")
@@ -170,14 +164,7 @@ struct VisionCameraTile: View {
             }
             .padding(MonoSpacing.s12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(MonoColor.surfaceLow)
-            .overlay(
-                Rectangle()
-                    .strokeBorder(
-                        MonoColor.outlineGhost,
-                        style: StrokeStyle(lineWidth: 1, dash: [6, 4])
-                    )
-            )
+            .background(MonoColor.surfaceContainer)
         }
         .buttonStyle(.plain)
     }

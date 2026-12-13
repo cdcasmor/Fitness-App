@@ -62,7 +62,6 @@ struct SquareLimeToggleRow: View {
                     Rectangle()
                         .fill(isOn ? MonoColor.primary : MonoColor.surfaceHighest)
                         .frame(width: 44, height: 24)
-                        .overlay(Rectangle().stroke(isOn ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
                     Rectangle()
                         .fill(isOn ? MonoColor.onPrimary : MonoColor.secondary)
                         .frame(width: 16, height: 16)
@@ -88,7 +87,6 @@ struct SettingsUnitsBar: View {
             cell("KG", active: units == .metric) { units = .metric }
             cell("LB", active: units == .imperial) { units = .imperial }
         }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func cell(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
@@ -116,8 +114,7 @@ struct SettingsSectionBox<Content: View>: View {
                 .tracking(1.4)
                 .foregroundStyle(MonoColor.secondary)
             VStack(spacing: 0) { content }
-                .background(MonoColor.surfaceLow)
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+                .background(MonoColor.surfaceContainer)
         }
     }
 }

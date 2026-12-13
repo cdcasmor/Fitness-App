@@ -33,7 +33,6 @@ struct EditProfileView: View {
                         }
                         .padding(MonoSpacing.s12)
                         .background(MonoColor.surfaceHigh)
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                         .overlay(alignment: .bottom) {
                             if showDobPicker { Rectangle().fill(MonoColor.primary).frame(height: 2) }
                         }
@@ -47,7 +46,6 @@ struct EditProfileView: View {
                             .colorScheme(.dark)
                             .frame(maxWidth: .infinity)
                             .background(MonoColor.surfaceLow)
-                            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
                 }
 
@@ -140,8 +138,9 @@ struct TrainingSettingsView: View {
     }
 
     private func rebuild() {
-        planned.forEach { context.delete($0) }
-        ProgramTemplate.build(owned: profile.ownedEquipment).forEach { context.insert($0) }
-        try? context.save()
+        let program = ProgramTemplate.buildProgram(
+            owned: profile.ownedEquipment, goal: profile.goal, daysPerWeek: profile.daysPerWeek
+        )
+        ProgramStore.replaceProgram(with: program, in: context)
     }
 }
