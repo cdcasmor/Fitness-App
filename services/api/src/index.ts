@@ -6,10 +6,12 @@ import { nextTarget } from "@monolith/nsod";
 import { LastExercisePerformance, NsodContext } from "@monolith/schemas";
 import { Hono } from "hono";
 import { z } from "zod";
+import { handleDeleteAccount } from "./account";
 
 export type Env = {
   ENVIRONMENT: string;
   SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   GEMINI_API_KEY?: string;
   AI_GATEWAY_ID?: string;
 };
@@ -38,6 +40,8 @@ app.post("/v1/nsod/next", async (c) => {
     targets: items.map((last) => ({ exerciseId: last.exerciseId, ...nextTarget(last, context) })),
   });
 });
+
+app.delete("/v1/account", (c) => handleDeleteAccount(c));
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

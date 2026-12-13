@@ -8,7 +8,9 @@ struct ProfileView: View {
     @Bindable var profile: Profile
     @Environment(\.modelContext) private var context
     @State private var confirmReset = false
+    @State private var confirmSignOut = false
     @State private var infoModal: SettingsInfoModal?
+    @State private var auth = AuthManager.shared
 
     var body: some View {
         ScrollView {
@@ -102,6 +104,13 @@ struct ProfileView: View {
                     }
                     .buttonStyle(.plain)
                     SettingsRowDivider()
+                    if auth.isSignedIn {
+                        Button { confirmSignOut = true } label: {
+                            SettingsRowLabel(title: "Sign out", value: auth.session?.email ?? "")
+                        }
+                        .buttonStyle(.plain)
+                        SettingsRowDivider()
+                    }
                     Button { confirmReset = true } label: {
                         HStack {
                             Text("Delete account & local data")
@@ -120,9 +129,15 @@ struct ProfileView: View {
         .safeAreaInset(edge: .top, spacing: 0) { SettingsTopBar() }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
-        .confirmationDialog("Delete your profile, program, workouts and food log from this phone? This can't be undone.",
+        .confirmationDialog("Delete your account, cloud data, and local history? This can't be undone.",
                             isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Delete everything", role: .destructive) { resetAll() }
+        }
+        .confirmationDialog("Sign out and clear local data on this phone?",
+                            isPresented: $confirmSignOut, titleVisibility: .visible) {
+            Button("Sign out", role: .destructive) {
+                Task { await auth.signOutAndClearLocal(in: context) }
+            }
         }
         .sheet(item: $infoModal) { modal in
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
@@ -139,11 +154,9 @@ struct ProfileView: View {
     }
 
     private func resetAll() {
-        try? context.delete(model: PlannedExercise.self)
-        try? context.delete(model: WorkoutLog.self)
-        try? context.delete(model: FoodEntry.self)
-        try? context.delete(model: Profile.self)
-        try? context.save()
+        Task {
+            try? await auth.deleteAccountAndClearLocal(in: context)
+        }
     }
 }
 
@@ -170,29 +183,5 @@ private enum SettingsInfoModal: String, Identifiable {
         case .subscription: "Sign in with Apple, cloud backup, and subscription management are coming soon."
         case .exportData: "Full JSON and CSV export of your workouts, targets, and food logs is coming soon."
         }
-    }
-}
-
-struct HistoryView: View {
-    @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-                MonoLabel(text: "Workout archive", color: MonoColor.primary)
-                MonoHeading(text: "History", size: MonoTypeSize.display2)
-                if logs.isEmpty {
-                    Text("No workouts logged yet.")
-                        .font(MonoFont.body())
-                        .foregroundStyle(MonoColor.secondary)
-                }
-                ForEach(logs) { log in
-                    NavigationLink { WorkoutLogDetailView(log: log) } label: { LogRow(log: log) }
-                        .buttonStyle(.plain)
-                }
-            }
-            .padding(MonoSpacing.s16)
-        }
-        .monoScreen()
-        .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
     }
 }

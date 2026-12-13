@@ -1,0 +1,171 @@
+import Foundation
+
+/// Injectable HTTP transport so AuthClient & SyncService tests stub network responses cleanly.
+protocol HTTPTransport: Sendable {
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse)
+}
+
+struct URLSessionTransport: HTTPTransport, Sendable {
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        return (data, http)
+    }
+}
+
+enum AuthError: Error, Equatable, Sendable {
+    case notConfigured
+    case invalidCallback
+    case serverError(Int)
+    case missingSession
+}
+
+/// Supabase Auth REST client: Email OTP, Google OAuth callback parsing, Apple ID token, sign-out,
+/// and Worker-backed account deletion (`DELETE /v1/account`).
+struct AuthClient: Sendable {
+    let config: SupabaseConfig
+    let apiBaseURL: URL
+    let transport: any HTTPTransport
+
+    init(config: SupabaseConfig = .current, apiBaseURL: URL = NsodClient.baseURL,
+         transport: any HTTPTransport = URLSessionTransport()) {
+        self.config = config
+        self.apiBaseURL = apiBaseURL
+        self.transport = transport
+    }
+
+    private struct OtpRequest: Encodable { let email: String; let create_user: Bool }
+    private struct VerifyRequest: Encodable { let email: String; let token: String; let type: String }
+    private struct IdTokenRequest: Encodable { let provider: String; let id_token: String; let nonce: String }
+
+    private struct AuthResponse: Decodable {
+        struct User: Decodable { let id: String; let email: String? }
+        let access_token: String
+        let refresh_token: String?
+        let expires_in: Int?
+        let user: User
+    }
+
+    private struct UserResponse: Decodable { let id: String; let email: String? }
+
+    /// Sends a 6-digit one-time login code via email (works without paid Apple Developer capability).
+    func sendEmailCode(email: String) async throws {
+        let req = try supabaseRequest(path: "auth/v1/otp", method: "POST",
+                                      body: OtpRequest(email: email, create_user: true))
+        let (_, resp) = try await transport.send(req)
+        guard (200..<300).contains(resp.statusCode) else { throw AuthError.serverError(resp.statusCode) }
+    }
+
+    /// Verifies the email OTP code and returns an authenticated session.
+    func verifyEmailCode(email: String, code: String) async throws -> AuthSession {
+        let req = try supabaseRequest(path: "auth/v1/verify", method: "POST",
+                                      body: VerifyRequest(email: email, token: code, type: "email"))
+        let (data, resp) = try await transport.send(req)
+        guard (200..<300).contains(resp.statusCode) else { throw AuthError.serverError(resp.statusCode) }
+        return try decodeSession(from: data)
+    }
+
+    /// Builds the Supabase Google OAuth authorization URL for ASWebAuthenticationSession.
+    func googleOAuthURL() throws -> URL {
+        guard let base = config.url, config.isConfigured else { throw AuthError.notConfigured }
+        var comps = URLComponents(url: base.appendingPathComponent("auth/v1/authorize"), resolvingAgainstBaseURL: false)
+        comps?.queryItems = [
+            URLQueryItem(name: "provider", value: "google"),
+            URLQueryItem(name: "redirect_to", value: SupabaseConfig.oauthRedirectURL.absoluteString)
+        ]
+        guard let url = comps?.url else { throw AuthError.notConfigured }
+        return url
+    }
+
+    /// Completes Google OAuth from `monolith://auth-callback#access_token=...&refresh_token=...`.
+    func completeOAuthCallback(url: URL) async throws -> AuthSession {
+        let fragment = url.fragment ?? url.query ?? ""
+        var params: [String: String] = [:]
+        for pair in fragment.split(separator: "&") {
+            let kv = pair.split(separator: "=", maxSplits: 1)
+            if kv.count == 2 {
+                let key = String(kv[0])
+                let value = String(kv[1]).removingPercentEncoding ?? String(kv[1])
+                params[key] = value
+            }
+        }
+        guard let accessToken = params["access_token"], !accessToken.isEmpty else {
+            throw AuthError.invalidCallback
+        }
+        let refreshToken = params["refresh_token"] ?? ""
+        let expiresIn = Int(params["expires_in"] ?? "")
+        let user = try await fetchUser(accessToken: accessToken)
+        return AuthSession(
+            accessToken: accessToken,
+            refreshToken: refreshToken,
+            userId: user.id,
+            email: user.email ?? "",
+            expiresAt: expiresIn.map { Date().addingTimeInterval(TimeInterval($0)) }
+        )
+    }
+
+    /// Exchanges an Apple identity token with Supabase Auth (guarded behind feature flag).
+    func signInWithApple(idToken: String, nonce: String) async throws -> AuthSession {
+        let req = try supabaseRequest(path: "auth/v1/token?grant_type=id_token", method: "POST",
+                                      body: IdTokenRequest(provider: "apple", id_token: idToken, nonce: nonce))
+        let (data, resp) = try await transport.send(req)
+        guard (200..<300).contains(resp.statusCode) else { throw AuthError.serverError(resp.statusCode) }
+        return try decodeSession(from: data)
+    }
+
+    /// Signs out on Supabase Auth (best effort) so the refresh token is revoked.
+    func signOut(accessToken: String) async {
+        guard let base = config.url, let anonKey = config.anonKey else { return }
+        var req = URLRequest(url: base.appendingPathComponent("auth/v1/logout"))
+        req.httpMethod = "POST"
+        req.setValue(anonKey, forHTTPHeaderField: "apikey")
+        req.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        _ = try? await transport.send(req)
+    }
+
+    /// Deletes the authenticated user via Worker `DELETE /v1/account` (cascades rows & storage).
+    func deleteAccount(accessToken: String) async throws {
+        var req = URLRequest(url: apiBaseURL.appendingPathComponent("v1/account"))
+        req.httpMethod = "DELETE"
+        req.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        req.timeoutInterval = 15
+        let (_, resp) = try await transport.send(req)
+        guard (200..<300).contains(resp.statusCode) else { throw AuthError.serverError(resp.statusCode) }
+    }
+
+    private func fetchUser(accessToken: String) async throws -> UserResponse {
+        guard let base = config.url, let anonKey = config.anonKey else { throw AuthError.notConfigured }
+        var req = URLRequest(url: base.appendingPathComponent("auth/v1/user"))
+        req.httpMethod = "GET"
+        req.setValue(anonKey, forHTTPHeaderField: "apikey")
+        req.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        let (data, resp) = try await transport.send(req)
+        guard (200..<300).contains(resp.statusCode) else { throw AuthError.serverError(resp.statusCode) }
+        return try JSONDecoder().decode(UserResponse.self, from: data)
+    }
+
+    private func supabaseRequest<Body: Encodable>(path: String, method: String, body: Body) throws -> URLRequest {
+        guard let base = config.url, let anonKey = config.anonKey, config.isConfigured else {
+            throw AuthError.notConfigured
+        }
+        guard let url = URL(string: path, relativeTo: base) else { throw AuthError.notConfigured }
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue(anonKey, forHTTPHeaderField: "apikey")
+        req.timeoutInterval = 15
+        req.httpBody = try JSONEncoder().encode(body)
+        return req
+    }
+
+    private func decodeSession(from data: Data) throws -> AuthSession {
+        let decoded = try JSONDecoder().decode(AuthResponse.self, from: data)
+        return AuthSession(
+            accessToken: decoded.access_token,
+            refreshToken: decoded.refresh_token ?? "",
+            userId: decoded.user.id,
+            email: decoded.user.email ?? "",
+            expiresAt: decoded.expires_in.map { Date().addingTimeInterval(TimeInterval($0)) }
+        )
+    }
+}

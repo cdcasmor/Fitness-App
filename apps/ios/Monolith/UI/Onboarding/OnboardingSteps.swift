@@ -106,8 +106,10 @@ struct ReviewStep: View {
 
     private func create() {
         let profile = draft.makeProfile()
+        profile.updatedAt = .now
         context.insert(profile)
         ProgramTemplate.build(owned: draft.equipment).forEach { context.insert($0) }
         try? context.save()
+        Task { await AuthManager.shared.syncNow(in: context) }
     }
 }
