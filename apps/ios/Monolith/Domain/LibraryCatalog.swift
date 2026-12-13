@@ -71,14 +71,24 @@ enum LibraryCatalog {
         }
     }
 
-    /// Filters exercises by search query (name, movement pattern, or equipment) and optional category.
+    /// Filters exercises in place by category chip (`ALL` / `STRENGTH` / `ENDURANCE`) and search query.
     static func filterExercises(
         _ exercises: [Exercise] = ExerciseCatalog.all,
+        category: Filter = .all,
         query: String
     ) -> [Exercise] {
+        let byCategory: [Exercise]
+        switch category {
+        case .all:
+            byCategory = exercises
+        case .strength:
+            byCategory = exercises.filter { $0.equipment != .bodyweight }
+        case .endurance:
+            byCategory = exercises.filter { $0.equipment == .bodyweight || $0.pattern == .lunge || $0.pattern == .calf }
+        }
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !q.isEmpty else { return exercises }
-        return exercises.filter { ex in
+        guard !q.isEmpty else { return byCategory }
+        return byCategory.filter { ex in
             ex.name.lowercased().contains(q)
                 || ex.pattern.label.lowercased().contains(q)
                 || ex.equipment.label.lowercased().contains(q)

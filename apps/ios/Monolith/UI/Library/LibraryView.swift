@@ -1,18 +1,20 @@
 import DesignSystem
 import SwiftUI
 
-/// Library (F-06): search/filter protocols and exercises, today's workout hero, and on-device catalog.
+/// Library (F-06, F4): in-place category filtering (`ALL` / `STRENGTH` / `ENDURANCE`),
+/// search, today's workout hero, and on-device protocol/exercise catalog.
 struct LibraryView: View {
     @Bindable var profile: Profile
     @State private var mode: LibraryCatalog.Mode = .program
     @State private var filter: LibraryCatalog.Filter = .all
     @State private var query = ""
-    @State private var selectedStandalone: LibraryCatalog.ProtocolItem?
+    @State private var expandedProtocolId: String?
     @State private var showQuickSheet = false
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
     private var todayLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
     private var todayCount: Int { ProgramTemplate.sessions[todayIndex].slots.count }
+    private var isFiltering: Bool { filter != .all || !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private var filteredProtocols: [LibraryCatalog.ProtocolItem] {
         let all = LibraryCatalog.allProtocols(goal: profile.goal, daysPerWeek: profile.daysPerWeek)
@@ -20,7 +22,7 @@ struct LibraryView: View {
     }
 
     private var filteredExercises: [Exercise] {
-        LibraryCatalog.filterExercises(query: query)
+        LibraryCatalog.filterExercises(category: filter, query: query)
     }
 
     private var initials: String {
@@ -33,16 +35,20 @@ struct LibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        MonoLabel(text: "PROTOCOL INDEX // \(profile.goal.label)", color: MonoColor.primary)
+                        MonoLabel(text: profile.goal.label, color: MonoColor.primary)
                         MonoHeading(text: "Library", size: MonoTypeSize.display2)
                     }
                     LibraryFilterHeader(query: $query, filter: $filter)
-                    todayHeroSection
                     modeChips
+                    if !isFiltering && mode == .program {
+                        todayHeroSection
+                    }
                     if mode == .program { protocolsSection } else { exercisesSection }
                 }
                 .padding(MonoSpacing.s16)
                 .padding(.bottom, MonoSpacing.s48)
+                .animation(.easeOut(duration: 0.16), value: filter)
+                .animation(.easeOut(duration: 0.16), value: mode)
             }
             fabButton
         }
@@ -51,13 +57,12 @@ struct LibraryView: View {
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $selectedStandalone) { ProtocolPreviewSheet(item: $0) }
         .sheet(isPresented: $showQuickSheet) { LibraryQuickSheet().presentationDetents([.medium]) }
     }
 
     private var todayHeroSection: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-            MonoLabel(text: "01. TODAY'S WORKOUT", color: MonoColor.secondary)
+            MonoLabel(text: "Today's workout", color: MonoColor.secondary)
             NavigationLink {
                 WorkoutDetailView(profile: profile, sessionIndex: todayIndex)
             } label: {
@@ -81,7 +86,6 @@ struct LibraryView: View {
                         .overlay(alignment: .leading) {
                             if active { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                         }
-                        .overlay(Rectangle().stroke(active ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -91,12 +95,12 @@ struct LibraryView: View {
     private var protocolsSection: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: "02. ALL PROTOCOLS", color: MonoColor.secondary)
+                MonoLabel(text: filter == .all ? "All protocols" : "\(filter.rawValue.capitalized) protocols", color: MonoColor.secondary)
                 Spacer()
-                MonoLabel(text: "\(filteredProtocols.count) FOUND", color: MonoColor.primary)
+                MonoLabel(text: "\(filteredProtocols.count) shown", color: MonoColor.primary)
             }
             if filteredProtocols.isEmpty {
-                emptyBox("No protocols match \"\(query)\". Clear the filter to view all protocols.")
+                emptyBox("No protocols match your current filter.")
             } else {
                 ForEach(filteredProtocols) { item in
                     if let idx = item.sessionIndex {
@@ -107,12 +111,37 @@ struct LibraryView: View {
                         }
                         .buttonStyle(.plain)
                     } else {
-                        Button { selectedStandalone = item } label: {
-                            ProtocolRowCard(item: item, isActiveToday: false)
-                        }
-                        .buttonStyle(.plain)
+                        inlineStandaloneRow(item)
                     }
                 }
+            }
+        }
+    }
+
+    private func inlineStandaloneRow(_ item: LibraryCatalog.ProtocolItem) -> some View {
+        let expanded = expandedProtocolId == item.id
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                expandedProtocolId = expanded ? nil : item.id
+            } label: {
+                ProtocolRowCard(item: item, isActiveToday: expanded)
+            }
+            .buttonStyle(.plain)
+
+            if expanded {
+                VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+                    Text(item.overview)
+                        .font(MonoFont.body(MonoTypeSize.label1))
+                        .foregroundStyle(MonoColor.secondary)
+                    ForEach(item.blocks, id: \.self) { block in
+                        Text("▸ \(block)")
+                            .font(MonoFont.mono(MonoTypeSize.label2))
+                            .foregroundStyle(MonoColor.textPrimary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(MonoSpacing.s12)
+                .background(MonoColor.surfaceLow)
             }
         }
     }
@@ -121,12 +150,12 @@ struct LibraryView: View {
         let groups = Dictionary(grouping: filteredExercises, by: \.pattern)
         return VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: "02. EXERCISES // CATALOG", color: MonoColor.secondary)
+                MonoLabel(text: filter == .all ? "Exercises" : "\(filter.rawValue.capitalized) exercises", color: MonoColor.secondary)
                 Spacer()
-                MonoLabel(text: "\(filteredExercises.count) MOVEMENTS", color: MonoColor.primary)
+                MonoLabel(text: "\(filteredExercises.count) movements", color: MonoColor.primary)
             }
             if filteredExercises.isEmpty {
-                emptyBox("No exercises match \"\(query)\".")
+                emptyBox("No exercises match your current filter.")
             } else {
                 ForEach(groups.keys.sorted { $0.label < $1.label }, id: \.self) { pattern in
                     MonoLabel(text: pattern.label, color: MonoColor.primary)
@@ -144,22 +173,20 @@ struct LibraryView: View {
             Image(systemName: "plus")
                 .font(.system(size: MonoTypeSize.headline1, weight: .bold))
                 .foregroundStyle(MonoColor.onPrimary)
-                .frame(width: 52, height: 52)
-                .background(MonoColor.primary)
-                .overlay(Rectangle().stroke(MonoColor.bgBase, lineWidth: 1))
+                .frame(width: 52, height: 52).background(MonoColor.primary)
         }
-        .buttonStyle(.plain)
-        .padding(MonoSpacing.s16)
+        .buttonStyle(.plain).padding(MonoSpacing.s16)
         .accessibilityLabel("Add or refine protocol")
     }
 
     private func emptyBox(_ message: String) -> some View {
-        Text(message)
-            .font(MonoFont.body(MonoTypeSize.label1))
-            .foregroundStyle(MonoColor.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(MonoSpacing.s12)
-            .background(MonoColor.surfaceLow)
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+        VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+            Text(message).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+            if isFiltering {
+                Button("Clear filters") { filter = .all; query = "" }
+                    .font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.primary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceLow)
     }
 }
