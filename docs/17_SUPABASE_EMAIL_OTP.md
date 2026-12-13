@@ -20,6 +20,7 @@ By default, Supabase's **Magic Link** email template only renders a clickable co
 4. Click **Save**.
 
 ## Recommended Auth Settings
+
 - **Authentication → Providers → Email**: keep **Enable Email provider** ON; **Confirm email** ON.
 - **Email OTP Expiration**: 600–900 seconds (10–15 minutes).
 - **Rate Limits**: the iOS client enforces a 60-second resend cooldown (`OtpResendCooldown`) and surfaces HTTP `429` as a clear wait message.
