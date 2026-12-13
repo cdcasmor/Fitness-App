@@ -52,10 +52,11 @@ struct AiFoodSheet: View {
                 .padding(MonoSpacing.s12)
                 .background(MonoColor.surfaceContainer)
 
+            let hasMealPhoto = selectedImageData != nil
             PhotosPicker(selection: $pickedItem, matching: .images) {
                 HStack(spacing: MonoSpacing.s8) {
                     Image(systemName: "camera.viewfinder").foregroundStyle(MonoColor.primary)
-                    Text(selectedImageData == nil ? "CHOOSE MEAL PHOTO" : "PHOTO ATTACHED · TAP TO CHANGE")
+                    Text(hasMealPhoto ? "PHOTO ATTACHED · TAP TO CHANGE" : "CHOOSE MEAL PHOTO")
                         .font(MonoFont.mono(MonoTypeSize.label2))
                         .foregroundStyle(MonoColor.textPrimary)
                     Spacer()

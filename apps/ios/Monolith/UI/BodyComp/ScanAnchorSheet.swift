@@ -36,12 +36,13 @@ struct ScanAnchorSheet: View {
                         modalityChip("other", label: "OTHER")
                     }
 
+                    let hasScanPhoto = scanImageData != nil
                     HStack(spacing: MonoSpacing.s8) {
                         if CameraPickerView.isCameraAvailable {
                             SecondaryButton(title: "Take photo") { showCamera = true }
                         }
                         PhotosPicker(selection: $pickedPhoto, matching: .images) {
-                            Text(scanImageData == nil ? "CHOOSE PRINTOUT" : "CHANGE PHOTO")
+                            Text(hasScanPhoto ? "CHANGE PHOTO" : "CHOOSE PRINTOUT")
                                 .font(MonoFont.mono(MonoTypeSize.label2))
                                 .foregroundStyle(MonoColor.textPrimary)
                                 .frame(maxWidth: .infinity, minHeight: 48)

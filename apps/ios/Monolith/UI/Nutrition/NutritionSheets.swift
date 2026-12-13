@@ -96,6 +96,7 @@ struct VisionPreviewSheet: View {
     }
 }
 
+@MainActor
 func nutritionSheetHeader(title: String, onClose: @escaping () -> Void) -> some View {
     HStack {
         MonoLabel(text: title, color: MonoColor.primary)
