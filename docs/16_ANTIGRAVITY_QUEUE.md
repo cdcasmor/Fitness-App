@@ -1,11 +1,32 @@
-# Antigravity queue (13 Dec 2026, evening)
+# Antigravity queue — core functionality first (13 Dec 2026, 18:10)
 
-Work top to bottom. One task = one branch `feat/<id>` = one PR. Follow CLAUDE.md, CONVENTIONS.md and docs/13_DESIGN_QA.md. Claude reviews (Gate 2) and merges when CI is green.
+Cesar's priority: **core app functionality first, AI features next, nice-to-haves (widgets, glass polish, logo) last.**
+Work top to bottom. One task = one branch `feat/<id>` = one PR against `main`. Before each task: `git checkout main && git pull`.
+Follow CLAUDE.md, CONVENTIONS.md, docs/06_AI_SPEC.md, docs/05_NSOD_ENGINE_SPEC.md, docs/04_DATA_MODEL.md. Files ≤ 200 lines, tests first, design tokens only.
+Claude reviews (Gate 2) and squash-merges when CI is green. Open the PR as soon as a task is done, then start the next one — don't wait for review.
 
-1. **F5 menu polish** (`feat/F5-menu-polish`): the ≡ app menu sheet shows Profile, Settings, Units, Privacy, Help, Log out (Log out asks for confirmation). Match the Stitch settings screen in `docs/reference/stitch/`.
-2. **LG1 Liquid Glass pass** (`feat/LG1-liquid-glass`): replace boxy tile backgrounds on Command Center, Library and Nutrition with the iOS 26 glass material (`.glassEffect`, fall back to `.ultraThinMaterial` on iOS 18). Keep the tab-bar pill and back button as they are. Tokens only; no hard-coded colours or radii.
-3. **F6 lock-screen widget glass** (`feat/F6-live-activity-glass`): Live Activity lock-screen view uses glass background, mono numerals for set/rep/rest timer.
-4. **BR1 logo + app icon drafts** (`feat/BR1-logo-icon`): 3 SVG logo options in `docs/brand/` plus a 1024 px app icon set in `Assets.xcassets/AppIcon`. Voltage Kinetic palette, no gradients.
-5. **M1 images 2** (`feat/M1-images-2`): remaining exercise thumbnails per `docs/15_IMAGE_PROMPTS.md`, once the Nano Banana quota resets.
+Hard rules: NSOD owns every load/set/rep/RPE number; Gemini output never sets numbers. Every Gemini response is validated with Zod (`packages/schemas`) on the Worker and decoded strictly on iOS. The Gemini key lives only in the Worker secret `GEMINI_API_KEY` (never in the app, code, logs, tests or PR text). Test data is fake (`test-user-1`, `athlete@example.com`).
 
-Do not start M5 readiness/HealthKit logic: it is `risk:logic` and waits for a spec card.
+## A. Core loop (do these first)
+
+- **C1 Program persistence + week progression** (`feat/C1-program-progression`): the active 6-week program is a SwiftData model (weeks → days → exercises → planned sets). Finishing a workout saves every logged set (load, reps, RPE) and calls `NsodClient` (`POST /v1/nsod/next`) to compute next week's targets for each exercise; store them on the next occurrence. Offline: queue the request and retry on next launch; never block the user. Week 6 is deload. AC: unit tests for the save + apply path with a stubbed client; finishing day 1 week 1 visibly changes week 2 targets.
+- **C2 Session history + exercise history** (`feat/C2-history`): History list of past sessions (date, duration, volume, top sets) and a per-exercise history/PR chart in Workout Details. Data comes from C1's saved sets.
+- **C3 Resume + edge cases** (`feat/C3-session-resume`): an in-progress session survives app kill and relaunch; skip exercise; add an extra set; edit a completed set; discard workout with confirmation.
+- **C4 Supabase auth + sync** (`feat/C4-auth-sync`): Sign in with Apple through Supabase Auth (Cesar is buying the paid Apple developer account; build it behind a flag so the app still works signed-out until the capability is enabled). Sync profile, programs, sessions and sets to the existing tables with RLS; local-first, last-write-wins on `updated_at`. Supabase URL + anon key go in an xcconfig that is gitignored; commit only `Secrets.example.xcconfig`. Add pgTAP tests for any new tables/policies (`pnpm test:rls`).
+
+## B. AI features (Worker endpoints + iOS screens), in this order
+
+Each endpoint: Hono route in `services/api`, request/response Zod schemas in `packages/schemas`, Gemini call via REST with `GEMINI_API_KEY` from `env`, model per docs/06_AI_SPEC.md, structured JSON output, schema-validate, one retry on invalid JSON, then a typed error. Tests stub `fetch` — no real Gemini calls in CI. Rate-limit per user, log only request ids and latency.
+
+- **AI1 Program generation (A1/F-04)** (`feat/AI1-program-generation`): `POST /v1/ai/program` takes goal, experience, days/week, equipment, session length; Gemini proposes exercise selection/order per day from the exercise catalog ids only (reject unknown ids); the Worker then fills every number with NSOD starting rules; returns `ProgramSchema`. Seeded so identical inputs give the same structure. Beginners never get undulating periodization. iOS: onboarding's last step generates the program, with a loading state and a fallback to the local template if offline.
+- **AI2 Refine (A2/F-11)** (`feat/AI2-refine`): `POST /v1/ai/refine` — Gemini classifies free text into a typed `RefineIntent`; NSOD applies deterministic deltas; pain/soreness text always maps to swap/hold, never progress. iOS: "Refine" button on the program screen with a text box and a diff preview the user confirms.
+- **AI3 Food logging (A3/F-13)** (`feat/AI3-food-ai`): `POST /v1/ai/food` accepts text or a photo (upload to private Supabase storage, pass a signed URL); returns `{items[], kcal, protein, carbs, fat, confidence}`. iOS: camera/photo/text entry on the Nutrition add sheet; the user edits and confirms; never auto-logs.
+- **AI4 Body comp (A4/F-14)** (`feat/AI4-bodycomp-ai`): front/side/back photos to private storage → signed URLs → BF% estimate; apply the smoothing rules in F-14 (±1.5% cap, scan anchors, 14-day averaging) in a pure, tested function.
+
+## C. After A and B
+
+- F5 ≡ menu polish (Profile, Settings, Units, Privacy, Help, Log out with confirmation).
+- M1 images 2: remaining exercise thumbnails per docs/15_IMAGE_PROMPTS.md.
+- LG1 Liquid Glass pass; F6 lock-screen Live Activity glass; BR1 logo + app icon drafts.
+
+Not now: M5 readiness/HealthKit logic (`risk:logic`, needs a spec card).

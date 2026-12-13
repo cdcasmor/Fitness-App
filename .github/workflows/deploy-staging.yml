@@ -40,6 +40,7 @@ jobs:
     needs: database
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Skip until secrets are set
         id: gate
@@ -62,6 +63,12 @@ jobs:
         name: Deploy
         working-directory: services/api
         run: pnpm exec wrangler deploy --env staging 2>&1 | tee deploy.log
+      - if: steps.gate.outputs.go == 'true' && env.GEMINI_API_KEY != ''
+        name: Set Gemini key as Worker secret (value never printed)
+        working-directory: services/api
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: printf '%s' "$GEMINI_API_KEY" | pnpm exec wrangler secret put GEMINI_API_KEY --env staging > /dev/null
       - if: steps.gate.outputs.go == 'true'
         name: /healthz returns 200
         working-directory: services/api
