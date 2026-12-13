@@ -117,13 +117,13 @@ Each feature gets a spec card in this format; agents must satisfy every AC befor
 
 Read-only authorization requested via explicit opt-in during onboarding (Biometric Sync) or Profile/Settings. No third-party analytics receive HealthKit data, and no raw samples are uploaded unless needed for daily readiness snapshots (UK GDPR data minimisation, `09_COMPLIANCE_SECURITY.md` §1–2).
 
-| Signal      | HealthKit `HKObjectType`                    | Daily aggregation window (`Profile.timeZone`)                                                          | Deduplication & units                                                                                     |
-| ----------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| Sleep       | `HKCategoryTypeIdentifier.sleepAnalysis`    | Overnight window `20:00` prior day → `12:00` local today                                               | Merge overlapping intervals across sources before summing; minutes (`asleepDeep + asleepREM` preferred; fallback to total asleep if stages absent) |
-| HRV         | `HKQuantityTypeIdentifier.heartRateVariabilitySDNN` | Overnight/morning window `20:00` prior day → `11:00` local today (fallback: latest sample within 24 h) | Arithmetic mean of valid SDNN samples in window; milliseconds (`ms`)                                      |
-| Resting HR  | `HKQuantityTypeIdentifier.restingHeartRate` | Local calendar day `00:00` → now (fallback: previous local day if within 36 h)                         | Latest Apple Health daily resting HR aggregate; beats per minute (`bpm`)                                  |
-| Steps       | `HKQuantityTypeIdentifier.stepCount`        | Previous completed local calendar day `00:00` → `23:59:59`                                             | `HKStatisticsQuery` `.cumulativeSum` (HealthKit handles Watch+iPhone deduplication); integer count        |
-| Workouts    | `HKObjectType.workoutType()`                | Rolling last `24 h` ending at evaluation timestamp                                                     | Exclude MONOLITH-authored workouts (matched by source bundle ID or ±5 min overlap with `WorkoutLog`) so logged strength sessions are not double-counted; duration (`min`) + active energy (`kcal`) |
+| Signal     | HealthKit `HKObjectType`                            | Daily aggregation window (`Profile.timeZone`)                                                          | Deduplication & units                                                                                                                                                                              |
+| ---------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sleep      | `HKCategoryTypeIdentifier.sleepAnalysis`            | Overnight window `20:00` prior day → `12:00` local today                                               | Merge overlapping intervals across sources before summing; minutes (`asleepDeep + asleepREM` preferred; fallback to total asleep if stages absent)                                                 |
+| HRV        | `HKQuantityTypeIdentifier.heartRateVariabilitySDNN` | Overnight/morning window `20:00` prior day → `11:00` local today (fallback: latest sample within 24 h) | Arithmetic mean of valid SDNN samples in window; milliseconds (`ms`)                                                                                                                               |
+| Resting HR | `HKQuantityTypeIdentifier.restingHeartRate`         | Local calendar day `00:00` → now (fallback: previous local day if within 36 h)                         | Latest Apple Health daily resting HR aggregate; beats per minute (`bpm`)                                                                                                                           |
+| Steps      | `HKQuantityTypeIdentifier.stepCount`                | Previous completed local calendar day `00:00` → `23:59:59`                                             | `HKStatisticsQuery` `.cumulativeSum` (HealthKit handles Watch+iPhone deduplication); integer count                                                                                                 |
+| Workouts   | `HKObjectType.workoutType()`                        | Rolling last `24 h` ending at evaluation timestamp                                                     | Exclude MONOLITH-authored workouts (matched by source bundle ID or ±5 min overlap with `WorkoutLog`) so logged strength sessions are not double-counted; duration (`min`) + active energy (`kcal`) |
 
 - **Availability & fallback:** When `HKHealthStore.isHealthDataAvailable()` is false, or the user denies all/some read types, the app remains 100% usable with zero blocking prompts. Denied/missing streams are omitted cleanly (see §3 below).
 - **Info.plist & copy:** `NSHealthShareUsageDescription` explains readiness calculation for training autoregulation. All UI copy states readiness is a fitness estimate, never a medical diagnosis (`09_COMPLIANCE_SECURITY.md` §1).
@@ -135,11 +135,11 @@ For each signal `i`, compute a rolling **28-day personal baseline** (days `t-28 
 - **Cold-start rule:** A signal requires at least **`7` valid baseline days** within the last 28 days to contribute. Fewer than 7 days → signal marked `calibrating` and excluded from today's composite.
 - **Staleness rule:** A today-value older than **`36 h`** (for HRV, RHR, Sleep) or missing is excluded from today's composite.
 - **Variance floor & clamping:** Every z-score uses a minimum physiological standard-deviation floor `sd_min` (prevents division by zero or hyper-sensitive spikes on flat baselines) and is clamped to `[-3.0, +3.0]`:
-  - `z_hrv   = clamp( (HRV_today − mean_hrv) / max(sd_hrv, 5.0), -3.0, +3.0 )` *(higher HRV = better)*
-  - `z_rhr   = clamp( -(RHR_today − mean_rhr) / max(sd_rhr, 2.0), -3.0, +3.0 )` *(lower RHR = better)*
-  - `z_sleep = clamp( (Sleep_today − mean_sleep) / max(sd_sleep, 20.0), -3.0, +3.0 )` *(more sleep = better)*
-  - `z_rpe   = clamp( -(RPE_3sess − mean_rpe) / max(sd_rpe, 0.3), -3.0, +3.0 )` *(from MONOLITH logs; lower effort-vs-target = better)*
-  - `z_load  = clamp( -(AcuteLoad_24h − mean_load) / max(sd_load, 15.0), -3.0, +0.5 )` where `AcuteLoad_24h = externalWorkoutMin + (steps_prevDay / 1000) * 5` *(unusual unlogged cardio/step spikes penalise lifting readiness; sedentary days are capped at `+0.5` so inactivity never inflates readiness)*
+  - `z_hrv   = clamp( (HRV_today − mean_hrv) / max(sd_hrv, 5.0), -3.0, +3.0 )` _(higher HRV = better)_
+  - `z_rhr   = clamp( -(RHR_today − mean_rhr) / max(sd_rhr, 2.0), -3.0, +3.0 )` _(lower RHR = better)_
+  - `z_sleep = clamp( (Sleep_today − mean_sleep) / max(sd_sleep, 20.0), -3.0, +3.0 )` _(more sleep = better)_
+  - `z_rpe   = clamp( -(RPE_3sess − mean_rpe) / max(sd_rpe, 0.3), -3.0, +3.0 )` _(from MONOLITH logs; lower effort-vs-target = better)_
+  - `z_load  = clamp( -(AcuteLoad_24h − mean_load) / max(sd_load, 15.0), -3.0, +0.5 )` where `AcuteLoad_24h = externalWorkoutMin + (steps_prevDay / 1000) * 5` _(unusual unlogged cardio/step spikes penalise lifting readiness; sedentary days are capped at `+0.5` so inactivity never inflates readiness)_
 
 #### 3. Composite Readiness Factor (`Rf_z`) & Display Score (`0–100`)
 
@@ -173,21 +173,21 @@ For each signal `i`, compute a rolling **28-day personal baseline** (days `t-28 
 
 #### 5. Test Matrix (`risk:logic` — Cesar to approve expected columns before build)
 
-| ID  | Scenario                         | Signals present (days ≥ 7) | z_hrv | z_rhr | z_sleep | z_rpe | z_load | Expected W | Expected Rf_z | Expected Score | Expected State / NSOD Effect |
-| --- | -------------------------------- | -------------------------- | ----- | ----- | ------- | ----- | ------ | ---------- | ------------- | -------------- | ---------------------------- |
-| R01 | All signals at personal mean     | All 5 (28d)                | 0.00  | 0.00  | 0.00    | 0.00  | 0.00   | 1.00       | 0.00          | 75             | `READY` / neutral (v1 parity) |
-| R02 | Peak recovery + low effort       | All 5 (28d)                | +1.40 | +1.00 | +1.20   | +0.80 | +0.20  | 1.00       | +1.08         | 91             | `PEAK` / surplus eligible    |
-| R03 | Readiness deload exact boundary  | All 5 (28d)                | -2.00 | -1.50 | -1.50   | -1.00 | -0.50  | 1.00       | -1.50         | 53 (`RECOVER`) | `READINESS_DELOAD` (−15%)    |
-| R04 | Just above deload threshold      | All 5 (28d)                | -1.80 | -1.40 | -1.60   | -1.00 | -1.00  | 1.00       | -1.49         | 53             | `MODERATE` / no auto-deload  |
-| R05 | Cold-start (< 7 baseline days)   | All 5 (4d only)            | —     | —     | —       | —     | —      | 0.00       | 0.00          | `nil`          | `CALIBRATING` / v1 parity    |
-| R06 | HealthKit permission denied      | None (RPE 3d)              | —     | —     | —       | —     | —      | 0.00       | 0.00          | `nil`          | `UNAVAILABLE` / v1 parity    |
-| R07 | Partial signals (HRV+Sleep only) | HRV, Sleep (14d)           | -1.60 | —     | -1.40   | —     | —      | 0.60       | -1.52         | 52 (`RECOVER`) | `READINESS_DELOAD` (renorm)  |
-| R08 | Insufficient weight (< 0.50)     | RHR + Load only (20d)      | —     | -2.00 | —       | —     | -2.00  | 0.25       | 0.00          | `nil`          | `CALIBRATING` / v1 parity    |
-| R09 | Stale biometrics (> 36 h old)    | HRV/Sleep 40h old; RPE 14d | stale | stale | stale   | -1.00 | —      | 0.15       | 0.00          | `nil`          | `CALIBRATING` (stale ignored) |
-| R10 | Zero-variance baseline (`sd=0`)  | HRV mean 60 sd 0, today 50 | -2.00 | 0.00  | 0.00    | 0.00  | 0.00   | 1.00       | -0.70         | 65             | `READY` (uses `sd_min=5.0`)  |
-| R11 | Extreme outlier clamping         | All 5, HRV −8 SD, Sleep −6 | -3.00 | -3.00 | -3.00   | -3.00 | -3.00  | 1.00       | -3.00         | 30 (`RECOVER`) | `READINESS_DELOAD` (clamped) |
-| R12 | Sedentary day load cap (+0.5)    | All 5, 0 steps & 0 ext min | 0.00  | 0.00  | 0.00    | 0.00  | +0.50  | 1.00       | +0.05         | 76             | `READY` (inactivity capped)  |
-| R13 | Overlapping sleep + MONOLITH WO  | 2 sleep sources + app lift | 0.00  | 0.00  | 0.00    | 0.00  | 0.00   | 1.00       | 0.00          | 75             | Merged sleep; app WO ignored |
+| ID  | Scenario                         | Signals present (days ≥ 7) | z_hrv | z_rhr | z_sleep | z_rpe | z_load | Expected W | Expected Rf_z | Expected Score | Expected State / NSOD Effect    |
+| --- | -------------------------------- | -------------------------- | ----- | ----- | ------- | ----- | ------ | ---------- | ------------- | -------------- | ------------------------------- |
+| R01 | All signals at personal mean     | All 5 (28d)                | 0.00  | 0.00  | 0.00    | 0.00  | 0.00   | 1.00       | 0.00          | 75             | `READY` / neutral (v1 parity)   |
+| R02 | Peak recovery + low effort       | All 5 (28d)                | +1.40 | +1.00 | +1.20   | +0.80 | +0.20  | 1.00       | +1.08         | 91             | `PEAK` / surplus eligible       |
+| R03 | Readiness deload exact boundary  | All 5 (28d)                | -2.00 | -1.50 | -1.50   | -1.00 | -0.50  | 1.00       | -1.50         | 53 (`RECOVER`) | `READINESS_DELOAD` (−15%)       |
+| R04 | Just above deload threshold      | All 5 (28d)                | -1.80 | -1.40 | -1.60   | -1.00 | -1.00  | 1.00       | -1.49         | 53             | `MODERATE` / no auto-deload     |
+| R05 | Cold-start (< 7 baseline days)   | All 5 (4d only)            | —     | —     | —       | —     | —      | 0.00       | 0.00          | `nil`          | `CALIBRATING` / v1 parity       |
+| R06 | HealthKit permission denied      | None (RPE 3d)              | —     | —     | —       | —     | —      | 0.00       | 0.00          | `nil`          | `UNAVAILABLE` / v1 parity       |
+| R07 | Partial signals (HRV+Sleep only) | HRV, Sleep (14d)           | -1.60 | —     | -1.40   | —     | —      | 0.60       | -1.52         | 52 (`RECOVER`) | `READINESS_DELOAD` (renorm)     |
+| R08 | Insufficient weight (< 0.50)     | RHR + Load only (20d)      | —     | -2.00 | —       | —     | -2.00  | 0.25       | 0.00          | `nil`          | `CALIBRATING` / v1 parity       |
+| R09 | Stale biometrics (> 36 h old)    | HRV/Sleep 40h old; RPE 14d | stale | stale | stale   | -1.00 | —      | 0.15       | 0.00          | `nil`          | `CALIBRATING` (stale ignored)   |
+| R10 | Zero-variance baseline (`sd=0`)  | HRV mean 60 sd 0, today 50 | -2.00 | 0.00  | 0.00    | 0.00  | 0.00   | 1.00       | -0.70         | 65             | `READY` (uses `sd_min=5.0`)     |
+| R11 | Extreme outlier clamping         | All 5, HRV −8 SD, Sleep −6 | -3.00 | -3.00 | -3.00   | -3.00 | -3.00  | 1.00       | -3.00         | 30 (`RECOVER`) | `READINESS_DELOAD` (clamped)    |
+| R12 | Sedentary day load cap (+0.5)    | All 5, 0 steps & 0 ext min | 0.00  | 0.00  | 0.00    | 0.00  | +0.50  | 1.00       | +0.05         | 76             | `READY` (inactivity capped)     |
+| R13 | Overlapping sleep + MONOLITH WO  | 2 sleep sources + app lift | 0.00  | 0.00  | 0.00    | 0.00  | 0.00   | 1.00       | 0.00          | 75             | Merged sleep; app WO ignored    |
 | R14 | Surplus blocked by high RPE      | All 5, high HRV/sleep/RPE  | +2.00 | +1.50 | +1.50   | -0.80 | 0.00   | 1.00       | +1.18         | 93 (`PEAK`)    | `PEAK` / NO surplus (`z_rpe<0`) |
 
 _(Cards for the remaining features are filled in during M0 from the Stitch screens; each card's AC list becomes the PR checklist.)_
