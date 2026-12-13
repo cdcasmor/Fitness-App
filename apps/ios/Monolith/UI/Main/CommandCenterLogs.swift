@@ -19,9 +19,8 @@ struct LogRow: View {
                 color: MonoColor.primary
             )
         }
-        .padding(MonoSpacing.s12)
+        .padding(MonoSpacing.s16)
         .background(MonoColor.surfaceContainer)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 }
 
