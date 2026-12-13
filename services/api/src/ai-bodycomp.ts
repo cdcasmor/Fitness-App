@@ -20,20 +20,6 @@ const SCAN_PROMPT = [
   "Convert lb to kg if needed. Use null for any unreadable field. Do not diagnose or comment on health.",
 ].join("\n");
 
-const rateHits = new Map<string, number[]>();
-export function resetBodyCompRateLimitsForTests(): void {
-  rateHits.clear();
-}
-
-function allowRequest(userKey: string): boolean {
-  const now = Date.now();
-  const kept = (rateHits.get(userKey) ?? []).filter((t) => now - t < 60_000);
-  if (kept.length >= 10) return false;
-  kept.push(now);
-  rateHits.set(userKey, kept);
-  return true;
-}
-
 function isAllowedSignedUrl(raw: string, supabaseUrl?: string): boolean {
   try {
     const parsed = new URL(raw);
@@ -69,12 +55,15 @@ async function callVision<T>(
   | { ok: false; status: 502 | 422; error: string; model: string }
 > {
   const model = env.AI_MODEL_VISION ?? "gemini-4-neon";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY ?? "")}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   let current = parts;
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": env.GEMINI_API_KEY ?? "",
+      },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents: [{ role: "user", parts: current }],
@@ -103,8 +92,7 @@ async function callVision<T>(
 export async function handleAiBodyComp(c: Context<{ Bindings: Env }>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
-  const userKey = c.req.header("x-user-id") ?? c.req.header("cf-connecting-ip") ?? "anonymous";
-  if (!allowRequest(userKey)) return c.json({ error: "rate_limited", requestId }, 429);
+  // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
 
   const parsedReq = BodyCompPhotoRequestSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsedReq.success) return c.json({ error: "invalid_request", requestId }, 400);
@@ -158,8 +146,7 @@ export async function handleAiBodyComp(c: Context<{ Bindings: Env }>) {
 export async function handleAiScanExtract(c: Context<{ Bindings: Env }>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
-  const userKey = c.req.header("x-user-id") ?? c.req.header("cf-connecting-ip") ?? "anonymous";
-  if (!allowRequest(userKey)) return c.json({ error: "rate_limited", requestId }, 429);
+  // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
 
   const parsedReq = ScanExtractRequestSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsedReq.success) return c.json({ error: "invalid_request", requestId }, 400);

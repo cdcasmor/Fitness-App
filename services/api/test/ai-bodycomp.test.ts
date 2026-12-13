@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resetBodyCompRateLimitsForTests } from "../src/ai-bodycomp";
 import { smoothBodyCompEstimate } from "../src/bodycomp-smoothing";
 import app from "../src/index";
 
@@ -51,13 +50,14 @@ describe("F-14 body-composition smoothing", () => {
 describe("POST /v1/ai/bodycomp and /v1/ai/scan-extract", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    resetBodyCompRateLimitsForTests();
   });
 
   it("estimates body fat from 3 private signed URLs and applies F-14 smoothing", async () => {
+    const geminiUrls: string[] = [];
+    const geminiKeys: (string | undefined)[] = [];
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (input: string | URL | Request) => {
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
         const url = String(input);
         if (url.includes("/auth/v1/user")) {
           return new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 });
@@ -68,6 +68,8 @@ describe("POST /v1/ai/bodycomp and /v1/ai/scan-extract", () => {
             headers: { "content-type": "image/jpeg" },
           });
         }
+        geminiUrls.push(url);
+        geminiKeys.push((init?.headers as Record<string, string> | undefined)?.["x-goog-api-key"]);
         return geminiJson({ estimated_bf: 23.0, confidence_score: 0.78, notes: "Lighting clear." });
       }),
     );
@@ -92,6 +94,9 @@ describe("POST /v1/ai/bodycomp and /v1/ai/scan-extract", () => {
       env,
     );
     expect(res.status).toBe(200);
+    expect(geminiUrls[0]).not.toContain("key=");
+    expect(geminiUrls[0]).not.toContain(env.GEMINI_API_KEY);
+    expect(geminiKeys[0]).toBe(env.GEMINI_API_KEY);
     const body = (await res.json()) as {
       rawBfPct: number;
       cappedBfPct: number;

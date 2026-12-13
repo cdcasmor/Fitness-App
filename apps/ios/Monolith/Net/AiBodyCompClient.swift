@@ -3,9 +3,14 @@ import Foundation
 /// Calls Worker `POST /v1/ai/bodycomp` and `POST /v1/ai/scan-extract` (A4/F-14).
 struct AiBodyCompClient: Sendable {
     let baseURL: URL
+    let tokenProvider: @Sendable () -> String?
 
-    init(baseURL: URL = NsodClient.baseURL) {
+    init(
+        baseURL: URL = NsodClient.baseURL,
+        tokenProvider: @escaping @Sendable () -> String? = AiAuthToken.loadAccessToken
+    ) {
         self.baseURL = baseURL
+        self.tokenProvider = tokenProvider
     }
 
     struct HistoryPoint: Codable, Sendable {
@@ -49,24 +54,30 @@ struct AiBodyCompClient: Sendable {
     }
 
     func estimateFromPhotos(_ request: PhotoRequest) async throws -> PhotoResponse {
-        var req = URLRequest(url: baseURL.appendingPathComponent("v1/ai/bodycomp"))
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.timeoutInterval = 30
+        var req = try AiAuthToken.authorizedRequest(
+            url: baseURL.appendingPathComponent("v1/ai/bodycomp"),
+            timeout: 30,
+            tokenProvider: tokenProvider
+        )
         req.httpBody = try JSONEncoder().encode(request)
         let (data, resp) = try await URLSession.shared.data(for: req)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let status = (resp as? HTTPURLResponse)?.statusCode
+        if status == 401 { throw AiAuthError.signedOut }
+        guard status == 200 else { throw URLError(.badServerResponse) }
         return try JSONDecoder().decode(PhotoResponse.self, from: data)
     }
 
     func extractScan(_ request: ScanRequest) async throws -> ScanResponse {
-        var req = URLRequest(url: baseURL.appendingPathComponent("v1/ai/scan-extract"))
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.timeoutInterval = 30
+        var req = try AiAuthToken.authorizedRequest(
+            url: baseURL.appendingPathComponent("v1/ai/scan-extract"),
+            timeout: 30,
+            tokenProvider: tokenProvider
+        )
         req.httpBody = try JSONEncoder().encode(request)
         let (data, resp) = try await URLSession.shared.data(for: req)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let status = (resp as? HTTPURLResponse)?.statusCode
+        if status == 401 { throw AiAuthError.signedOut }
+        guard status == 200 else { throw URLError(.badServerResponse) }
         return try JSONDecoder().decode(ScanResponse.self, from: data)
     }
 }

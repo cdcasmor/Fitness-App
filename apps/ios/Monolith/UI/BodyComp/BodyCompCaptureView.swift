@@ -25,6 +25,11 @@ struct BodyCompCaptureView: View {
                 Text("Photos are private, encrypted, and never used to train AI.")
                     .font(MonoFont.mono(MonoTypeSize.label2))
                     .foregroundStyle(MonoColor.secondary)
+                if AiAuthToken.loadAccessToken() == nil {
+                    Text(AiAuthError.signedOut.localizedDescription)
+                        .font(MonoFont.body(MonoTypeSize.label1))
+                        .foregroundStyle(MonoColor.primary)
+                }
 
                 HStack(spacing: MonoSpacing.s8) {
                     PrimaryButton(title: "Capture \(currentAngle.title)") {

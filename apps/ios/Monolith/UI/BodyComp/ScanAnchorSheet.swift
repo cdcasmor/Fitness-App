@@ -57,6 +57,9 @@ struct ScanAnchorSheet: View {
 
                     if let statusNote {
                         Text(statusNote).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.primary)
+                    } else if AiAuthToken.loadAccessToken() == nil {
+                        Text(AiAuthError.signedOut.localizedDescription)
+                            .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.primary)
                     }
 
                     MonoField(label: "BODY FAT % (REQUIRED)", text: $bodyFatText, keyboard: .decimalPad)
@@ -109,7 +112,9 @@ struct ScanAnchorSheet: View {
 
     private func attachScanPhoto(_ data: Data) {
         scanImageData = data
-        statusNote = "Printout attached privately. Confirm or adjust the values below to save your scan anchor."
+        statusNote = AiAuthToken.loadAccessToken() == nil
+            ? AiAuthError.signedOut.localizedDescription
+            : "Printout attached privately. Confirm or adjust the values below to save your scan anchor."
     }
 
     private func parsedDouble(_ text: String) -> Double? {

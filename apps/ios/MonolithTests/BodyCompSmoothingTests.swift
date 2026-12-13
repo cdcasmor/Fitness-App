@@ -66,4 +66,23 @@ struct BodyCompSmoothingTests {
         #expect(loaded[0].modality == "inbody")
         #expect(loaded[0].skeletalMuscleMassKg == 39.2)
     }
+
+    @Test func aiBodyCompClientRequiresSignedInTokenAndAttachesBearerHeader() async {
+        let client = AiBodyCompClient(tokenProvider: { nil })
+        do {
+            _ = try await client.extractScan(.init(signedImageUrl: "https://example.com/scan.jpg", modality: "inbody"))
+            Issue.record("Expected AiAuthError.signedOut when signed out")
+        } catch let error as AiAuthError {
+            #expect(error == .signedOut)
+            #expect(error.localizedDescription == "Sign in to use AI features")
+        } catch {
+            Issue.record("Unexpected error: \(error)")
+        }
+
+        let req = try? AiAuthToken.authorizedRequest(
+            url: URL(string: "https://example.com/v1/ai/bodycomp")!,
+            tokenProvider: { "test-jwt-token" }
+        )
+        #expect(req?.value(forHTTPHeaderField: "Authorization") == "Bearer test-jwt-token")
+    }
 }
