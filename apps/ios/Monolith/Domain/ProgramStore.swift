@@ -60,6 +60,9 @@ enum ProgramStore {
         try? context.delete(model: PendingNsodSync.self)
         try? context.delete(model: WorkoutLog.self)
         try? context.delete(model: FoodEntry.self)
+        if context.container.schema.entities.contains(where: { $0.name == "CustomFood" }) {
+            try? context.delete(model: CustomFood.self)
+        }
         try? context.delete(model: Profile.self)
         try? context.save()
     }
