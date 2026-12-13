@@ -2,72 +2,140 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// Profile + settings (F-17). Everything from onboarding is editable here.
+/// Profile & Settings (`settings/screen.png`, F-17, P1–P3): grouped Stitch settings sections,
+/// square lime toggles, red-muted delete action, no version footer. Preserves glass tab bar & back nav.
 struct ProfileView: View {
     @Bindable var profile: Profile
     @Environment(\.modelContext) private var context
     @State private var confirmReset = false
+    @State private var infoModal: SettingsInfoModal?
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-                MonoLabel(text: "SYSTEM // PROFILE", color: MonoColor.primary)
-                MonoHeading(text: profile.displayName.isEmpty ? "Athlete" : profile.displayName, size: MonoTypeSize.display2)
-                MonoLabel(text: "\(profile.experience.label) · \(profile.goal.label)")
-                section("ATHLETE")
-                link("Edit profile & biometrics") { EditProfileView(profile: profile) }
-                link("Training: goal, experience, days, equipment") { TrainingSettingsView(profile: profile) }
-                link("Time zone · \(profile.timezoneId)") {
-                    ScrollView { TimeZoneStep(timezoneId: $profile.timezoneId).padding(MonoSpacing.s16) }.monoScreen()
+            VStack(alignment: .leading, spacing: MonoSpacing.s24) {
+                SettingsSectionBox(title: "PROFILE") {
+                    NavigationLink { EditProfileView(profile: profile) } label: {
+                        SettingsRowLabel(
+                            title: "Athlete & biometrics",
+                            value: profile.displayName.isEmpty ? "EDIT" : profile.displayName.uppercased()
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    SettingsRowDivider()
+                    NavigationLink { TrainingSettingsView(profile: profile) } label: {
+                        SettingsRowLabel(title: "Experience", value: ProfileFormatting.experienceShort(profile.experience))
+                    }
+                    .buttonStyle(.plain)
+                    SettingsRowDivider()
+                    NavigationLink { TrainingSettingsView(profile: profile) } label: {
+                        SettingsRowLabel(title: "Days per week", value: "\(profile.daysPerWeek)")
+                    }
+                    .buttonStyle(.plain)
+                    SettingsRowDivider()
+                    NavigationLink { TrainingSettingsView(profile: profile) } label: {
+                        SettingsRowLabel(title: "Equipment", value: ProfileFormatting.equipmentSummary(profile.ownedEquipment.count))
+                    }
+                    .buttonStyle(.plain)
+                    SettingsRowDivider()
+                    NavigationLink { HistoryView() } label: {
+                        SettingsRowLabel(title: "Workout history")
+                    }
+                    .buttonStyle(.plain)
                 }
-                link("Workout history") { HistoryView() }
-                section("PREFERENCES")
-                HStack(spacing: MonoSpacing.s8) {
-                    ChoiceTile(title: "KG", selected: profile.units == .metric) { profile.units = .metric }
-                    ChoiceTile(title: "LB", selected: profile.units == .imperial) { profile.units = .imperial }
+
+                SettingsSectionBox(title: "TIME ZONE") {
+                    NavigationLink {
+                        ScrollView { TimeZoneStep(timezoneId: $profile.timezoneId).padding(MonoSpacing.s16) }
+                            .monoScreen()
+                            .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
+                    } label: {
+                        HStack {
+                            Text(profile.timezoneId)
+                                .font(MonoFont.mono(MonoTypeSize.body))
+                                .foregroundStyle(MonoColor.textPrimary)
+                            Spacer()
+                            Text("CHANGE")
+                                .font(MonoFont.mono(MonoTypeSize.label2))
+                                .foregroundStyle(MonoColor.textPrimary)
+                                .padding(.horizontal, MonoSpacing.s12)
+                                .padding(.vertical, MonoSpacing.s8)
+                                .background(MonoColor.surfaceContainer)
+                                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+                        }
+                        .padding(.horizontal, MonoSpacing.s16)
+                        .padding(.vertical, MonoSpacing.s12)
+                    }
+                    .buttonStyle(.plain)
                 }
-                toggle("Pre-workout soreness check", $profile.sorenessCheck)
-                toggle("Mandatory body-comp check-ins (M6)", $profile.checkinsMandatory)
-                section("COMING")
-                ComingCard(title: "APPLE HEALTH", detail: "HRV, sleep, weight and workouts sync.", milestone: "M5")
-                ComingCard(title: "ACCOUNT & SUBSCRIPTION", detail: "Sign in with Apple, cloud backup, data export.", milestone: "M7")
-                section("DATA")
-                Button("RESET ALL DATA") { confirmReset = true }
-                    .font(MonoFont.mono()).foregroundStyle(MonoColor.tertiary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+
+                VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+                    Text("UNITS")
+                        .font(MonoFont.mono(MonoTypeSize.label2))
+                        .tracking(1.4)
+                        .foregroundStyle(MonoColor.secondary)
+                    SettingsUnitsBar(units: $profile.units)
+                }
+
+                SettingsSectionBox(title: "CHECK-INS") {
+                    SquareLimeToggleRow(title: "Mandatory body-comp check-ins", isOn: $profile.checkinsMandatory)
+                    SettingsRowDivider()
+                    SquareLimeToggleRow(title: "Pre-workout soreness check", isOn: $profile.sorenessCheck)
+                }
+
+                SettingsSectionBox(title: "HEALTH") {
+                    Button { infoModal = .appleHealth } label: {
+                        SettingsRowLabel(title: "Apple Health", value: "M5 · OFFLINE", valueColor: MonoColor.primary)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                SettingsSectionBox(title: "SUBSCRIPTION") {
+                    Button { infoModal = .subscription } label: {
+                        SettingsRowLabel(title: "MONOLITH PRO", value: "Manage · M7")
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                SettingsSectionBox(title: "DATA") {
+                    Button { infoModal = .exportData } label: {
+                        SettingsRowLabel(title: "Export my data")
+                    }
+                    .buttonStyle(.plain)
+                    SettingsRowDivider()
+                    Button { confirmReset = true } label: {
+                        HStack {
+                            Text("Delete account & local data")
+                                .font(MonoFont.body())
+                                .foregroundStyle(Color.red.opacity(0.85))
+                            Spacer()
+                        }
+                        .padding(.horizontal, MonoSpacing.s16)
+                        .padding(.vertical, MonoSpacing.s12)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             .padding(MonoSpacing.s16)
         }
+        .safeAreaInset(edge: .top, spacing: 0) { SettingsTopBar() }
         .monoScreen()
+        .toolbar(.hidden, for: .navigationBar)
         .confirmationDialog("Delete your profile, program, workouts and food log from this phone? This can't be undone.",
                             isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Delete everything", role: .destructive) { resetAll() }
         }
-    }
-
-    private func section(_ t: String) -> some View {
-        MonoLabel(text: t, color: MonoColor.primary).padding(.top, MonoSpacing.s8)
-    }
-
-    private func link<D: View>(_ title: String, @ViewBuilder _ dest: @escaping () -> D) -> some View {
-        NavigationLink {
-            dest()
-        } label: {
-            HStack {
-                Text(title.uppercased()).font(MonoFont.mono()).foregroundStyle(MonoColor.textPrimary)
+        .sheet(item: $infoModal) { modal in
+            VStack(alignment: .leading, spacing: MonoSpacing.s16) {
+                MonoLabel(text: modal.tag, color: MonoColor.primary)
+                MonoHeading(text: modal.title, size: MonoTypeSize.display3)
+                Text(modal.detail).font(MonoFont.body()).foregroundStyle(MonoColor.secondary)
                 Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(MonoColor.secondary)
+                PrimaryButton(title: "Done") { infoModal = nil }
             }
-            .padding(MonoSpacing.s12).background(MonoColor.surface)
+            .padding(MonoSpacing.s24)
+            .monoScreen()
+            .presentationDetents([.fraction(0.42)])
         }
-    }
-
-    private func toggle(_ title: String, _ value: Binding<Bool>) -> some View {
-        Toggle(isOn: value) {
-            Text(title.uppercased()).font(MonoFont.mono()).foregroundStyle(MonoColor.textPrimary)
-        }
-        .tint(MonoColor.primary).padding(MonoSpacing.s12).background(MonoColor.surface)
     }
 
     private func resetAll() {
@@ -79,19 +147,52 @@ struct ProfileView: View {
     }
 }
 
+private enum SettingsInfoModal: String, Identifiable {
+    case appleHealth, subscription, exportData
+    var id: String { rawValue }
+    var tag: String {
+        switch self {
+        case .appleHealth: "HEALTHKIT // M5"
+        case .subscription: "SUBSCRIPTION // M7"
+        case .exportData: "DATA PORTABILITY // M7"
+        }
+    }
+    var title: String {
+        switch self {
+        case .appleHealth: "Apple Health"
+        case .subscription: "MONOLITH PRO"
+        case .exportData: "Export My Data"
+        }
+    }
+    var detail: String {
+        switch self {
+        case .appleHealth: "HRV, sleep arc, resting HR, and workout write-back connect via HealthKit in M5."
+        case .subscription: "Sign in with Apple, cloud sync, and subscription management ship in M7."
+        case .exportData: "Full JSON/CSV export of workouts, prescriptions, and nutrition logs arrives in M7."
+        }
+    }
+}
+
 struct HistoryView: View {
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                MonoHeading(text: "History")
-                if logs.isEmpty { Text("No workouts yet.").font(MonoFont.body()).foregroundStyle(MonoColor.secondary) }
+            VStack(alignment: .leading, spacing: MonoSpacing.s12) {
+                MonoLabel(text: "ARCHIVE // SESSIONS", color: MonoColor.primary)
+                MonoHeading(text: "History", size: MonoTypeSize.display2)
+                if logs.isEmpty {
+                    Text("No workouts logged yet.")
+                        .font(MonoFont.body())
+                        .foregroundStyle(MonoColor.secondary)
+                }
                 ForEach(logs) { log in
                     NavigationLink { WorkoutLogDetailView(log: log) } label: { LogRow(log: log) }
+                        .buttonStyle(.plain)
                 }
             }
             .padding(MonoSpacing.s16)
         }
         .monoScreen()
+        .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
     }
 }
