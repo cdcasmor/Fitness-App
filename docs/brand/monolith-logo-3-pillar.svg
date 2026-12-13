@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#000000"/>
+  <!-- Option 3: Obelisk Negative-Space M Cut (high legibility down to 29px) -->
+  <rect x="192" y="192" width="640" height="640" fill="#CCFF00"/>
+  <polygon points="352,192 512,464 672,192" fill="#000000"/>
+  <rect x="352" y="544" width="112" height="288" fill="#000000"/>
+  <rect x="560" y="544" width="112" height="288" fill="#000000"/>
+</svg>
