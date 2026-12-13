@@ -36,7 +36,10 @@ struct ActiveSessionView: View {
                     if let restEnds {
                         RestTimerBar(
                             restEnds: restEnds,
-                            onAdd15s: { self.restEnds = restEnds.addingTimeInterval(15) },
+                            onAdd15s: {
+                                self.restEnds = restEnds.addingTimeInterval(15)
+                                syncLiveActivity()
+                            },
                             onSkip: { finishRest() }
                         )
                     }
@@ -66,10 +69,22 @@ struct ActiveSessionView: View {
             }
             .onAppear {
                 if expandedExerciseId == nil { expandedExerciseId = model.exercises.first?.id }
+                WorkoutLiveActivityManager.start(
+                    sessionLabel: model.label,
+                    state: WorkoutLiveActivityManager.makeState(
+                        from: model,
+                        expandedExerciseId: expandedExerciseId,
+                        restEnds: restEnds
+                    )
+                )
             }
+            .onDisappear { WorkoutLiveActivityManager.end() }
             .confirmationDialog("Discard this workout? Logged sets won't be saved.", isPresented: $confirmDiscard,
                                 titleVisibility: .visible) {
-                Button("Discard workout", role: .destructive, action: onClose)
+                Button("Discard workout", role: .destructive) {
+                    WorkoutLiveActivityManager.end()
+                    onClose()
+                }
             }
             .sheet(item: Binding(get: { swapIndex.map { SwapTarget(index: $0) } }, set: { swapIndex = $0?.index })) { t in
                 SwapSheet(draft: $model.exercises[t.index], owned: profile.ownedEquipment) { swapIndex = nil }
@@ -77,7 +92,11 @@ struct ActiveSessionView: View {
             .sheet(isPresented: $showPost) {
                 PostCheckInView(exercises: model.exercises.map(\.exerciseId), soreness: model.soreness) { answers in
                     showPost = false
-                    Task { results = await WorkoutFinisher.finish(model: model, profile: profile, answers: answers) }
+                    WorkoutLiveActivityManager.end()
+                    Task {
+                        results = await WorkoutFinisher.finish(model: model, profile: profile, answers: answers)
+                        WorkoutLiveActivityManager.syncHomeWidget(profile: profile)
+                    }
                 }
             }
             .fullScreenCover(isPresented: Binding(get: { results != nil }, set: { if !$0 { results = nil } })) {
@@ -111,11 +130,15 @@ struct ActiveSessionView: View {
                         ExerciseCard(
                             draft: $model.exercises[idx],
                             isExpanded: expandedExerciseId == id,
-                            onToggleExpand: { expandedExerciseId = (expandedExerciseId == id) ? nil : id },
+                            onToggleExpand: {
+                                expandedExerciseId = (expandedExerciseId == id) ? nil : id
+                                syncLiveActivity()
+                            },
                             onSwap: { swapIndex = idx }
                         ) { completedBlock in
                             startRest(for: completedBlock)
                             advanceIfExerciseFinished(at: idx)
+                            syncLiveActivity()
                         }
                     }
                 }
@@ -136,6 +159,17 @@ struct ActiveSessionView: View {
         }
         restStartedAt = nil
         restEnds = nil
+        syncLiveActivity()
+    }
+
+    private func syncLiveActivity() {
+        WorkoutLiveActivityManager.update(
+            state: WorkoutLiveActivityManager.makeState(
+                from: model,
+                expandedExerciseId: expandedExerciseId,
+                restEnds: restEnds
+            )
+        )
     }
 
     private func advanceIfExerciseFinished(at idx: Int) {
