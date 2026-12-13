@@ -4,10 +4,9 @@
  * Units are SI (kg, cm). See docs/04_DATA_MODEL.md.
  */
 import { z } from "zod";
+import { Block, Equipment, Experience } from "./primitives";
 
-export const Experience = z.enum(["beginner", "intermediate", "advanced"]);
-export const Equipment = z.enum(["barbell", "dumbbell", "machine", "cable", "bodyweight"]);
-export const Block = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+export { Block, Equipment, Experience };
 
 export const NsodRule = z.enum([
   "DELOAD_WEEK",
@@ -59,4 +58,5 @@ export type LastExercisePerformance = z.infer<typeof LastExercisePerformance>;
 export type NsodContext = z.infer<typeof NsodContext>;
 export type NextTarget = z.infer<typeof NextTarget>;
 
+export * from "./ai-program";
 export * from "./ai-refine";
