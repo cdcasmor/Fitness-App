@@ -120,7 +120,7 @@ struct RestTimerBar: View {
 struct MobilityCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-            MonoLabel(text: "MOBILITY SET // 6 MIN", color: MonoColor.primary)
+            MonoLabel(text: "Mobility set · 6 min", color: MonoColor.primary)
             ForEach(PreCheckInSheet.mobility, id: \.self) { item in
                 Text("▸ \(item.uppercased())")
                     .font(MonoFont.mono(MonoTypeSize.label2))

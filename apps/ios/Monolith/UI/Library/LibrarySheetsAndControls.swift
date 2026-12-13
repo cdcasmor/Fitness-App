@@ -38,10 +38,6 @@ struct LibraryFilterHeader: View {
                         .foregroundStyle(MonoColor.secondary)
                 }
                 .buttonStyle(.plain)
-            } else {
-                Text("INPUT_01")
-                    .font(MonoFont.mono(MonoTypeSize.label3))
-                    .foregroundStyle(MonoColor.secondary)
             }
         }
         .padding(MonoSpacing.s12)
@@ -84,7 +80,7 @@ struct ProtocolPreviewSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 HStack {
-                    MonoLabel(text: "PROTOCOL // \(item.category.rawValue)", color: MonoColor.primary)
+                    MonoLabel(text: item.category.rawValue, color: MonoColor.primary)
                     Spacer()
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
@@ -98,7 +94,7 @@ struct ProtocolPreviewSheet: View {
                 MonoHeading(text: item.title, size: MonoTypeSize.display3)
                 MonoLabel(text: item.tagSummary, color: MonoColor.secondary)
                 Text(item.overview).font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
-                MonoLabel(text: "01. STRUCTURE")
+                MonoLabel(text: "Structure")
                 ForEach(item.blocks, id: \.self) { block in
                     Text(block)
                         .font(MonoFont.mono(MonoTypeSize.label1))
@@ -108,7 +104,7 @@ struct ProtocolPreviewSheet: View {
                         .background(MonoColor.surfaceContainer)
                         .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                 }
-                Text("Standalone endurance logging and AI Refine arrive in M3–M7.")
+                Text("Standalone endurance logging and custom plan refinements are coming soon.")
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.secondary)
                 PrimaryButton(title: "Close") { dismiss() }
@@ -126,7 +122,7 @@ struct LibraryQuickSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
             HStack {
-                MonoLabel(text: "LIBRARY // QUICK ACTION", color: MonoColor.primary)
+                MonoLabel(text: "Quick action", color: MonoColor.primary)
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
@@ -138,7 +134,7 @@ struct LibraryQuickSheet: View {
                 .buttonStyle(.plain)
             }
             MonoHeading(text: "Custom & AI Protocols", size: MonoTypeSize.display3)
-            Text("Your active 6-week block runs offline with full NSOD progression. Natural-language Refine and custom protocol builder ship in M3–M7.")
+            Text("Your 6-week block runs right on this device with automatic load progression. Custom protocols and natural-language plan adjustments are coming soon.")
                 .font(MonoFont.body())
                 .foregroundStyle(MonoColor.secondary)
             Spacer()

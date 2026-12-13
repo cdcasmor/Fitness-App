@@ -21,7 +21,7 @@ struct BodyCompUITests {
         #expect(BodyCompModels.CaptureAngle.front.next == .side)
         #expect(BodyCompModels.CaptureAngle.side.next == .back)
         #expect(BodyCompModels.CaptureAngle.back.next == nil)
-        #expect(BodyCompModels.CaptureAngle.side.cameraTag == "CAM_02 // LATERAL_AXIS")
+        #expect(BodyCompModels.CaptureAngle.side.cameraTag == "Side view")
     }
 
     @Test func placeholderResultComputesLeanMassAndTwelveWeekTrend() {

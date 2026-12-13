@@ -17,7 +17,7 @@ struct SwapSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                    MonoLabel(text: "SWAP // \(blockLabel)", color: MonoColor.primary)
+                    MonoLabel(text: "Swap · \(blockLabel)", color: MonoColor.primary)
                     MonoHeading(text: current?.name ?? draft.exerciseId, size: MonoTypeSize.display3)
                     MonoLabel(text: "PATTERN: \(current?.pattern.label ?? "UNKNOWN")", color: MonoColor.secondary)
                 }

@@ -54,11 +54,11 @@ struct NutritionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                    MonoLabel(text: "NUTRITION HUB // \(profile.timezoneId)", color: MonoColor.primary)
+                    MonoLabel(text: profile.timezoneId, color: MonoColor.primary)
                     MonoHeading(text: "Nutrition", size: MonoTypeSize.display2)
                 }
 
-                MonoLabel(text: "01. CONSISTENCY // 28 DAYS", color: MonoColor.secondary)
+                MonoLabel(text: "28-day consistency", color: MonoColor.secondary)
                 ConsistencyHeatmapCard(
                     intensities: heatmapIntensities,
                     streakDays: streakDays,
@@ -66,10 +66,10 @@ struct NutritionView: View {
                     hasTarget: profile.kcalTarget > 0
                 )
 
-                MonoLabel(text: "02. TODAY'S FUEL", color: MonoColor.secondary)
+                MonoLabel(text: "Today's fuel", color: MonoColor.secondary)
                 TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
 
-                MonoLabel(text: "03. AI FOOD CAMERA", color: MonoColor.secondary)
+                MonoLabel(text: "Photo meal log", color: MonoColor.secondary)
                 VisionCameraTile { showingCameraPreview = true }
 
                 todayLogSection
@@ -97,7 +97,7 @@ struct NutritionView: View {
     private var todayLogSection: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: "04. TODAY'S LOG", color: MonoColor.secondary)
+                MonoLabel(text: "Today's log", color: MonoColor.secondary)
                 Spacer()
                 Button("+ ADD FOOD") { adding = true }
                     .font(MonoFont.mono(MonoTypeSize.label2))
