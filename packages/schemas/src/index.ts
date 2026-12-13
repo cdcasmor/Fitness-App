@@ -60,6 +60,7 @@ export type NextTarget = z.infer<typeof NextTarget>;
 
 export * from "./ai-bodycomp";
 export * from "./ai-food";
+export * from "./ai-insights";
 export * from "./ai-program";
 export * from "./ai-refine";
 export * from "./food-db";
