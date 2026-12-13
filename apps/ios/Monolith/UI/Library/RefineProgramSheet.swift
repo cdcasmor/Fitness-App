@@ -65,6 +65,9 @@ struct RefineProgramSheet: View {
 
                     if let errorMessage {
                         Text(errorMessage).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+                    } else if AiAuthToken.loadAccessToken() == nil {
+                        Text(AiAuthError.signedOut.localizedDescription)
+                            .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
                     }
 
                     if let preview { previewSection(preview) }
@@ -155,6 +158,8 @@ struct RefineProgramSheet: View {
         )
         do {
             preview = try await AiRefineClient().refine(request: req)
+        } catch AiAuthError.signedOut {
+            errorMessage = AiAuthError.signedOut.localizedDescription
         } catch {
             errorMessage = "Couldn't reach the refine engine right now. Your program is unchanged."
         }
