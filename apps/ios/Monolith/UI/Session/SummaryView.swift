@@ -1,34 +1,61 @@
 import DesignSystem
+import SwiftData
 import SwiftUI
 
-/// Workout Complete (PRD F-08): what you did and what NSOD set for next time, with the reason.
+/// Workout Complete (PRD F-08, `workout_summary`): hero checkmark badge, 2×2 session telemetry grid,
+/// NSOD next-session progression breakdown, and pinned flat-lime finish CTA.
 struct SummaryView: View {
     let results: [WorkoutFinisher.Result]
     let onDone: () -> Void
+    @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
+
+    private var latestLog: WorkoutLog? { logs.first }
+
+    private var stats: WorkoutSummaryMetrics.Stats {
+        guard let log = latestLog else { return WorkoutSummaryMetrics.empty }
+        return WorkoutSummaryMetrics.compute(startedAt: log.startedAt, endedAt: log.endedAt, sets: log.sets)
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                MonoLabel(text: "WORKOUT COMPLETE", color: MonoColor.primary)
-                MonoHeading(text: "Next session", size: MonoTypeSize.display2)
-                if results.isEmpty {
-                    Text("No completed sets to progress.").font(MonoFont.body()).foregroundStyle(MonoColor.secondary)
-                }
-                ForEach(results) { r in
-                    VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        Text(r.name.uppercased()).font(MonoFont.display(MonoTypeSize.title))
-                            .foregroundStyle(MonoColor.textPrimary)
-                        MonoLabel(text: "DID  \(r.did)")
-                        MonoLabel(text: "NEXT \(r.next)", color: MonoColor.primary)
-                        Text(r.reason).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .monoCard()
-                }
-                PrimaryButton(title: "Done", action: onDone)
+            VStack(alignment: .leading, spacing: MonoSpacing.s24) {
+                SummaryHeroHeader(sessionLabel: latestLog?.sessionLabel)
+                SummaryStatGrid(stats: stats)
+                progressionSection
             }
-            .padding(MonoSpacing.s24)
+            .padding(MonoSpacing.s16)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                Rectangle().fill(MonoColor.surfaceHighest).frame(height: 1)
+                PrimaryButton(title: "Finish workout →", action: onDone)
+                    .padding(MonoSpacing.s16)
+                    .background(MonoColor.bgBase)
+            }
         }
         .monoScreen()
+    }
+
+    private var progressionSection: some View {
+        VStack(alignment: .leading, spacing: MonoSpacing.s12) {
+            HStack {
+                MonoLabel(text: "01. NEXT SESSION // NSOD TARGETS", color: MonoColor.secondary)
+                Spacer()
+                MonoLabel(text: "\(results.count) UPDATED", color: MonoColor.primary)
+            }
+            if results.isEmpty {
+                Text("No completed sets to progress.")
+                    .font(MonoFont.body(MonoTypeSize.label1))
+                    .foregroundStyle(MonoColor.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(MonoSpacing.s12)
+                    .background(MonoColor.surfaceLow)
+                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+            } else {
+                ForEach(results) { result in
+                    ProgressionResultCard(result: result)
+                }
+            }
+        }
     }
 }
