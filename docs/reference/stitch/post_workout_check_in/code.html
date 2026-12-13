@@ -1,0 +1,241 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>POST-WORKOUT CHECK-IN // MONOLITH</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:ital,wght@0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#0e0e0e",
+            "on-background": "#ffffff",
+            "surface": "#000000",
+            "primary-container": "#CCFF00",
+            "surface-container-low": "#131313",
+            "error-dim": "#d53d18",
+            "on-primary-container": "#000000",
+            "on-primary": "#000000",
+            "on-tertiary": "#665600",
+            "surface-container-lowest": "#000000",
+            "secondary-fixed-dim": "#d6d4d3",
+            "surface-bright": "#262626",
+            "on-secondary-fixed-variant": "#5c5b5b",
+            "tertiary-fixed-dim": "#edce35",
+            "on-error-container": "#ffd2c8",
+            "surface-tint": "#CCFF00",
+            "tertiary-container": "#fcdc43",
+            "on-tertiary-fixed": "#473b00",
+            "background": "#000000",
+            "on-surface-variant": "#708090",
+            "inverse-surface": "#f9f9f9",
+            "on-secondary-container": "#d2d0cf",
+            "on-tertiary-fixed-variant": "#675700",
+            "secondary": "#e5e2e1",
+            "secondary-fixed": "#e5e2e1",
+            "on-primary-fixed": "#000000",
+            "on-primary-fixed-variant": "#000000",
+            "surface-variant": "#262626",
+            "on-tertiary-container": "#5c4e00",
+            "on-error": "#450900",
+            "primary-fixed": "#CCFF00",
+            "inverse-primary": "#546600",
+            "secondary-dim": "#d6d4d3",
+            "primary": "#CCFF00",
+            "on-secondary-fixed": "#403f3f",
+            "outline": "#484848",
+            "tertiary": "#ffeb9c",
+            "error": "#ff7351",
+            "on-secondary": "#525151",
+            "surface-container-highest": "#262626",
+            "inverse-on-surface": "#555555",
+            "secondary-container": "#474746",
+            "outline-variant": "#484848",
+            "tertiary-dim": "#edce35",
+            "primary-dim": "#CCFF00",
+            "surface-container-high": "#1f1f1f",
+            "surface-container": "#191919",
+            "primary-fixed-dim": "#CCFF00",
+            "on-surface": "#ffffff",
+            "error-container": "#b92902",
+            "tertiary-fixed": "#fcdc43"
+          },
+          "borderRadius": {
+            "DEFAULT": "0px",
+            "lg": "0px",
+            "xl": "0px",
+            "full": "0px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Space Grotesk"
+            ],
+            "mono": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-[#000000] text-[#ffffff] font-body antialiased min-h-screen flex flex-col selection:bg-[#CCFF00] selection:text-[#000000]">
+<header class="fixed top-0 left-0 w-full flex justify-between items-center px-4 h-16 bg-[#000000] border-b border-[#484848] z-50">
+<button aria-label="Back" class="w-10 h-10 flex items-center justify-center text-[#ffffff] hover:bg-[#262626] transition-colors rounded-none active:skew-x-[-12deg] transition-transform" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<span class="font-headline text-xl font-bold italic uppercase tracking-tighter text-[#CCFF00]">MONOLITH</span>
+<div class="w-10 h-10 flex items-center justify-center text-[#CCFF00]">
+<span class="material-symbols-outlined">signal_cellular_alt</span>
+</div>
+</header>
+<main class="flex-1 w-full max-w-md mx-auto pt-20 pb-8 px-4 flex flex-col justify-between gap-6">
+<div class="flex flex-col gap-6">
+<section class="flex flex-col gap-1">
+<p class="font-mono text-xs font-bold tracking-widest uppercase text-[#CCFF00]">SESSION RATING // UPPER A</p>
+<h1 class="font-headline text-3xl font-bold italic uppercase tracking-tight text-[#ffffff] leading-none">POST-WORKOUT CHECK-IN</h1>
+</section>
+<section class="flex flex-col gap-2" data-group="difficulty">
+<span class="font-mono text-[11px] font-bold tracking-widest uppercase text-[#708090]">DIFFICULTY</span>
+<div class="grid grid-cols-2 gap-2">
+<button class="h-11 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider text-left rounded-none hover:bg-[#262626] transition-colors" data-option="" type="button">TOO EASY</button>
+<button class="h-11 px-3 bg-[#CCFF00] text-[#000000] border border-[#CCFF00] font-mono text-xs font-bold uppercase tracking-wider text-left rounded-none transition-colors" data-option="" data-selected="true" type="button">ABOUT RIGHT</button>
+<button class="h-11 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider text-left rounded-none hover:bg-[#262626] transition-colors" data-option="" type="button">PUSHED MY LIMITS</button>
+<button class="h-11 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider text-left rounded-none hover:bg-[#262626] transition-colors" data-option="" type="button">TOO MUCH</button>
+</div>
+</section>
+<section class="flex flex-col gap-2" data-group="pump">
+<span class="font-mono text-[11px] font-bold tracking-widest uppercase text-[#708090]">PUMP</span>
+<div class="grid grid-cols-3 gap-2">
+<button class="h-11 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider text-center rounded-none hover:bg-[#262626] transition-colors" data-option="" type="button">LOW</button>
+<button class="h-11 px-3 bg-[#CCFF00] text-[#000000] border border-[#CCFF00] font-mono text-xs font-bold uppercase tracking-wider text-center rounded-none transition-colors" data-option="" data-selected="true" type="button">GOOD</button>
+<button class="h-11 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider text-center rounded-none hover:bg-[#262626] transition-colors" data-option="" type="button">GREAT</button>
+</div>
+</section>
+<section class="flex flex-col gap-3" data-group="joint-pain">
+<div class="flex flex-col gap-2">
+<span class="font-mono text-[11px] font-bold tracking-widest uppercase text-[#708090]">JOINT PAIN?</span>
+<div class="grid grid-cols-2 gap-2">
+<button class="h-11 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider text-center rounded-none hover:bg-[#262626] transition-colors" data-option="" data-pain="no" type="button">NO</button>
+<button class="h-11 px-3 bg-[#CCFF00] text-[#000000] border border-[#CCFF00] font-mono text-xs font-bold uppercase tracking-wider text-center rounded-none transition-colors" data-option="" data-pain="yes" data-selected="true" type="button">YES</button>
+</div>
+</div>
+<div class="flex flex-col gap-3 bg-[#131313] border border-[#484848] p-3 rounded-none" id="pain-followup">
+<div class="flex flex-col gap-2" data-group="exercise">
+<span class="font-mono text-[11px] font-bold tracking-widest uppercase text-[#708090]">WHICH EXERCISE?</span>
+<div class="flex flex-col gap-1.5">
+<button class="h-10 px-3 bg-[#262626] text-[#CCFF00] border border-[#484848] border-l-2 border-l-[#CCFF00] font-mono text-xs font-bold uppercase tracking-wider text-left rounded-none flex items-center justify-between transition-colors" data-option="" data-selected="true" type="button">
+<span>BARBELL BENCH PRESS</span>
+<span class="material-symbols-outlined text-base">check</span>
+</button>
+<button class="h-10 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider text-left rounded-none flex items-center justify-between hover:bg-[#262626] transition-colors" data-option="" type="button">
+<span>INCLINE DB PRESS</span>
+</button>
+<button class="h-10 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider text-left rounded-none flex items-center justify-between hover:bg-[#262626] transition-colors" data-option="" type="button">
+<span>CABLE ROW</span>
+</button>
+</div>
+</div>
+<div class="bg-[#191919] p-3 border border-[#484848] border-l-4 border-l-[#CCFF00] rounded-none flex flex-col gap-3">
+<p class="font-mono text-xs font-bold uppercase tracking-wide text-[#ffffff]">SWAP NEXT TIME: DUMBBELL BENCH PRESS</p>
+<div class="grid grid-cols-2 gap-2">
+<button class="h-10 px-3 bg-[#CCFF00] text-[#000000] font-mono text-xs font-bold uppercase tracking-wider rounded-none active:scale-[0.98] transition-all" id="btn-confirm-swap" type="button">CONFIRM SWAP</button>
+<button class="h-10 px-3 bg-[#262626] text-[#ffffff] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider rounded-none hover:bg-[#1f1f1f] active:scale-[0.98] transition-all" id="btn-keep" type="button">KEEP</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+<footer class="flex flex-col gap-3 pt-2">
+<p class="font-mono text-[11px] uppercase tracking-wider text-[#708090]">Sets adjust next session: 2-5 per exercise.</p>
+<div class="flex flex-col gap-2">
+<button class="w-full h-14 bg-[#CCFF00] text-[#000000] font-headline text-base font-bold italic uppercase tracking-wider rounded-none active:scale-[0.98] transition-all" type="button">SAVE &amp; FINISH</button>
+<button class="w-full h-10 bg-transparent text-[#708090] font-mono text-xs font-bold uppercase tracking-widest rounded-none hover:text-[#ffffff] transition-colors" type="button">SKIP CHECK-IN</button>
+</div>
+</footer>
+</main>
+<script>
+    document.querySelectorAll('[data-group]').forEach(group => {
+      const groupName = group.getAttribute('data-group');
+      const buttons = group.querySelectorAll('[data-option]');
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => {
+            b.removeAttribute('data-selected');
+            if (groupName === 'exercise') {
+              b.className = 'h-10 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider text-left rounded-none flex items-center justify-between hover:bg-[#262626] transition-colors';
+              const icon = b.querySelector('.material-symbols-outlined');
+              if (icon) icon.remove();
+            } else {
+              const align = groupName === 'difficulty' ? 'text-left' : 'text-center';
+              b.className = `h-11 px-3 bg-[#191919] text-[#708090] border border-[#484848] font-mono text-xs font-bold uppercase tracking-wider ${align} rounded-none hover:bg-[#262626] transition-colors`;
+            }
+          });
+
+          btn.setAttribute('data-selected', 'true');
+          if (groupName === 'exercise') {
+            btn.className = 'h-10 px-3 bg-[#262626] text-[#CCFF00] border border-[#484848] border-l-2 border-l-[#CCFF00] font-mono text-xs font-bold uppercase tracking-wider text-left rounded-none flex items-center justify-between transition-colors';
+            const check = document.createElement('span');
+            check.className = 'material-symbols-outlined text-base';
+            check.textContent = 'check';
+            btn.appendChild(check);
+          } else {
+            const align = groupName === 'difficulty' ? 'text-left' : 'text-center';
+            bClass = `h-11 px-3 bg-[#CCFF00] text-[#000000] border border-[#CCFF00] font-mono text-xs font-bold uppercase tracking-wider ${align} rounded-none transition-colors`;
+            btn.className = bClass;
+          }
+
+          if (groupName === 'joint-pain') {
+            const followup = document.getElementById('pain-followup');
+            if (btn.getAttribute('data-pain') === 'yes') {
+              followup.classList.remove('hidden');
+            } else {
+              followup.classList.add('hidden');
+            }
+          }
+        });
+      });
+    });
+
+    const confirmSwap = document.getElementById('btn-confirm-swap');
+    const keepBtn = document.getElementById('btn-keep');
+    confirmSwap.addEventListener('click', () => {
+      confirmSwap.textContent = 'SWAP CONFIRMED';
+      keepBtn.classList.add('opacity-50');
+    });
+    keepBtn.addEventListener('click', () => {
+      confirmSwap.textContent = 'CONFIRM SWAP';
+      keepBtn.classList.remove('opacity-50');
+    });
+  </script>
+
+
+</body></html>

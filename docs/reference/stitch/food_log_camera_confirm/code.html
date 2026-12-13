@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>MONOLITH // FOOD_LOG - CAMERA + CONFIRM</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:ital,wght@0,500;0,700;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed-dim": "#d6d4d3",
+            "tertiary-dim": "#edce35",
+            "on-background": "#ffffff",
+            "on-tertiary-fixed-variant": "#675700",
+            "outline": "#757575",
+            "surface-tint": "#f4ffc6",
+            "on-primary-fixed-variant": "#556800",
+            "on-secondary-fixed": "#403f3f",
+            "on-tertiary-container": "#5c4e00",
+            "primary-container": "#d1fc00",
+            "surface-container-high": "#1f1f1f",
+            "primary-fixed": "#d1fc00",
+            "error": "#ff7351",
+            "surface-bright": "#2c2c2c",
+            "surface-container-lowest": "#000000",
+            "on-error": "#450900",
+            "surface": "#0e0e0e",
+            "on-tertiary": "#665600",
+            "inverse-on-surface": "#555555",
+            "tertiary-container": "#fcdc43",
+            "surface-container-low": "#131313",
+            "on-surface-variant": "#708090",
+            "primary-fixed-dim": "#c4ec00",
+            "on-primary": "#546600",
+            "on-primary-fixed": "#3c4a00",
+            "tertiary-fixed": "#fcdc43",
+            "on-error-container": "#ffd2c8",
+            "surface-dim": "#0e0e0e",
+            "on-secondary-container": "#d2d0cf",
+            "surface-container-highest": "#262626",
+            "background": "#000000",
+            "inverse-primary": "#546600",
+            "secondary-container": "#474746",
+            "inverse-surface": "#f9f9f9",
+            "primary": "#f4ffc6",
+            "secondary-dim": "#d6d4d3",
+            "error-dim": "#d53d18",
+            "outline-variant": "#484848",
+            "surface-variant": "#262626",
+            "primary-dim": "#c7ef00",
+            "tertiary-fixed-dim": "#edce35",
+            "secondary": "#e5e2e1",
+            "tertiary": "#ffeb9c",
+            "surface-container": "#191919",
+            "on-secondary": "#525151",
+            "on-surface": "#ffffff",
+            "on-secondary-fixed-variant": "#5c5b5b",
+            "secondary-fixed": "#e5e2e1",
+            "error-container": "#b92902",
+            "on-primary-container": "#4c5d00",
+            "on-tertiary-fixed": "#473b00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Space Grotesk", "sans-serif"],
+            "display": ["Space Grotesk", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "label": ["Space Grotesk", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    * {
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+</head>
+<body class="bg-[#000000] text-on-surface font-body min-h-screen flex justify-center selection:bg-[#CCFF00] selection:text-[#000000]">
+<!-- Mobile Frame Container -->
+<div class="w-full max-w-md min-h-screen bg-[#000000] flex flex-col relative overflow-x-hidden">
+<!-- Top Header (Task-Focused Sub-page Shell) -->
+<header class="sticky top-0 left-0 w-full z-40 bg-[#0E0E0E] h-14 px-4 flex items-center justify-between border-b border-[#484848]">
+<button aria-label="Back" class="w-10 h-10 flex items-center justify-center text-on-surface hover:bg-[#1F1F1F] transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="arrow_back">arrow_back</span>
+</button>
+<div class="font-mono text-xs font-semibold tracking-widest text-[#CCFF00] uppercase">
+        FOOD_LOG // VISION
+      </div>
+<button aria-label="Close" class="w-10 h-10 flex items-center justify-center text-[#708090] hover:text-on-surface hover:bg-[#1F1F1F] transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="close">close</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col px-4 pt-2 pb-6 gap-5">
+<!-- Top Half: Camera Viewfinder Container -->
+<section aria-label="Camera Viewfinder" class="relative w-full aspect-[4/3] bg-[#0E0E0E] overflow-hidden border border-[#484848]">
+<!-- Plated Meal Photo -->
+<img alt="Top-down overhead photograph of a plated meal on a matte dark slate plate: grilled chicken breast slices, a portion of white rice, and steamed broccoli florets." class="w-full h-full object-cover contrast-110 brightness-95" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnzKlxnurm6J74emX39htUm5sS4_6i3skhrsIF5XeZMlCa8h6ezR-x2cbe6ePXY4-4N-Q3lUhFU2CfNMHnWd2JPBs6d9dXXVK0PtA3KxLcjBIkfFYvdUfmXQmtXiELuUN5Xm67Lk3tlWd_d7thUbWemn2NYyWzX7wqcg8uTRUik7X39pHJ1EzPn39JCKKZ7g-DIViLtWELTbKce9DvPVuct0hIU_lSL9ci6qevQCFA"/>
+<!-- Subtle Dark Overlay for HUD Readability -->
+<div class="absolute inset-0 bg-[#000000]/20 pointer-events-none"></div>
+<!-- Corner Brackets (#CCFF00) -->
+<div class="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-[#CCFF00] pointer-events-none"></div>
+<div class="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-[#CCFF00] pointer-events-none"></div>
+<div class="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-[#CCFF00] pointer-events-none"></div>
+<div class="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-[#CCFF00] pointer-events-none"></div>
+<!-- AI ESTIMATE Mono Badge -->
+<div class="absolute top-5 left-5 bg-[#0E0E0E] px-2.5 py-1 border-l-2 border-[#CCFF00] flex items-center gap-2">
+<span class="w-1.5 h-1.5 bg-[#CCFF00] animate-pulse"></span>
+<span class="font-mono text-[11px] font-bold tracking-wider text-[#CCFF00] uppercase">AI ESTIMATE</span>
+</div>
+<!-- Subtle Reticle Center Crosshair -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-30">
+<div class="w-4 h-[1px] bg-[#CCFF00]"></div>
+<div class="h-4 w-[1px] bg-[#CCFF00] absolute"></div>
+</div>
+</section>
+<!-- Bottom Half: Confirm Items & Actions -->
+<section class="flex-1 flex flex-col gap-4">
+<!-- Section Header -->
+<div class="flex items-baseline justify-between">
+<h1 class="font-headline italic font-bold uppercase text-xl tracking-tight text-on-surface">
+            CONFIRM ITEMS
+          </h1>
+<span class="font-mono text-[11px] text-[#708090] uppercase tracking-wider">3_DETECTED</span>
+</div>
+<!-- Editable List of 3 Stacked Rows -->
+<div class="flex flex-col gap-2" id="food-items-list">
+<!-- Row 1: GRILLED CHICKEN BREAST -->
+<div class="food-row bg-[#191919] border border-[#484848] p-3.5 flex items-center justify-between gap-3" data-base-c="0" data-base-f="6" data-base-grams="180" data-base-kcal="297" data-base-p="55" data-step="10">
+<div class="flex flex-col min-w-0">
+<span class="font-headline font-bold text-sm tracking-tight text-on-surface truncate">
+                GRILLED CHICKEN BREAST
+              </span>
+<div class="font-mono text-xs text-[#708090] mt-0.5 flex items-center gap-2">
+<span class="item-grams text-on-surface font-medium">180 g</span>
+<span class="text-[#484848]">|</span>
+<span class="item-kcal text-[#CCFF00] font-semibold">297 kcal</span>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Decrease Grilled Chicken Breast" class="btn-minus w-9 h-9 bg-[#262626] border border-[#484848] text-on-surface hover:bg-[#1F1F1F] active:scale-95 transition-transform flex items-center justify-center font-mono text-base font-bold" type="button">
+<span class="material-symbols-outlined text-base" data-icon="remove">remove</span>
+</button>
+<button aria-label="Increase Grilled Chicken Breast" class="btn-plus w-9 h-9 bg-[#262626] border border-[#484848] text-[#CCFF00] hover:bg-[#1F1F1F] active:scale-95 transition-transform flex items-center justify-center font-mono text-base font-bold" type="button">
+<span class="material-symbols-outlined text-base" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- Row 2: WHITE RICE -->
+<div class="food-row bg-[#191919] border border-[#484848] p-3.5 flex items-center justify-between gap-3" data-base-c="57" data-base-f="1" data-base-grams="200" data-base-kcal="260" data-base-p="4" data-step="10">
+<div class="flex flex-col min-w-0">
+<span class="font-headline font-bold text-sm tracking-tight text-on-surface truncate">
+                WHITE RICE
+              </span>
+<div class="font-mono text-xs text-[#708090] mt-0.5 flex items-center gap-2">
+<span class="item-grams text-on-surface font-medium">200 g</span>
+<span class="text-[#484848]">|</span>
+<span class="item-kcal text-[#CCFF00] font-semibold">260 kcal</span>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Decrease White Rice" class="btn-minus w-9 h-9 bg-[#262626] border border-[#484848] text-on-surface hover:bg-[#1F1F1F] active:scale-95 transition-transform flex items-center justify-center font-mono text-base font-bold" type="button">
+<span class="material-symbols-outlined text-base" data-icon="remove">remove</span>
+</button>
+<button aria-label="Increase White Rice" class="btn-plus w-9 h-9 bg-[#262626] border border-[#484848] text-[#CCFF00] hover:bg-[#1F1F1F] active:scale-95 transition-transform flex items-center justify-center font-mono text-base font-bold" type="button">
+<span class="material-symbols-outlined text-base" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- Row 3: BROCCOLI -->
+<div class="food-row bg-[#191919] border border-[#484848] p-3.5 flex items-center justify-between gap-3" data-base-c="6" data-base-f="1" data-base-grams="90" data-base-kcal="31" data-base-p="2" data-step="10">
+<div class="flex flex-col min-w-0">
+<span class="font-headline font-bold text-sm tracking-tight text-on-surface truncate">
+                BROCCOLI
+              </span>
+<div class="font-mono text-xs text-[#708090] mt-0.5 flex items-center gap-2">
+<span class="item-grams text-on-surface font-medium">90 g</span>
+<span class="text-[#484848]">|</span>
+<span class="item-kcal text-[#CCFF00] font-semibold">31 kcal</span>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Decrease Broccoli" class="btn-minus w-9 h-9 bg-[#262626] border border-[#484848] text-on-surface hover:bg-[#1F1F1F] active:scale-95 transition-transform flex items-center justify-center font-mono text-base font-bold" type="button">
+<span class="material-symbols-outlined text-base" data-icon="remove">remove</span>
+</button>
+<button aria-label="Increase Broccoli" class="btn-plus w-9 h-9 bg-[#262626] border border-[#484848] text-[#CCFF00] hover:bg-[#1F1F1F] active:scale-95 transition-transform flex items-center justify-center font-mono text-base font-bold" type="button">
+<span class="material-symbols-outlined text-base" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Totals Bar -->
+<div class="bg-[#131313] px-3.5 py-3 border-l-2 border-[#CCFF00]">
+<div class="font-mono text-xs font-bold tracking-wide text-on-surface" id="totals-bar">
+            588 KCAL / P 61 g / C 63 g / F 8 g
+          </div>
+</div>
+<!-- Confidence & Save Note -->
+<div class="flex flex-col gap-1 px-0.5">
+<div class="font-mono text-[11px] text-[#CCFF00] tracking-wide">
+            CONFIDENCE 0.78 - check portions
+          </div>
+<div class="font-mono text-[11px] text-[#708090]">
+            Nothing is saved until you confirm.
+          </div>
+</div>
+<!-- Action Buttons -->
+<div class="mt-auto pt-2 flex flex-col gap-2.5">
+<button class="w-full py-4 bg-[#CCFF00] text-[#000000] font-headline font-bold uppercase tracking-wider text-sm hover:brightness-95 active:scale-[0.98] transition-all" id="confirm-btn" type="button">
+            CONFIRM &amp; LOG
+          </button>
+<button class="w-full py-3.5 bg-[#0E0E0E] border border-[#484848] text-on-surface font-headline font-bold uppercase tracking-wider text-xs hover:bg-[#1F1F1F] active:scale-[0.98] transition-all" type="button">
+            RETAKE
+          </button>
+<div class="flex justify-center pt-1">
+<button class="font-mono text-xs text-[#708090] hover:text-[#CCFF00] underline underline-offset-4 tracking-wider uppercase transition-colors" type="button">
+              TYPE IT INSTEAD
+            </button>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Lightweight Micro-Interaction Script for Steppers -->
+<script>
+    (function () {
+      const rows = document.querySelectorAll('.food-row');
+      const totalsBar = document.getElementById('totals-bar');
+      const confirmBtn = document.getElementById('confirm-btn');
+
+      const state = Array.from(rows).map((row) => ({
+        row,
+        baseGrams: Number(row.dataset.baseGrams),
+        grams: Number(row.dataset.baseGrams),
+        baseKcal: Number(row.dataset.baseKcal),
+        baseP: Number(row.dataset.baseP),
+        baseC: Number(row.dataset.baseC),
+        baseF: Number(row.dataset.baseF),
+        step: Number(row.dataset.step) || 10,
+      }));
+
+      function updateUI() {
+        let totalKcal = 0;
+        let totalP = 0;
+        let totalC = 0;
+        let totalF = 0;
+
+        state.forEach((item) => {
+          const ratio = item.grams / item.baseGrams;
+          const kcal = Math.round(item.baseKcal * ratio);
+          totalKcal += kcal;
+          totalP += item.baseP * ratio;
+          totalC += item.baseC * ratio;
+          totalF += item.baseF * ratio;
+
+          item.row.querySelector('.item-grams').textContent = `${item.grams} g`;
+          item.row.querySelector('.item-kcal').textContent = `${kcal} kcal`;
+        });
+
+        totalsBar.textContent = `${totalKcal} KCAL / P ${Math.round(totalP)} g / C ${Math.round(totalC)} g / F ${Math.round(totalF)} g`;
+      }
+
+      state.forEach((item) => {
+        const minusBtn = item.row.querySelector('.btn-minus');
+        const plusBtn = item.row.querySelector('.btn-plus');
+
+        minusBtn.addEventListener('click', () => {
+          if (item.grams > item.step) {
+            item.grams -= item.step;
+            updateUI();
+          }
+        });
+
+        plusBtn.addEventListener('click', () => {
+          item.grams += item.step;
+          updateUI();
+        });
+      });
+
+      confirmBtn.addEventListener('click', () => {
+        const originalText = confirmBtn.textContent;
+        confirmBtn.textContent = 'LOGGED // +1 ENTRY';
+        setTimeout(() => {
+          confirmBtn.textContent = originalText;
+        }, 1600);
+      });
+    })();
+  </script>
+</body></html>

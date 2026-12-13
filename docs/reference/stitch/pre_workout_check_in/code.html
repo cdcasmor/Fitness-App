@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MONOLITH // PRE-WORKOUT CHECK-IN</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:ital,wght@0,500;0,700;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-dim": "#d6d4d3",
+            "surface-variant": "#262626",
+            "tertiary-fixed": "#fcdc43",
+            "secondary": "#e5e2e1",
+            "tertiary-fixed-dim": "#edce35",
+            "secondary-fixed-dim": "#d6d4d3",
+            "inverse-on-surface": "#555555",
+            "surface-dim": "#0e0e0e",
+            "inverse-surface": "#f9f9f9",
+            "on-tertiary": "#665600",
+            "surface-container-high": "#1f1f1f",
+            "on-surface": "#ffffff",
+            "surface-container": "#191919",
+            "primary-container": "#CCFF00",
+            "surface-container-highest": "#262626",
+            "surface-container-lowest": "#000000",
+            "on-secondary-fixed-variant": "#5c5b5b",
+            "surface-tint": "#f4ffc6",
+            "outline-variant": "#484848",
+            "surface": "#000000",
+            "background": "#000000",
+            "on-primary-fixed-variant": "#556800",
+            "on-secondary": "#525151",
+            "secondary-container": "#474746",
+            "primary-dim": "#CCFF00",
+            "on-tertiary-container": "#5c4e00",
+            "secondary-fixed": "#e5e2e1",
+            "on-secondary-fixed": "#403f3f",
+            "on-tertiary-fixed-variant": "#675700",
+            "tertiary-dim": "#edce35",
+            "on-primary-container": "#000000",
+            "tertiary": "#ffeb9c",
+            "on-background": "#ffffff",
+            "tertiary-container": "#fcdc43",
+            "on-surface-variant": "#708090",
+            "error-dim": "#d53d18",
+            "error": "#ff7351",
+            "surface-container-low": "#131313",
+            "on-primary": "#000000",
+            "outline": "#484848",
+            "on-error-container": "#ffd2c8",
+            "on-secondary-container": "#d2d0cf",
+            "primary": "#CCFF00",
+            "on-primary-fixed": "#3c4a00",
+            "on-tertiary-fixed": "#473b00",
+            "primary-fixed-dim": "#CCFF00",
+            "primary-fixed": "#CCFF00",
+            "inverse-primary": "#546600",
+            "surface-bright": "#2c2c2c",
+            "error-container": "#b92902",
+            "on-error": "#450900"
+          },
+          "borderRadius": {
+            "DEFAULT": "0px",
+            "lg": "0px",
+            "xl": "0px",
+            "full": "0px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Space Grotesk"
+            ],
+            "mono": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    * {
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-[#000000] text-on-surface font-body antialiased selection:bg-[#CCFF00] selection:text-[#000000] min-h-screen relative overflow-hidden">
+<!-- Background: Active Session Screen ('UPPER A' Workout Logger) -->
+<div class="relative min-h-screen w-full flex flex-col select-none pointer-events-none">
+<!-- TopAppBar (from Shared Components JSON) -->
+<header class="fixed top-0 left-0 w-full flex justify-between items-center px-4 h-16 bg-[#0E0E0E] border-b border-[#484848] z-10">
+<button aria-label="Back" class="text-on-surface p-2 -ml-2">
+<span class="material-symbols-outlined text-xl">arrow_back</span>
+</button>
+<span class="font-headline italic font-bold uppercase tracking-tighter text-xl text-[#CCFF00]">APEX_MONOLITH</span>
+<button aria-label="Signal" class="text-[#CCFF00] p-2 -mr-2">
+<span class="material-symbols-outlined text-xl">signal_cellular_alt</span>
+</button>
+</header>
+<!-- Telemetry Strip -->
+<div class="mt-16 bg-surface-container-low border-b border-[#484848] px-4 py-2 flex justify-between items-center font-mono text-[10px] uppercase tracking-widest text-[#708090]">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 bg-[#CCFF00] inline-block"></span>
+<span>SYS: ACTIVE</span>
+</div>
+<span>HR: 74 BPM</span>
+<span>ELAPSED: 00:00:00</span>
+</div>
+<!-- Active Session Content -->
+<main class="p-4 space-y-6 flex-1">
+<div class="space-y-1 pt-2">
+<p class="font-mono text-xs uppercase tracking-widest text-[#CCFF00]">SESSION_04 // HYPERTROPHY</p>
+<h1 class="font-headline italic font-bold uppercase text-4xl tracking-tight text-on-surface">UPPER A</h1>
+</div>
+<!-- Barbell Bench Press Card -->
+<section class="bg-surface-container p-4 space-y-4 border border-[#484848] border-l-2 border-l-[#CCFF00]">
+<div class="flex justify-between items-start">
+<div>
+<span class="font-mono text-[10px] uppercase tracking-widest text-[#708090]">EX_01 // COMPOUND</span>
+<h2 class="font-headline italic font-bold uppercase text-xl text-on-surface">BARBELL BENCH PRESS</h2>
+</div>
+<span class="bg-surface-container-highest border border-[#484848] px-2 py-1 font-mono text-[10px] uppercase text-[#CCFF00]">4 SETS</span>
+</div>
+<div class="grid grid-cols-4 gap-2 font-mono text-[11px] uppercase text-[#708090] pt-2">
+<span>SET</span>
+<span>KG</span>
+<span>REPS</span>
+<span class="text-right">RPE</span>
+</div>
+<div class="space-y-2 font-mono text-sm">
+<div class="grid grid-cols-4 gap-2 bg-surface-container-high p-2.5 items-center">
+<span class="text-[#CCFF00] font-bold">01</span>
+<span>100.0</span>
+<span>8</span>
+<span class="text-right text-[#708090]">8.0</span>
+</div>
+<div class="grid grid-cols-4 gap-2 bg-surface-container-low p-2.5 items-center text-[#708090]">
+<span>02</span>
+<span>100.0</span>
+<span>8</span>
+<span class="text-right">8.5</span>
+</div>
+<div class="grid grid-cols-4 gap-2 bg-surface-container-low p-2.5 items-center text-[#708090]">
+<span>03</span>
+<span>100.0</span>
+<span>7</span>
+<span class="text-right">9.0</span>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Dimmed & Blurred Overlay -->
+<div class="fixed inset-0 bg-[#000000]/80 backdrop-blur-md z-30"></div>
+<!-- Bottom Sheet Modal: PRE-WORKOUT CHECK-IN -->
+<div class="fixed inset-x-0 bottom-0 z-50 bg-surface-container-low border-t border-[#484848] flex flex-col max-h-[813px] overflow-y-auto">
+<div class="px-5 pt-3 pb-5 space-y-5">
+<!-- 1. Top Drag Handle Bar & Mono Label -->
+<div class="space-y-4">
+<div class="w-12 h-1 bg-[#484848] mx-auto"></div>
+<div class="flex items-center justify-between">
+<span class="font-mono text-xs uppercase tracking-widest text-[#CCFF00] font-medium">PRE-SESSION // UPPER A</span>
+<span class="font-mono text-[10px] uppercase tracking-widest text-[#708090]">BIOMETRIC_CHECK</span>
+</div>
+</div>
+<!-- 2 & 3. Heading & Subtext -->
+<div class="space-y-1.5">
+<h2 class="font-headline italic font-bold uppercase text-3xl tracking-tight text-on-surface leading-none">
+          HOW SORE ARE YOU?
+        </h2>
+<p class="font-body text-sm text-[#708090]">
+          From your last Upper A session.
+        </p>
+</div>
+<!-- 4. Three Large Selectable Tiles -->
+<div aria-label="Soreness level" class="grid grid-cols-3 gap-2.5" role="radiogroup">
+<button class="soreness-tile bg-surface-container border border-[#484848] py-4 px-2 flex flex-col items-center justify-center gap-1 transition-colors hover:bg-surface-container-high" data-soreness="none" type="button">
+<span class="font-headline italic font-bold uppercase text-base tracking-tight text-[#708090]">NONE</span>
+<span class="font-mono text-[10px] uppercase text-[#708090]">LVL_00</span>
+</button>
+<button class="soreness-tile bg-surface-container border border-[#484848] py-4 px-2 flex flex-col items-center justify-center gap-1 transition-colors hover:bg-surface-container-high" data-soreness="mild" type="button">
+<span class="font-headline italic font-bold uppercase text-base tracking-tight text-[#708090]">MILD</span>
+<span class="font-mono text-[10px] uppercase text-[#708090]">LVL_01</span>
+</button>
+<button class="soreness-tile bg-[#CCFF00] border border-[#CCFF00] py-4 px-2 flex flex-col items-center justify-center gap-1 transition-colors" data-soreness="very-sore" type="button">
+<span class="font-headline italic font-bold uppercase text-base tracking-tight text-[#000000]">VERY SORE</span>
+<span class="font-mono text-[10px] uppercase text-[#000000]">LVL_02</span>
+</button>
+</div>
+<!-- 5. Conditional Tonal Card for VERY SORE -->
+<div class="bg-surface-container border border-[#484848] border-l-2 border-l-[#CCFF00] p-4 space-y-4" id="mobility-card">
+<div class="flex items-center justify-between">
+<h3 class="font-headline italic font-bold uppercase text-base tracking-tight text-on-surface">
+            ADD A 6-MIN MOBILITY SET?
+          </h3>
+<span class="font-mono text-[10px] uppercase text-[#000000] bg-[#CCFF00] px-1.5 py-0.5 font-bold">REC_01</span>
+</div>
+<ul class="space-y-2.5">
+<li class="flex items-center justify-between text-sm">
+<span class="font-body text-on-surface flex items-center gap-2">
+<span class="w-1 h-1 bg-[#CCFF00] inline-block"></span>
+              Thoracic rotations
+            </span>
+<span class="font-mono text-xs text-[#708090]">2x8</span>
+</li>
+<li class="flex items-center justify-between text-sm">
+<span class="font-body text-on-surface flex items-center gap-2">
+<span class="w-1 h-1 bg-[#CCFF00] inline-block"></span>
+              Band pull-aparts
+            </span>
+<span class="font-mono text-xs text-[#708090]">2x15</span>
+</li>
+<li class="flex items-center justify-between text-sm">
+<span class="font-body text-on-surface flex items-center gap-2">
+<span class="w-1 h-1 bg-[#CCFF00] inline-block"></span>
+              Doorway pec stretch
+            </span>
+<span class="font-mono text-xs text-[#708090]">2x30s</span>
+</li>
+</ul>
+<div class="grid grid-cols-2 gap-2.5 pt-1">
+<button class="bg-[#CCFF00] text-[#000000] font-headline font-bold uppercase text-xs tracking-wider py-3 px-3 active:scale-[0.98] transition-transform" id="btn-add-mobility" type="button">
+            ADD TO WORKOUT
+          </button>
+<button class="bg-surface-container-highest border border-[#484848] text-on-surface font-headline font-bold uppercase text-xs tracking-wider py-3 px-3 hover:bg-surface-bright active:scale-[0.98] transition-transform" id="btn-skip-mobility" type="button">
+            SKIP
+          </button>
+</div>
+</div>
+<!-- 6. Footer Note -->
+<p class="font-mono text-[11px] uppercase tracking-wider text-[#708090] text-left">
+        Soreness adjusts sets next session, not today.
+      </p>
+</div>
+<!-- 7. Full-width Bottom Primary Button -->
+<button class="w-full bg-[#CCFF00] text-[#000000] font-headline italic font-bold uppercase text-lg tracking-wider py-4 text-center active:scale-[0.99] transition-transform" type="button">
+      START WORKOUT
+    </button>
+</div>
+<script>
+    const tiles = document.querySelectorAll('.soreness-tile');
+    const mobilityCard = document.getElementById('mobility-card');
+    const btnAdd = document.getElementById('btn-add-mobility');
+    const btnSkip = document.getElementById('btn-skip-mobility');
+
+    tiles.forEach(tile => {
+      tile.addEventListener('click', () => {
+        tiles.forEach(t => {
+          t.classList.remove('bg-[#CCFF00]', 'border-[#CCFF00]');
+          t.classList.add('bg-surface-container', 'border-[#484848]');
+          t.querySelectorAll('span')[0].classList.remove('text-[#000000]');
+          t.querySelectorAll('span')[0].classList.add('text-[#708090]');
+          t.querySelectorAll('span')[1].classList.remove('text-[#000000]');
+          t.querySelectorAll('span')[1].classList.add('text-[#708090]');
+        });
+
+        tile.classList.remove('bg-surface-container', 'border-[#484848]');
+        tile.classList.add('bg-[#CCFF00]', 'border-[#CCFF00]');
+        tile.querySelectorAll('span')[0].classList.remove('text-[#708090]');
+        tile.querySelectorAll('span')[0].classList.add('text-[#000000]');
+        tile.querySelectorAll('span')[1].classList.remove('text-[#708090]');
+        tile.querySelectorAll('span')[1].classList.add('text-[#000000]');
+
+        if (tile.dataset.soreness === 'very-sore') {
+          mobilityCard.classList.remove('hidden');
+        } else {
+          mobilityCard.classList.add('hidden');
+        }
+      });
+    });
+
+    btnAdd.addEventListener('click', () => {
+      btnAdd.textContent = 'ADDED TO SESSION ✓';
+    });
+
+    btnSkip.addEventListener('click', () => {
+      mobilityCard.classList.add('hidden');
+    });
+  </script>
+</body></html>

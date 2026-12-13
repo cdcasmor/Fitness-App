@@ -1,0 +1,310 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>SWAP EXERCISE // MONOLITH</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:ital,wght@0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#1f1f1f",
+            "on-error": "#450900",
+            "surface": "#0e0e0e",
+            "tertiary-fixed": "#fcdc43",
+            "error": "#ff7351",
+            "outline-variant": "#484848",
+            "on-secondary-container": "#d2d0cf",
+            "inverse-on-surface": "#555555",
+            "on-tertiary-fixed": "#473b00",
+            "primary-dim": "#c7ef00",
+            "on-tertiary": "#665600",
+            "secondary-fixed-dim": "#d6d4d3",
+            "inverse-surface": "#f9f9f9",
+            "secondary-container": "#474746",
+            "on-background": "#ffffff",
+            "secondary": "#e5e2e1",
+            "on-error-container": "#ffd2c8",
+            "on-secondary-fixed": "#403f3f",
+            "inverse-primary": "#546600",
+            "error-container": "#b92902",
+            "primary-container": "#ccff00",
+            "primary-fixed-dim": "#c4ec00",
+            "surface-tint": "#f4ffc6",
+            "on-primary": "#546600",
+            "tertiary-dim": "#edce35",
+            "primary": "#f4ffc6",
+            "on-primary-fixed": "#3c4a00",
+            "on-tertiary-fixed-variant": "#675700",
+            "error-dim": "#d53d18",
+            "on-secondary": "#525151",
+            "surface-container-low": "#131313",
+            "on-surface": "#ffffff",
+            "on-surface-variant": "#708090",
+            "secondary-fixed": "#e5e2e1",
+            "on-tertiary-container": "#5c4e00",
+            "tertiary-fixed-dim": "#edce35",
+            "surface-container": "#191919",
+            "background": "#000000",
+            "surface-container-highest": "#262626",
+            "outline": "#484848",
+            "tertiary-container": "#fcdc43",
+            "primary-fixed": "#d1fc00",
+            "on-primary-fixed-variant": "#556800",
+            "surface-container-lowest": "#000000",
+            "on-secondary-fixed-variant": "#5c5b5b",
+            "secondary-dim": "#d6d4d3",
+            "surface-variant": "#262626",
+            "tertiary": "#ffeb9c",
+            "surface-dim": "#0e0e0e",
+            "on-primary-container": "#000000",
+            "surface-bright": "#2c2c2c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0px",
+            "lg": "0px",
+            "xl": "0px",
+            "full": "0px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Space Grotesk"
+            ],
+            "display": [
+              "Space Grotesk"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Space Grotesk"
+            ],
+            "mono": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-[#000000] text-on-background min-h-screen w-full overflow-hidden relative select-none">
+<!-- Dimmed Active Session Background -->
+<div aria-hidden="true" class="fixed inset-0 z-0 flex flex-col justify-between p-4 bg-[#000000] opacity-40 pointer-events-none">
+<!-- Top Bar Placeholder -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-xl">arrow_back</span>
+<span class="font-headline italic font-bold text-lg tracking-tight text-primary-container">MONOLITH</span>
+</div>
+<div class="font-mono text-xs text-primary-container tracking-widest">00:24:18</div>
+</div>
+<!-- Active Exercise Telemetry -->
+<div class="my-auto space-y-6">
+<div class="space-y-1">
+<div class="font-mono text-xs text-on-surface-variant uppercase tracking-widest">BLOCK 01 // SET 01 OF 04</div>
+<div class="font-headline italic font-bold text-3xl uppercase tracking-tight text-on-surface">BARBELL BENCH PRESS</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-surface-container p-4 rounded-none border border-[#484848]">
+<div class="font-mono text-[10px] text-on-surface-variant uppercase">TARGET LOAD</div>
+<div class="font-headline italic font-bold text-2xl text-on-surface mt-1">100 KG</div>
+</div>
+<div class="bg-surface-container p-4 rounded-none border border-[#484848]">
+<div class="font-mono text-[10px] text-on-surface-variant uppercase">TARGET REPS</div>
+<div class="font-headline italic font-bold text-2xl text-on-surface mt-1">6 - 8</div>
+</div>
+</div>
+<div class="bg-surface-container-low p-4 rounded-none border border-[#484848] space-y-3">
+<div class="flex justify-between font-mono text-xs text-on-surface-variant">
+<span>SET 01</span>
+<span>100 KG x 8</span>
+<span class="text-primary-container">DONE</span>
+</div>
+<div class="flex justify-between font-mono text-xs text-on-surface">
+<span>SET 02</span>
+<span>100 KG x --</span>
+<span>ACTIVE</span>
+</div>
+</div>
+</div>
+<div class="h-24"></div>
+</div>
+<!-- Dark Scrim Overlay -->
+<div class="fixed inset-0 z-10 bg-surface-container-lowest/75"></div>
+<!-- Bottom Sheet Modal -->
+<main class="fixed inset-x-0 bottom-0 z-20 w-full max-w-md mx-auto bg-surface-container-low rounded-none border-t border-[#484848] flex flex-col max-h-[813px]">
+<!-- Top Drag Handle Bar -->
+<div class="w-full flex justify-center pt-3 pb-2">
+<div class="w-10 h-1 bg-[#484848] rounded-none"></div>
+</div>
+<!-- Modal Header -->
+<header class="px-5 pt-2 pb-4">
+<p class="font-mono text-[11px] font-bold uppercase tracking-widest text-[#CCFF00]">
+        SWAP // BLOCK 01 HEAVY COMPOUND
+      </p>
+<h1 class="font-headline italic font-bold text-2xl uppercase tracking-tight text-on-surface mt-1">
+        BARBELL BENCH PRESS
+      </h1>
+<p class="font-mono text-xs uppercase tracking-wider text-on-surface-variant mt-1">
+        PATTERN: HORIZONTAL PRESS
+      </p>
+</header>
+<!-- Scrollable Content Area -->
+<div class="px-5 pb-4 overflow-y-auto space-y-2.5 flex-1">
+<!-- Card 1 (SELECTED) -->
+<button class="exercise-card w-full text-left bg-surface-container-highest p-4 rounded-none border border-[#CCFF00] border-l-4 border-l-[#CCFF00] transition-colors flex items-center justify-between group" data-exercise-card="0" type="button">
+<div class="space-y-1.5">
+<div class="font-headline italic font-bold text-base uppercase tracking-tight text-on-surface">
+            DUMBBELL BENCH PRESS
+          </div>
+<div class="flex items-center gap-2.5">
+<span class="bg-surface-container-high text-on-surface-variant border border-[#484848] font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-none">
+              DUMBBELL
+            </span>
+<span class="font-mono text-xs text-on-surface-variant">
+              est. 2x34 kg
+            </span>
+</div>
+</div>
+<span class="card-indicator material-symbols-outlined text-[#CCFF00] text-xl">check_circle</span>
+</button>
+<!-- Card 2 -->
+<button class="exercise-card w-full text-left bg-surface-container p-4 rounded-none border border-[#484848] hover:bg-surface-container-high transition-colors flex items-center justify-between group" data-exercise-card="1" type="button">
+<div class="space-y-1.5">
+<div class="font-headline italic font-bold text-base uppercase tracking-tight text-on-surface">
+            MACHINE CHEST PRESS
+          </div>
+<div class="flex items-center gap-2.5">
+<span class="bg-surface-container-high text-on-surface-variant border border-[#484848] font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-none">
+              MACHINE
+            </span>
+<span class="font-mono text-xs text-on-surface-variant">
+              est. 85 kg
+            </span>
+</div>
+</div>
+<span class="card-indicator material-symbols-outlined text-outline text-xl opacity-0 group-hover:opacity-50">radio_button_unchecked</span>
+</button>
+<!-- Card 3 -->
+<button class="exercise-card w-full text-left bg-surface-container p-4 rounded-none border border-[#484848] hover:bg-surface-container-high transition-colors flex items-center justify-between group" data-exercise-card="2" type="button">
+<div class="space-y-1.5">
+<div class="font-headline italic font-bold text-base uppercase tracking-tight text-on-surface">
+            INCLINE DUMBBELL PRESS
+          </div>
+<div class="flex items-center gap-2.5">
+<span class="bg-surface-container-high text-on-surface-variant border border-[#484848] font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-none">
+              DUMBBELL
+            </span>
+<span class="font-mono text-xs text-on-surface-variant">
+              est. 2x28 kg
+            </span>
+</div>
+</div>
+<span class="card-indicator material-symbols-outlined text-outline text-xl opacity-0 group-hover:opacity-50">radio_button_unchecked</span>
+</button>
+<!-- Card 4 -->
+<button class="exercise-card w-full text-left bg-surface-container p-4 rounded-none border border-[#484848] hover:bg-surface-container-high transition-colors flex items-center justify-between group" data-exercise-card="3" type="button">
+<div class="space-y-1.5">
+<div class="font-headline italic font-bold text-base uppercase tracking-tight text-on-surface">
+            PUSH-UP
+          </div>
+<div class="flex items-center gap-2.5">
+<span class="bg-surface-container-high text-on-surface-variant border border-[#484848] font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-none">
+              BODYWEIGHT
+            </span>
+<span class="font-mono text-xs text-on-surface-variant">
+              reps only
+            </span>
+</div>
+</div>
+<span class="card-indicator material-symbols-outlined text-outline text-xl opacity-0 group-hover:opacity-50">radio_button_unchecked</span>
+</button>
+<!-- Estimate Note -->
+<p class="font-mono text-[11px] text-on-surface-variant pt-1.5 leading-relaxed">
+        Starting weight is an estimate - edit before your first set.
+      </p>
+<!-- Segmented Control -->
+<div class="pt-2">
+<div class="grid grid-cols-2 bg-surface-container-high p-1 rounded-none border border-[#484848]">
+<button class="scope-btn py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider rounded-none bg-[#CCFF00] text-[#000000] transition-colors" data-scope="today" type="button">
+            TODAY ONLY
+          </button>
+<button class="scope-btn py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider rounded-none bg-transparent text-on-surface-variant hover:text-on-surface transition-colors" data-scope="program" type="button">
+            REST OF PROGRAM
+          </button>
+</div>
+</div>
+</div>
+<!-- Bottom Actions -->
+<footer class="px-5 pt-2 pb-6 bg-surface-container-low space-y-2">
+<button class="w-full py-4 bg-[#CCFF00] hover:bg-[#CCFF00] active:scale-[0.99] text-[#000000] font-headline italic font-bold text-base uppercase tracking-wider rounded-none transition-all" type="button">
+        SWAP
+      </button>
+<button class="w-full py-3 bg-transparent hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-mono text-xs font-bold uppercase tracking-widest rounded-none transition-colors" type="button">
+        CANCEL
+      </button>
+</footer>
+</main>
+<script>
+    // Exercise card selection
+    const cards = document.querySelectorAll('.exercise-card');
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        cards.forEach(c => {
+          c.classList.remove('bg-surface-container-highest', 'border-[#CCFF00]', 'border-l-4', 'border-l-[#CCFF00]');
+          c.classList.add('bg-surface-container', 'border-[#484848]');
+          const icon = c.querySelector('.card-indicator');
+          icon.textContent = 'radio_button_unchecked';
+          icon.classList.remove('text-[#CCFF00]');
+          icon.classList.add('text-outline', 'opacity-0', 'group-hover:opacity-50');
+        });
+        card.classList.remove('bg-surface-container', 'border-[#484848]');
+        card.classList.add('bg-surface-container-highest', 'border-[#CCFF00]', 'border-l-4', 'border-l-[#CCFF00]');
+        const activeIcon = card.querySelector('.card-indicator');
+        activeIcon.textContent = 'check_circle';
+        activeIcon.classList.remove('text-outline', 'opacity-0', 'group-hover:opacity-50');
+        activeIcon.classList.add('text-[#CCFF00]');
+      });
+    });
+
+    // Segmented control toggle
+    const scopeBtns = document.querySelectorAll('.scope-btn');
+    scopeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        scopeBtns.forEach(b => {
+          b.classList.remove('bg-[#CCFF00]', 'text-[#000000]');
+          b.classList.add('bg-transparent', 'text-on-surface-variant');
+        });
+        btn.classList.remove('bg-transparent', 'text-on-surface-variant');
+        btn.classList.add('bg-[#CCFF00]', 'text-[#000000]');
+      });
+    });
+  </script>
+
+
+</body></html>

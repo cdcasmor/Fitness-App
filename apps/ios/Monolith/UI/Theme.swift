@@ -3,9 +3,7 @@ import SwiftUI
 
 /// Typography + reusable pieces built only from design tokens (never hard-coded values).
 enum MonoFont {
-    static func display(_ size: CGFloat) -> Font {
-        .custom(MonoFontFamily.display, size: size).weight(.bold).italic()
-    }
+    static func display(_ size: CGFloat) -> Font { MonoFonts.displayFont(size: size) }
     static func body(_ size: CGFloat = MonoTypeSize.body) -> Font { .custom(MonoFontFamily.body, size: size) }
     static func mono(_ size: CGFloat = MonoTypeSize.label1) -> Font { .custom(MonoFontFamily.mono, size: size) }
 }

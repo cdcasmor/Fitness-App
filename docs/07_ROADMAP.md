@@ -39,3 +39,8 @@ Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones
 - **Design lane** (Stitch, Cesar + Stitch agent): M1 can start the day decisions lock, in parallel with M0 infra.
 - **Logic lane** (NSOD): T0.10 → M3 can start before M2 finishes; it's pure TS with no UI dependency.
 - **Content lane** (build-in-public): every merged PR on `main` feeds the content cascade (see 08 §5).
+
+## Added 13 Dec 2026
+
+- **M1: Logo & app icon** (B1/B2 in docs/13): wordmark, monogram, 1024 px icon + sizes; Cesar chooses from drafts.
+- **M1: Imagery** via Nano Banana with reference photos and the prompt pack in docs/15.
