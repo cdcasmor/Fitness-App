@@ -2,6 +2,7 @@
 name = "monolith-api"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
+account_id = "0c5f0c959ae1b8e915f15326f857ef4d"
 
 [vars]
 ENVIRONMENT = "local"
