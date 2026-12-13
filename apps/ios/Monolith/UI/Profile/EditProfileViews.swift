@@ -33,7 +33,6 @@ struct EditProfileView: View {
                         }
                         .padding(MonoSpacing.s12)
                         .background(MonoColor.surfaceHigh)
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                         .overlay(alignment: .bottom) {
                             if showDobPicker { Rectangle().fill(MonoColor.primary).frame(height: 2) }
                         }
@@ -47,7 +46,6 @@ struct EditProfileView: View {
                             .colorScheme(.dark)
                             .frame(maxWidth: .infinity)
                             .background(MonoColor.surfaceLow)
-                            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
                 }
 
