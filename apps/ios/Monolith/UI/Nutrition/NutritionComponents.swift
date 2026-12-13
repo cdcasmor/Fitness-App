@@ -155,12 +155,12 @@ struct VisionCameraTile: View {
                     .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
                     HStack {
-                        Text("SCAN MEAL WITH CAMERA")
+                        Text("SCAN OR DESCRIBE MEAL")
                             .font(MonoFont.mono(MonoTypeSize.label1))
                             .tracking(1)
                             .foregroundStyle(MonoColor.textPrimary)
                         Spacer()
-                        MonoLabel(text: "Coming soon", color: MonoColor.primary)
+                        MonoLabel(text: "AI →", color: MonoColor.primary)
                     }
                     Text("Snap a photo, confirm AI portions, log macros in one tap.")
                         .font(MonoFont.body(MonoTypeSize.label1))

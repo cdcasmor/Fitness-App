@@ -1,0 +1,111 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { resetFoodRateLimitsForTests } from "../src/ai-food";
+import app from "../src/index";
+
+const env = {
+  ENVIRONMENT: "test",
+  SUPABASE_URL: "https://staging.supabase.co",
+  GEMINI_API_KEY: "test-fake-gemini-key",
+  AI_MODEL_FAST: "gemini-4-hydrogen",
+  AI_MODEL_VISION: "gemini-4-neon",
+};
+
+const mealReply = {
+  items: [
+    { name: "Grilled chicken breast", grams: 200, kcal: 330, protein: 62, carbs: 0, fat: 7 },
+    { name: "Jasmine rice", grams: 150, kcal: 195, protein: 4, carbs: 42, fat: 0.5 },
+  ],
+  kcal: 525,
+  protein: 66,
+  carbs: 42,
+  fat: 7.5,
+  confidence: 0.88,
+  questions: ["Was any cooking oil used?"],
+};
+
+function geminiJson(text: string) {
+  return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+describe("POST /v1/ai/food", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetFoodRateLimitsForTests();
+  });
+
+  it("analyzes text meal with Fast model and returns normalized totals", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL | Request) => {
+        urls.push(String(input));
+        return geminiJson(JSON.stringify(mealReply));
+      }),
+    );
+
+    const res = await app.request(
+      "/v1/ai/food",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        body: JSON.stringify({ text: "200g grilled chicken and 150g jasmine rice" }),
+      },
+      env,
+    );
+    expect(res.status).toBe(200);
+    expect(urls[0]).toContain("gemini-4-hydrogen");
+    const json = (await res.json()) as typeof mealReply;
+    expect(json.kcal).toBe(525);
+    expect(json.protein).toBe(66);
+    expect(json.items).toHaveLength(2);
+  });
+
+  it("fetches private Supabase signed photo URL and calls Vision model", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL | Request) => {
+        const url = String(input);
+        urls.push(url);
+        if (url.startsWith("https://staging.supabase.co/storage")) {
+          return new Response(new Uint8Array([255, 216, 255]), {
+            status: 200,
+            headers: { "content-type": "image/jpeg" },
+          });
+        }
+        return geminiJson(JSON.stringify(mealReply));
+      }),
+    );
+
+    const res = await app.request(
+      "/v1/ai/food",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        body: JSON.stringify({
+          signedImageUrl:
+            "https://staging.supabase.co/storage/v1/object/sign/user_media/test-user-1/meal.jpg?token=abc",
+        }),
+      },
+      env,
+    );
+    expect(res.status).toBe(200);
+    expect(urls[1]).toContain("gemini-4-neon");
+  });
+
+  it("rejects untrusted signedImageUrl hosts to prevent SSRF", async () => {
+    const res = await app.request(
+      "/v1/ai/food",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        body: JSON.stringify({ signedImageUrl: "https://evil.example.com/photo.jpg" }),
+      },
+      env,
+    );
+    expect(res.status).toBe(400);
+  });
+});

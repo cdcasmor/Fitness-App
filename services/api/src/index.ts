@@ -6,12 +6,15 @@ import { nextTarget } from "@monolith/nsod";
 import { LastExercisePerformance, NsodContext } from "@monolith/schemas";
 import { Hono } from "hono";
 import { z } from "zod";
+import { handleAiFood } from "./ai-food";
 
 export type Env = {
   ENVIRONMENT: string;
   SUPABASE_URL?: string;
   GEMINI_API_KEY?: string;
   AI_GATEWAY_ID?: string;
+  AI_MODEL_FAST?: string;
+  AI_MODEL_VISION?: string;
 };
 
 const app = new Hono<{ Bindings: Env }>();
@@ -38,6 +41,8 @@ app.post("/v1/nsod/next", async (c) => {
     targets: items.map((last) => ({ exerciseId: last.exerciseId, ...nextTarget(last, context) })),
   });
 });
+
+app.post("/v1/ai/food", (c) => handleAiFood(c));
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 
