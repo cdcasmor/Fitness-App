@@ -109,6 +109,87 @@ Each feature gets a spec card in this format; agents must satisfy every AC befor
 
 - See state machine `graphs/16_checkin_state.mmd`. **AC:** the lock can always be lifted by submitting; the toggle defaults OFF; copy avoids shame language (no dark patterns).
 
+### F-03 / F-10 HealthKit Reads & Readiness Score (`risk:logic` — awaiting Cesar approval)
+
+> **Status:** `PROPOSED` · **Risk label:** `risk:logic` · **Approval gate:** Cesar must review and approve the weights, floors, thresholds, and test matrix expected values below (per D-06 & NSOD Stage 7a) before any HealthKit or readiness code is written. Pure math lives in `/packages/nsod` (zero I/O); iOS reads HealthKit and passes aggregated daily scalars only.
+
+#### 1. HealthKit read scope & aggregation (F-03)
+
+Read-only authorization requested via explicit opt-in during onboarding (Biometric Sync) or Profile/Settings. No third-party analytics receive HealthKit data, and no raw samples are uploaded unless needed for daily readiness snapshots (UK GDPR data minimisation, `09_COMPLIANCE_SECURITY.md` §1–2).
+
+| Signal     | HealthKit `HKObjectType`                            | Daily aggregation window (`Profile.timeZone`)                                                          | Deduplication & units                                                                                                                                                                              |
+| ---------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sleep      | `HKCategoryTypeIdentifier.sleepAnalysis`            | Overnight window `20:00` prior day → `12:00` local today                                               | Merge overlapping intervals across sources before summing; minutes (`asleepDeep + asleepREM` preferred; fallback to total asleep if stages absent)                                                 |
+| HRV        | `HKQuantityTypeIdentifier.heartRateVariabilitySDNN` | Overnight/morning window `20:00` prior day → `11:00` local today (fallback: latest sample within 24 h) | Arithmetic mean of valid SDNN samples in window; milliseconds (`ms`)                                                                                                                               |
+| Resting HR | `HKQuantityTypeIdentifier.restingHeartRate`         | Local calendar day `00:00` → now (fallback: previous local day if within 36 h)                         | Latest Apple Health daily resting HR aggregate; beats per minute (`bpm`)                                                                                                                           |
+| Steps      | `HKQuantityTypeIdentifier.stepCount`                | Previous completed local calendar day `00:00` → `23:59:59`                                             | `HKStatisticsQuery` `.cumulativeSum` (HealthKit handles Watch+iPhone deduplication); integer count                                                                                                 |
+| Workouts   | `HKObjectType.workoutType()`                        | Rolling last `24 h` ending at evaluation timestamp                                                     | Exclude MONOLITH-authored workouts (matched by source bundle ID or ±5 min overlap with `WorkoutLog`) so logged strength sessions are not double-counted; duration (`min`) + active energy (`kcal`) |
+
+- **Availability & fallback:** When `HKHealthStore.isHealthDataAvailable()` is false, or the user denies all/some read types, the app remains 100% usable with zero blocking prompts. Denied/missing streams are omitted cleanly (see §3 below).
+- **Info.plist & copy:** `NSHealthShareUsageDescription` explains readiness calculation for training autoregulation. All UI copy states readiness is a fitness estimate, never a medical diagnosis (`09_COMPLIANCE_SECURITY.md` §1).
+
+#### 2. Personal baselines & per-signal z-scores (`risk:logic`)
+
+For each signal `i`, compute a rolling **28-day personal baseline** (days `t-28 … t-1`, excluding today) using the user's own historical daily aggregates:
+
+- **Cold-start rule:** A signal requires at least **`7` valid baseline days** within the last 28 days to contribute. Fewer than 7 days → signal marked `calibrating` and excluded from today's composite.
+- **Staleness rule:** A today-value older than **`36 h`** (for HRV, RHR, Sleep) or missing is excluded from today's composite.
+- **Variance floor & clamping:** Every z-score uses a minimum physiological standard-deviation floor `sd_min` (prevents division by zero or hyper-sensitive spikes on flat baselines) and is clamped to `[-3.0, +3.0]`:
+  - `z_hrv   = clamp( (HRV_today − mean_hrv) / max(sd_hrv, 5.0), -3.0, +3.0 )` _(higher HRV = better)_
+  - `z_rhr   = clamp( -(RHR_today − mean_rhr) / max(sd_rhr, 2.0), -3.0, +3.0 )` _(lower RHR = better)_
+  - `z_sleep = clamp( (Sleep_today − mean_sleep) / max(sd_sleep, 20.0), -3.0, +3.0 )` _(more sleep = better)_
+  - `z_rpe   = clamp( -(RPE_3sess − mean_rpe) / max(sd_rpe, 0.3), -3.0, +3.0 )` _(from MONOLITH logs; lower effort-vs-target = better)_
+  - `z_load  = clamp( -(AcuteLoad_24h − mean_load) / max(sd_load, 15.0), -3.0, +0.5 )` where `AcuteLoad_24h = externalWorkoutMin + (steps_prevDay / 1000) * 5` _(unusual unlogged cardio/step spikes penalise lifting readiness; sedentary days are capped at `+0.5` so inactivity never inflates readiness)_
+
+#### 3. Composite Readiness Factor (`Rf_z`) & Display Score (`0–100`)
+
+- **Proposed weights (awaiting Cesar sign-off):**
+  - `w_hrv = 0.35`, `w_rhr = 0.15`, `w_sleep = 0.25`, `w_rpe = 0.15`, `w_load = 0.10` (sum = `1.00`).
+  - _Note for Cesar:_ Alternative is keeping `05_NSOD_ENGINE_SPEC.md` §3's 3-term formula (`0.40·z_hrv + 0.30·z_sleep + 0.30·z_rpe`) and showing RHR, steps, and external workouts as explanatory context only. Confirm preferred option on this PR.
+- **Partial-signal renormalization:** Let `S` be the set of non-stale signals with ≥ 7 baseline days, and `W = Σ_{i ∈ S} w_i`.
+  - If `W ≥ 0.50`: `Rf_z = round_2dp( (Σ_{i ∈ S} w_i · z_i) / W )`, `state = READY`.
+  - If `W < 0.50` (e.g., cold-start or HealthKit denied): `Rf_z = 0.00`, `state = CALIBRATING` (or `UNAVAILABLE` if HealthKit is denied and < 7 RPE sessions exist).
+- **Command Center 0–100 dial:** Deterministic mapping shown on the readiness dial:
+  - `readinessScore = clamp(round_half_up(75 + 15 * Rf_z), 0, 100)` when `state = READY`, else `nil` (UI displays `CALIBRATING` with day counter `n/7` or `CONNECT HEALTH` when denied).
+  - Status bands (determined directly from `Rf_z` thresholds, never from the rounded integer): `PEAK` (`Rf_z ≥ +1.00`, score ~90–100), `READY` (`-0.75 < Rf_z < +1.00`, score ~64–89), `MODERATE` (`-1.50 < Rf_z ≤ -0.75`, score ~53–64), `RECOVER` (`Rf_z ≤ -1.50`, score ≤ 53).
+- **NSOD v2 integration (D-06, `05_NSOD_ENGINE_SPEC.md` §3):**
+  - `state != READY` → `Rf_z = 0` → NSOD v2 output MUST be bit-for-bit identical to NSOD v1.
+  - `Rf_z ≤ -1.50` → triggers NSOD `READINESS_DELOAD` (`-15%` session volume/load per NSOD §3, never increases any target).
+  - `Rf_z ≥ +1.00` and `z_rpe ≥ 0` → permits NSOD surplus (`+1` set within the 2–5 set cap).
+  - **Safety precedence:** Scheduled Week 6 `DELOAD_WEEK` wins over everything. Explicit Refine pain/fatigue reductions outrank `Rf_z` surplus; `Rf_z ≤ -1.50` safety reductions still apply even if user text says "feeling great".
+
+#### 4. Acceptance Criteria (AC)
+
+- **AC1 (Read scope & permissions):** iOS requests read-only access for exactly the 5 types (`sleepAnalysis`, `heartRateVariabilitySDNN`, `restingHeartRate`, `stepCount`, `workoutType`) with clear `NSHealthShareUsageDescription`; denying any or all permissions never blocks workouts or crashes.
+- **AC2 (Deduplication):** Overlapping multi-source sleep intervals are merged before summing; MONOLITH-logged workouts are excluded from `externalWorkoutMin`; steps use HealthKit's `.cumulativeSum` to avoid Watch+iPhone double-counting.
+- **AC3 (Pure deterministic math):** `computeReadiness(inputs, baselines)` is a pure function in `/packages/nsod` with zero I/O; identical inputs always produce identical `Rf_z`, `readinessScore`, `band`, and per-signal attribution reasons.
+- **AC4 (Cold-start & neutral parity):** With `< 7` baseline days (or `W < 0.50`, or HealthKit denied), `state` is `CALIBRATING` / `UNAVAILABLE`, `Rf_z = 0.00`, and NSOD v2 output matches NSOD v1 identically (D-06).
+- **AC5 (Partial signals & staleness):** Samples older than `36 h` are ignored; if remaining valid signal weights sum to `≥ 0.50`, weights renormalize proportionally; if `< 0.50`, status falls back to `CALIBRATING`.
+- **AC6 (Numerical stability & bounds):** Zero-variance baselines (`sd = 0`) use `sd_min` floors without `NaN`/`Infinity`; per-signal z-scores clamp to `[-3.0, +3.0]` (`z_load` upper-clamped at `+0.5`); `readinessScore` is always an integer in `[0, 100]`.
+- **AC7 (NSOD boundaries):** `Rf_z = -1.50` triggers `READINESS_DELOAD`; `Rf_z = -1.49` does not; `Rf_z ≥ +1.00` only permits surplus when `z_rpe ≥ 0`; `READINESS_DELOAD` never increases load, reps, or sets.
+- **AC8 (Timezone rollover):** Sleep, RHR, and previous-day step windows respect `Profile.timeZone` cleanly across midnight and DST transitions.
+- **AC9 (Explainability & compliance):** Command Center dial shows `readinessScore` (or `CALIBRATING`), contributing drivers (e.g., "HRV −1.8 SD, Sleep −1.4 SD"), and non-medical fitness copy; no HealthKit data is sent to ads or third-party analytics.
+- **AC10 (Test matrix):** All rows in the approved test matrix below pass 100% in automated unit tests, plus property tests verifying score bounds `[0, 100]`, no `NaN`, and monotonic response to worsening HRV/RHR/sleep.
+
+#### 5. Test Matrix (`risk:logic` — Cesar to approve expected columns before build)
+
+| ID  | Scenario                         | Signals present (days ≥ 7) | z_hrv | z_rhr | z_sleep | z_rpe | z_load | Expected W | Expected Rf_z | Expected Score | Expected State / NSOD Effect    |
+| --- | -------------------------------- | -------------------------- | ----- | ----- | ------- | ----- | ------ | ---------- | ------------- | -------------- | ------------------------------- |
+| R01 | All signals at personal mean     | All 5 (28d)                | 0.00  | 0.00  | 0.00    | 0.00  | 0.00   | 1.00       | 0.00          | 75             | `READY` / neutral (v1 parity)   |
+| R02 | Peak recovery + low effort       | All 5 (28d)                | +1.40 | +1.00 | +1.20   | +0.80 | +0.20  | 1.00       | +1.08         | 91             | `PEAK` / surplus eligible       |
+| R03 | Readiness deload exact boundary  | All 5 (28d)                | -2.00 | -1.50 | -1.50   | -1.00 | -0.50  | 1.00       | -1.50         | 53 (`RECOVER`) | `READINESS_DELOAD` (−15%)       |
+| R04 | Just above deload threshold      | All 5 (28d)                | -1.80 | -1.40 | -1.60   | -1.00 | -1.00  | 1.00       | -1.49         | 53             | `MODERATE` / no auto-deload     |
+| R05 | Cold-start (< 7 baseline days)   | All 5 (4d only)            | —     | —     | —       | —     | —      | 0.00       | 0.00          | `nil`          | `CALIBRATING` / v1 parity       |
+| R06 | HealthKit permission denied      | None (RPE 3d)              | —     | —     | —       | —     | —      | 0.00       | 0.00          | `nil`          | `UNAVAILABLE` / v1 parity       |
+| R07 | Partial signals (HRV+Sleep only) | HRV, Sleep (14d)           | -1.60 | —     | -1.40   | —     | —      | 0.60       | -1.52         | 52 (`RECOVER`) | `READINESS_DELOAD` (renorm)     |
+| R08 | Insufficient weight (< 0.50)     | RHR + Load only (20d)      | —     | -2.00 | —       | —     | -2.00  | 0.25       | 0.00          | `nil`          | `CALIBRATING` / v1 parity       |
+| R09 | Stale biometrics (> 36 h old)    | HRV/Sleep 40h old; RPE 14d | stale | stale | stale   | -1.00 | —      | 0.15       | 0.00          | `nil`          | `CALIBRATING` (stale ignored)   |
+| R10 | Zero-variance baseline (`sd=0`)  | HRV mean 60 sd 0, today 50 | -2.00 | 0.00  | 0.00    | 0.00  | 0.00   | 1.00       | -0.70         | 65             | `READY` (uses `sd_min=5.0`)     |
+| R11 | Extreme outlier clamping         | All 5, HRV −8 SD, Sleep −6 | -3.00 | -3.00 | -3.00   | -3.00 | -3.00  | 1.00       | -3.00         | 30 (`RECOVER`) | `READINESS_DELOAD` (clamped)    |
+| R12 | Sedentary day load cap (+0.5)    | All 5, 0 steps & 0 ext min | 0.00  | 0.00  | 0.00    | 0.00  | +0.50  | 1.00       | +0.05         | 76             | `READY` (inactivity capped)     |
+| R13 | Overlapping sleep + MONOLITH WO  | 2 sleep sources + app lift | 0.00  | 0.00  | 0.00    | 0.00  | 0.00   | 1.00       | 0.00          | 75             | Merged sleep; app WO ignored    |
+| R14 | Surplus blocked by high RPE      | All 5, high HRV/sleep/RPE  | +2.00 | +1.50 | +1.50   | -0.80 | 0.00   | 1.00       | +1.18         | 93 (`PEAK`)    | `PEAK` / NO surplus (`z_rpe<0`) |
+
 _(Cards for the remaining features are filled in during M0 from the Stitch screens; each card's AC list becomes the PR checklist.)_
 
 ## 5. Non-functional requirements
