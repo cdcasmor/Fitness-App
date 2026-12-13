@@ -15,7 +15,6 @@ export const NsodRule = z.enum([
   "MICRO_DELOAD",
   "REP",
   "LOAD",
-  "LOAD_VOLUME_COMP",
   "READINESS_DELOAD",
   "REFINE",
 ]);
@@ -39,6 +38,8 @@ export const NsodContext = z.object({
   weekInMeso: z.number().int().min(1).max(6),
   isDeloadWeek: z.boolean(),
   rfZ: z.number().optional(),
+  /** Last session of this exercise was also too hard (beginner hold rule, D-31). */
+  prevTooHard: z.boolean().default(false),
 });
 
 /** NSOD output: every number the app shows comes from here (D-04). */

@@ -12,25 +12,32 @@ LastExercisePerformance { exerciseId; sets; reps; loadKg; avgRpe; repMin; repMax
 Context { experience: 'beginner'|'intermediate'|'advanced'; weekInMeso: 1..6; isDeloadWeek: boolean;
           rf?: number /* v2 only */; refine?: RefineDelta[] }
 NextTarget { sets; repsMin; repsMax; repsTarget; loadKg; rpeTarget; isDeload: boolean;
-             rule: 'DELOAD_WEEK'|'AUTOREG_HOLD'|'MICRO_DELOAD'|'REP'|'LOAD'|'LOAD_VOLUME_COMP'|'READINESS_DELOAD'|'REFINE';
+             rule: 'DELOAD_WEEK'|'AUTOREG_HOLD'|'MICRO_DELOAD'|'REP'|'LOAD'|'READINESS_DELOAD'|'REFINE';
              reason: string /* human readable, shown in app */ }
 ```
 
-## 2. v1 rules (evaluated in order; first match wins)
+## 2. v1 rules (evaluated in order; first match wins). Decided by Cesar 13 Dec 2026 (D-31)
 
-1. **Deload week** (week 6): sets × 0.6 (round down, min 1), load × 0.9, `DELOAD_WEEK`.
+1. **Deload week** (week 6): same sets and reps, load × 0.85 rounded to the equipment increment, `DELOAD_WEEK`. Wins over every rule below.
 2. **Refine override** (if a Refine delta targets this exercise): apply it; explicit user text outranks everything below (safety-first: a "sore" intent can only reduce or swap, never progress).
-3. **Autoregulation:** `avgRpe ≥ hardCap(block)`
-   - Advanced → `MICRO_DELOAD`: sets − 1 (min 1), load × 0.90.
-   - Others → `AUTOREG_HOLD`: repeat last.
-   - `hardCap` = 9.5 for blocks 1 and 3; **10 for block 2** (Accessory is _programmed_ at RPE 9–10, so 9.5 would hold every accessory forever, a bug in the old code). D-27.
+3. **Too hard:** `avgRpe ≥ 9.5` (every block; accessories are now planned at RPE 8–9, D-27 superseded).
+   - Beginner, first time → `AUTOREG_HOLD`: repeat last (novice effort ratings are less reliable). Needs input `prevTooHard`.
+   - Everyone else (incl. a beginner twice in a row) → `MICRO_DELOAD`: same sets and reps, load × 0.95 rounded. If rounding gives no change, cut 2 reps instead (not below `repMin`); if already at `repMin`, drop one increment.
 4. **Rep-driven:** if `reps < repMax` → reps + 1 (`REP`).
-5. **Load-driven:** if `reps ≥ repMax` → load × (1 + step(experience)), rounded to the equipment increment; reps reset to `repMin` (`LOAD`).
-   - step: Beginner 5%, Intermediate 2.5%, Advanced 1.25% (LOCKED, D-19; replaces the conflicting "weekly %" multipliers in older docs).
+5. **Load-driven:** if `reps ≥ repMax` → load × (1 + step(experience)), rounded to the equipment increment; reps − 1, never below `repMin` (`LOAD`).
+   - step: Beginner 5%, Intermediate 2.5%, Advanced 1.25% (LOCKED, D-19).
    - Increment: barbell 2.5 kg, dumbbell 2 kg, machine/cable 5 kg (or user-set), bodyweight → reps/tempo only.
-   - **Min-increment rule:** if rounding gives no change, add one increment (fixes the old bug where a 10 kg dumbbell × 1.025 rounded back to 10 kg forever).
-6. **Volume compensation (narrowed):** add one set only if the load jump makes total workload drop by >20% _and_ the block's set cap isn't reached (fixes old set-creep, which added a set on almost every load jump). Rule `LOAD_VOLUME_COMP`.
+   - **Min-increment rule:** if rounding gives no change, add one increment.
+   - Rounding: nearest increment, halves up; use integer or epsilon maths (100 × 1.025 is 102.4999… in floating point).
+6. **Sets:** NSOD never changes sets. Only the check-ins (§2a) do. `LOAD_VOLUME_COMP` is retired.
 7. **Easy-session accelerator (proposed, Q-08):** if `avgRpe ≤ rpeTarget − 2` twice in a row → apply rule 5 even if reps < repMax.
+
+## 2a. Check-ins (F-32; set changes only)
+
+- **Before the workout:** soreness from the last session (none / mild / very sore). If very sore, offer an optional mobility set (accept → added to today's workout; skip → nothing changes today).
+- **After the workout:** one overall rating: difficulty (too easy / about right / pushed my limits / too much), pump (low / good / great), joint pain (yes → which exercise → suggest a swap the user confirms, F-33).
+- **Set rule for the next session of the same workout type:** easy + low soreness → +1 set per exercise; too much or very sore → −1 set; otherwise unchanged. Always 2–5 sets per exercise.
+- Check-ins skipped → no set changes; the RPE rules still run.
 
 ## 3. v2 readiness factor Rf
 

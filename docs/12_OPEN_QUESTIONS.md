@@ -2,14 +2,13 @@
 
 ## Still open (none block M0)
 
-| ID   | Question                                                                                                                                                    | Default if no answer                                                              | Needed by |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------- |
-| Q-04 | Who is beta tester #2 (needs an Apple ID for TestFlight)?                                                                                                   | —                                                                                 | M8        |
-| Q-08 | Add the "easy-session accelerator" NSOD rule (two easy sessions in a row → add weight early)?                                                               | No, revisit in v1.1                                                               | M3        |
-| Q-11 | NSOD set cap per block (docs/05 rule 6 never defines it). Also: rule 6 as written fires on most load jumps, because the rep reset alone cuts workload >20%. | 5 sets in block 1, 4 in blocks 2–3 (matrix A5); revisit after first real sessions | M3        |
-| Q-11 | Do you have InBody/DEXA results with matching photos for the body-comp accuracy test?                                                                       | Collect during beta                                                               | M6        |
-| Q-13 | Budget for a one-off privacy/legal review before launch?                                                                                                    | Template policy for beta, lawyer before launch                                    | M9        |
-| Q-17 | Price point and model                                                                                                                                       | Decide at M9 (D-22)                                                               | M9        |
+| ID   | Question                                                                                      | Default if no answer                           | Needed by |
+| ---- | --------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------- |
+| Q-04 | Who is beta tester #2 (needs an Apple ID for TestFlight)?                                     | —                                              | M8        |
+| Q-08 | Add the "easy-session accelerator" NSOD rule (two easy sessions in a row → add weight early)? | No, revisit in v1.1                            | M3        |
+| Q-11 | Do you have InBody/DEXA results with matching photos for the body-comp accuracy test?         | Collect during beta                            | M6        |
+| Q-13 | Budget for a one-off privacy/legal review before launch?                                      | Template policy for beta, lawyer before launch | M9        |
+| Q-17 | Price point and model                                                                         | Decide at M9 (D-22)                            | M9        |
 
 ## Answered 12 Dec 2026
 
