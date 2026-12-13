@@ -9,6 +9,7 @@ struct CommandCenterView: View {
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var foodEntries: [FoodEntry]
     @State private var activeModal: CommandCenterModal?
+    @State private var showBodyCompFlow = false
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
     private var doneThisWeek: Int { profile.completedSessions % max(1, profile.daysPerWeek) }
@@ -72,7 +73,7 @@ struct CommandCenterView: View {
                 MetabolicAdherenceCard(summary: metabolicSummary)
 
                 sectionLabel("05. BODY COMPOSITION")
-                BodyCompTrackerCard { activeModal = .bodyComp }
+                BodyCompTrackerCard { showBodyCompFlow = true }
 
                 sectionLabel("06. RECENT SESSIONS")
                 recentSessions
@@ -96,6 +97,11 @@ struct CommandCenterView: View {
                 footer: modal.footer
             )
             .presentationDetents([.medium])
+        }
+        .fullScreenCover(isPresented: $showBodyCompFlow) {
+            BodyCompFlowView(week: profile.week, weightKg: profile.weightKg) {
+                showBodyCompFlow = false
+            }
         }
     }
 
