@@ -46,7 +46,7 @@ struct ReadinessDialCard: View {
             }
         }
         .padding(MonoSpacing.s16)
-        .background(MonoColor.surfaceContainer)
+        .monoGlassTile()
     }
 
     private var dialGauge: some View {
@@ -172,6 +172,6 @@ struct WeekCadenceCard: View {
             }
         }
         .padding(MonoSpacing.s16)
-        .background(MonoColor.surfaceContainer)
+        .monoGlassTile()
     }
 }

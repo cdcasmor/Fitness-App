@@ -51,7 +51,7 @@ struct ConsistencyHeatmapCard: View {
             }
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .monoGlassTile()
     }
 
     private func cellColor(for tier: NutritionDays.CellIntensity) -> Color {
@@ -121,7 +121,7 @@ struct TodaysFuelCard: View {
             }
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .monoGlassTile()
         .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
     }
 
@@ -164,7 +164,7 @@ struct VisionCameraTile: View {
             }
             .padding(MonoSpacing.s12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(MonoColor.surfaceContainer)
+            .monoGlassTile()
         }
         .buttonStyle(.plain)
     }

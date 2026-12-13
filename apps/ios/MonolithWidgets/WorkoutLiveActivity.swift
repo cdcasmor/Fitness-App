@@ -3,19 +3,19 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// F8: Lock Screen & Dynamic Island Live Activity for an active workout session (exercise, set, rest timer).
+/// F6 / F8: Lock Screen & Dynamic Island Live Activity with glass surface and monospaced set/rep/rest numerals.
 struct WorkoutLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
             lockScreenBanner(context: context)
-                .activityBackgroundTint(MonoColor.surface.opacity(0.88))
+                .activityBackgroundTint(Color.clear)
                 .activitySystemActionForegroundColor(MonoColor.primary)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(context.attributes.sessionLabel)
-                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
                             .foregroundStyle(MonoColor.primary)
                         Text(context.state.exerciseName)
                             .font(.system(size: 14, weight: .bold))
@@ -29,13 +29,15 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 6) {
                         HStack {
-                            Text("Set \(context.state.currentSet) of \(context.state.totalSets) · \(context.state.targetSummary)")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                            Text("SET \(context.state.currentSet)/\(context.state.totalSets) · \(context.state.targetSummary)")
+                                .font(.system(size: 12, weight: .medium, design: .monospaced))
                                 .foregroundStyle(MonoColor.secondary)
+                                .monospacedDigit()
                             Spacer()
-                            Text("\(context.state.completedSets)/\(context.state.totalSessionSets) sets")
-                                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            Text("\(context.state.completedSets)/\(context.state.totalSessionSets)")
+                                .font(.system(size: 12, weight: .bold, design: .monospaced))
                                 .foregroundStyle(MonoColor.primary)
+                                .monospacedDigit()
                         }
                         ProgressView(value: context.state.progress)
                             .tint(MonoColor.primary)
@@ -47,19 +49,20 @@ struct WorkoutLiveActivity: Widget {
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(MonoColor.primary)
                     Text("\(context.state.currentSet)/\(context.state.totalSets)")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 12, weight: .bold, design: .monospaced))
                         .foregroundStyle(MonoColor.textPrimary)
+                        .monospacedDigit()
                 }
             } compactTrailing: {
                 if let end = context.state.restEndsAt, end > Date.now {
                     Text(timerInterval: Date.now...end, countsDown: true)
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 12, weight: .bold, design: .monospaced))
                         .foregroundStyle(MonoColor.primary)
                         .monospacedDigit()
-                        .frame(maxWidth: 44)
+                        .frame(maxWidth: 46)
                 } else {
                     Text("GO")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
                         .foregroundStyle(MonoColor.primary)
                 }
             } minimal: {
@@ -75,7 +78,7 @@ struct WorkoutLiveActivity: Widget {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(context.attributes.sessionLabel)
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         .foregroundStyle(MonoColor.primary)
                     Text(context.state.exerciseName)
                         .font(.system(size: 16, weight: .bold))
@@ -87,19 +90,22 @@ struct WorkoutLiveActivity: Widget {
             }
 
             HStack {
-                Text("Set \(context.state.currentSet) of \(context.state.totalSets) · \(context.state.targetSummary)")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                Text("SET \(context.state.currentSet)/\(context.state.totalSets) · \(context.state.targetSummary)")
+                    .font(.system(size: 12, weight: .medium, design: .monospaced))
                     .foregroundStyle(MonoColor.secondary)
+                    .monospacedDigit()
                 Spacer()
                 Text("\(context.state.completedSets)/\(context.state.totalSessionSets)")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .foregroundStyle(MonoColor.textPrimary)
+                    .monospacedDigit()
             }
 
             ProgressView(value: context.state.progress)
                 .tint(MonoColor.primary)
         }
         .padding(14)
+        .modifier(LiveActivityGlassBackground())
     }
 
     @ViewBuilder
@@ -107,22 +113,37 @@ struct WorkoutLiveActivity: Widget {
         if let end = state.restEndsAt, end > Date.now {
             VStack(alignment: .trailing, spacing: 2) {
                 Text("REST")
-                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
                     .foregroundStyle(MonoColor.secondary)
                 Text(timerInterval: Date.now...end, countsDown: true)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(.system(size: 18, weight: .bold, design: .monospaced))
                     .foregroundStyle(MonoColor.primary)
                     .monospacedDigit()
             }
         } else {
             VStack(alignment: .trailing, spacing: 2) {
                 Text("SET")
-                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
                     .foregroundStyle(MonoColor.secondary)
                 Text("\(state.currentSet)/\(state.totalSets)")
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(.system(size: 18, weight: .bold, design: .monospaced))
                     .foregroundStyle(MonoColor.primary)
+                    .monospacedDigit()
             }
+        }
+    }
+}
+
+private struct LiveActivityGlassBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .background(MonoColor.surface.opacity(0.35))
+                .glassEffect(.regular)
+        } else {
+            content
+                .background(.ultraThinMaterial)
+                .background(MonoColor.surface.opacity(0.45))
         }
     }
 }
