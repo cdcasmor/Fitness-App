@@ -41,6 +41,11 @@ struct ProfileView: View {
                         SettingsRowLabel(title: "Workout history")
                     }
                     .buttonStyle(.plain)
+                    SettingsRowDivider()
+                    NavigationLink { BodyCompHistoryView() } label: {
+                        SettingsRowLabel(title: "Body-comp history")
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 SettingsSectionBox(title: "TIME ZONE") {
