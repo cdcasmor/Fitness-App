@@ -1,0 +1,108 @@
+import DesignSystem
+import Foundation
+#if canImport(ActivityKit) && os(iOS)
+import ActivityKit
+#endif
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
+
+/// Manages the Active Session Live Activity (Lock Screen + Dynamic Island) and Home Screen widget snapshot (F8).
+@MainActor
+enum WorkoutLiveActivityManager {
+    #if canImport(ActivityKit) && os(iOS)
+    /// Builds a Live Activity `ContentState` from the current `ActiveSessionModel`.
+    static func makeState(
+        from model: ActiveSessionModel,
+        expandedExerciseId: UUID?,
+        restEnds: Date?
+    ) -> WorkoutActivityAttributes.ContentState {
+        let totalSessionSets = model.exercises.reduce(0) { $0 + $1.sets.count }
+        let activeDraft = model.exercises.first { $0.id == expandedExerciseId }
+            ?? model.exercises.first { !$0.sets.allSatisfy(\.done) }
+            ?? model.exercises.first
+
+        guard let draft = activeDraft else {
+            return .init(
+                exerciseName: model.label,
+                currentSet: 0,
+                totalSets: 0,
+                targetSummary: "Session active",
+                completedSets: model.completedSets,
+                totalSessionSets: totalSessionSets,
+                restEndsAt: restEnds
+            )
+        }
+
+        let name = ExerciseCatalog.exercise(draft.exerciseId)?.name ?? draft.exerciseId
+        let doneInExercise = draft.sets.filter(\.done).count
+        let nextSetIdx = min(doneInExercise, max(0, draft.sets.count - 1))
+        let setDraft = draft.sets.indices.contains(nextSetIdx) ? draft.sets[nextSetIdx] : nil
+        let loadText = (setDraft?.load.isEmpty == false) ? "\(setDraft!.load) kg" : "Bodyweight"
+        let repsText = setDraft?.reps ?? "\(draft.planned.repsTarget)"
+
+        return .init(
+            exerciseName: name,
+            currentSet: min(doneInExercise + 1, max(1, draft.sets.count)),
+            totalSets: draft.sets.count,
+            targetSummary: "\(loadText) × \(repsText)",
+            completedSets: model.completedSets,
+            totalSessionSets: totalSessionSets,
+            restEndsAt: restEnds
+        )
+    }
+
+    static func start(sessionLabel: String, state: WorkoutActivityAttributes.ContentState) {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let attributes = WorkoutActivityAttributes(sessionLabel: sessionLabel)
+        let content = ActivityContent(state: state, staleDate: state.restEndsAt)
+        Task.detached {
+            for activity in Activity<WorkoutActivityAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+            _ = try? Activity<WorkoutActivityAttributes>.request(
+                attributes: attributes,
+                content: content,
+                pushType: nil
+            )
+        }
+    }
+
+    static func update(state: WorkoutActivityAttributes.ContentState) {
+        let content = ActivityContent(state: state, staleDate: state.restEndsAt)
+        Task.detached {
+            for activity in Activity<WorkoutActivityAttributes>.activities {
+                await activity.update(content)
+            }
+        }
+    }
+
+    static func end() {
+        Task.detached {
+            for activity in Activity<WorkoutActivityAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+    #endif
+
+    /// Persists today's workout snapshot and refreshes Home Screen widgets.
+    static func syncHomeWidget(profile: Profile) {
+        let todayIndex = profile.completedSessions % ProgramTemplate.sessions.count
+        let session = ProgramTemplate.sessions[todayIndex]
+        let doneThisWeek = profile.completedSessions % max(1, profile.daysPerWeek)
+        let snapshot = TodayWorkoutSnapshot(
+            sessionLabel: session.label,
+            goalLabel: profile.goal.label.capitalized,
+            week: profile.week,
+            exerciseCount: session.slots.count,
+            completedThisWeek: doneThisWeek,
+            daysPerWeek: profile.daysPerWeek,
+            readinessPercent: nil
+        )
+        WidgetSnapshotStore.save(snapshot)
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
+    }
+}
