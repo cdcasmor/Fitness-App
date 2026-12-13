@@ -87,7 +87,7 @@ struct TodaysFuelCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: "MACRO TELEMETRY", color: MonoColor.secondary)
+                MonoLabel(text: "Daily macros", color: MonoColor.secondary)
                 Spacer()
                 Button(action: onEditTargets) {
                     Text(hasTargets ? "EDIT TARGETS" : "SET TARGETS")
@@ -160,7 +160,7 @@ struct VisionCameraTile: View {
                             .tracking(1)
                             .foregroundStyle(MonoColor.textPrimary)
                         Spacer()
-                        MonoLabel(text: "M6", color: MonoColor.primary)
+                        MonoLabel(text: "Coming soon", color: MonoColor.primary)
                     }
                     Text("Snap a photo, confirm AI portions, log macros in one tap.")
                         .font(MonoFont.body(MonoTypeSize.label1))

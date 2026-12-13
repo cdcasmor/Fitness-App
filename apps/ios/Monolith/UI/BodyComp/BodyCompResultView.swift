@@ -12,9 +12,9 @@ struct BodyCompResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 HStack {
-                    MonoLabel(text: "BODY FAT (SMOOTHED)", color: MonoColor.primary)
+                    MonoLabel(text: "Body fat (smoothed)", color: MonoColor.primary)
                     Spacer()
-                    MonoLabel(text: "M6 AI PLACEHOLDER", color: MonoColor.secondary)
+                    MonoLabel(text: "Sample preview", color: MonoColor.secondary)
                         .padding(.horizontal, MonoSpacing.s8)
                         .padding(.vertical, MonoSpacing.s4)
                         .background(MonoColor.surfaceContainer)
@@ -23,17 +23,17 @@ struct BodyCompResultView: View {
 
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
                     Text(String(format: "%.1f%%", preview.smoothedBodyFatPct))
-                        .font(MonoFont.display(MonoTypeSize.display1))
+                        .font(MonoFont.number(MonoTypeSize.display1))
                         .foregroundStyle(MonoColor.textPrimary)
-                    Text(String(format: "RAW %.1f%% / CONFIDENCE %.2f · SAMPLE", preview.rawBodyFatPct, preview.confidence))
-                        .font(MonoFont.mono(MonoTypeSize.label1))
+                    Text(String(format: "Raw %.1f%% · Confidence %.2f · Sample", preview.rawBodyFatPct, preview.confidence))
+                        .font(MonoFont.label(MonoTypeSize.label1))
                         .foregroundStyle(MonoColor.secondary)
                 }
 
                 trendChartCard
                 metricsStrip
 
-                Text("Photo estimates are approximate; scans anchor the trend. Live AI body-fat estimation ships in M6.")
+                Text("Photo estimates are approximate; scans anchor the trend. Automatic photo estimation is coming soon.")
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.secondary)
 
@@ -49,14 +49,14 @@ struct BodyCompResultView: View {
         .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                MonoLabel(text: "BODY COMP // RESULT", color: MonoColor.textPrimary)
+                MonoLabel(text: "Check-in result", color: MonoColor.textPrimary)
             }
         }
         .sheet(isPresented: $showScanSheet) {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                MonoLabel(text: "DEXA / INBODY ANCHOR // M6", color: MonoColor.primary)
+                MonoLabel(text: "Body scan anchor", color: MonoColor.primary)
                 MonoHeading(text: "Add scan result", size: MonoTypeSize.display3)
-                Text("Manual DEXA and InBody scan anchors calibrate your photo-based body-fat trend in M6.")
+                Text("Manual DEXA and InBody scan entries will calibrate your photo-based body-fat trend once body composition analysis launches.")
                     .font(MonoFont.body())
                     .foregroundStyle(MonoColor.secondary)
                 Spacer()

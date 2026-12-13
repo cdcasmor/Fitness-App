@@ -70,7 +70,7 @@ struct WorkoutStatStrip: View {
                 .tracking(1)
                 .foregroundStyle(MonoColor.secondary)
             Text(value)
-                .font(MonoFont.display(MonoTypeSize.headline2))
+                .font(MonoFont.number(MonoTypeSize.headline2))
                 .foregroundStyle(accent ? MonoColor.primary : MonoColor.textPrimary)
                 .minimumScaleFactor(0.8)
                 .lineLimit(1)
@@ -89,7 +89,7 @@ struct WorkoutBriefingSections: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                MonoLabel(text: "01. PROGRAM OVERVIEW", color: MonoColor.secondary)
+                MonoLabel(text: "Program overview", color: MonoColor.secondary)
                 Text(summary.overview)
                     .font(MonoFont.body())
                     .foregroundStyle(MonoColor.textPrimary)
@@ -100,12 +100,12 @@ struct WorkoutBriefingSections: View {
             }
 
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                MonoLabel(text: "02. CORE OBJECTIVES", color: MonoColor.secondary)
+                MonoLabel(text: "Core objectives", color: MonoColor.secondary)
                 VStack(alignment: .leading, spacing: MonoSpacing.s8) {
                     ForEach(Array(summary.objectives.enumerated()), id: \.offset) { index, objective in
                         HStack(alignment: .top, spacing: MonoSpacing.s8) {
-                            Text(String(format: "%02d //", index + 1))
-                                .font(MonoFont.mono(MonoTypeSize.label2))
+                            Text("\(index + 1).")
+                                .font(MonoFont.label(MonoTypeSize.label2))
                                 .foregroundStyle(MonoColor.primary)
                             Text(objective)
                                 .font(MonoFont.body(MonoTypeSize.label1))
@@ -123,7 +123,7 @@ struct WorkoutBriefingSections: View {
 
             if !summary.equipment.isEmpty {
                 VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                    MonoLabel(text: "03. REQUIRED EQUIPMENT", color: MonoColor.secondary)
+                    MonoLabel(text: "Required equipment", color: MonoColor.secondary)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: MonoSpacing.s8) {
                             ForEach(summary.equipment, id: \.self) { eq in

@@ -21,13 +21,12 @@ struct TimeZoneStep: View {
 
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
                 HStack {
-                    MonoLabel(text: isDeviceZone ? "DETECTED" : "SELECTED", color: MonoColor.primary)
+                    MonoLabel(text: isDeviceZone ? "Detected" : "Selected", color: MonoColor.primary)
                         .padding(.horizontal, MonoSpacing.s8)
                         .padding(.vertical, MonoSpacing.s4)
                         .background(MonoColor.surfaceLow)
                         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     Spacer()
-                    MonoLabel(text: "IANA_SYNC", color: MonoColor.secondary)
                 }
                 Text(timezoneId)
                     .font(MonoFont.display(MonoTypeSize.headline1))
@@ -43,27 +42,24 @@ struct TimeZoneStep: View {
             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
 
             HStack {
-                MonoLabel(text: "CHANGE", color: MonoColor.primary)
+                MonoLabel(text: "Change time zone", color: MonoColor.primary)
                 Spacer()
-                MonoLabel(text: isDeviceZone ? "AUTO_LOCK: ON" : "AUTO_LOCK: MANUAL", color: MonoColor.secondary)
+                MonoLabel(text: isDeviceZone ? "Device default" : "Custom", color: MonoColor.secondary)
             }
 
             HStack(spacing: MonoSpacing.s8) {
                 TextField(
                     "",
                     text: $query,
-                    prompt: Text("Search IANA time zones...")
-                        .font(MonoFont.mono(MonoTypeSize.label1))
+                    prompt: Text("Search time zones...")
+                        .font(MonoFont.body(MonoTypeSize.label1))
                         .foregroundStyle(MonoColor.secondary)
                 )
                 .focused($searchFocused)
-                .font(MonoFont.mono(MonoTypeSize.label1))
+                .font(MonoFont.body(MonoTypeSize.label1))
                 .foregroundStyle(MonoColor.textPrimary)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-                Text("INPUT_01")
-                    .font(MonoFont.mono(MonoTypeSize.label3))
-                    .foregroundStyle(searchFocused ? MonoColor.primary : MonoColor.secondary)
             }
             .padding(MonoSpacing.s12)
             .background(MonoColor.surfaceHigh)

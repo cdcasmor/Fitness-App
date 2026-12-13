@@ -39,7 +39,7 @@ struct SummaryView: View {
     private var progressionSection: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: "01. NEXT SESSION // NSOD TARGETS", color: MonoColor.secondary)
+                MonoLabel(text: "Next session targets", color: MonoColor.secondary)
                 Spacer()
                 MonoLabel(text: "\(results.count) UPDATED", color: MonoColor.primary)
             }

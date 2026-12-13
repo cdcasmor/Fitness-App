@@ -64,9 +64,9 @@ struct WorkoutDetailView: View {
     }
 
     private var blocksSection: some View {
-        let blockNames = ["BLOCK 01 // HEAVY COMPOUND", "BLOCK 02 // ACCESSORY", "BLOCK 03 // FINISHER"]
+        let blockNames = ["Heavy compound", "Accessory", "Finisher"]
         return VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-            MonoLabel(text: "04. WORKOUT BLOCKS", color: MonoColor.secondary)
+            MonoLabel(text: "Workout blocks", color: MonoColor.secondary)
             ForEach([1, 2, 3], id: \.self) { block in
                 let rows = items.filter { $0.block == block }
                 if !rows.isEmpty {

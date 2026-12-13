@@ -20,9 +20,9 @@ enum BodyCompModels {
 
         var cameraTag: String {
             switch self {
-            case .front: "CAM_01 // ANTERIOR_AXIS"
-            case .side: "CAM_02 // LATERAL_AXIS"
-            case .back: "CAM_03 // POSTERIOR_AXIS"
+            case .front: "Front view"
+            case .side: "Side view"
+            case .back: "Back view"
             }
         }
 
