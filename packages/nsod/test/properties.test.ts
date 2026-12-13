@@ -54,7 +54,9 @@ describe("NSOD properties (docs/05 §5)", () => {
         expect(o.sets).toBe(r.sets);
         expect(o.loadKg).toBeGreaterThanOrEqual(0);
         expect(o.repsTarget).toBeGreaterThanOrEqual(r.repMin);
-        expect(o.repsTarget).toBeLessThanOrEqual(r.repMin + r.span);
+        const cap =
+          r.equipment === "bodyweight" ? Math.max(r.repMin + r.span, 15) : r.repMin + r.span;
+        expect(o.repsTarget).toBeLessThanOrEqual(cap);
       }),
     );
   });

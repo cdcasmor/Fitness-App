@@ -461,6 +461,75 @@
         "rule": "DELOAD_WEEK",
         "why": "10 x 0.85 = 8.5 -> nearest 2 = 8"
       }
+    },
+    {
+      "id": "T21",
+      "input": {
+        "experience": "intermediate",
+        "block": 2,
+        "equipment": "bodyweight",
+        "sets": 3,
+        "avgRpe": 8.0,
+        "repMin": 8,
+        "repMax": 12,
+        "rpeTarget": 8.5,
+        "week": 2,
+        "reps": 12,
+        "loadKg": 0
+      },
+      "expected": {
+        "sets": 3,
+        "repsTarget": 13,
+        "loadKg": 0,
+        "rule": "REP",
+        "why": "bodyweight at top of range: keep adding reps (up to 15)"
+      }
+    },
+    {
+      "id": "T22",
+      "input": {
+        "experience": "intermediate",
+        "block": 2,
+        "equipment": "bodyweight",
+        "sets": 3,
+        "avgRpe": 8.0,
+        "repMin": 8,
+        "repMax": 12,
+        "rpeTarget": 8.5,
+        "week": 2,
+        "reps": 15,
+        "loadKg": 0
+      },
+      "expected": {
+        "sets": 3,
+        "repsTarget": 12,
+        "loadKg": 2.5,
+        "rule": "LOAD",
+        "why": "15 reps reached: add 2.5 kg, reps back to the top of the range"
+      }
+    },
+    {
+      "id": "T23",
+      "input": {
+        "experience": "intermediate",
+        "block": 2,
+        "equipment": "bodyweight",
+        "sets": 3,
+        "avgRpe": 8.0,
+        "repMin": 8,
+        "repMax": 12,
+        "rpeTarget": 8.5,
+        "week": 2,
+        "reps": 12,
+        "loadKg": 2.5
+      },
+      "expected": {
+        "sets": 3,
+        "repsTarget": 11,
+        "loadKg": 5,
+        "rule": "LOAD",
+        "why": "weighted bodyweight at top of range: +2.5 kg (min increment), reps -1"
+      }
     }
   ],
   "_assumptions": [
@@ -469,6 +538,7 @@
     "A3 Going up: if rounding gives no change, move one increment up.",
     "A4 Going down (too hard): if rounding gives no change, cut 2 reps (not below repMin); if already at repMin, move one increment down.",
     "A5 Deload weight cut is 15% (Cesar: 'depends on increments, safe to assume').",
-    "A6 NSOD never changes sets; only the post-workout check-in does (2-5 sets per exercise)."
+    "A6 NSOD never changes sets; only the post-workout check-in does (2-5 sets per exercise).",
+    "A7 Bodyweight (D-34): past the range up to 15 reps, then add 2.5 kg; weighted bodyweight then progresses like other loads."
   ]
 }
