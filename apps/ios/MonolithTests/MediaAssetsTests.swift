@@ -1,0 +1,58 @@
+import Foundation
+import Testing
+import UIKit
+@testable import Monolith
+
+struct MediaAssetsTests {
+    @Test func sessionLabelsMapToExpectedWorkoutHeroes() {
+        #expect(MediaAssets.workoutHero(forSessionLabel: "UPPER A") == "hero_upper_a")
+        #expect(MediaAssets.workoutHero(forSessionLabel: "LOWER A") == "hero_lower_a")
+        #expect(MediaAssets.workoutHero(forSessionLabel: "UPPER B") == "hero_upper_b")
+        #expect(MediaAssets.workoutHero(forSessionLabel: "LOWER B") == "hero_lower_b")
+    }
+
+    @Test func sessionHeroLookupIsCaseAndWhitespaceInsensitiveWithFallback() {
+        #expect(MediaAssets.workoutHero(forSessionLabel: "  upper a ") == "hero_upper_a")
+        #expect(MediaAssets.workoutHero(forSessionLabel: "lower b") == "hero_lower_b")
+        #expect(MediaAssets.workoutHero(forSessionLabel: "CUSTOM SESSION") == "hero_library_today")
+        #expect(MediaAssets.workoutHero(forSessionLabel: "") == "hero_library_today")
+    }
+
+    @Test func everyProgramSessionResolvesToNamedHero() {
+        for session in ProgramTemplate.sessions {
+            let hero = MediaAssets.workoutHero(forSessionLabel: session.label)
+            #expect(hero != MediaAssets.libraryTodayHero)
+            #expect(MediaAssets.allHeroNames.contains(hero))
+        }
+    }
+
+    @Test func everyCatalogExerciseResolvesToItsId() {
+        #expect(ExerciseCatalog.all.count == 25)
+        for exercise in ExerciseCatalog.all {
+            #expect(MediaAssets.exerciseThumbnail(forExerciseId: exercise.id) == exercise.id)
+        }
+        #expect(MediaAssets.exerciseThumbnail(forExerciseId: "unknown_exercise") == nil)
+        #expect(MediaAssets.exerciseThumbnail(forExerciseId: "") == nil)
+    }
+
+    @Test func allWorkoutHeroesAreBundledInAssetCatalog() {
+        let bundle = Bundle(for: BundleProbe.self)
+        for hero in MediaAssets.allHeroNames {
+            let img = UIImage(named: hero, in: .main, with: nil)
+                ?? UIImage(named: hero, in: bundle, with: nil)
+            #expect(img != nil, "Missing hero asset in bundle: \(hero)")
+        }
+    }
+
+    @Test func generatedExerciseThumbnailsAreBundledInAssetCatalog() {
+        let generated = ["bench_bb", "incline_db", "chest_press_m"]
+        let bundle = Bundle(for: BundleProbe.self)
+        for id in generated {
+            let img = UIImage(named: id, in: .main, with: nil)
+                ?? UIImage(named: id, in: bundle, with: nil)
+            #expect(img != nil, "Missing exercise thumbnail in bundle: \(id)")
+        }
+    }
+}
+
+private final class BundleProbe {}

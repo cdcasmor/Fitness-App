@@ -1,6 +1,7 @@
 import DesignSystem
 import SwiftData
 import SwiftUI
+import UIKit
 
 /// Workout Details: the session's exercises with NSOD targets; Start runs check-in → Active Session.
 struct WorkoutDetailView: View {
@@ -12,12 +13,34 @@ struct WorkoutDetailView: View {
 
     private var items: [PlannedExercise] { planned.filter { $0.sessionIndex == sessionIndex } }
     private var label: String { ProgramTemplate.label(sessionIndex: sessionIndex) }
+    private var heroAssetName: String { MediaAssets.workoutHero(forSessionLabel: label) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                MonoLabel(text: "WEEK \(profile.week) · \(profile.goal.label)", color: MonoColor.primary)
-                MonoHeading(text: label, size: MonoTypeSize.display1)
+                if UIImage(named: heroAssetName) != nil {
+                    ZStack(alignment: .bottomLeading) {
+                        Image(heroAssetName)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(maxWidth: .infinity, minHeight: 240, maxHeight: 280)
+                            .clipped()
+                        LinearGradient(
+                            colors: [.clear, MonoColor.bgBase],
+                            startPoint: .center,
+                            endPoint: .bottom
+                        )
+                        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+                            MonoLabel(text: "WEEK \(profile.week) · \(profile.goal.label)", color: MonoColor.primary)
+                            MonoHeading(text: label, size: MonoTypeSize.display1)
+                        }
+                        .padding(MonoSpacing.s16)
+                    }
+                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+                } else {
+                    MonoLabel(text: "WEEK \(profile.week) · \(profile.goal.label)", color: MonoColor.primary)
+                    MonoHeading(text: label, size: MonoTypeSize.display1)
+                }
                 ForEach([1, 2, 3], id: \.self) { block in
                     let rows = items.filter { $0.block == block }
                     if !rows.isEmpty {
