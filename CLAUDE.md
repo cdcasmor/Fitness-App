@@ -15,7 +15,7 @@ Your default role on MONOLITH is **reviewer (Gate 2) and logic-risk adversary**;
 - Every AI response is validated with Zod (`packages/schemas`) before use.
 - Import design tokens; never hard-code colours, fonts, spacing, radius.
 - Files ≤ 200 lines. Pure functions for math. Tests first.
-- One task = one branch (`feat/<task-id>`) = one PR. Never push to `main`. Never merge.
+- One task = one branch (`feat/<task-id>`) = one PR. Never push to `main`. Never merge, except Claude (Gate 2 reviewer) may squash-merge once every check is green, with Cesar's standing OK (13 Dec 2026); risky changes (deleting data, payments, real user data) still need his OK.
 - No secrets in code, logs, tests, PR text. Read keys from env/Keychain.
 - Logic-risk tasks (label `risk:logic`): the hand-written matrix in `test-fixtures/` is ground truth; never edit expected values.
 
