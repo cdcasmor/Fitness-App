@@ -10,8 +10,12 @@ export const EQUIPMENT_INCREMENT_KG = {
   dumbbell: 2,
   machine: 5,
   cable: 5,
-  bodyweight: 0,
+  // Added weight (belt/vest) once bodyweight reps reach BODYWEIGHT_REP_CAP (D-34).
+  bodyweight: 2.5,
 } as const;
+
+/** Bodyweight moves keep adding reps past the range up to this, then add weight (D-34). */
+export const BODYWEIGHT_REP_CAP = 15;
 
 /** Load step per load jump by experience (D-19). */
 export const LOAD_STEP = { beginner: 0.05, intermediate: 0.025, advanced: 0.0125 } as const;
@@ -104,14 +108,23 @@ function decide(last: LastExercisePerformance, ctx: NsodContext): Core {
     };
   }
 
-  // 5. Load-driven.
-  if (inc === 0) {
+  // 5. Load-driven. Unweighted bodyweight: more reps up to the cap, then add weight (D-34).
+  if (last.equipment === "bodyweight" && loadKg === 0) {
+    if (reps < BODYWEIGHT_REP_CAP) {
+      return {
+        sets,
+        repsTarget: reps + 1,
+        loadKg,
+        rule: "REP",
+        reason: `Bodyweight: keep adding reps until ${BODYWEIGHT_REP_CAP}, then add weight.`,
+      };
+    }
     return {
       sets,
-      repsTarget: reps,
-      loadKg,
-      rule: "AUTOREG_HOLD",
-      reason: "Top of the range on a bodyweight move: keep reps and slow the tempo.",
+      repsTarget: repMax,
+      loadKg: inc,
+      rule: "LOAD",
+      reason: `${reps} reps reached: add ${inc} kg (belt or vest), reps back to ${repMax}.`,
     };
   }
   let kg = roundToIncrement(loadKg * (1 + LOAD_STEP[ctx.experience]), inc);
