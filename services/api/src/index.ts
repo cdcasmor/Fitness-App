@@ -10,6 +10,7 @@ import { handleDeleteAccount } from "./account";
 import { handleAiBodyComp, handleAiScanExtract } from "./ai-bodycomp";
 import { handleAiFood } from "./ai-food";
 import { handleAiProgramImport } from "./ai-import";
+import { handleAiInsights } from "./ai-insights";
 import { handleAiProgram } from "./ai-program";
 import { handleAiRefine } from "./ai-refine";
 import { requireUser } from "./auth";
@@ -63,6 +64,7 @@ app.post("/v1/ai/refine", (c) => handleAiRefine(c));
 app.post("/v1/ai/food", (c) => handleAiFood(c));
 app.post("/v1/ai/bodycomp", (c) => handleAiBodyComp(c));
 app.post("/v1/ai/scan-extract", (c) => handleAiScanExtract(c));
+app.post("/v1/ai/insights", (c) => handleAiInsights(c));
 
 app.use("/v1/food/*", requireUser);
 app.get("/v1/food/search", (c) => handleFoodSearch(c));
