@@ -8,6 +8,8 @@ struct WorkoutDetailView: View {
     @Bindable var profile: Profile
     let sessionIndex: Int
     @Query(sort: [SortDescriptor(\PlannedExercise.order)]) private var planned: [PlannedExercise]
+    @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
+    @State private var selectedHistoryExerciseId: String?
     @State private var showPreCheckIn = false
     @State private var session: ActiveSessionModel?
 
@@ -39,6 +41,7 @@ struct WorkoutDetailView: View {
                 WorkoutStatStrip(summary: summary)
                 WorkoutBriefingSections(summary: summary)
                 blocksSection
+                exerciseHistorySection
             }
             .padding(MonoSpacing.s16)
         }
@@ -87,6 +90,35 @@ struct WorkoutDetailView: View {
                         .buttonStyle(.plain)
                     }
                 }
+            }
+        }
+    }
+
+    private var exerciseHistorySection: some View {
+        let activeId = selectedHistoryExerciseId ?? items.first?.exerciseId ?? ""
+        let activeName = ExerciseCatalog.exercise(activeId)?.name ?? activeId
+        let records = logs.map(HistoryMetrics.SessionRecord.init(log:))
+        let history = HistoryMetrics.exerciseHistory(for: activeId, from: records)
+        return VStack(alignment: .leading, spacing: MonoSpacing.s12) {
+            MonoLabel(text: "Exercise history & PRs", color: MonoColor.secondary)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: MonoSpacing.s8) {
+                    ForEach(items) { item in
+                        let selected = item.exerciseId == activeId
+                        Button { selectedHistoryExerciseId = item.exerciseId } label: {
+                            Text((item.exercise?.name ?? item.exerciseId).uppercased())
+                                .font(MonoFont.mono(MonoTypeSize.label3))
+                                .foregroundStyle(selected ? MonoColor.onPrimary : MonoColor.secondary)
+                                .padding(.horizontal, MonoSpacing.s12)
+                                .padding(.vertical, MonoSpacing.s8)
+                                .background(selected ? MonoColor.primary : MonoColor.surfaceContainer)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            if !activeId.isEmpty {
+                ExerciseHistoryCard(exerciseName: activeName, history: history)
             }
         }
     }
