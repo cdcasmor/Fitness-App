@@ -139,11 +139,7 @@ struct ProfileView: View {
     }
 
     private func resetAll() {
-        try? context.delete(model: PlannedExercise.self)
-        try? context.delete(model: WorkoutLog.self)
-        try? context.delete(model: FoodEntry.self)
-        try? context.delete(model: Profile.self)
-        try? context.save()
+        ProgramStore.deleteAllData(in: context)
     }
 }
 
