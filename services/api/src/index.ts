@@ -2,7 +2,10 @@
  * MONOLITH API (Cloudflare Worker, D-12). Routes per docs/03_ARCHITECTURE.md §2.
  * All Gemini calls go through AI Gateway from here, never from the client.
  */
+import { nextTarget } from "@monolith/nsod";
+import { LastExercisePerformance, NsodContext } from "@monolith/schemas";
 import { Hono } from "hono";
+import { z } from "zod";
 
 export type Env = {
   ENVIRONMENT: string;
@@ -16,6 +19,25 @@ const app = new Hono<{ Bindings: Env }>();
 app.get("/healthz", (c) =>
   c.json({ ok: true, service: "monolith-api", env: c.env?.ENVIRONMENT ?? "local" }),
 );
+
+/**
+ * POST /v1/nsod/next: next-session targets for up to 30 exercises.
+ * Stateless pure compute (stores nothing, no user data). Auth/App Attest arrive with M7.
+ */
+const NsodBatch = z.object({
+  context: NsodContext,
+  items: z.array(LastExercisePerformance).min(1).max(30),
+});
+
+app.post("/v1/nsod/next", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = NsodBatch.safeParse(body);
+  if (!parsed.success) return c.json({ error: "invalid_request" }, 400);
+  const { context, items } = parsed.data;
+  return c.json({
+    targets: items.map((last) => ({ exerciseId: last.exerciseId, ...nextTarget(last, context) })),
+  });
+});
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 
