@@ -22,13 +22,18 @@ final class ActiveSessionModel: Identifiable {
 
     let id = UUID()
     let label: String
+    let weekNumber: Int
+    let sessionIndex: Int
     let startedAt = Date()
     let soreness: Soreness
     let mobility: Bool
     var exercises: [ExerciseDraft]
 
-    init(label: String, planned: [PlannedExercise], soreness: Soreness, mobility: Bool) {
+    init(label: String, planned: [PlannedExercise], soreness: Soreness, mobility: Bool,
+         weekNumber: Int? = nil, sessionIndex: Int? = nil) {
         self.label = label
+        self.weekNumber = weekNumber ?? planned.first?.weekNumber ?? 1
+        self.sessionIndex = sessionIndex ?? planned.first?.sessionIndex ?? 0
         self.soreness = soreness
         self.mobility = mobility
         exercises = planned.map { p in

@@ -30,10 +30,12 @@ enum ProgramTemplate {
 
     static func sets(block: Int) -> Int { block == 3 ? 2 : 3 }
 
+    static let totalWeeks = 6
+
     static func label(sessionIndex: Int) -> String { sessions[sessionIndex % sessions.count].label }
 
-    /// Builds the planned exercises, swapping anything the user can't do with their equipment.
-    static func build(owned: Set<Equipment>) -> [PlannedExercise] {
+    /// Builds planned exercises for a single week, swapping anything the user can't do with their equipment.
+    static func build(owned: Set<Equipment>, week: Int = 1) -> [PlannedExercise] {
         var out: [PlannedExercise] = []
         for (s, session) in sessions.enumerated() {
             for (o, slot) in session.slots.enumerated() {
@@ -43,11 +45,32 @@ enum ProgramTemplate {
                     id = alt.id
                 }
                 let r = repRange(block: slot.block)
-                out.append(PlannedExercise(sessionIndex: s, order: o, block: slot.block, exerciseId: id,
-                                           sets: sets(block: slot.block), repMin: r.lowerBound,
+                out.append(PlannedExercise(weekNumber: week, sessionIndex: s, order: o, block: slot.block,
+                                           exerciseId: id, sets: sets(block: slot.block), repMin: r.lowerBound,
                                            repMax: r.upperBound, rpeTarget: 8.5))
             }
         }
         return out
+    }
+
+    /// Builds the persisted 6-week program hierarchy (weeks -> days -> exercises -> planned sets).
+    static func buildProgram(owned: Set<Equipment>, goal: Goal = .hypertrophy,
+                             daysPerWeek: Int = 4) -> TrainingProgram {
+        let program = TrainingProgram(goal: goal, daysPerWeek: daysPerWeek)
+        for weekNumber in 1...totalWeeks {
+            let week = ProgramWeek(weekNumber: weekNumber, isDeload: weekNumber == totalWeeks)
+            week.program = program
+            let weekExercises = build(owned: owned, week: weekNumber)
+            for (s, session) in sessions.enumerated() {
+                let day = ProgramDay(sessionIndex: s, label: session.label)
+                day.week = week
+                let dayExercises = weekExercises.filter { $0.sessionIndex == s }
+                for ex in dayExercises { ex.day = day }
+                day.exercises = dayExercises
+                week.days.append(day)
+            }
+            program.weeks.append(week)
+        }
+        return program
     }
 }

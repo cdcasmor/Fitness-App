@@ -38,7 +38,10 @@ final class SyncService {
         apply(remote: remote, to: profile)
         if existing == nil {
             context.insert(profile)
-            ProgramTemplate.build(owned: profile.ownedEquipment).forEach { context.insert($0) }
+            let program = ProgramTemplate.buildProgram(
+                owned: profile.ownedEquipment, goal: profile.goal, daysPerWeek: profile.daysPerWeek
+            )
+            context.insert(program)
         }
         await syncWorkoutLogs(session: session, in: context)
         try? context.save()

@@ -1,7 +1,12 @@
 import Foundation
 
+/// Abstraction over NSOD progression endpoint so unit tests can inject a stubbed client.
+protocol NsodServicing: Sendable {
+    func next(context: NsodClient.Context, items: [NsodClient.Last]) async throws -> [NsodClient.Target]
+}
+
 /// Calls the Worker's NSOD endpoint (POST /v1/nsod/next). The app never computes targets itself (D-04).
-struct NsodClient: Sendable {
+struct NsodClient: NsodServicing, Sendable {
     static let baseURL = URL(string: "https://monolith-api-staging.monolith-telemetry.workers.dev")!
 
     struct Last: Codable, Sendable {
