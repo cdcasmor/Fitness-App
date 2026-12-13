@@ -60,6 +60,7 @@ final class Profile {
     var proteinTargetG: Int = 0
     var carbsTargetG: Int = 0
     var fatTargetG: Int = 0
+    var favoriteFoodIds: [String] = []
     var createdAt: Date = Date.now
 
     init(experience: Experience, daysPerWeek: Int, timezoneId: String, units: Units, equipment: [Equipment]) {

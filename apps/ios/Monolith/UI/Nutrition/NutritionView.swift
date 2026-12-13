@@ -87,7 +87,7 @@ struct NutritionView: View {
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $adding) {
-            AddFoodSheet {
+            AddFoodSheet(profile: profile, entries: entries) {
                 context.insert($0)
                 adding = false
             }
