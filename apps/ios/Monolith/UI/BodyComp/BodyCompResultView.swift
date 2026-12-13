@@ -33,7 +33,7 @@ struct BodyCompResultView: View {
                 trendChartCard
                 metricsStrip
 
-                Text("Photo estimates are approximate; scans anchor the trend. Automatic photo estimation is coming soon.")
+                Text("Photo estimates are approximate; InBody or DEXA scans anchor the smoothed 14-day trend.")
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.secondary)
 
@@ -53,18 +53,7 @@ struct BodyCompResultView: View {
             }
         }
         .sheet(isPresented: $showScanSheet) {
-            VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                MonoLabel(text: "Body scan anchor", color: MonoColor.primary)
-                MonoHeading(text: "Add scan result", size: MonoTypeSize.display3)
-                Text("Manual DEXA and InBody scan entries will calibrate your photo-based body-fat trend once body composition analysis launches.")
-                    .font(MonoFont.body())
-                    .foregroundStyle(MonoColor.secondary)
-                Spacer()
-                PrimaryButton(title: "Close") { showScanSheet = false }
-            }
-            .padding(MonoSpacing.s24)
-            .monoScreen()
-            .presentationDetents([.fraction(0.4)])
+            ScanAnchorSheet { _ in }
         }
     }
 

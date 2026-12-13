@@ -1,14 +1,21 @@
 import DesignSystem
+import PhotosUI
 import SwiftUI
+import UIKit
 
-/// Stitch `body_composition_capture_1/2`: 3-angle FRONT/SIDE/BACK guided capture HUD with
-/// silhouette guide, 5S timer toggle, alignment chips, and labelled M6 camera placeholder.
+/// AI4 (F-14): Guided 3-angle FRONT/SIDE/BACK camera/library capture with outline overlay
+/// plus InBody/DEXA scan anchor entry. Photos stay private.
 struct BodyCompCaptureView: View {
-    let onFinishCapture: () -> Void
+    let onFinishCapture: ([BodyCompModels.CaptureAngle: Data]) -> Void
+    let onSavedScanAnchor: (BodyCompSmoothing.Reading) -> Void
     let onClose: () -> Void
+
     @State private var currentAngle: BodyCompModels.CaptureAngle = .front
-    @State private var captured: Set<BodyCompModels.CaptureAngle> = []
+    @State private var capturedPhotos: [BodyCompModels.CaptureAngle: Data] = [:]
     @State private var timerEnabled = true
+    @State private var showCamera = false
+    @State private var showScanSheet = false
+    @State private var pickedItem: PhotosPickerItem?
 
     var body: some View {
         ScrollView {
@@ -18,16 +25,28 @@ struct BodyCompCaptureView: View {
                 Text("Photos are private, encrypted, and never used to train AI.")
                     .font(MonoFont.mono(MonoTypeSize.label2))
                     .foregroundStyle(MonoColor.secondary)
-                PrimaryButton(title: "Capture \(currentAngle.title)") { captureCurrent() }
-                Button(action: onFinishCapture) {
-                    Text("USE A SCAN INSTEAD (DEXA / INBODY)")
-                        .font(MonoFont.display(MonoTypeSize.label1))
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .foregroundStyle(MonoColor.textPrimary)
-                        .background(MonoColor.surfaceLow)
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+
+                HStack(spacing: MonoSpacing.s8) {
+                    PrimaryButton(title: "Capture \(currentAngle.title)") {
+                        if CameraPickerView.isCameraAvailable {
+                            showCamera = true
+                        } else {
+                            // Simulator fallback keeps angle progression testable without hardware camera.
+                            recordCapture(Data([0xFF, 0xD8]))
+                        }
+                    }
+                    PhotosPicker(selection: $pickedItem, matching: .images) {
+                        Image(systemName: "photo.on.rectangle")
+                            .font(.system(size: MonoTypeSize.headline2, weight: .semibold))
+                            .foregroundStyle(MonoColor.primary)
+                            .frame(width: 52, height: 52)
+                            .background(MonoColor.surfaceContainer)
+                    }
                 }
-                .buttonStyle(.plain)
+
+                SecondaryButton(title: "Use a scan instead (InBody / DEXA)") {
+                    showScanSheet = true
+                }
             }
             .padding(MonoSpacing.s16)
         }
@@ -43,13 +62,30 @@ struct BodyCompCaptureView: View {
                 }
             }
         }
+        .sheet(isPresented: $showCamera) {
+            CameraPickerView { data in
+                if let data { recordCapture(data) }
+            }
+        }
+        .sheet(isPresented: $showScanSheet) {
+            ScanAnchorSheet { reading in
+                onSavedScanAnchor(reading)
+            }
+        }
+        .onChange(of: pickedItem) { _, item in
+            Task {
+                if let data = try? await item?.loadTransferable(type: Data.self) {
+                    recordCapture(data)
+                }
+            }
+        }
     }
 
     private var angleStrip: some View {
         HStack(spacing: MonoSpacing.s8) {
             ForEach(BodyCompModels.CaptureAngle.allCases) { angle in
                 let isCurrent = angle == currentAngle
-                let isDone = captured.contains(angle)
+                let isDone = capturedPhotos[angle] != nil
                 Button { currentAngle = angle } label: {
                     HStack {
                         Text(angle.title)
@@ -74,7 +110,6 @@ struct BodyCompCaptureView: View {
                     .overlay(alignment: .leading) {
                         if isDone { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                     }
-                    .overlay(Rectangle().stroke(isCurrent ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -83,8 +118,11 @@ struct BodyCompCaptureView: View {
 
     private var viewfinderCard: some View {
         ZStack {
-            Rectangle().fill(MonoColor.bgBase)
-            viewfinderGrid
+            if let data = capturedPhotos[currentAngle], let img = UIImage(data: data) {
+                Image(uiImage: img).resizable().scaledToFill().frame(height: 340).clipped().opacity(0.65)
+            } else {
+                Rectangle().fill(MonoColor.bgBase)
+            }
             silhouetteGuide
             VStack {
                 HStack {
@@ -102,46 +140,20 @@ struct BodyCompCaptureView: View {
                         .padding(.horizontal, MonoSpacing.s8)
                         .padding(.vertical, MonoSpacing.s4)
                         .background(MonoColor.surfaceLow)
-                        .overlay(Rectangle().stroke(timerEnabled ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
                 Spacer()
-                MonoLabel(text: "Camera preview", color: MonoColor.primary)
-                    .padding(.horizontal, MonoSpacing.s8)
-                    .padding(.vertical, MonoSpacing.s4)
-                    .background(MonoColor.surface.opacity(0.9))
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
-                VStack(spacing: MonoSpacing.s8) {
-                    HStack(spacing: MonoSpacing.s8) {
-                        cueChip("SAME LIGHT")
-                        cueChip("FITTED CLOTHING")
-                    }
-                    cueChip("PHONE AT HIP HEIGHT")
+                HStack(spacing: MonoSpacing.s8) {
+                    cueChip("SAME LIGHT")
+                    cueChip("HIP HEIGHT")
+                    cueChip("FITTED CLOTHING")
                 }
-                .padding(.top, MonoSpacing.s8)
             }
             .padding(MonoSpacing.s12)
         }
-        .frame(height: 360)
-        .overlay(cornerBrackets)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
-    }
-
-    private var viewfinderGrid: some View {
-        Canvas { ctx, size in
-            var path = Path()
-            let step: CGFloat = 28
-            for x in stride(from: step, to: size.width, by: step) {
-                path.move(to: CGPoint(x: x, y: 0))
-                path.addLine(to: CGPoint(x: x, y: size.height))
-            }
-            for y in stride(from: step, to: size.height, by: step) {
-                path.move(to: CGPoint(x: 0, y: y))
-                path.addLine(to: CGPoint(x: size.width, y: y))
-            }
-            ctx.stroke(path, with: .color(MonoColor.surfaceHighest.opacity(0.6)), lineWidth: 0.5)
-        }
+        .frame(height: 340)
+        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
     }
 
     private var silhouetteGuide: some View {
@@ -157,42 +169,21 @@ struct BodyCompCaptureView: View {
         .offset(y: -14)
     }
 
-    private var cornerBrackets: some View {
-        VStack {
-            HStack {
-                bracket(top: true, left: true); Spacer(); bracket(top: true, left: false)
-            }
-            Spacer()
-            HStack {
-                bracket(top: false, left: true); Spacer(); bracket(top: false, left: false)
-            }
-        }
-        .allowsHitTesting(false)
-    }
-
-    private func bracket(top: Bool, left: Bool) -> some View {
-        Rectangle().fill(Color.clear).frame(width: 22, height: 22)
-            .overlay(alignment: top ? .top : .bottom) { Rectangle().fill(MonoColor.primary).frame(height: 2) }
-            .overlay(alignment: left ? .leading : .trailing) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-    }
-
     private func cueChip(_ text: String) -> some View {
         Text(text)
             .font(MonoFont.mono(MonoTypeSize.label3))
-            .tracking(0.8)
             .foregroundStyle(MonoColor.textPrimary)
             .padding(.horizontal, MonoSpacing.s8)
             .padding(.vertical, MonoSpacing.s4)
             .background(MonoColor.surfaceContainer)
-            .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
     }
 
-    private func captureCurrent() {
-        captured.insert(currentAngle)
+    private func recordCapture(_ data: Data) {
+        capturedPhotos[currentAngle] = data
         if let next = currentAngle.next {
             currentAngle = next
         } else {
-            onFinishCapture()
+            onFinishCapture(capturedPhotos)
         }
     }
 }

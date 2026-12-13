@@ -334,6 +334,8 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = MONOLITH;
+				INFOPLIST_KEY_NSCameraUsageDescription = "MONOLITH uses the camera to capture private body-composition check-in photos, InBody or DEXA printouts, and meal photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "MONOLITH accesses your photo library when you choose a meal photo, body-composition check-in photo, or InBody/DEXA scan printout.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -359,6 +361,8 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = MONOLITH;
+				INFOPLIST_KEY_NSCameraUsageDescription = "MONOLITH uses the camera to capture private body-composition check-in photos, InBody or DEXA printouts, and meal photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "MONOLITH accesses your photo library when you choose a meal photo, body-composition check-in photo, or InBody/DEXA scan printout.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
