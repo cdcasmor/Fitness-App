@@ -1,0 +1,139 @@
+import Foundation
+
+/// On-device protocol catalog and search/filter logic for Library (F-06, L1–L5).
+enum LibraryCatalog {
+    enum Filter: String, CaseIterable, Identifiable, Sendable {
+        case all = "ALL"
+        case strength = "STRENGTH"
+        case endurance = "ENDURANCE"
+        var id: String { rawValue }
+    }
+
+    enum Mode: String, CaseIterable, Identifiable, Sendable {
+        case program = "MY PROGRAM"
+        case exercises = "EXERCISES"
+        var id: String { rawValue }
+    }
+
+    struct ProtocolItem: Identifiable, Equatable, Sendable {
+        let id: String
+        let title: String
+        let subtitle: String
+        let category: Filter
+        let heroAsset: String
+        let durationMinutes: Int
+        let tagSummary: String
+        let muscleTags: [String]
+        let sessionIndex: Int?
+        let overview: String
+        let blocks: [String]
+    }
+
+    /// Combines the user's active 4-session program with on-device endurance/conditioning protocols.
+    static func allProtocols(goal: Goal, daysPerWeek: Int) -> [ProtocolItem] {
+        let programItems: [ProtocolItem] = ProgramTemplate.sessions.enumerated().map { index, session in
+            let exercises = session.slots.compactMap { ExerciseCatalog.exercise($0.exerciseId) }
+            let patterns = Array(Set(exercises.map { $0.pattern.label })).sorted()
+            let muscles = muscleKeywords(for: session.label, patterns: patterns)
+            let estMin = max(30, session.slots.count * 7 + 8)
+            return ProtocolItem(
+                id: "session_\(index)",
+                title: session.label,
+                subtitle: "\(goal.label) · \(session.slots.count) EXERCISES",
+                category: .strength,
+                heroAsset: MediaAssets.workoutHero(forSessionLabel: session.label),
+                durationMinutes: estMin,
+                tagSummary: "STRENGTH · \(estMin) MIN · \(session.slots.count) EX",
+                muscleTags: muscles,
+                sessionIndex: index,
+                overview: "Active \(daysPerWeek)-day block session driven by NSOD RPE progression.",
+                blocks: ["BLOCK 01 // HEAVY COMPOUND", "BLOCK 02 // ACCESSORY", "BLOCK 03 // FINISHER"]
+            )
+        }
+        return programItems + conditioningProtocols
+    }
+
+    /// Filters protocols by category chip (`ALL` / `STRENGTH` / `ENDURANCE`) and query string.
+    static func filterProtocols(
+        _ items: [ProtocolItem],
+        category: Filter,
+        query: String
+    ) -> [ProtocolItem] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return items.filter { item in
+            let matchesCategory = (category == .all) || (item.category == category)
+            guard matchesCategory else { return false }
+            guard !q.isEmpty else { return true }
+            let haystack = ([item.title, item.subtitle, item.tagSummary, item.overview] + item.muscleTags)
+                .joined(separator: " ")
+                .lowercased()
+            return haystack.contains(q)
+        }
+    }
+
+    /// Filters exercises by search query (name, movement pattern, or equipment) and optional category.
+    static func filterExercises(
+        _ exercises: [Exercise] = ExerciseCatalog.all,
+        query: String
+    ) -> [Exercise] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !q.isEmpty else { return exercises }
+        return exercises.filter { ex in
+            ex.name.lowercased().contains(q)
+                || ex.pattern.label.lowercased().contains(q)
+                || ex.equipment.label.lowercased().contains(q)
+                || ex.id.lowercased().contains(q)
+        }
+    }
+
+    /// Short 2–3 character technical badge for exercise thumbnails without a generated image yet.
+    static func equipmentBadge(for equipment: Equipment) -> String {
+        switch equipment {
+        case .barbell: "BB"
+        case .dumbbell: "DB"
+        case .machine: "MC"
+        case .cable: "CB"
+        case .bodyweight: "BW"
+        }
+    }
+
+    private static func muscleKeywords(for label: String, patterns: [String]) -> [String] {
+        let upper = label.uppercased()
+        var base = patterns
+        if upper.contains("UPPER") {
+            base.append(contentsOf: ["CHEST", "BACK", "SHOULDERS", "ARMS", "UPPER BODY"])
+        } else if upper.contains("LOWER") {
+            base.append(contentsOf: ["QUADS", "HAMSTRINGS", "GLUTES", "CALVES", "LEGS", "LOWER BODY"])
+        }
+        return base
+    }
+
+    private static let conditioningProtocols: [ProtocolItem] = [
+        ProtocolItem(
+            id: "endurance_zone2",
+            title: "AEROBIC BASE 40",
+            subtitle: "ZONE 2 ENGINE · STEADY STATE",
+            category: .endurance,
+            heroAsset: MediaAssets.libraryTodayHero,
+            durationMinutes: 40,
+            tagSummary: "ENDURANCE · 40 MIN · Z2",
+            muscleTags: ["CARDIO", "AEROBIC", "RUNNING", "ENDURANCE", "ENGINE"],
+            sessionIndex: nil,
+            overview: "Low-impact aerobic base session held at conversational Zone 2 heart rate to raise work capacity between heavy blocks.",
+            blocks: ["01 // 5 MIN PROGRESSIVE WARM-UP", "02 // 30 MIN STEADY ZONE 2", "03 // 5 MIN COOLDOWN WALK"]
+        ),
+        ProtocolItem(
+            id: "endurance_threshold",
+            title: "THRESHOLD 4×4",
+            subtitle: "VO2 MAX INTERVALS · HIGH OUTPUT",
+            category: .endurance,
+            heroAsset: MediaAssets.libraryTodayHero,
+            durationMinutes: 32,
+            tagSummary: "ENDURANCE · 32 MIN · VO2",
+            muscleTags: ["CARDIO", "INTERVALS", "VO2", "RUNNING", "CONDITIONING", "ENDURANCE"],
+            sessionIndex: nil,
+            overview: "Four 4-minute hard aerobic intervals with 3-minute active recovery to push maximal oxygen uptake without heavy eccentric fatigue.",
+            blocks: ["01 // 6 MIN RAMP WARM-UP", "02 // 4 × 4 MIN HARD / 3 MIN EASY", "03 // 4 MIN RECOVERY"]
+        ),
+    ]
+}
