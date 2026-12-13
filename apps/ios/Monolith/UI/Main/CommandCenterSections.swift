@@ -96,7 +96,7 @@ struct MetabolicAdherenceCard: View {
             }
         }
         .padding(MonoSpacing.s16)
-        .background(MonoColor.surfaceContainer)
+        .monoGlassTile()
     }
 
     private func barColor(for id: String) -> Color {
@@ -142,7 +142,7 @@ struct BodyCompTrackerCard: View {
                 .background(MonoColor.surfaceLow)
             }
             .padding(MonoSpacing.s16)
-            .background(MonoColor.surfaceContainer)
+            .monoGlassTile()
         }
         .buttonStyle(.plain)
     }

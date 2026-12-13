@@ -84,8 +84,22 @@ extension View {
 
     func monoCard() -> some View {
         padding(MonoSpacing.s16)
-            .background(MonoColor.surface)
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+            .monoGlassTile()
+    }
+
+    /// LG1: iOS 26 Liquid Glass surface with `.ultraThinMaterial` fallback on iOS 18.
+    @ViewBuilder
+    func monoGlassTile(cornerRadius: CGFloat = MonoRadius.all) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if #available(iOS 26.0, *) {
+            self
+                .background(MonoColor.surfaceContainer.opacity(0.45), in: shape)
+                .glassEffect(.regular, in: shape)
+        } else {
+            self
+                .background(.ultraThinMaterial, in: shape)
+                .background(MonoColor.surfaceContainer.opacity(0.65), in: shape)
+        }
     }
 }
 
