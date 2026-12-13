@@ -104,6 +104,8 @@ struct ReviewStep: View {
                 .padding(.vertical, MonoSpacing.s8)
             } else if let statusNote {
                 MonoLabel(text: statusNote, color: MonoColor.secondary)
+            } else if AiAuthToken.loadAccessToken() == nil {
+                MonoLabel(text: AiAuthError.signedOut.localizedDescription, color: MonoColor.secondary)
             } else {
                 MonoLabel(text: "TAP BACK TO ADJUST ANYTHING. ALL SETTINGS CAN BE EDITED LATER IN PROFILE.")
             }
@@ -136,6 +138,9 @@ struct ReviewStep: View {
         let response: AiProgramClient.ProgramResponse?
         do {
             response = try await AiProgramClient().generate(request: request)
+        } catch AiAuthError.signedOut {
+            statusNote = AiAuthError.signedOut.localizedDescription
+            response = nil
         } catch {
             statusNote = "Offline — created starter template on device."
             response = nil

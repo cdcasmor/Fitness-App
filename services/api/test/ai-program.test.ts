@@ -68,9 +68,14 @@ describe("POST /v1/ai/program", () => {
 
   it("validates catalog IDs, fills numbers with NSOD rules, and seeds deterministically", async () => {
     const seenSeeds: number[] = [];
+    const seenUrls: string[] = [];
+    const seenApiKeys: (string | undefined)[] = [];
     vi.stubGlobal(
       "fetch",
-      withAuth(async (_url, init) => {
+      withAuth(async (url, init) => {
+        seenUrls.push(String(url));
+        const headers = init?.headers as Record<string, string> | undefined;
+        seenApiKeys.push(headers?.["x-goog-api-key"]);
         const body = JSON.parse(String(init?.body)) as { generationConfig?: { seed?: number } };
         if (typeof body.generationConfig?.seed === "number") {
           seenSeeds.push(body.generationConfig.seed);
@@ -91,6 +96,9 @@ describe("POST /v1/ai/program", () => {
     expect(res1.status).toBe(200);
     expect(res2.status).toBe(200);
     expect(seenSeeds[0]).toBe(seenSeeds[1]);
+    expect(seenUrls[0]).not.toContain("key=");
+    expect(seenUrls[0]).not.toContain(env.GEMINI_API_KEY);
+    expect(seenApiKeys[0]).toBe(env.GEMINI_API_KEY);
 
     const json1 = (await res1.json()) as {
       weeks: number;

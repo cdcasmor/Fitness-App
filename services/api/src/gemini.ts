@@ -22,24 +22,6 @@ export type GeminiResult<T> =
       latencyMs: number;
     };
 
-const rateWindows = new Map<string, number[]>();
-
-export function resetRateLimitsForTests(): void {
-  rateWindows.clear();
-}
-
-export function checkRateLimit(userKey: string, maxRequests = 20, windowMs = 60_000): boolean {
-  const now = Date.now();
-  const kept = (rateWindows.get(userKey) ?? []).filter((ts) => now - ts < windowMs);
-  if (kept.length >= maxRequests) {
-    rateWindows.set(userKey, kept);
-    return false;
-  }
-  kept.push(now);
-  rateWindows.set(userKey, kept);
-  return true;
-}
-
 export function resolveModel(env: Env | undefined, tier: ModelTier): string {
   if (tier === "fast") return env?.AI_MODEL_FAST ?? "gemini-4-hydrogen";
   if (tier === "vision") return env?.AI_MODEL_VISION ?? "gemini-4-neon";
@@ -47,11 +29,10 @@ export function resolveModel(env: Env | undefined, tier: ModelTier): string {
 }
 
 function buildGeminiUrl(env: Env, model: string): string {
-  const key = encodeURIComponent(env.GEMINI_API_KEY ?? "");
   if (env.AI_GATEWAY_ID && env.CF_ACCOUNT_ID) {
-    return `https://gateway.ai.cloudflare.com/v1/${env.CF_ACCOUNT_ID}/${env.AI_GATEWAY_ID}/google-ai-studio/v1beta/models/${model}:generateContent?key=${key}`;
+    return `https://gateway.ai.cloudflare.com/v1/${env.CF_ACCOUNT_ID}/${env.AI_GATEWAY_ID}/google-ai-studio/v1beta/models/${model}:generateContent`;
   }
-  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 }
 
 interface GeminiApiResponse {
@@ -76,7 +57,10 @@ async function fetchOnce(
   };
   const res = await fetch(buildGeminiUrl(env, model), {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "x-goog-api-key": env.GEMINI_API_KEY ?? "",
+    },
     body: JSON.stringify(body),
   });
   if (!res.ok) return { ok: false };

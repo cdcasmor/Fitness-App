@@ -33,4 +33,27 @@ struct AiProgramClientTests {
         #expect(!fallback.isEmpty)
         #expect(fallback.count == ProgramTemplate.build(owned: [.dumbbell]).count)
     }
+
+    @Test func requiresSignedInTokenAndAttachesBearerHeader() async {
+        let signedOut = AiProgramClient(tokenProvider: { nil })
+        let req = AiProgramClient.Request(
+            goal: "hypertrophy", experience: "beginner", daysPerWeek: 3,
+            equipment: ["dumbbell"], sessionLengthMin: 45, limitations: nil
+        )
+        do {
+            _ = try await signedOut.generate(request: req)
+            Issue.record("Expected AiAuthError.signedOut when no Supabase session exists")
+        } catch let error as AiAuthError {
+            #expect(error == .signedOut)
+            #expect(error.localizedDescription == "Sign in to use AI features")
+        } catch {
+            Issue.record("Unexpected error: \(error)")
+        }
+
+        let urlReq = try? AiAuthToken.authorizedRequest(
+            url: URL(string: "https://example.com/v1/ai/program")!,
+            tokenProvider: { "test-jwt-token" }
+        )
+        #expect(urlReq?.value(forHTTPHeaderField: "Authorization") == "Bearer test-jwt-token")
+    }
 }
