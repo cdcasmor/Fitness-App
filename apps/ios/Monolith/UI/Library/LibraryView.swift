@@ -10,6 +10,7 @@ struct LibraryView: View {
     @State private var query = ""
     @State private var expandedProtocolId: String?
     @State private var showQuickSheet = false
+    @State private var showMenu = false
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
     private var todayLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
@@ -53,11 +54,15 @@ struct LibraryView: View {
             fabButton
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            LibraryTopBar(initials: initials) { showQuickSheet = true }
+            LibraryTopBar(initials: initials) { showMenu = true }
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showQuickSheet) { LibraryQuickSheet().presentationDetents([.medium]) }
+        .sheet(isPresented: $showMenu) {
+            AppMenuSheet(profile: profile)
+                .presentationDetents([.medium, .large])
+        }
     }
 
     private var todayHeroSection: some View {

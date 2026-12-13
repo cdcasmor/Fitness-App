@@ -27,9 +27,8 @@ enum ProfileFormatting {
 struct SettingsTopBar: View {
     var body: some View {
         HStack {
-            Text("SYSTEM // SETTINGS")
-                .font(MonoFont.mono(MonoTypeSize.label1))
-                .tracking(1.2)
+            Text("Settings")
+                .font(MonoFont.label(MonoTypeSize.title))
                 .foregroundStyle(MonoColor.textPrimary)
             Spacer()
             Text("MONOLITH")

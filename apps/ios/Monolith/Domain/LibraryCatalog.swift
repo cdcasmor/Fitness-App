@@ -47,7 +47,7 @@ enum LibraryCatalog {
                 muscleTags: muscles,
                 sessionIndex: index,
                 overview: "Active \(daysPerWeek)-day block session driven by NSOD RPE progression.",
-                blocks: ["BLOCK 01 // HEAVY COMPOUND", "BLOCK 02 // ACCESSORY", "BLOCK 03 // FINISHER"]
+                blocks: ["Heavy compound", "Accessory", "Finisher"]
             )
         }
         return programItems + conditioningProtocols
@@ -130,7 +130,7 @@ enum LibraryCatalog {
             muscleTags: ["CARDIO", "AEROBIC", "RUNNING", "ENDURANCE", "ENGINE"],
             sessionIndex: nil,
             overview: "Low-impact aerobic base session held at conversational Zone 2 heart rate to raise work capacity between heavy blocks.",
-            blocks: ["01 // 5 MIN PROGRESSIVE WARM-UP", "02 // 30 MIN STEADY ZONE 2", "03 // 5 MIN COOLDOWN WALK"]
+            blocks: ["5 min progressive warm-up", "30 min steady Zone 2", "5 min cooldown walk"]
         ),
         ProtocolItem(
             id: "endurance_threshold",
@@ -143,7 +143,7 @@ enum LibraryCatalog {
             muscleTags: ["CARDIO", "INTERVALS", "VO2", "RUNNING", "CONDITIONING", "ENDURANCE"],
             sessionIndex: nil,
             overview: "Four 4-minute hard aerobic intervals with 3-minute active recovery to push maximal oxygen uptake without heavy eccentric fatigue.",
-            blocks: ["01 // 6 MIN RAMP WARM-UP", "02 // 4 × 4 MIN HARD / 3 MIN EASY", "03 // 4 MIN RECOVERY"]
+            blocks: ["6 min ramp warm-up", "4 × 4 min hard / 3 min easy", "4 min recovery"]
         ),
     ]
 }

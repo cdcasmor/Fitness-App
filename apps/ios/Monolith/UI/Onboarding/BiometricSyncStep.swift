@@ -7,7 +7,7 @@ struct BodyStep: View {
     let next: () -> Void
 
     var body: some View {
-        StepShell(index: 2, title: "Biometric sync.", next: "Confirm biometrics →", enabled: true, action: next) {
+        StepShell(index: 2, title: "Body measurements", next: "Continue →", enabled: true, action: next) {
             HStack(spacing: 0) {
                 segmentCell("METRIC", active: draft.units == .metric) { draft.units = .metric }
                 segmentCell("IMPERIAL", active: draft.units == .imperial) { draft.units = .imperial }
@@ -37,12 +37,8 @@ struct BodyStep: View {
                 .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
 
-            HStack {
-                MonoLabel(text: "CORE.V1 // SYNC_READY", color: MonoColor.secondary)
-                Spacer()
-                MonoLabel(text: "STORED IN SI", color: MonoColor.secondary)
-            }
-            .padding(.top, MonoSpacing.s8)
+            MonoLabel(text: "Saved in kg and cm on this device.", color: MonoColor.secondary)
+                .padding(.top, MonoSpacing.s8)
         }
     }
 

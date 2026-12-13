@@ -84,14 +84,14 @@ struct ProfileView: View {
 
                 SettingsSectionBox(title: "HEALTH") {
                     Button { infoModal = .appleHealth } label: {
-                        SettingsRowLabel(title: "Apple Health", value: "M5 · OFFLINE", valueColor: MonoColor.primary)
+                        SettingsRowLabel(title: "Apple Health", value: "Not connected", valueColor: MonoColor.primary)
                     }
                     .buttonStyle(.plain)
                 }
 
                 SettingsSectionBox(title: "SUBSCRIPTION") {
                     Button { infoModal = .subscription } label: {
-                        SettingsRowLabel(title: "MONOLITH PRO", value: "Manage · M7")
+                        SettingsRowLabel(title: "MONOLITH PRO", value: "Manage")
                     }
                     .buttonStyle(.plain)
                 }
@@ -152,9 +152,9 @@ private enum SettingsInfoModal: String, Identifiable {
     var id: String { rawValue }
     var tag: String {
         switch self {
-        case .appleHealth: "HEALTHKIT // M5"
-        case .subscription: "SUBSCRIPTION // M7"
-        case .exportData: "DATA PORTABILITY // M7"
+        case .appleHealth: "Apple Health"
+        case .subscription: "Subscription"
+        case .exportData: "Data export"
         }
     }
     var title: String {
@@ -166,9 +166,9 @@ private enum SettingsInfoModal: String, Identifiable {
     }
     var detail: String {
         switch self {
-        case .appleHealth: "HRV, sleep arc, resting HR, and workout write-back connect via HealthKit in M5."
-        case .subscription: "Sign in with Apple, cloud sync, and subscription management ship in M7."
-        case .exportData: "Full JSON/CSV export of workouts, prescriptions, and nutrition logs arrives in M7."
+        case .appleHealth: "HRV, sleep, resting heart rate, and workout history will connect via Apple Health in an upcoming update."
+        case .subscription: "Sign in with Apple, cloud backup, and subscription management are coming soon."
+        case .exportData: "Full JSON and CSV export of your workouts, targets, and food logs is coming soon."
         }
     }
 }
@@ -178,7 +178,7 @@ struct HistoryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-                MonoLabel(text: "ARCHIVE // SESSIONS", color: MonoColor.primary)
+                MonoLabel(text: "Workout archive", color: MonoColor.primary)
                 MonoHeading(text: "History", size: MonoTypeSize.display2)
                 if logs.isEmpty {
                     Text("No workouts logged yet.")

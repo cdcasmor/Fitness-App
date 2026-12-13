@@ -10,6 +10,7 @@ struct CommandCenterView: View {
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var foodEntries: [FoodEntry]
     @State private var activeModal: CommandCenterModal?
     @State private var showBodyCompFlow = false
+    @State private var showMenu = false
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
     private var doneThisWeek: Int { profile.completedSessions % max(1, profile.daysPerWeek) }
@@ -49,10 +50,10 @@ struct CommandCenterView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 headerBanner
-                sectionLabel("01. READINESS // TELEMETRY")
+                sectionLabel("Readiness")
                 ReadinessDialCard(state: .disconnected) { activeModal = .healthKit }
 
-                sectionLabel("02. TODAY'S WORKOUT")
+                sectionLabel("Today's workout")
                 NavigationLink {
                     WorkoutDetailView(profile: profile, sessionIndex: todayIndex)
                 } label: {
@@ -66,16 +67,16 @@ struct CommandCenterView: View {
                 }
                 .buttonStyle(.plain)
 
-                sectionLabel("03. WEEKLY CADENCE")
+                sectionLabel("Weekly cadence")
                 WeekCadenceCard(segments: weekSegments, completedCount: doneThisWeek, daysPerWeek: profile.daysPerWeek)
 
-                sectionLabel("04. METABOLIC ADHERENCE")
+                sectionLabel("Metabolic adherence")
                 MetabolicAdherenceCard(summary: metabolicSummary)
 
-                sectionLabel("05. BODY COMPOSITION")
+                sectionLabel("Body composition")
                 BodyCompTrackerCard { showBodyCompFlow = true }
 
-                sectionLabel("06. RECENT SESSIONS")
+                sectionLabel("Recent sessions")
                 recentSessions
             }
             .padding(MonoSpacing.s16)
@@ -83,12 +84,13 @@ struct CommandCenterView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             CommandCenterTopBar(
                 initials: initials,
-                onMenuTap: { activeModal = .systemStatus },
-                onAvatarTap: { activeModal = .systemStatus }
+                onMenuTap: { showMenu = true },
+                onAvatarTap: { showMenu = true }
             )
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear { WorkoutLiveActivityManager.syncHomeWidget(profile: profile) }
         .sheet(item: $activeModal) { modal in
             CommandCenterInfoSheet(
                 tag: modal.tag,
@@ -103,12 +105,16 @@ struct CommandCenterView: View {
                 showBodyCompFlow = false
             }
         }
+        .sheet(isPresented: $showMenu) {
+            AppMenuSheet(profile: profile)
+                .presentationDetents([.medium, .large])
+        }
     }
 
     private var headerBanner: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s4) {
             MonoLabel(
-                text: "COMMAND CENTER // WEEK \(profile.week) OF 6" + (profile.week == 6 ? " · DELOAD" : ""),
+                text: "Week \(profile.week) of 6" + (profile.week == 6 ? " · Deload" : ""),
                 color: MonoColor.primary
             )
             MonoHeading(
@@ -147,9 +153,9 @@ private enum CommandCenterModal: String, Identifiable {
 
     var tag: String {
         switch self {
-        case .healthKit: "HEALTHKIT // M5"
-        case .bodyComp: "BODY COMP // M6"
-        case .systemStatus: "SYSTEM // ACTIVE BLOCK"
+        case .healthKit: "Apple Health"
+        case .bodyComp: "Body composition"
+        case .systemStatus: "Active block"
         }
     }
 
@@ -157,16 +163,16 @@ private enum CommandCenterModal: String, Identifiable {
         switch self {
         case .healthKit: "Connect Apple Health"
         case .bodyComp: "Body Composition"
-        case .systemStatus: "Athlete Telemetry"
+        case .systemStatus: "Your Training Block"
         }
     }
 
     func detail(for profile: Profile) -> String {
         switch self {
         case .healthKit:
-            "Apple Health biometric sync (HRV, sleep arc, resting HR, and strain) powers the Readiness Engine in M5. Until then, your training loads progress from logged RPE."
+            "Apple Health connects HRV, sleep, resting heart rate, and strain to calculate your daily readiness score. Until then, your training loads progress from your logged RPE."
         case .bodyComp:
-            "Progress photo capture and smoothed body-fat tracking with DEXA / scan anchors arrive in M6. Photos stay private and never leave your account."
+            "Progress photo tracking and smoothed body-fat trends with optional DEXA or InBody scan anchors are coming soon. Photos stay private."
         case .systemStatus:
             "Goal: \(profile.goal.label)\nBlock: Week \(profile.week) of 6 (\(profile.daysPerWeek) days/wk)\nCompleted sessions: \(profile.completedSessions)"
         }
@@ -174,9 +180,9 @@ private enum CommandCenterModal: String, Identifiable {
 
     var footer: String {
         switch self {
-        case .healthKit: "NSOD V1 ACTIVE · BIOMETRIC RF ARRIVES IN M5"
-        case .bodyComp: "PRIVATE URL-PASS PIPELINE · SHIPS IN M6"
-        case .systemStatus: "ALL DATA STORED ON DEVICE"
+        case .healthKit: "Progression currently runs from your logged RPE."
+        case .bodyComp: "Coming soon"
+        case .systemStatus: "Stored privately on this device"
         }
     }
 }

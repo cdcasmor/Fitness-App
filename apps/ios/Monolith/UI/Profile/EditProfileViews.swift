@@ -13,18 +13,14 @@ struct EditProfileView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                    MonoLabel(text: "PROFILE // BIOMETRICS", color: MonoColor.primary)
+                    MonoLabel(text: "Profile", color: MonoColor.primary)
                     MonoHeading(text: "Edit profile", size: MonoTypeSize.display2)
                 }
 
                 MonoField(label: "NAME", text: $profile.displayName)
 
                 VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                    HStack {
-                        MonoLabel(text: "DATE OF BIRTH", color: MonoColor.secondary)
-                        Spacer()
-                        MonoLabel(text: "DOB_FIELD", color: MonoColor.secondary)
-                    }
+                    MonoLabel(text: "Date of birth", color: MonoColor.secondary)
                     Button { showDobPicker.toggle() } label: {
                         HStack {
                             Text(ProfileFormatting.dobFieldLabel(profile.dob))
@@ -96,28 +92,28 @@ struct TrainingSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                    MonoLabel(text: "SYSTEM // TRAINING", color: MonoColor.primary)
+                    MonoLabel(text: "Training", color: MonoColor.primary)
                     MonoHeading(text: "Training", size: MonoTypeSize.display2)
                 }
 
-                MonoLabel(text: "01. GOAL", color: MonoColor.secondary)
+                MonoLabel(text: "Goal", color: MonoColor.secondary)
                 ForEach(Goal.allCases, id: \.self) { goal in
                     ChoiceTile(title: goal.label, selected: profile.goal == goal) { profile.goal = goal }
                 }
 
-                MonoLabel(text: "02. EXPERIENCE (SETS PROGRESSION STEP)", color: MonoColor.secondary)
+                MonoLabel(text: "Experience", color: MonoColor.secondary)
                 ForEach(Experience.allCases, id: \.self) { exp in
                     ChoiceTile(title: exp.label, selected: profile.experience == exp) { profile.experience = exp }
                 }
 
-                MonoLabel(text: "03. DAYS PER WEEK", color: MonoColor.secondary)
+                MonoLabel(text: "Days per week", color: MonoColor.secondary)
                 HStack(spacing: MonoSpacing.s8) {
                     ForEach(3...6, id: \.self) { d in
                         ChoiceTile(title: "\(d)D", selected: profile.daysPerWeek == d) { profile.daysPerWeek = d }
                     }
                 }
 
-                MonoLabel(text: "04. EQUIPMENT", color: MonoColor.secondary)
+                MonoLabel(text: "Equipment", color: MonoColor.secondary)
                 ForEach(Equipment.allCases, id: \.self) { eq in
                     ChoiceTile(title: eq.label, selected: profile.ownedEquipment.contains(eq)) { toggle(eq) }
                 }

@@ -14,7 +14,7 @@ struct ReadinessDialCard: View {
                 dialGauge
                 VStack(alignment: .leading, spacing: MonoSpacing.s8) {
                     MonoLabel(
-                        text: state.isConnected ? "SYSTEM READY" : "BIOMETRIC SYNC OFFLINE",
+                        text: state.isConnected ? "Readiness active" : "Apple Health not connected",
                         color: state.isConnected ? MonoColor.primary : MonoColor.secondary
                     )
                     Text(state.isConnected
@@ -66,9 +66,9 @@ struct ReadinessDialCard: View {
                 .rotationEffect(.degrees(-90))
             VStack(spacing: MonoSpacing.s4) {
                 Text(state.dialLabel)
-                    .font(MonoFont.display(MonoTypeSize.display3))
+                    .font(MonoFont.number(MonoTypeSize.display3))
                     .foregroundStyle(state.isConnected ? MonoColor.textPrimary : MonoColor.secondary)
-                Text("READY").font(MonoFont.mono(MonoTypeSize.label3)).tracking(1).foregroundStyle(MonoColor.secondary)
+                Text("Ready").font(MonoFont.label(MonoTypeSize.label3)).foregroundStyle(MonoColor.secondary)
             }
         }
         .frame(width: 112, height: 112)
@@ -81,7 +81,7 @@ struct ReadinessDialCard: View {
                 .tracking(1)
                 .foregroundStyle(MonoColor.secondary)
             Text(value)
-                .font(MonoFont.display(MonoTypeSize.headline2))
+                .font(MonoFont.number(MonoTypeSize.headline2))
                 .foregroundStyle(state.isConnected ? MonoColor.textPrimary : MonoColor.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

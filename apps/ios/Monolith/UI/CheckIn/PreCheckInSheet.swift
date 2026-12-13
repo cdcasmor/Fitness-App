@@ -23,11 +23,7 @@ struct PreCheckInSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-            HStack {
-                MonoLabel(text: "PRE-SESSION // CHECK-IN", color: MonoColor.primary)
-                Spacer()
-                MonoLabel(text: "BIOMETRIC_CHECK", color: MonoColor.secondary)
-            }
+            MonoLabel(text: "Pre-session check-in", color: MonoColor.primary)
             VStack(alignment: .leading, spacing: MonoSpacing.s4) {
                 MonoHeading(text: "How sore are you?", size: MonoTypeSize.display2)
                 Text("From your last session of this type.")
@@ -41,14 +37,11 @@ struct PreCheckInSheet: View {
                     Button { soreness = level } label: {
                         VStack(spacing: MonoSpacing.s4) {
                             Text(level.label)
-                                .font(MonoFont.display(MonoTypeSize.body))
+                                .font(MonoFont.label(MonoTypeSize.body))
                                 .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
                                 .multilineTextAlignment(.center)
                                 .minimumScaleFactor(0.8)
                                 .lineLimit(1)
-                            Text(String(format: "LVL_%02d", idx))
-                                .font(MonoFont.mono(MonoTypeSize.label3))
-                                .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
                         }
                         .frame(maxWidth: .infinity, minHeight: 72)
                         .padding(.horizontal, MonoSpacing.s4)
@@ -81,8 +74,8 @@ struct PreCheckInSheet: View {
                     .font(MonoFont.display(MonoTypeSize.title))
                     .foregroundStyle(MonoColor.textPrimary)
                 Spacer()
-                Text("REC_01")
-                    .font(MonoFont.mono(MonoTypeSize.label3))
+                Text("Recommended")
+                    .font(MonoFont.label(MonoTypeSize.label3))
                     .foregroundStyle(MonoColor.onPrimary)
                     .padding(.horizontal, MonoSpacing.s8)
                     .padding(.vertical, MonoSpacing.s4)
