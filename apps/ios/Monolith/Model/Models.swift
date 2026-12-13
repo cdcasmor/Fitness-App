@@ -14,16 +14,51 @@ enum Experience: String, Codable, CaseIterable, Sendable {
 
 enum Units: String, Codable, CaseIterable, Sendable { case metric, imperial }
 
-/// Local profile (mirrors `profiles`, docs/04). Prototype: on-device only.
+enum Sex: String, Codable, CaseIterable, Sendable { case male, female, unspecified }
+
+enum Goal: String, Codable, CaseIterable, Sendable {
+    case strength, hypertrophy, hybrid, performance
+    var label: String {
+        switch self {
+        case .strength: "BUILDING STRENGTH"
+        case .hypertrophy: "HYPERTROPHY"
+        case .hybrid: "HYBRID TRAINING"
+        case .performance: "ATHLETIC PERFORMANCE"
+        }
+    }
+    var blurb: String {
+        switch self {
+        case .strength: "Heavy compound focus, lower reps."
+        case .hypertrophy: "Muscle growth, moderate reps and volume."
+        case .hybrid: "Lifting plus running or conditioning."
+        case .performance: "Power, speed and athletic carryover."
+        }
+    }
+}
+
+/// Local profile (mirrors `profiles`, docs/04). On-device until accounts (M7).
+/// Every property has a default so SwiftData can migrate older installs.
 @Model
 final class Profile {
-    var experienceRaw: String
-    var daysPerWeek: Int
-    var timezoneId: String
-    var unitsRaw: String
-    var equipmentRaw: [String]
-    var completedSessions: Int
-    var createdAt: Date
+    var displayName: String = ""
+    var dob: Date = Date(timeIntervalSince1970: 631_152_000)
+    var sexRaw: String = Sex.unspecified.rawValue
+    var heightCm: Double = 0
+    var weightKg: Double = 0
+    var goalRaw: String = Goal.hypertrophy.rawValue
+    var experienceRaw: String = Experience.intermediate.rawValue
+    var daysPerWeek: Int = 4
+    var weeklyMileageKm: Double = 0
+    var limitations: String = ""
+    var timezoneId: String = TimeZone.current.identifier
+    var unitsRaw: String = Units.metric.rawValue
+    var equipmentRaw: [String] = Equipment.allCases.map(\.rawValue)
+    var completedSessions: Int = 0
+    var checkinsMandatory: Bool = false
+    var sorenessCheck: Bool = true
+    var kcalTarget: Int = 0
+    var proteinTargetG: Int = 0
+    var createdAt: Date = Date.now
 
     init(experience: Experience, daysPerWeek: Int, timezoneId: String, units: Units, equipment: [Equipment]) {
         experienceRaw = experience.rawValue
@@ -31,13 +66,27 @@ final class Profile {
         self.timezoneId = timezoneId
         unitsRaw = units.rawValue
         equipmentRaw = equipment.map(\.rawValue)
-        completedSessions = 0
-        createdAt = .now
     }
 
-    var experience: Experience { Experience(rawValue: experienceRaw) ?? .intermediate }
+    var experience: Experience {
+        get { Experience(rawValue: experienceRaw) ?? .intermediate }
+        set { experienceRaw = newValue.rawValue }
+    }
+    var goal: Goal {
+        get { Goal(rawValue: goalRaw) ?? .hypertrophy }
+        set { goalRaw = newValue.rawValue }
+    }
+    var sex: Sex {
+        get { Sex(rawValue: sexRaw) ?? .unspecified }
+        set { sexRaw = newValue.rawValue }
+    }
+    var units: Units {
+        get { Units(rawValue: unitsRaw) ?? .metric }
+        set { unitsRaw = newValue.rawValue }
+    }
     var ownedEquipment: Set<Equipment> { Set(equipmentRaw.compactMap(Equipment.init(rawValue:))) }
     var week: Int { Mesocycle.week(completedSessions: completedSessions, daysPerWeek: daysPerWeek) }
+    var timeZone: TimeZone { TimeZone(identifier: timezoneId) ?? .current }
 }
 
 /// One exercise slot in the program with its current NSOD target (mirrors `prescriptions`).
@@ -100,5 +149,25 @@ final class WorkoutLog {
         self.startedAt = startedAt
         self.endedAt = endedAt
         self.sets = sets
+    }
+}
+
+/// A user-confirmed food entry (mirrors `food_logs`, source = manual for now).
+@Model
+final class FoodEntry {
+    var loggedAt: Date = Date.now
+    var name: String = ""
+    var kcal: Int = 0
+    var proteinG: Double = 0
+    var carbsG: Double = 0
+    var fatG: Double = 0
+
+    init(name: String, kcal: Int, proteinG: Double, carbsG: Double, fatG: Double, at: Date = .now) {
+        self.name = name
+        self.kcal = kcal
+        self.proteinG = proteinG
+        self.carbsG = carbsG
+        self.fatG = fatG
+        loggedAt = at
     }
 }

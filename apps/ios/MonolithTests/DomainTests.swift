@@ -57,3 +57,22 @@ struct ProgramTests {
         #expect(p?.avgRpe == 8.5)
     }
 }
+
+struct NutritionTests {
+    @Test func withinTenPercentIsGreen() {
+        #expect(NutritionDays.withinTarget(2200, target: 2000))
+        #expect(!NutritionDays.withinTarget(2300, target: 2000))
+        #expect(!NutritionDays.withinTarget(0, target: 2000))
+        #expect(!NutritionDays.withinTarget(2000, target: 0))
+    }
+}
+
+struct OnboardingTests {
+    @Test func under18IsBlocked() {
+        let d = OnboardingDraft()
+        d.dob = Calendar.current.date(byAdding: .year, value: -17, to: .now)!
+        #expect(!d.isAdult)
+        d.dob = Calendar.current.date(byAdding: .year, value: -30, to: .now)!
+        #expect(d.isAdult)
+    }
+}

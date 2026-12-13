@@ -10,6 +10,7 @@ struct ActiveSessionView: View {
     @State private var swapIndex: Int?
     @State private var showPost = false
     @State private var results: [WorkoutFinisher.Result]?
+    @State private var confirmDiscard = false
 
     var body: some View {
         NavigationStack {
@@ -32,8 +33,12 @@ struct ActiveSessionView: View {
             .monoScreen()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("DISCARD", action: onClose).font(MonoFont.mono()).foregroundStyle(MonoColor.secondary)
+                    Button("DISCARD") { confirmDiscard = true }.font(MonoFont.mono()).foregroundStyle(MonoColor.secondary)
                 }
+            }
+            .confirmationDialog("Discard this workout? Logged sets won't be saved.", isPresented: $confirmDiscard,
+                                titleVisibility: .visible) {
+                Button("Discard workout", role: .destructive, action: onClose)
             }
             .sheet(item: Binding(get: { swapIndex.map { SwapTarget(index: $0) } }, set: { swapIndex = $0?.index })) { t in
                 SwapSheet(draft: $model.exercises[t.index], owned: profile.ownedEquipment) { swapIndex = nil }
