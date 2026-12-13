@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;900&amp;family=Space+Grotesk:wght@300;400;500;700&amp;family=Inter:wght@900&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#CCFF00",
+                        "on-primary": "#000000",
+                        neutral: {
+                            950: "#000000",
+                            900: "#121212",
+                            800: "#1A1A1A",
+                            700: "#2A2A2A",
+                            600: "#4A4A4A",
+                            500: "#7A7A7A"
+                        }
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "0px"
+                    },
+                    fontFamily: {
+                        headline: ["Inter", "Public Sans", "sans-serif"],
+                        body: ["Public Sans", "sans-serif"],
+                        label: ["Space Grotesk", "sans-serif"],
+                        mono: ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #000000;
+            color: #FFFFFF;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Custom scrollbar suppression for brutalist aesthetic */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="bg-neutral-950 min-h-screen flex flex-col font-body">
+<!-- TopAppBar -->
+<header class="bg-neutral-950 flex justify-between items-center w-full px-8 py-6 fixed top-0 z-50">
+<div class="flex items-center">
+<span class="material-symbols-outlined text-[#CCFF00] hover:bg-neutral-800 transition-colors duration-200 cursor-pointer p-1">menu</span>
+</div>
+<div class="text-xl font-bold tracking-[0.2em] text-white font-['Space_Grotesk'] uppercase">
+            MONOLITH
+        </div>
+<div class="flex items-center">
+<div class="w-8 h-8 bg-neutral-800 flex items-center justify-center cursor-pointer border border-neutral-700">
+<span class="material-symbols-outlined text-sm text-neutral-400" data-icon="person">person</span>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-24 pb-32 px-6 max-w-2xl mx-auto w-full">
+<!-- Technical Label -->
+<div class="mb-2">
+<span class="font-mono text-[10px] tracking-widest text-[#CCFF00] uppercase">[ PROTOCOL SELECTION ]</span>
+</div>
+<!-- Headline -->
+<h1 class="font-headline font-black text-5xl md:text-6xl leading-[0.9] tracking-tighter mb-12 uppercase">
+            OVERRIDE <br/> CURRENT PROGRAM<span class="text-[#CCFF00]">.</span>
+</h1>
+<!-- Protocol Selection List -->
+<div class="space-y-0 border-t border-neutral-800">
+<!-- Active Item -->
+<div class="bg-neutral-900 border-l-2 border-[#CCFF00] p-6 group cursor-pointer transition-all">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-headline font-bold text-2xl tracking-tight text-white uppercase">BUILDING STRENGTH</h3>
+<span class="material-symbols-outlined text-[#CCFF00] rotate-90" data-icon="arrow_forward">arrow_forward</span>
+</div>
+<div class="flex flex-col gap-4">
+<p class="text-neutral-400 text-sm leading-relaxed max-w-sm">
+                        Focus on neurological adaptation and absolute force production. Heavy loading cycles with low volume.
+                    </p>
+<button class="flex items-center justify-between bg-neutral-800 hover:bg-neutral-700 text-[#CCFF00] font-mono text-xs font-bold tracking-widest py-4 px-6 transition-colors uppercase">
+                        SELECT PROTOCOL
+                        <span class="material-symbols-outlined text-sm" data-icon="trending_flat">trending_flat</span>
+</button>
+</div>
+</div>
+<!-- Inactive Item 1 -->
+<div class="border-b border-neutral-800 p-6 flex justify-between items-center hover:bg-neutral-900 transition-colors cursor-pointer group">
+<h3 class="font-headline font-bold text-xl tracking-tight text-neutral-500 group-hover:text-white uppercase">HYPERTROPHY PROGRAMMING</h3>
+<span class="material-symbols-outlined text-neutral-700 group-hover:text-[#CCFF00]" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- Inactive Item 2 -->
+<div class="border-b border-neutral-800 p-6 flex justify-between items-center hover:bg-neutral-900 transition-colors cursor-pointer group">
+<h3 class="font-headline font-bold text-xl tracking-tight text-neutral-500 group-hover:text-white uppercase">HYBRID TRAINING</h3>
+<span class="material-symbols-outlined text-neutral-700 group-hover:text-[#CCFF00]" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- Inactive Item 3 -->
+<div class="border-b border-neutral-800 p-6 flex justify-between items-center hover:bg-neutral-900 transition-colors cursor-pointer group">
+<h3 class="font-headline font-bold text-xl tracking-tight text-neutral-500 group-hover:text-white uppercase">ATHLETIC PERFORMANCE</h3>
+<span class="material-symbols-outlined text-neutral-700 group-hover:text-[#CCFF00]" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- Secondary Action: Generate AI Program -->
+<div class="mt-8 mb-4">
+<button class="w-full border-b border-neutral-800 p-6 flex justify-between items-center hover:bg-neutral-900 transition-colors cursor-pointer group">
+<h3 class="font-headline font-bold text-xl tracking-tight text-neutral-500 group-hover:text-white uppercase flex items-center gap-3">
+<span class="material-symbols-outlined text-lg" data-icon="auto_awesome">auto_awesome</span>
+                GENERATE AI PROGRAM
+            </h3>
+<span class="material-symbols-outlined text-neutral-700 group-hover:text-[#CCFF00]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Primary Action -->
+<button class="w-full bg-[#CCFF00] text-black font-headline py-6 text-lg tracking-widest hover:bg-white transition-colors duration-300 uppercase active:scale-95">
+            CONFIRM SELECTION
+        </button>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-stretch h-20 bg-[#000000] z-50 border-t border-[#444933]/20">
+<a class="flex flex-col items-center justify-center text-[#C4C9AC] pt-2 pb-safe opacity-60 hover:bg-[#1C1B1B] transition-opacity duration-75 w-1/4" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="grid_view">grid_view</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-widest uppercase">DASHBOARD</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#C3FF00] border-t-2 border-[#C3FF00] pt-2 pb-safe w-1/4" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="fitness_center">fitness_center</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-widest uppercase">LIBRARY</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#C4C9AC] pt-2 pb-safe opacity-60 hover:bg-[#1C1B1B] transition-opacity duration-75 w-1/4" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="vital_signs">vital_signs</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-widest uppercase">NUTRITION</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#C4C9AC] pt-2 pb-safe opacity-60 hover:bg-[#1C1B1B] transition-opacity duration-75 w-1/4" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="person">person</span>
+<span class="font-['Space_Grotesk'] font-bold text-[10px] tracking-widest uppercase">PROFILE</span>
+</a>
+</nav>
+<!-- Hidden Background Image -->
+<div class="fixed inset-0 pointer-events-none -z-10 opacity-10 mix-blend-overlay">
+<img alt="abstract dark textured background" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvL6ZM5H1ASrsfpUqCPj3pmV2DnMQVYHTAa7cx16ralTE66vAieqIWiVcvep8SSlNFAnyVE-sseNyWaLfmkvAUKSKG2ghYRfgqMfxVXKkPYQGubJdCpMvbhQDBgz9IbK3Bd3M_QXaIQ4h16W9wTGHRGxppAWjA5_DpVP15pNklvJtK2wFs50TI7jvVO5_P-Ri9AgkbZHgd5o-SSCHHcIG1q2A8cE0STxspmpndzE84f_9tfskbQmQfLOIa1VmIg-tFbY2EmmSVMrrn"/>
+</div>
+</body></html>

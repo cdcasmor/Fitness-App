@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MONOLITH | BIOMETRIC SYNC</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@900&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-fixed": "#d2e5f5",
+                        "inverse-primary": "#506600",
+                        "on-background": "#e5e2e1",
+                        "tertiary": "#ffffff",
+                        "surface-variant": "#353534",
+                        "error": "#ffb4ab",
+                        "surface-container-low": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#374956",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary": "#b8c8da",
+                        "primary-fixed-dim": "#abd600",
+                        "on-surface": "#e5e2e1",
+                        "on-secondary-fixed-variant": "#394857",
+                        "on-secondary": "#223240",
+                        "tertiary-fixed-dim": "#b6c9d8",
+                        "inverse-surface": "#e5e2e1",
+                        "on-surface-variant": "#c4c9ac",
+                        "tertiary-container": "#d2e5f5",
+                        "on-error-container": "#ffdad6",
+                        "surface-tint": "#abd600",
+                        "on-tertiary": "#21323e",
+                        "on-error": "#690005",
+                        "surface-container-high": "#2a2a2a",
+                        "background": "#131313",
+                        "on-primary": "#283500",
+                        "on-secondary-fixed": "#0d1d2a",
+                        "on-tertiary-fixed": "#0b1d29",
+                        "secondary-fixed-dim": "#b8c8da",
+                        "inverse-on-surface": "#313030",
+                        "primary": "#C3FF00",
+                        "on-secondary-container": "#a7b7c8",
+                        "outline": "#8e9379",
+                        "surface-container-highest": "#353534",
+                        "primary-fixed": "#c3f400",
+                        "outline-variant": "#444933",
+                        "on-tertiary-container": "#556774",
+                        "error-container": "#93000a",
+                        "surface-bright": "#393939",
+                        "secondary-container": "#394857",
+                        "surface-container": "#201f1f",
+                        "on-primary-container": "#556d00",
+                        "primary-container": "#c3f400",
+                        "surface-dim": "#131313",
+                        "secondary-fixed": "#d4e4f6",
+                        "surface": "#131313",
+                        "on-primary-fixed": "#161e00"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "0px"
+                    },
+                    fontFamily: {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Space Grotesk"],
+                        "label": ["Space Grotesk"],
+                        "inter-black": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #000000;
+        }
+        .neon-bloom {
+            box-shadow: 0 0 8px #C3FF00, 0 0 2px #C3FF00;
+        }
+    </style>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="text-on-surface font-body antialiased">
+<!-- 1px #C3FF00 hairline progress bar at the very top -->
+<div class="fixed top-0 left-0 w-full h-[1px] bg-[#C3FF00] z-[60]"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#131313] text-[#C3F400] flex justify-between items-center px-6 py-4 transition-colors duration-200">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined cursor-pointer hover:bg-[#353534]/50" data-icon="menu">menu</span>
+<h1 class="text-2xl font-inter-black tracking-tighter text-[#C3F400] uppercase">MONOLITH</h1>
+</div>
+<span class="material-symbols-outlined cursor-pointer hover:bg-[#353534]/50" data-icon="search">search</span>
+</header>
+<main class="pt-24 pb-32 px-6 max-w-md mx-auto">
+<!-- Header Section -->
+<div class="mb-8">
+<h1 class="font-inter-black text-4xl tracking-tighter text-white mb-1 uppercase">BIOMETRIC SYNC.</h1>
+</div>
+<!-- Metric/Imperial Toggle (Full-width segmented control) -->
+<div class="flex w-full h-12 bg-surface-container-low mb-8 p-1">
+<div class="flex-1 flex items-center justify-center bg-[#C3FF00] text-black font-mono text-xs font-bold tracking-widest">
+                METRIC
+            </div>
+<div class="flex-1 flex items-center justify-center text-on-surface-variant font-mono text-xs tracking-widest">
+                IMPERIAL
+            </div>
+</div>
+<!-- Form Rows -->
+<div class="space-y-0">
+<!-- WEIGHT (Active Input Cue) -->
+<div class="flex justify-between items-center py-6 group px-2">
+<label class="font-mono text-xs text-on-surface-variant tracking-widest">WEIGHT</label>
+<div class="text-right flex items-baseline gap-1">
+<span class="font-mono text-sm text-white/50 font-bold">95</span>
+<span class="font-mono text-[10px] text-[#C3FF00]/60">KG</span>
+</div>
+</div>
+<!-- Glowing #C3FF00 neon bloom horizontal line below Weight -->
+<div class="w-full h-[1px] bg-[#C3FF00] neon-bloom"></div>
+<!-- HEIGHT -->
+<div class="flex justify-between items-center py-6 border-b border-[#1A1A1A] group px-2">
+<label class="font-mono text-xs text-on-surface-variant tracking-widest">HEIGHT</label>
+<div class="text-right flex items-baseline gap-1">
+<span class="font-mono text-sm text-white/50 font-bold">185</span>
+<span class="font-mono text-[10px] text-[#C3FF00]/60">CM</span>
+</div>
+</div>
+<!-- DATE OF BIRTH -->
+<div class="flex justify-between items-center py-6 border-b border-[#1A1A1A] group px-2">
+<label class="font-mono text-xs text-on-surface-variant tracking-widest">DATE OF BIRTH</label>
+<div class="text-right">
+<span class="font-mono text-xs text-white/50 font-bold uppercase tracking-widest">28 MAR 1998</span>
+</div>
+</div>
+<!-- SEX TOGGLE (Full-width segmented control) -->
+<div class="pt-8 space-y-3">
+<label class="font-mono text-xs text-on-surface-variant tracking-widest px-2 uppercase">Sex</label>
+<div class="flex w-full h-12 bg-surface-container-low p-1">
+<div class="flex-1 flex items-center justify-center bg-[#C3FF00] text-black font-mono text-xs font-bold tracking-widest">
+                        MALE
+                    </div>
+<div class="flex-1 flex items-center justify-center text-on-surface-variant font-mono text-xs tracking-widest">
+                        FEMALE
+                    </div>
+</div>
+</div>
+</div>
+<!-- System Meta Data Decorator -->
+<div class="mt-12 opacity-30">
+<div class="flex justify-between font-mono text-[8px] tracking-tighter text-on-surface-variant uppercase">
+<span>Core.v4.02 // Sync_Ready</span>
+<span>UUID: 0x9F22-B12</span>
+</div>
+<div class="mt-2 w-full h-[1px] bg-[#1A1A1A]"></div>
+</div>
+</main>
+<!-- Bottom Action Area -->
+<div class="fixed bottom-0 left-0 w-full p-6 bg-black/80 backdrop-blur-md">
+<button class="w-full py-5 bg-[#C3FF00] text-black font-inter-black text-sm tracking-[0.2em] uppercase transition-all active:scale-[0.98] active:opacity-90">
+            CONFIRM BIOMETRICS
+        </button>
+</div>
+<!-- Background Decorative Element -->
+<div class="fixed top-1/2 -right-20 w-64 h-64 border border-[#1A1A1A] -z-10 rotate-45 pointer-events-none"></div>
+<div class="fixed bottom-1/4 -left-10 w-32 h-32 border border-[#1A1A1A] -z-10 -rotate-12 pointer-events-none"></div>
+</body></html>
