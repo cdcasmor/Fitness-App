@@ -43,6 +43,12 @@ struct LibraryCatalogTests {
         #expect(cableMatches.allSatisfy { $0.equipment == .cable || $0.name.lowercased().contains("cable") })
 
         #expect(LibraryCatalog.filterExercises(query: "   ").count == ExerciseCatalog.all.count)
+
+        let strengthEx = LibraryCatalog.filterExercises(category: .strength, query: "")
+        let enduranceEx = LibraryCatalog.filterExercises(category: .endurance, query: "")
+        #expect(strengthEx.allSatisfy { $0.equipment != .bodyweight })
+        #expect(!enduranceEx.isEmpty)
+        #expect(enduranceEx.contains { $0.equipment == .bodyweight })
     }
 
     @Test func equipmentBadgesCoverAllEquipmentCases() {
