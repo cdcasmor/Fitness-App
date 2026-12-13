@@ -1,23 +1,35 @@
 import SwiftData
 import SwiftUI
 
-/// Routes to Welcome auth -> Onboarding -> MainTabView, syncing accounts & offline NSOD queue on launch (C1/C4).
+/// Routes to Welcome auth -> Onboarding -> MainTabView.
+/// Restores Keychain session on launch and silently refreshes tokens on launch & foreground (U1).
 struct RootView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var profiles: [Profile]
     @State private var auth = AuthManager.shared
 
     var body: some View {
-        if let profile = profiles.first {
-            MainTabView(profile: profile)
-                .task {
-                    await ProgramStore.onLaunch(in: context, profile: profile)
-                    await auth.syncNow(in: context)
-                }
-        } else if auth.isSignedIn || auth.skippedAuthForLocalMode {
-            OnboardingView()
-        } else {
-            AuthWelcomeView()
+        Group {
+            if auth.requiresReauthentication {
+                AuthWelcomeView()
+            } else if let profile = profiles.first {
+                MainTabView(profile: profile)
+                    .task {
+                        _ = await auth.restoreAndRefreshIfNeeded()
+                        await ProgramStore.onLaunch(in: context, profile: profile)
+                        await auth.syncNow(in: context)
+                    }
+            } else if auth.isSignedIn || auth.skippedAuthForLocalMode {
+                OnboardingView()
+                    .task { _ = await auth.restoreAndRefreshIfNeeded() }
+            } else {
+                AuthWelcomeView()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, auth.isSignedIn else { return }
+            Task { _ = await auth.restoreAndRefreshIfNeeded() }
         }
     }
 }
