@@ -45,7 +45,11 @@ struct MediaAssetsTests {
     }
 
     @Test func generatedExerciseThumbnailsAreBundledInAssetCatalog() {
-        let generated = ["bench_bb", "incline_db", "chest_press_m"]
+        let generated = [
+            "bench_bb", "bench_db", "incline_db", "chest_press_m", "pushup",
+            "row_bb", "pulldown", "pullup", "goblet_db",
+            "rdl_bb", "rdl_db", "curl_db", "curl_cable", "lateral_db"
+        ]
         let bundle = Bundle(for: BundleProbe.self)
         for id in generated {
             let img = UIImage(named: id, in: .main, with: nil)
