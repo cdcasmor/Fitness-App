@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// F-01 onboarding: a navigation stack, so every step has a working back button.
+/// F-01 onboarding: NavigationStack preserving native iOS glass back navigation across all steps.
 struct OnboardingView: View {
     @State private var draft = OnboardingDraft()
     @State private var path: [OnboardingStep] = []
@@ -18,8 +18,9 @@ struct OnboardingView: View {
                         case .goal: GoalStep(draft: draft) { path.append(.athlete) }
                         case .athlete: AthleteStep(draft: draft) { path.append(.equipment) }
                         case .equipment: EquipmentStep(draft: draft) { path.append(.timezone) }
-                        case .timezone: StepShell(index: 6, title: "", next: "Continue", enabled: true,
-                                                  action: { path.append(.review) }) {
+                        case .timezone:
+                            StepShell(index: 6, title: "", next: "Continue →", enabled: true,
+                                      action: { path.append(.review) }) {
                                 TimeZoneStep(timezoneId: $draft.timezoneId)
                             }
                         case .review: ReviewStep(draft: draft)
@@ -32,7 +33,7 @@ struct OnboardingView: View {
     }
 }
 
-/// Common frame for a step: progress, title, scrollable content, primary button.
+/// Common Stitch step shell: segmented lime step bar, scrollable content, pinned flat-lime CTA.
 struct StepShell<Content: View>: View {
     let index: Int
     let title: String
@@ -44,52 +45,59 @@ struct StepShell<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-            MonoLabel(text: "ATHLETE CONFIG // STEP \(index) OF \(Self.total)", color: MonoColor.primary)
-            ProgressView(value: Double(index), total: Double(Self.total)).tint(MonoColor.primary)
-            if !title.isEmpty { MonoHeading(text: title) }
+            HStack {
+                Text("MONOLITH")
+                    .font(MonoFont.display(MonoTypeSize.title))
+                    .foregroundStyle(MonoColor.primary)
+                Spacer()
+                VStack(alignment: .trailing, spacing: MonoSpacing.s4) {
+                    Text(String(format: "STEP %02d / %02d", index, Self.total))
+                        .font(MonoFont.mono(MonoTypeSize.label3))
+                        .foregroundStyle(MonoColor.secondary)
+                    HStack(spacing: MonoSpacing.s4) {
+                        ForEach(1...Self.total, id: \.self) { step in
+                            Rectangle()
+                                .fill(step <= index ? MonoColor.primary : MonoColor.surfaceHighest)
+                                .frame(width: 14, height: 3)
+                        }
+                    }
+                }
+            }
+
+            if !title.isEmpty { MonoHeading(text: title, size: MonoTypeSize.display2) }
+
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s12) { content }
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+
             PrimaryButton(title: next, enabled: enabled, action: action)
         }
-        .padding(MonoSpacing.s24)
+        .padding(MonoSpacing.s16)
         .monoScreen()
         .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
     }
 }
 
-struct WelcomeStep: View {
-    let onStart: () -> Void
-    var body: some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-            Spacer()
-            Text("MONOLITH").font(MonoFont.display(MonoTypeSize.display1)).foregroundStyle(MonoColor.primary)
-            MonoLabel(text: "ATHLETIC TELEMETRY. ENGINEERED PROGRESSION.")
-            Text("Answer a few questions and MONOLITH builds your first 6-week block. Every number after that comes from how you actually train.")
-                .font(MonoFont.body()).foregroundStyle(MonoColor.secondary)
-            Spacer()
-            PrimaryButton(title: "Start your profile", action: onStart)
-            MonoLabel(text: "Must be 18 or older. Your data stays on this phone for now.")
-        }
-        .padding(MonoSpacing.s24)
-        .monoScreen()
-    }
-}
-
-/// Labelled text field in the design system.
+/// Labelled text field in the design system (used by Onboarding & Profile edit forms).
 struct MonoField: View {
     let label: String
     @Binding var text: String
     var keyboard: UIKeyboardType = .default
+    @FocusState private var focused: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s4) {
             MonoLabel(text: label)
             TextField("", text: $text)
+                .focused($focused)
                 .keyboardType(keyboard)
                 .font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
-                .padding(MonoSpacing.s12).background(MonoColor.surfaceLow)
+                .padding(MonoSpacing.s12).background(MonoColor.surfaceHigh)
                 .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+                .overlay(alignment: .bottom) {
+                    if focused { Rectangle().fill(MonoColor.primary).frame(height: 2) }
+                }
         }
     }
 }
