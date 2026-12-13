@@ -2,17 +2,21 @@ import DesignSystem
 import SwiftUI
 
 /// Typography + reusable pieces built only from design tokens (never hard-coded values).
+/// F2: Space Grotesk slanted is reserved for titles; body, labels, and numbers use Inter / SF Rounded.
 enum MonoFont {
     static func display(_ size: CGFloat) -> Font { MonoFonts.displayFont(size: size) }
     static func body(_ size: CGFloat = MonoTypeSize.body) -> Font { .custom(MonoFontFamily.body, size: size) }
-    static func mono(_ size: CGFloat = MonoTypeSize.label1) -> Font { .custom(MonoFontFamily.mono, size: size) }
+    static func label(_ size: CGFloat = MonoTypeSize.label1) -> Font { .custom("Inter-SemiBold", size: size) }
+    static func number(_ size: CGFloat) -> Font { .system(size: size, weight: .bold, design: .rounded) }
+    static func mono(_ size: CGFloat = MonoTypeSize.label1) -> Font { .custom("Inter-SemiBold", size: size) }
+    static func tinyData(_ size: CGFloat = MonoTypeSize.label3) -> Font { .custom(MonoFontFamily.mono, size: size) }
 }
 
 struct MonoLabel: View {
     let text: String
     var color: Color = MonoColor.secondary
     var body: some View {
-        Text(text.uppercased()).font(MonoFont.mono()).foregroundStyle(color).tracking(1)
+        Text(text).font(MonoFont.label()).foregroundStyle(color).tracking(0.3)
     }
 }
 
@@ -45,8 +49,8 @@ struct SecondaryButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title.uppercased())
-                .font(MonoFont.mono(MonoTypeSize.label1))
+            Text(title)
+                .font(MonoFont.label(MonoTypeSize.body))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(MonoColor.textPrimary)
                 .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
@@ -62,7 +66,7 @@ struct ChoiceTile: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(MonoFont.mono(MonoTypeSize.label1))
+                .font(MonoFont.label(MonoTypeSize.label1))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .padding(.horizontal, MonoSpacing.s8)

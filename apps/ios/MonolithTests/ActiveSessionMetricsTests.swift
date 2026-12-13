@@ -32,8 +32,8 @@ struct ActiveSessionMetricsTests {
     @Test func setNumbersAndBlockTitlesFormatInStitchStyle() {
         #expect(ActiveSessionMetrics.setNumber(0) == "01")
         #expect(ActiveSessionMetrics.setNumber(9) == "10")
-        #expect(ActiveSessionMetrics.blockTitle(for: 1) == "BLOCK 01 // HEAVY COMPOUND")
-        #expect(ActiveSessionMetrics.blockTitle(for: 2) == "BLOCK 02 // ACCESSORY")
-        #expect(ActiveSessionMetrics.blockTitle(for: 3) == "BLOCK 03 // FINISHER")
+        #expect(ActiveSessionMetrics.blockTitle(for: 1) == "Heavy compound")
+        #expect(ActiveSessionMetrics.blockTitle(for: 2) == "Accessory")
+        #expect(ActiveSessionMetrics.blockTitle(for: 3) == "Finisher")
     }
 }

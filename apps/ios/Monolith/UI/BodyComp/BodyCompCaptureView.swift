@@ -35,7 +35,7 @@ struct BodyCompCaptureView: View {
         .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                MonoLabel(text: "BODY COMP // CHECK-IN", color: MonoColor.primary)
+                MonoLabel(text: "Body check-in", color: MonoColor.primary)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(action: onClose) {
@@ -107,7 +107,7 @@ struct BodyCompCaptureView: View {
                     .buttonStyle(.plain)
                 }
                 Spacer()
-                MonoLabel(text: "M6 CAMERA FEED // UI PLACEHOLDER", color: MonoColor.primary)
+                MonoLabel(text: "Camera preview", color: MonoColor.primary)
                     .padding(.horizontal, MonoSpacing.s8)
                     .padding(.vertical, MonoSpacing.s4)
                     .background(MonoColor.surface.opacity(0.9))

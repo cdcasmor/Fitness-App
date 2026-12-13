@@ -8,7 +8,7 @@ struct CommandCenterTests {
         #expect(!state.isConnected)
         #expect(state.dialFraction == 0)
         #expect(state.dialLabel == "--%")
-        #expect(state.statusBadge == "CONNECT HEALTH")
+        #expect(state.statusBadge == "Connect Apple Health")
         #expect(state.strain == "--")
         #expect(state.sleepArc == "--")
         #expect(state.hrv == "--")
@@ -24,7 +24,7 @@ struct CommandCenterTests {
         )
         #expect(state.dialFraction == 0.86)
         #expect(state.dialLabel == "86%")
-        #expect(state.statusBadge == "HEALTH SYNCED")
+        #expect(state.statusBadge == "Health connected")
 
         let over = CommandCenterMetrics.ReadinessState(
             isConnected: true, scorePercent: 140, strain: "18", sleepArc: "8H", hrv: "80"

@@ -27,7 +27,7 @@ struct PostCheckInView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                    MonoLabel(text: "SESSION RATING // COMPLETE", color: MonoColor.primary)
+                    MonoLabel(text: "Session check-in", color: MonoColor.primary)
                     MonoHeading(text: "Post-workout check-in", size: MonoTypeSize.display2)
                 }
 

@@ -21,7 +21,7 @@ enum CommandCenterMetrics {
         }
 
         var statusBadge: String {
-            isConnected ? "HEALTH SYNCED" : "CONNECT HEALTH"
+            isConnected ? "Health connected" : "Connect Apple Health"
         }
 
         static let disconnected = ReadinessState(

@@ -11,13 +11,7 @@ struct StitchInputField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-            HStack {
-                MonoLabel(text: label, color: MonoColor.secondary)
-                Spacer()
-                Text(tag)
-                    .font(MonoFont.mono(MonoTypeSize.label3))
-                    .foregroundStyle(focused ? MonoColor.primary : MonoColor.secondary)
-            }
+            MonoLabel(text: label, color: MonoColor.secondary)
             TextField("", text: $text)
                 .focused($focused)
                 .keyboardType(keyboard)
@@ -47,15 +41,15 @@ struct AddFoodSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            sheetHeader(title: "FOOD_LOG // ADD ENTRY") { dismiss() }
+            sheetHeader(title: "Add food") { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     MonoHeading(text: "Add food", size: MonoTypeSize.display3)
-                    StitchInputField(label: "MEAL OR ITEM NAME", tag: "INPUT_01", text: $name)
-                    StitchInputField(label: "CALORIES (KCAL)", tag: "INPUT_02", text: $kcal, keyboard: .numberPad)
-                    StitchInputField(label: "PROTEIN (G)", tag: "INPUT_03", text: $p, keyboard: .decimalPad)
-                    StitchInputField(label: "CARBS (G)", tag: "INPUT_04", text: $c, keyboard: .decimalPad)
-                    StitchInputField(label: "FAT (G)", tag: "INPUT_05", text: $f, keyboard: .decimalPad)
+                    StitchInputField(label: "Meal or item name", tag: "", text: $name)
+                    StitchInputField(label: "Calories (kcal)", tag: "", text: $kcal, keyboard: .numberPad)
+                    StitchInputField(label: "Protein (g)", tag: "", text: $p, keyboard: .decimalPad)
+                    StitchInputField(label: "Carbs (g)", tag: "", text: $c, keyboard: .decimalPad)
+                    StitchInputField(label: "Fat (g)", tag: "", text: $f, keyboard: .decimalPad)
                     PrimaryButton(
                         title: "Log entry →",
                         enabled: !name.trimmingCharacters(in: .whitespaces).isEmpty && Int(kcal) != nil
@@ -87,17 +81,17 @@ struct TargetsSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            sheetHeader(title: "FUEL // DAILY TARGETS") { dismiss() }
+            sheetHeader(title: "Daily targets") { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     MonoHeading(text: "Daily targets", size: MonoTypeSize.display3)
-                    Text("Set your daily targets now. Automatic targets that adapt to your weight trend arrive in M6.")
+                    Text("Set your daily targets now. Automatic targets that adapt to your weight trend are coming soon.")
                         .font(MonoFont.body(MonoTypeSize.label1))
                         .foregroundStyle(MonoColor.secondary)
-                    StitchInputField(label: "CALORIES (KCAL)", tag: "INPUT_01", text: $kcal, keyboard: .numberPad)
-                    StitchInputField(label: "PROTEIN (G)", tag: "INPUT_02", text: $protein, keyboard: .numberPad)
-                    StitchInputField(label: "CARBS (G)", tag: "INPUT_03", text: $carbs, keyboard: .numberPad)
-                    StitchInputField(label: "FAT (G)", tag: "INPUT_04", text: $fat, keyboard: .numberPad)
+                    StitchInputField(label: "Calories (kcal)", tag: "", text: $kcal, keyboard: .numberPad)
+                    StitchInputField(label: "Protein (g)", tag: "", text: $protein, keyboard: .numberPad)
+                    StitchInputField(label: "Carbs (g)", tag: "", text: $carbs, keyboard: .numberPad)
+                    StitchInputField(label: "Fat (g)", tag: "", text: $fat, keyboard: .numberPad)
                     PrimaryButton(title: "Save targets →") {
                         profile.kcalTarget = Int(kcal) ?? 0
                         profile.proteinTargetG = Int(protein) ?? 0
@@ -126,10 +120,10 @@ struct VisionPreviewSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            sheetHeader(title: "FOOD_LOG // VISION") { dismiss() }
+            sheetHeader(title: "Photo meal log") { dismiss() }
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                MonoHeading(text: "AI Food Camera", size: MonoTypeSize.display3)
-                Text("Photo-based meal recognition with portion sliders and user confirmation ships in M6. Nothing is ever logged until you confirm.")
+                MonoHeading(text: "Photo meal log", size: MonoTypeSize.display3)
+                Text("Photo-based meal recognition with portion sliders and user confirmation is coming soon. Nothing is ever logged until you confirm.")
                     .font(MonoFont.body())
                     .foregroundStyle(MonoColor.secondary)
                 Spacer()
