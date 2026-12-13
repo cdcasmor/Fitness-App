@@ -10,6 +10,7 @@ struct CommandCenterView: View {
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var foodEntries: [FoodEntry]
     @State private var activeModal: CommandCenterModal?
     @State private var showBodyCompFlow = false
+    @State private var showMenu = false
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
     private var doneThisWeek: Int { profile.completedSessions % max(1, profile.daysPerWeek) }
@@ -83,8 +84,8 @@ struct CommandCenterView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             CommandCenterTopBar(
                 initials: initials,
-                onMenuTap: { activeModal = .systemStatus },
-                onAvatarTap: { activeModal = .systemStatus }
+                onMenuTap: { showMenu = true },
+                onAvatarTap: { showMenu = true }
             )
         }
         .monoScreen()
@@ -102,6 +103,10 @@ struct CommandCenterView: View {
             BodyCompFlowView(week: profile.week, weightKg: profile.weightKg) {
                 showBodyCompFlow = false
             }
+        }
+        .sheet(isPresented: $showMenu) {
+            AppMenuSheet(profile: profile)
+                .presentationDetents([.medium, .large])
         }
     }
 
