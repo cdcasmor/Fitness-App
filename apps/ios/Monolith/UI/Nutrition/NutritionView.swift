@@ -11,6 +11,7 @@ struct NutritionView: View {
     @State private var adding = false
     @State private var editingTargets = false
     @State private var showingCameraPreview = false
+    @State private var showMenu = false
 
     private var cal: Calendar { NutritionDays.calendar(profile.timeZone) }
     private var today: [FoodEntry] { entries.filter { cal.isDateInToday($0.loggedAt) } }
@@ -77,10 +78,14 @@ struct NutritionView: View {
             .padding(MonoSpacing.s16)
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            NutritionTopBar(initials: initials) { editingTargets = true }
+            NutritionTopBar(initials: initials) { showMenu = true }
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showMenu) {
+            AppMenuSheet(profile: profile)
+                .presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $adding) {
             AddFoodSheet {
                 context.insert($0)
