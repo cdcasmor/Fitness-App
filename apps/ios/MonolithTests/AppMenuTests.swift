@@ -3,11 +3,13 @@ import Testing
 @testable import Monolith
 
 struct AppMenuTests {
-    @Test func appMenuContainsRequiredItemsWithSignOutDisabled() {
-        #expect(AppMenuItem.allCases == [.settings, .profile, .help, .signOut])
-        #expect(AppMenuItem.settings.isEnabled)
-        #expect(AppMenuItem.profile.isEnabled)
-        #expect(AppMenuItem.help.isEnabled)
-        #expect(!AppMenuItem.signOut.isEnabled)
+    @Test func appMenuContainsAllSixPolishedItemsWithDestructiveLogOut() {
+        #expect(AppMenuItem.allCases == [.profile, .settings, .units, .privacy, .help, .logOut])
+        #expect(!AppMenuItem.profile.isDestructive)
+        #expect(!AppMenuItem.settings.isDestructive)
+        #expect(!AppMenuItem.units.isDestructive)
+        #expect(!AppMenuItem.privacy.isDestructive)
+        #expect(!AppMenuItem.help.isDestructive)
+        #expect(AppMenuItem.logOut.isDestructive)
     }
 }

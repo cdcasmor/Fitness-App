@@ -143,8 +143,16 @@ struct ReviewStep: View {
 
         let profile = draft.makeProfile()
         context.insert(profile)
-        AiProgramClient.buildPlannedExercises(from: response, owned: draft.equipment)
-            .forEach { context.insert($0) }
+        if let response {
+            AiProgramClient.buildPlannedExercises(from: response, owned: draft.equipment)
+                .forEach { context.insert($0) }
+            ProgramStore.ensureSixWeekProgram(in: context, profile: profile)
+        } else {
+            let program = ProgramTemplate.buildProgram(
+                owned: draft.equipment, goal: draft.goal, daysPerWeek: draft.days
+            )
+            context.insert(program)
+        }
         try? context.save()
         isGenerating = false
     }

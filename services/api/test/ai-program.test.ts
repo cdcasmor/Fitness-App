@@ -1,12 +1,26 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resetRateLimitsForTests } from "../src/gemini";
 import app from "../src/index";
 
 const env = {
   ENVIRONMENT: "test",
   GEMINI_API_KEY: "test-fake-gemini-key",
   AI_MODEL_REASONING: "gemini-4-neon",
+  SUPABASE_URL: "https://example.supabase.co",
+  SUPABASE_ANON_KEY: "test-anon-key",
 };
+
+const authHeaders = {
+  "content-type": "application/json",
+  Authorization: "Bearer test-token",
+};
+
+function withAuth(inner: (url: string | URL | Request, init?: RequestInit) => Promise<Response>) {
+  return vi.fn(async (url: string | URL | Request, init?: RequestInit) =>
+    String(url).includes("/auth/v1/user")
+      ? new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 })
+      : inner(url, init),
+  );
+}
 
 const validRequest = {
   goal: "hypertrophy",
@@ -50,14 +64,13 @@ const validProposal = {
 describe("POST /v1/ai/program", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    resetRateLimitsForTests();
   });
 
   it("validates catalog IDs, fills numbers with NSOD rules, and seeds deterministically", async () => {
     const seenSeeds: number[] = [];
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      withAuth(async (_url, init) => {
         const body = JSON.parse(String(init?.body)) as { generationConfig?: { seed?: number } };
         if (typeof body.generationConfig?.seed === "number") {
           seenSeeds.push(body.generationConfig.seed);
@@ -69,11 +82,7 @@ describe("POST /v1/ai/program", () => {
     const post = () =>
       app.request(
         "/v1/ai/program",
-        {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
-          body: JSON.stringify(validRequest),
-        },
+        { method: "POST", headers: authHeaders, body: JSON.stringify(validRequest) },
         env,
       );
 
@@ -104,13 +113,13 @@ describe("POST /v1/ai/program", () => {
   it("never gives beginners undulating periodization", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(geminiResponse(JSON.stringify(validProposal))),
+      withAuth(async () => geminiResponse(JSON.stringify(validProposal))),
     );
     const res = await app.request(
       "/v1/ai/program",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
+        headers: authHeaders,
         body: JSON.stringify({ ...validRequest, experience: "beginner" }),
       },
       env,
@@ -125,39 +134,34 @@ describe("POST /v1/ai/program", () => {
       ...validProposal,
       sessions: [{ label: "DAY 1", blocks: [{ block: 1, exerciseIds: ["invented_move_99"] }] }],
     });
-    const fetchMock = vi.fn(async () => geminiResponse(payload));
-    vi.stubGlobal("fetch", fetchMock);
+    const geminiMock = vi.fn(async () => geminiResponse(payload));
+    vi.stubGlobal("fetch", withAuth(geminiMock));
 
     const res = await app.request(
       "/v1/ai/program",
-      {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
-        body: JSON.stringify(validRequest),
-      },
+      { method: "POST", headers: authHeaders, body: JSON.stringify(validRequest) },
       env,
     );
     expect(res.status).toBe(422);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(geminiMock).toHaveBeenCalledTimes(2);
   });
 
   it("retries once on invalid JSON and succeeds if second response is valid", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(geminiResponse("not-valid-json{{{"))
-      .mockResolvedValueOnce(geminiResponse(JSON.stringify(validProposal)));
-    vi.stubGlobal("fetch", fetchMock);
+    let calls = 0;
+    const geminiMock = vi.fn(async () => {
+      calls += 1;
+      return calls === 1
+        ? geminiResponse("not-valid-json{{{")
+        : geminiResponse(JSON.stringify(validProposal));
+    });
+    vi.stubGlobal("fetch", withAuth(geminiMock));
 
     const res = await app.request(
       "/v1/ai/program",
-      {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-user-id": "test-user-1" },
-        body: JSON.stringify(validRequest),
-      },
+      { method: "POST", headers: authHeaders, body: JSON.stringify(validRequest) },
       env,
     );
     expect(res.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(geminiMock).toHaveBeenCalledTimes(2);
   });
 });

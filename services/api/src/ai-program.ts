@@ -13,7 +13,7 @@ import {
 } from "@monolith/schemas";
 import type { Context } from "hono";
 import { EXERCISE_BY_ID, EXERCISE_CATALOG } from "./catalog";
-import { callGeminiStructured, checkRateLimit } from "./gemini";
+import { callGeminiStructured } from "./gemini";
 import type { Env } from "./index";
 
 const SYSTEM_PROMPT = [
@@ -109,10 +109,7 @@ function findUnknownExerciseIds(proposal: ProgramProposal): string[] {
 }
 
 export async function handleAiProgram(c: Context<{ Bindings: Env }>) {
-  const userKey = c.req.header("x-user-id") ?? c.req.header("cf-connecting-ip") ?? "anonymous";
-  if (!checkRateLimit(`program:${userKey}`, 10, 60_000)) {
-    return c.json({ error: "rate_limited" }, 429);
-  }
+  // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
 
   const body = await c.req.json().catch(() => null);
   const parsedReq = ProgramRequestSchema.safeParse(body);
