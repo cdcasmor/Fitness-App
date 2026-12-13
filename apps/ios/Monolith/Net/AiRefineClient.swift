@@ -3,9 +3,14 @@ import Foundation
 /// Calls Worker `POST /v1/ai/refine` (A2/F-11) and applies user-confirmed diffs to `PlannedExercise`.
 struct AiRefineClient: Sendable {
     let baseURL: URL
+    let tokenProvider: @Sendable () -> String?
 
-    init(baseURL: URL = NsodClient.baseURL) {
+    init(
+        baseURL: URL = NsodClient.baseURL,
+        tokenProvider: @escaping @Sendable () -> String? = AiAuthToken.loadAccessToken
+    ) {
         self.baseURL = baseURL
+        self.tokenProvider = tokenProvider
     }
 
     struct Slot: Codable, Sendable {
@@ -46,13 +51,16 @@ struct AiRefineClient: Sendable {
     }
 
     func refine(request: Request) async throws -> Response {
-        var urlReq = URLRequest(url: baseURL.appendingPathComponent("v1/ai/refine"))
-        urlReq.httpMethod = "POST"
-        urlReq.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlReq.timeoutInterval = 20
+        var urlReq = try AiAuthToken.authorizedRequest(
+            url: baseURL.appendingPathComponent("v1/ai/refine"),
+            timeout: 20,
+            tokenProvider: tokenProvider
+        )
         urlReq.httpBody = try JSONEncoder().encode(request)
         let (data, resp) = try await URLSession.shared.data(for: urlReq)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
+        let status = (resp as? HTTPURLResponse)?.statusCode
+        if status == 401 { throw AiAuthError.signedOut }
+        guard status == 200 else {
             throw URLError(.badServerResponse)
         }
         return try JSONDecoder().decode(Response.self, from: data)
