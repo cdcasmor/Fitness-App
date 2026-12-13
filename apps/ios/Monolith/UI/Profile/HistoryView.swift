@@ -1,0 +1,29 @@
+import DesignSystem
+import SwiftData
+import SwiftUI
+
+/// Workout history archive list (reachable from Profile and Command Center).
+struct HistoryView: View {
+    @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: MonoSpacing.s12) {
+                MonoLabel(text: "Workout archive", color: MonoColor.primary)
+                MonoHeading(text: "History", size: MonoTypeSize.display2)
+                if logs.isEmpty {
+                    Text("No workouts logged yet.")
+                        .font(MonoFont.body())
+                        .foregroundStyle(MonoColor.secondary)
+                }
+                ForEach(logs) { log in
+                    NavigationLink { WorkoutLogDetailView(log: log) } label: { LogRow(log: log) }
+                        .buttonStyle(.plain)
+                }
+            }
+            .padding(MonoSpacing.s16)
+        }
+        .monoScreen()
+        .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
+    }
+}
