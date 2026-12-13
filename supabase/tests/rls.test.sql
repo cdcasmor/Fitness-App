@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(16);
+select plan(18);
 
 -- 1-2. Structure: RLS on every public table; every user_id table has a policy.
 select is((select count(*) from pg_tables where schemaname = 'public' and not rowsecurity),
@@ -20,7 +20,13 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'athlete-a@example.com'),
   ('00000000-0000-4000-8000-00000000000b', 'athlete-b@example.com');
 insert into exercises (id, name) values ('00000000-0000-4000-8000-0000000000e1', 'test-squat');
-insert into profiles (id, dob, timezone) values ('00000000-0000-4000-8000-00000000000a', '1990-01-01', 'UTC');
+-- Trigger on auth.users creates profiles automatically; update A's fixture values cleanly.
+select ok(exists (select 1 from profiles where id = '00000000-0000-4000-8000-00000000000a'),
+  'handle_new_user trigger creates profile for user A');
+select ok(exists (select 1 from profiles where id = '00000000-0000-4000-8000-00000000000b'),
+  'handle_new_user trigger creates profile for user B');
+update profiles set dob = '1990-01-01', timezone = 'UTC'
+  where id = '00000000-0000-4000-8000-00000000000a';
 insert into one_rep_maxes (user_id, exercise_id, kg, source) values
   ('00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-0000000000e1', 100, 'tested');
 insert into programs (id, user_id, name) values
@@ -67,7 +73,11 @@ begin
   for t in select c.table_name from information_schema.columns c
            where c.table_schema = 'public' and c.column_name in ('user_id')
            union select 'profiles' order by 1 loop
-    execute format('select count(*) from public.%I', t) into n;
+    if t = 'profiles' then
+      execute 'select count(*) from public.profiles where id = ''00000000-0000-4000-8000-00000000000a''' into n;
+    else
+      execute format('select count(*) from public.%I', t) into n;
+    end if;
     if (n > 0) = want then out := out || t; end if;
   end loop;
   return out;

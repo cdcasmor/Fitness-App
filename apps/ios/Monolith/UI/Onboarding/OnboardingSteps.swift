@@ -147,6 +147,7 @@ struct ReviewStep: View {
         }
 
         let profile = draft.makeProfile()
+        profile.updatedAt = .now
         context.insert(profile)
         if let response {
             AiProgramClient.buildPlannedExercises(from: response, owned: draft.equipment)
@@ -159,6 +160,7 @@ struct ReviewStep: View {
             context.insert(program)
         }
         try? context.save()
+        Task { await AuthManager.shared.syncNow(in: context) }
         isGenerating = false
     }
 }

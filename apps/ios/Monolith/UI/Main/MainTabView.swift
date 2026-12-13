@@ -1,9 +1,15 @@
 import DesignSystem
+import SwiftData
 import SwiftUI
 
 /// Tab bar per design system: DASHBOARD · LIBRARY · NUTRITION · PROFILE.
+/// Restores an in-progress workout snapshot across app kill & relaunch (C3).
 struct MainTabView: View {
     @Bindable var profile: Profile
+    @Query(sort: [SortDescriptor(\PlannedExercise.order)]) private var planned: [PlannedExercise]
+    @State private var resumedSession: ActiveSessionModel?
+    @State private var pendingSnapshot: ActiveSessionSnapshot?
+    @State private var confirmDiscardPending = false
 
     init(profile: Profile) {
         self.profile = profile
@@ -15,21 +21,80 @@ struct MainTabView: View {
     }
 
     var body: some View {
-        TabView {
-            Tab("DASHBOARD", systemImage: "square.grid.2x2") {
-                NavigationStack { CommandCenterView(profile: profile) }
+        ZStack(alignment: .bottom) {
+            TabView {
+                Tab("DASHBOARD", systemImage: "square.grid.2x2") {
+                    NavigationStack { CommandCenterView(profile: profile) }
+                }
+                Tab("LIBRARY", systemImage: "books.vertical") {
+                    NavigationStack { LibraryView(profile: profile) }
+                }
+                Tab("NUTRITION", systemImage: "fork.knife") {
+                    NavigationStack { NutritionView(profile: profile) }
+                }
+                Tab("PROFILE", systemImage: "person.crop.square") {
+                    NavigationStack { ProfileView(profile: profile) }
+                }
             }
-            Tab("LIBRARY", systemImage: "books.vertical") {
-                NavigationStack { LibraryView(profile: profile) }
-            }
-            Tab("NUTRITION", systemImage: "fork.knife") {
-                NavigationStack { NutritionView(profile: profile) }
-            }
-            Tab("PROFILE", systemImage: "person.crop.square") {
-                NavigationStack { ProfileView(profile: profile) }
+            .tint(MonoColor.primary)
+
+            if let snap = pendingSnapshot, resumedSession == nil {
+                resumeBanner(snap)
+                    .padding(.horizontal, MonoSpacing.s16)
+                    .padding(.bottom, 64)
             }
         }
-        .tint(MonoColor.primary)
+        .onAppear { refreshPendingSnapshot() }
+        .fullScreenCover(item: $resumedSession) { model in
+            ActiveSessionView(model: model, profile: profile) {
+                resumedSession = nil
+                refreshPendingSnapshot()
+            }
+        }
+        .confirmationDialog("Discard your unfinished workout? Logged sets won't be saved.",
+                            isPresented: $confirmDiscardPending, titleVisibility: .visible) {
+            Button("Discard workout", role: .destructive) {
+                ActiveSessionStore.shared.clear()
+                pendingSnapshot = nil
+            }
+        }
+    }
+
+    private func resumeBanner(_ snapshot: ActiveSessionSnapshot) -> some View {
+        let done = snapshot.exercises.filter { !$0.skipped }.reduce(0) { $0 + $1.sets.filter(\.done).count }
+        return HStack(spacing: MonoSpacing.s12) {
+            VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+                MonoLabel(text: "WORKOUT IN PROGRESS", color: MonoColor.primary)
+                Text("\(snapshot.label) · \(done) SETS DONE")
+                    .font(MonoFont.mono(MonoTypeSize.label1))
+                    .foregroundStyle(MonoColor.textPrimary)
+            }
+            Spacer()
+            Button("DISCARD") { confirmDiscardPending = true }
+                .font(MonoFont.mono(MonoTypeSize.label3))
+                .foregroundStyle(MonoColor.secondary)
+            Button("RESUME") {
+                if let model = ActiveSessionModel.restore(from: snapshot, planned: planned) {
+                    resumedSession = model
+                } else {
+                    ActiveSessionStore.shared.clear()
+                    pendingSnapshot = nil
+                }
+            }
+            .font(MonoFont.mono(MonoTypeSize.label2))
+            .foregroundStyle(MonoColor.onPrimary)
+            .padding(.horizontal, MonoSpacing.s12)
+            .padding(.vertical, MonoSpacing.s8)
+            .background(MonoColor.primary)
+        }
+        .padding(MonoSpacing.s12)
+        .background(MonoColor.surfaceContainer)
+        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
+        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+    }
+
+    private func refreshPendingSnapshot() {
+        pendingSnapshot = ActiveSessionStore.shared.load()
     }
 }
 
