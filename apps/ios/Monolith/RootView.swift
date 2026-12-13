@@ -1,25 +1,15 @@
-import DesignSystem
+import SwiftData
 import SwiftUI
 
-/// M0 placeholder: proves the app builds, signs and runs on a device with the design tokens.
-/// Real onboarding (F-01) replaces this in M2.
+/// Routes to onboarding until a profile exists, then to the Command Center.
 struct RootView: View {
+    @Query private var profiles: [Profile]
+
     var body: some View {
-        ZStack {
-            MonoColor.bgBase.ignoresSafeArea()
-            VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-                Text("MONOLITH")
-                    .font(.custom(MonoFontFamily.display, size: MonoTypeSize.display1))
-                    .foregroundStyle(MonoColor.primary)
-                Text(AppInfo.buildLabel)
-                    .font(.custom(MonoFontFamily.mono, size: MonoTypeSize.label1))
-                    .foregroundStyle(MonoColor.secondary)
-            }
-            .padding(MonoSpacing.s24)
+        if let profile = profiles.first {
+            TodayView(profile: profile)
+        } else {
+            OnboardingView()
         }
     }
-}
-
-#Preview {
-    RootView()
 }

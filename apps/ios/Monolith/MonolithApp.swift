@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 @main
@@ -7,5 +8,6 @@ struct MonolithApp: App {
             RootView()
                 .preferredColorScheme(.dark)
         }
+        .modelContainer(for: [Profile.self, PlannedExercise.self, WorkoutLog.self])
     }
 }
