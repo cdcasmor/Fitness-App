@@ -30,7 +30,7 @@ enum LibraryCatalog {
     }
 
     /// Combines the user's active 4-session program with on-device endurance/conditioning protocols.
-    static func allProtocols(goal: Goal, daysPerWeek: Int) -> [ProtocolItem] {
+    static func allProtocols(goal: Goal, daysPerWeek: Int, bodyGoal: BodyGoal = .maintain, experience: Experience = .intermediate) -> [ProtocolItem] {
         let programItems: [ProtocolItem] = ProgramTemplate.sessions.enumerated().map { index, session in
             let exercises = session.slots.compactMap { ExerciseCatalog.exercise($0.exerciseId) }
             let patterns = Array(Set(exercises.map { $0.pattern.label })).sorted()
@@ -50,7 +50,8 @@ enum LibraryCatalog {
                 blocks: ["Heavy compound", "Accessory", "Finisher"]
             )
         }
-        return programItems + conditioningProtocols
+        let cardio = CardioPlanner.weeklyPlan(goal: bodyGoal, experience: experience).map(cardioItem)
+        return programItems + cardio + conditioningProtocols
     }
 
     /// Filters protocols by category chip (`ALL` / `STRENGTH` / `ENDURANCE`) and query string.
@@ -94,6 +95,20 @@ enum LibraryCatalog {
                 || ex.equipment.label.lowercased().contains(q)
                 || ex.id.lowercased().contains(q)
         }
+    }
+
+    /// C1: this week's programmed cardio as startable endurance protocols.
+    static func cardioItem(_ c: CardioPlanner.Session) -> ProtocolItem {
+        let isZ2 = c.kind == .zone2
+        return ProtocolItem(
+            id: "cardio_\(c.index)", title: "WEEKLY CARDIO \(c.index + 1) · \(c.kind.rawValue)",
+            subtitle: "PROGRAMMED FOR YOUR GOAL · \(c.minutes) MIN", category: .endurance,
+            heroAsset: MediaAssets.libraryTodayHero, durationMinutes: c.minutes,
+            tagSummary: "CARDIO · \(c.minutes) MIN", muscleTags: ["CARDIO", c.kind.rawValue],
+            sessionIndex: nil, overview: c.placement,
+            blocks: isZ2 ? ["5 min easy", "\(c.minutes - 8) min conversational pace", "3 min cool-down"]
+                : ["5 min easy", "8 × 30 s hard / 60 s easy", "3 min cool-down"]
+        )
     }
 
     /// Short 2–3 character technical badge for exercise thumbnails without a generated image yet.
