@@ -21,6 +21,9 @@ struct ExerciseCard: View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             headerRow
             if isExpanded && !draft.skipped {
+                if exercise?.equipment == .barbell, let plates = PlateCalculator.describe(totalKg: draft.planned.loadKg) {
+                    Label(plates, systemImage: "scalemass").font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+                }
                 setTable
             } else if isExpanded && draft.skipped {
                 Text("Skipped for this session. Tap RESTORE above to include it again.")
@@ -36,7 +39,6 @@ struct ExerciseCard: View {
                 Rectangle().fill(MonoColor.primary).frame(width: 2)
             }
         }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private var headerRow: some View {
