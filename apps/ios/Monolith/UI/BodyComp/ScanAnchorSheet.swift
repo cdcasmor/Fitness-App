@@ -84,8 +84,9 @@ struct ScanAnchorSheet: View {
                         .foregroundStyle(MonoColor.secondary)
                 }
             }
-            .sheet(isPresented: $showCamera) {
-                CameraPickerView { data in
+            .fullScreenCover(isPresented: $showCamera) {
+                LiveCameraView(title: "SCAN PRINTOUT") { DocumentFrameGuide() } onFinish: { data in
+                    showCamera = false
                     if let data { attachScanPhoto(data) }
                 }
             }
