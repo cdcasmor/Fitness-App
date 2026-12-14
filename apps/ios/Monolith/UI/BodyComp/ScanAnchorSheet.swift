@@ -22,7 +22,7 @@ struct ScanAnchorSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        MonoLabel(text: "Body scan anchor", color: MonoColor.primary)
+                        AILabel(text: "Body scan anchor")
                         MonoHeading(text: "InBody or DEXA scan", size: MonoTypeSize.display3)
                     }
 

@@ -10,6 +10,7 @@ struct ProgramImportReviewSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
+            AIEstimateBadge(confidence: nil)
             headerCard
 
             if draft.unconfirmedCount > 0 {

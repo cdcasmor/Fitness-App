@@ -44,12 +44,12 @@ struct LibraryView: View {
                         Spacer()
                         HStack(spacing: MonoSpacing.s8) {
                             Button { showImportSheet = true } label: {
-                                MonoLabel(text: "IMPORT", color: MonoColor.textPrimary)
+                                HStack(spacing: MonoSpacing.s4) { AISparkle(); MonoLabel(text: "IMPORT", color: MonoColor.textPrimary) }
                                     .padding(.horizontal, MonoSpacing.s12).padding(.vertical, MonoSpacing.s8)
                                     .background(MonoColor.surfaceContainer)
                             }.buttonStyle(.plain)
                             Button { showQuickSheet = true } label: {
-                                MonoLabel(text: "REFINE →", color: MonoColor.onPrimary)
+                                HStack(spacing: MonoSpacing.s4) { AISparkle(color: MonoColor.onPrimary); MonoLabel(text: "REFINE →", color: MonoColor.onPrimary) }
                                     .padding(.horizontal, MonoSpacing.s12).padding(.vertical, MonoSpacing.s8)
                                     .background(MonoColor.primary)
                             }.buttonStyle(.plain)

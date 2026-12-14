@@ -28,7 +28,7 @@ struct RefineProgramSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        MonoLabel(text: "AI Program Refine", color: MonoColor.primary)
+                        AILabel(text: "Program refine", color: MonoColor.primary)
                         MonoHeading(text: "Adjust your block", size: MonoTypeSize.display2)
                     }
 
@@ -70,7 +70,7 @@ struct RefineProgramSheet: View {
                             .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
                     }
 
-                    if let preview { previewSection(preview) }
+                    if let preview { AIEstimateBadge(confidence: nil); previewSection(preview) }
                 }
                 .padding(MonoSpacing.s16)
             }

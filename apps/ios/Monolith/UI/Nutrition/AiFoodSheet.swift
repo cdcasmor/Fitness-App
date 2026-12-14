@@ -18,7 +18,7 @@ struct AiFoodSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            nutritionSheetHeader(title: "AI meal log") { dismiss() }
+            nutritionSheetHeader(title: "✦ AI meal log") { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     if let current = draft {
@@ -90,11 +90,7 @@ struct AiFoodSheet: View {
 
     private func confirmView(_ current: AiFoodClient.EditableDraft) -> some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-            HStack {
-                MonoLabel(text: "Review & edit estimate", color: MonoColor.primary)
-                Spacer()
-                MonoLabel(text: "CONFIDENCE \(Int((current.confidence * 100).rounded()))%", color: MonoColor.secondary)
-            }
+            AIEstimateBadge(confidence: current.confidence)
 
             StitchInputField(
                 label: "Meal name",

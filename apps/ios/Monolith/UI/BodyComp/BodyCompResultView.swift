@@ -25,7 +25,8 @@ struct BodyCompResultView: View {
                     Text(String(format: "%.1f%%", preview.smoothedBodyFatPct))
                         .font(MonoFont.number(MonoTypeSize.display1))
                         .foregroundStyle(MonoColor.textPrimary)
-                    Text(String(format: "Raw %.1f%% · Confidence %.2f · Sample", preview.rawBodyFatPct, preview.confidence))
+                    AIEstimateBadge(confidence: preview.confidence)
+                    Text(String(format: "Raw %.1f%% · smoothed with your history", preview.rawBodyFatPct))
                         .font(MonoFont.label(MonoTypeSize.label1))
                         .foregroundStyle(MonoColor.secondary)
                 }
