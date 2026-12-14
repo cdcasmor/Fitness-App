@@ -20,7 +20,8 @@ struct MonolithApp: App {
             PendingNsodSync.self,
             WorkoutLog.self,
             FoodEntry.self,
-            CustomFood.self
+            CustomFood.self,
+            QuickSessionLog.self
         ])
     }
 }
