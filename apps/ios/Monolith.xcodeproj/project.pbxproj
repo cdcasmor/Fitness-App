@@ -10,6 +10,7 @@
 		CCE4148C1B5928A0EFF8E73A /* DesignSystem */ = {isa = PBXBuildFile; productRef = 7351523F51B6F6102596760C; };
 		A1B2C3D40000000000000001 /* DesignSystem */ = {isa = PBXBuildFile; productRef = A1B2C3D40000000000000012; };
 		A1B2C3D40000000000000002 /* MonolithWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000003 /* MonolithWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B1C2D3E40000000000000002 /* MonolithWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B1C2D3E40000000000000003 /* MonolithWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,6 +28,13 @@
 			remoteGlobalIDString = A1B2C3D40000000000000006;
 			remoteInfo = MonolithWidgets;
 		};
+		B1C2D3E40000000000000004 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4DC844ABCCFC0D132D087C1C;
+			proxyType = 1;
+			remoteGlobalIDString = B1C2D3E40000000000000006;
+			remoteInfo = MonolithWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -41,18 +49,32 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1C2D3E40000000000000013 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				B1C2D3E40000000000000002 /* MonolithWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1C0F16A00000000000000A1 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		2C090C541E206D79AB76701F /* Monolith.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Monolith.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5712F26D85A4C414CDC3A9E3 /* MonolithTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MonolithTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D40000000000000003 /* MonolithWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MonolithWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1C2D3E40000000000000003 /* MonolithWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MonolithWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		84F22CE3AF5D9F18C47991A8 /* Monolith */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Monolith; sourceTree = "<group>"; };
 		AA778786C530A04652E86195 /* MonolithTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MonolithTests; sourceTree = "<group>"; };
 		A1B2C3D40000000000000005 /* MonolithWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MonolithWidgets; sourceTree = "<group>"; };
+		B1C2D3E40000000000000005 /* MonolithWatch */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MonolithWatch; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -79,14 +101,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1C2D3E40000000000000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		FAD58DE7366495DB4650CFEF = {
 			isa = PBXGroup;
 			children = (
+				A1C0F16A00000000000000A1 /* Config.xcconfig */,
 				84F22CE3AF5D9F18C47991A8 /* Monolith */,
 				A1B2C3D40000000000000005 /* MonolithWidgets */,
+				B1C2D3E40000000000000005 /* MonolithWatch */,
 				AA778786C530A04652E86195 /* MonolithTests */,
 				86024CAD1E83101D97359D73 /* Products */,
 			);
@@ -98,6 +129,7 @@
 				2C090C541E206D79AB76701F /* Monolith.app */,
 				5712F26D85A4C414CDC3A9E3 /* MonolithTests.xctest */,
 				A1B2C3D40000000000000003 /* MonolithWidgets.appex */,
+				B1C2D3E40000000000000003 /* MonolithWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -113,11 +145,13 @@
 				5EF8A0DFA03E08FA17E0C612,
 				7D7BCC210ECB128DC4EF9E1E,
 				A1B2C3D40000000000000013,
+				B1C2D3E40000000000000013,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				A1B2C3D40000000000000014 /* PBXTargetDependency */,
+				B1C2D3E40000000000000014 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				84F22CE3AF5D9F18C47991A8,
@@ -174,6 +208,26 @@
 			productReference = A1B2C3D40000000000000003;
 			productType = "com.apple.product-type.app-extension";
 		};
+		B1C2D3E40000000000000006 /* MonolithWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1C2D3E40000000000000011;
+			buildPhases = (
+				B1C2D3E40000000000000007,
+				B1C2D3E40000000000000008,
+				B1C2D3E40000000000000009,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B1C2D3E40000000000000005,
+			);
+			name = MonolithWatch;
+			productName = MonolithWatch;
+			productReference = B1C2D3E40000000000000003;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -192,6 +246,9 @@
 						TestTargetID = 6E4779557EA7C76341DEBBE7;
 					};
 					A1B2C3D40000000000000006 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					B1C2D3E40000000000000006 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -216,6 +273,7 @@
 				6E4779557EA7C76341DEBBE7 /* Monolith */,
 				91F70994DC0126828B25BD25 /* MonolithTests */,
 				A1B2C3D40000000000000006 /* MonolithWidgets */,
+				B1C2D3E40000000000000006 /* MonolithWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -236,6 +294,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A1B2C3D40000000000000009 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1C2D3E40000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -266,6 +331,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1C2D3E40000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -278,6 +350,11 @@
 			isa = PBXTargetDependency;
 			target = A1B2C3D40000000000000006 /* MonolithWidgets */;
 			targetProxy = A1B2C3D40000000000000004 /* PBXContainerItemProxy */;
+		};
+		B1C2D3E40000000000000014 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B1C2D3E40000000000000006 /* MonolithWatch */;
+			targetProxy = B1C2D3E40000000000000004 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -327,12 +404,14 @@
 		};
 		F3F86EA9310614AEB6DF8C10 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1C0F16A00000000000000A1 /* Config.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Monolith-Info.plist";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_CFBundleDisplayName = MONOLITH;
 				INFOPLIST_KEY_NSCameraUsageDescription = "MONOLITH uses the camera to capture private body-composition check-in photos, InBody or DEXA printouts, and meal photos.";
@@ -355,12 +434,14 @@
 		};
 		F2E5440F90895A13942CA642 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1C0F16A00000000000000A1 /* Config.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Monolith-Info.plist";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_CFBundleDisplayName = MONOLITH;
 				INFOPLIST_KEY_NSCameraUsageDescription = "MONOLITH uses the camera to capture private body-composition check-in photos, InBody or DEXA printouts, and meal photos.";
@@ -461,6 +542,58 @@
 			};
 			name = Release;
 		};
+		B1C2D3E4000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MONOLITH;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.cdcasmor.monolith.dev;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cdcasmor.monolith.dev.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		B1C2D3E4000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MONOLITH;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.cdcasmor.monolith;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cdcasmor.monolith.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -496,6 +629,15 @@
 			buildConfigurations = (
 				A1B2C3D4000000000000000A /* Debug */,
 				A1B2C3D4000000000000000B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1C2D3E40000000000000011 /* Build configuration list for PBXNativeTarget "MonolithWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1C2D3E4000000000000000A /* Debug */,
+				B1C2D3E4000000000000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

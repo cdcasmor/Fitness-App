@@ -64,9 +64,7 @@ struct ActiveSessionView: View {
             .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("DISCARD") { confirmDiscard = true }
-                        .font(MonoFont.mono(MonoTypeSize.label2))
-                        .foregroundStyle(MonoColor.secondary)
+                    Button("DISCARD") { confirmDiscard = true }.font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                 }
             }
             .onAppear { restoreAndStart() }
@@ -140,16 +138,20 @@ struct ActiveSessionView: View {
             expandedExerciseId = match?.id ?? model.exercises.first { !$0.skipped }?.id ?? model.exercises.first?.id
         }
         persistSnapshot()
+        WatchSessionBridge.shared.onCompleteSetFromWatch = { handleWatchCompleteSet() }
         WorkoutLiveActivityManager.start(
             sessionLabel: model.label,
             state: WorkoutLiveActivityManager.makeState(from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds)
         )
     }
 
-    private var activeExerciseName: String {
-        let draft = model.exercises.first(where: { $0.id == expandedExerciseId }) ?? model.exercises.first
-        guard let draft else { return "" }
-        return ExerciseCatalog.exercise(draft.exerciseId)?.name ?? draft.exerciseId
+    private var activeExerciseName: String { model.exerciseName(for: expandedExerciseId) }
+
+    private func handleWatchCompleteSet() {
+        guard let block = WatchSessionBridge.completeNextSet(in: model, expandedExerciseId: expandedExerciseId) else { return }
+        startRest(for: block)
+        if let idx = model.exercises.firstIndex(where: { $0.id == expandedExerciseId }) { advanceIfExerciseFinished(at: idx) }
+        persistAndSync()
     }
 
     private func startRest(for block: Int) {
@@ -162,9 +164,7 @@ struct ActiveSessionView: View {
     }
 
     private func finishRest() {
-        if let start = restStartedAt {
-            accumulatedRestSeconds += max(0, Int(Date().timeIntervalSince(start)))
-        }
+        if let start = restStartedAt { accumulatedRestSeconds += max(0, Int(Date().timeIntervalSince(start))) }
         restStartedAt = nil
         restEnds = nil
         WorkoutReminders.shared.cancelRestEnd()
@@ -174,6 +174,9 @@ struct ActiveSessionView: View {
     private func persistSnapshot() {
         ActiveSessionStore.shared.save(
             model.makeSnapshot(accumulatedRestSeconds: accumulatedRestSeconds, restEnds: restEnds, expandedExerciseId: expandedExerciseId)
+        )
+        WatchSessionBridge.shared.push(
+            state: WatchSessionBridge.makeState(from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds)
         )
     }
 

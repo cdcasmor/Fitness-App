@@ -40,6 +40,10 @@ struct CommandCenterView: View {
         )
     }
 
+    private var weeklySnapshot: WeeklyInsightsMetrics.Snapshot {
+        WeeklyInsightsMetrics.compute(profile: profile, logs: logs, foodEntries: foodEntries)
+    }
+
     private var initials: String {
         let trimmed = profile.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let first = trimmed.first else { return "M" }
@@ -69,6 +73,12 @@ struct CommandCenterView: View {
 
                 sectionLabel("Weekly cadence")
                 WeekCadenceCard(segments: weekSegments, completedCount: doneThisWeek, daysPerWeek: profile.daysPerWeek)
+
+                sectionLabel("Weekly insights")
+                NavigationLink { WeeklyInsightsView(snapshot: weeklySnapshot) } label: {
+                    WeeklyInsightsCard(snapshot: weeklySnapshot)
+                }
+                .buttonStyle(.plain)
 
                 sectionLabel("Metabolic adherence")
                 MetabolicAdherenceCard(summary: metabolicSummary)
@@ -120,14 +130,8 @@ struct CommandCenterView: View {
 
     private var headerBanner: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-            MonoLabel(
-                text: "Week \(profile.week) of 6" + (profile.week == 6 ? " · Deload" : ""),
-                color: MonoColor.primary
-            )
-            MonoHeading(
-                text: profile.displayName.isEmpty ? "Ready" : "Ready, \(profile.displayName)",
-                size: MonoTypeSize.display2
-            )
+            MonoLabel(text: "Week \(profile.week) of 6" + (profile.week == 6 ? " · Deload" : ""), color: MonoColor.primary)
+            MonoHeading(text: profile.displayName.isEmpty ? "Ready" : "Ready, \(profile.displayName)", size: MonoTypeSize.display2)
         }
     }
 
