@@ -37,7 +37,6 @@ struct AiFoodSheet: View {
             LiveCameraView(title: "MEAL PHOTO") { DocumentFrameGuide() } onFinish: { showCamera = false; if let d = $0 { selectedImageData = d } }
         }
     }
-
     private var inputView: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
             MonoHeading(text: "Describe or photograph your meal", size: MonoTypeSize.display3)
