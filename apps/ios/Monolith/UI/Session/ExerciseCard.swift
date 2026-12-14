@@ -12,6 +12,8 @@ struct ExerciseCard: View {
     let onAddSet: () -> Void
     let onMutate: () -> Void
     let onSetDone: (Int) -> Void
+    var previousBest: Double? = nil
+    @State private var prFlash = false
 
     private var exercise: Exercise? { ExerciseCatalog.exercise(draft.exerciseId) }
     private var completedCount: Int { draft.sets.filter(\.done).count }
@@ -20,6 +22,7 @@ struct ExerciseCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             headerRow
+            if prFlash { Label("NEW PERSONAL BEST", systemImage: "trophy.fill").font(MonoFont.mono(MonoTypeSize.label1)).foregroundStyle(MonoColor.primary) }
             if isExpanded && !draft.skipped {
                 setTable
             } else if isExpanded && draft.skipped {
@@ -100,6 +103,13 @@ struct ExerciseCard: View {
         .buttonStyle(.plain)
     }
 
+    private func celebrate(_ i: Int) {
+        let set = draft.sets[i]
+        let pr = SessionFeedback.isPR(loadKg: Double(set.load) ?? 0, reps: Int(set.reps) ?? 0, previousBest: previousBest)
+        SessionFeedback.setCompleted(isPR: pr)
+        if pr { withAnimation { prFlash = true } }
+    }
+
     private var subtitleText: String {
         if draft.skipped { return "SKIPPED TODAY" }
         let loadPart = draft.planned.loadKg > 0 ? " @ \(Format.kg(draft.planned.loadKg)) KG" : ""
@@ -127,7 +137,7 @@ struct ExerciseCard: View {
                     index: i,
                     set: $draft.sets[i],
                     isActive: activeSetIndex == i,
-                    onDone: { onSetDone(draft.planned.block) },
+                    onDone: { celebrate(i); onSetDone(draft.planned.block) },
                     onMutate: onMutate
                 )
             }
