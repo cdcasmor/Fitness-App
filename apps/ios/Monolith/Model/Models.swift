@@ -1,51 +1,23 @@
 import Foundation
 import SwiftData
 
-enum Experience: String, Codable, CaseIterable, Sendable {
-    case beginner, intermediate, advanced
-    var label: String {
-        switch self {
-        case .beginner: "BEGINNER · 0–1 YRS"
-        case .intermediate: "INTERMEDIATE · 1–3 YRS"
-        case .advanced: "ADVANCED · 3+ YRS"
-        }
-    }
-}
-
-enum Units: String, Codable, CaseIterable, Sendable { case metric, imperial }
-
-enum Sex: String, Codable, CaseIterable, Sendable { case male, female, unspecified }
-
-enum Goal: String, Codable, CaseIterable, Sendable {
-    case strength, hypertrophy, hybrid, performance
-    var label: String {
-        switch self {
-        case .strength: "BUILDING STRENGTH"
-        case .hypertrophy: "HYPERTROPHY"
-        case .hybrid: "HYBRID TRAINING"
-        case .performance: "ATHLETIC PERFORMANCE"
-        }
-    }
-    var blurb: String {
-        switch self {
-        case .strength: "Heavy compound focus, lower reps."
-        case .hypertrophy: "Muscle growth, moderate reps and volume."
-        case .hybrid: "Lifting plus running or conditioning."
-        case .performance: "Power, speed and athletic carryover."
-        }
-    }
-}
-
-/// Local profile (mirrors `profiles`, docs/04). On-device until accounts (M7).
+/// Local profile (mirrors `profiles`, docs/04).
 /// Every property has a default so SwiftData can migrate older installs.
 @Model
 final class Profile {
     var displayName: String = ""
+    var email: String = ""
+    var avatarURL: String = ""
     var dob: Date = Date(timeIntervalSince1970: 631_152_000)
     var sexRaw: String = Sex.unspecified.rawValue
     var heightCm: Double = 0
     var weightKg: Double = 0
     var goalRaw: String = Goal.hypertrophy.rawValue
+    var bodyGoalRaw: String = BodyGoal.maintain.rawValue
+    var weeklyRatePctBw: Double = 0.0
+    var activityJobRaw: String = JobActivity.desk.rawValue
+    var dailySteps: Int = 7500
+    var sessionLengthMin: Int = 60
     var experienceRaw: String = Experience.intermediate.rawValue
     var daysPerWeek: Int = 4
     var weeklyMileageKm: Double = 0
@@ -80,6 +52,14 @@ final class Profile {
         get { Goal(rawValue: goalRaw) ?? .hypertrophy }
         set { goalRaw = newValue.rawValue }
     }
+    var bodyGoal: BodyGoal {
+        get { BodyGoal(rawValue: bodyGoalRaw) ?? .maintain }
+        set { bodyGoalRaw = newValue.rawValue }
+    }
+    var activityJob: JobActivity {
+        get { JobActivity(rawValue: activityJobRaw) ?? .desk }
+        set { activityJobRaw = newValue.rawValue }
+    }
     var sex: Sex {
         get { Sex(rawValue: sexRaw) ?? .unspecified }
         set { sexRaw = newValue.rawValue }
@@ -87,6 +67,9 @@ final class Profile {
     var units: Units {
         get { Units(rawValue: unitsRaw) ?? .metric }
         set { unitsRaw = newValue.rawValue }
+    }
+    var ageYears: Int {
+        max(18, Calendar.current.dateComponents([.year], from: dob, to: .now).year ?? 25)
     }
     var ownedEquipment: Set<Equipment> { Set(equipmentRaw.compactMap(Equipment.init(rawValue:))) }
     var week: Int { Mesocycle.week(completedSessions: completedSessions, daysPerWeek: daysPerWeek) }

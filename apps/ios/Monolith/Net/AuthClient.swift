@@ -31,10 +31,14 @@ struct AuthClient: Sendable {
     private struct VerifyRequest: Encodable { let email: String; let token: String; let type: String }
     private struct IdTokenRequest: Encodable { let provider: String; let id_token: String; let nonce: String }
     private struct RefreshRequest: Encodable { let refresh_token: String }
-    private struct UserResponse: Decodable { let id: String; let email: String? }
+    private struct UserMetadata: Decodable {
+        let full_name: String?; let name: String?; let avatar_url: String?; let picture: String?
+        var resolvedName: String? { full_name ?? name }; var resolvedAvatar: String? { avatar_url ?? picture }
+    }
+    private struct UserResponse: Decodable { let id: String; let email: String?; let user_metadata: UserMetadata? }
 
     private struct AuthResponse: Decodable {
-        struct User: Decodable { let id: String; let email: String? }
+        struct User: Decodable { let id: String; let email: String?; let user_metadata: UserMetadata? }
         let access_token: String
         let refresh_token: String?
         let expires_in: Int?
@@ -125,7 +129,8 @@ struct AuthClient: Sendable {
         return AuthSession(
             accessToken: accessToken, refreshToken: params["refresh_token"] ?? "",
             userId: user.id, email: user.email ?? "",
-            expiresAt: expiresIn.map { Date().addingTimeInterval(TimeInterval($0)) }
+            expiresAt: expiresIn.map { Date().addingTimeInterval(TimeInterval($0)) },
+            fullName: user.user_metadata?.resolvedName, avatarURL: user.user_metadata?.resolvedAvatar
         )
     }
 
@@ -187,7 +192,9 @@ struct AuthClient: Sendable {
             refreshToken: decoded.refresh_token ?? "",
             userId: decoded.user.id,
             email: decoded.user.email ?? "",
-            expiresAt: decoded.expires_in.map { Date().addingTimeInterval(TimeInterval($0)) }
+            expiresAt: decoded.expires_in.map { Date().addingTimeInterval(TimeInterval($0)) },
+            fullName: decoded.user.user_metadata?.resolvedName,
+            avatarURL: decoded.user.user_metadata?.resolvedAvatar
         )
     }
 }
