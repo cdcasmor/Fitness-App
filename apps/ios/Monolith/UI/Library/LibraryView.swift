@@ -10,6 +10,7 @@ struct LibraryView: View {
     @State private var query = ""
     @State private var expandedProtocolId: String?
     @State private var showQuickSheet = false
+    @State private var showImportSheet = false
     @State private var showMenu = false
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
@@ -41,13 +42,18 @@ struct LibraryView: View {
                             MonoHeading(text: "Library", size: MonoTypeSize.display2)
                         }
                         Spacer()
-                        Button { showQuickSheet = true } label: {
-                            MonoLabel(text: "REFINE →", color: MonoColor.onPrimary)
-                                .padding(.horizontal, MonoSpacing.s12)
-                                .padding(.vertical, MonoSpacing.s8)
-                                .background(MonoColor.primary)
+                        HStack(spacing: MonoSpacing.s8) {
+                            Button { showImportSheet = true } label: {
+                                MonoLabel(text: "IMPORT", color: MonoColor.textPrimary)
+                                    .padding(.horizontal, MonoSpacing.s12).padding(.vertical, MonoSpacing.s8)
+                                    .background(MonoColor.surfaceContainer)
+                            }.buttonStyle(.plain)
+                            Button { showQuickSheet = true } label: {
+                                MonoLabel(text: "REFINE →", color: MonoColor.onPrimary)
+                                    .padding(.horizontal, MonoSpacing.s12).padding(.vertical, MonoSpacing.s8)
+                                    .background(MonoColor.primary)
+                            }.buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                     LibraryFilterHeader(query: $query, filter: $filter)
                     modeChips
@@ -69,12 +75,13 @@ struct LibraryView: View {
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showQuickSheet) {
-            RefineProgramSheet(profile: profile)
-                .presentationDetents([.large])
+            RefineProgramSheet(profile: profile).presentationDetents([.large])
+        }
+        .sheet(isPresented: $showImportSheet) {
+            ProgramImportSheet(profile: profile).presentationDetents([.large])
         }
         .sheet(isPresented: $showMenu) {
-            AppMenuSheet(profile: profile)
-                .presentationDetents([.medium, .large])
+            AppMenuSheet(profile: profile).presentationDetents([.medium, .large])
         }
     }
 
@@ -117,12 +124,9 @@ struct LibraryView: View {
             } else {
                 ForEach(filteredProtocols) { item in
                     if let idx = item.sessionIndex {
-                        NavigationLink {
-                            WorkoutDetailView(profile: profile, sessionIndex: idx)
-                        } label: {
+                        NavigationLink { WorkoutDetailView(profile: profile, sessionIndex: idx) } label: {
                             ProtocolRowCard(item: item, isActiveToday: idx == todayIndex)
-                        }
-                        .buttonStyle(.plain)
+                        }.buttonStyle(.plain)
                     } else {
                         inlineStandaloneRow(item)
                     }

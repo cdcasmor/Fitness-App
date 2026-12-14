@@ -13,7 +13,7 @@ struct URLSessionTransport: HTTPTransport, Sendable {
     }
 }
 
-/// Supabase Auth REST client: Email OTP, Google OAuth callback parsing, Apple ID token, sign-out,
+/// Supabase Auth REST client: Email OTP, Google OAuth, Apple ID token, token refresh, sign-out,
 /// and Worker-backed account deletion (`DELETE /v1/account`).
 struct AuthClient: Sendable {
     let config: SupabaseConfig
@@ -30,24 +30,22 @@ struct AuthClient: Sendable {
     private struct OtpRequest: Encodable { let email: String; let create_user: Bool }
     private struct VerifyRequest: Encodable { let email: String; let token: String; let type: String }
     private struct IdTokenRequest: Encodable { let provider: String; let id_token: String; let nonce: String }
-
+    private struct RefreshRequest: Encodable { let refresh_token: String }
     private struct UserMetadata: Decodable {
-        let full_name, name, avatar_url, picture: String?
-        var resolvedName: String? { full_name ?? name }
-        var resolvedAvatar: String? { avatar_url ?? picture }
+        let full_name: String?; let name: String?; let avatar_url: String?; let picture: String?
+        var resolvedName: String? { full_name ?? name }; var resolvedAvatar: String? { avatar_url ?? picture }
     }
+    private struct UserResponse: Decodable { let id: String; let email: String?; let user_metadata: UserMetadata? }
 
     private struct AuthResponse: Decodable {
         struct User: Decodable { let id: String; let email: String?; let user_metadata: UserMetadata? }
-        let access_token: String; let refresh_token: String?; let expires_in: Int?; let user: User
+        let access_token: String
+        let refresh_token: String?
+        let expires_in: Int?
+        let user: User
     }
 
-    private struct UserResponse: Decodable { let id: String; let email: String?; let user_metadata: UserMetadata? }
-
-    /// Sends a 6-digit one-time login code via Supabase `signInWithOtp` (not a magic link).
-    func sendEmailCode(email: String) async throws {
-        try await signInWithOtp(email: email)
-    }
+    func sendEmailCode(email: String) async throws { try await signInWithOtp(email: email) }
 
     func signInWithOtp(email: String) async throws {
         let normalized = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -60,7 +58,6 @@ struct AuthClient: Sendable {
         }
     }
 
-    /// Verifies the 6-digit email OTP code via `verifyOtp(type: "email")` and returns a session.
     func verifyEmailCode(email: String, code: String) async throws -> AuthSession {
         try await verifyOtp(email: email, code: code)
     }
@@ -75,23 +72,37 @@ struct AuthClient: Sendable {
         let (data, resp) = try await transport.send(req)
         guard (200..<300).contains(resp.statusCode) else {
             if resp.statusCode == 429 { throw AuthError.rateLimited }
-            if resp.statusCode == 400 || resp.statusCode == 401 || resp.statusCode == 403 {
-                throw AuthError.invalidOrExpiredCode
-            }
+            if [400, 401, 403].contains(resp.statusCode) { throw AuthError.invalidOrExpiredCode }
             throw AuthError.serverError(resp.statusCode)
         }
         return try decodeSession(from: data)
     }
 
-    static func isValidEmail(_ email: String) -> Bool {
-        let parts = email.split(separator: "@")
-        guard parts.count == 2, !parts[0].isEmpty, parts[1].contains("."), !parts[1].hasPrefix("."), !parts[1].hasSuffix(".") else {
-            return false
+    /// Refreshes an expired or expiring Supabase session using its refresh token (U1).
+    func refreshSession(refreshToken: String) async throws -> AuthSession {
+        guard !refreshToken.isEmpty else { throw AuthError.revokedRefreshToken }
+        let req = try supabaseRequest(path: "auth/v1/token?grant_type=refresh_token", method: "POST",
+                                      body: RefreshRequest(refresh_token: refreshToken))
+        let (data, resp) = try await transport.send(req)
+        guard (200..<300).contains(resp.statusCode) else {
+            if [400, 401, 403].contains(resp.statusCode) { throw AuthError.revokedRefreshToken }
+            throw AuthError.serverError(resp.statusCode)
         }
-        return !email.contains(" ")
+        var refreshed = try decodeSession(from: data)
+        if refreshed.refreshToken.isEmpty { refreshed.refreshToken = refreshToken }
+        return refreshed
     }
 
-    /// Builds the Supabase Google OAuth authorization URL for ASWebAuthenticationSession.
+    static func isValidEmail(_ email: String) -> Bool {
+        let clean = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let parts = clean.split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[0].isEmpty, parts[1].contains("."),
+              !parts[1].hasPrefix("."), !parts[1].hasSuffix("."), !clean.contains(" ") else {
+            return false
+        }
+        return parts[1].split(separator: ".", omittingEmptySubsequences: false).allSatisfy { !$0.isEmpty }
+    }
+
     func googleOAuthURL() throws -> URL {
         guard let base = config.url, config.isConfigured else { throw AuthError.notConfigured }
         var comps = URLComponents(url: base.appendingPathComponent("auth/v1/authorize"), resolvingAgainstBaseURL: false)
@@ -103,30 +114,26 @@ struct AuthClient: Sendable {
         return url
     }
 
-    /// Completes Google OAuth from `monolith://auth-callback#access_token=...&refresh_token=...`.
     func completeOAuthCallback(url: URL) async throws -> AuthSession {
         let fragment = url.fragment ?? url.query ?? ""
         var params: [String: String] = [:]
         for pair in fragment.split(separator: "&") {
             let kv = pair.split(separator: "=", maxSplits: 1)
             if kv.count == 2 {
-                let key = String(kv[0])
-                let value = String(kv[1]).removingPercentEncoding ?? String(kv[1])
-                params[key] = value
+                params[String(kv[0])] = String(kv[1]).removingPercentEncoding ?? String(kv[1])
             }
         }
-        guard let accessToken = params["access_token"], !accessToken.isEmpty else {
-            throw AuthError.invalidCallback
-        }
-        let refreshToken = params["refresh_token"] ?? ""
-        let expiresIn = Int(params["expires_in"] ?? "")
+        guard let accessToken = params["access_token"], !accessToken.isEmpty else { throw AuthError.invalidCallback }
         let user = try await fetchUser(accessToken: accessToken)
-        return AuthSession(accessToken: accessToken, refreshToken: refreshToken, userId: user.id,
-                           email: user.email ?? "", expiresAt: expiresIn.map { Date().addingTimeInterval(TimeInterval($0)) },
-                           fullName: user.user_metadata?.resolvedName, avatarURL: user.user_metadata?.resolvedAvatar)
+        let expiresIn = Int(params["expires_in"] ?? "")
+        return AuthSession(
+            accessToken: accessToken, refreshToken: params["refresh_token"] ?? "",
+            userId: user.id, email: user.email ?? "",
+            expiresAt: expiresIn.map { Date().addingTimeInterval(TimeInterval($0)) },
+            fullName: user.user_metadata?.resolvedName, avatarURL: user.user_metadata?.resolvedAvatar
+        )
     }
 
-    /// Exchanges an Apple identity token with Supabase Auth (guarded behind feature flag).
     func signInWithApple(idToken: String, nonce: String) async throws -> AuthSession {
         let req = try supabaseRequest(path: "auth/v1/token?grant_type=id_token", method: "POST",
                                       body: IdTokenRequest(provider: "apple", id_token: idToken, nonce: nonce))
@@ -135,7 +142,6 @@ struct AuthClient: Sendable {
         return try decodeSession(from: data)
     }
 
-    /// Signs out on Supabase Auth (best effort) so the refresh token is revoked.
     func signOut(accessToken: String) async {
         guard let base = config.url, let anonKey = config.anonKey else { return }
         var req = URLRequest(url: base.appendingPathComponent("auth/v1/logout"))
@@ -145,7 +151,6 @@ struct AuthClient: Sendable {
         _ = try? await transport.send(req)
     }
 
-    /// Deletes the authenticated user via Worker `DELETE /v1/account` (cascades rows & storage).
     func deleteAccount(accessToken: String) async throws {
         var req = URLRequest(url: apiBaseURL.appendingPathComponent("v1/account"))
         req.httpMethod = "DELETE"
@@ -182,9 +187,14 @@ struct AuthClient: Sendable {
 
     private func decodeSession(from data: Data) throws -> AuthSession {
         let decoded = try JSONDecoder().decode(AuthResponse.self, from: data)
-        return AuthSession(accessToken: decoded.access_token, refreshToken: decoded.refresh_token ?? "",
-                           userId: decoded.user.id, email: decoded.user.email ?? "",
-                           expiresAt: decoded.expires_in.map { Date().addingTimeInterval(TimeInterval($0)) },
-                           fullName: decoded.user.user_metadata?.resolvedName, avatarURL: decoded.user.user_metadata?.resolvedAvatar)
+        return AuthSession(
+            accessToken: decoded.access_token,
+            refreshToken: decoded.refresh_token ?? "",
+            userId: decoded.user.id,
+            email: decoded.user.email ?? "",
+            expiresAt: decoded.expires_in.map { Date().addingTimeInterval(TimeInterval($0)) },
+            fullName: decoded.user.user_metadata?.resolvedName,
+            avatarURL: decoded.user.user_metadata?.resolvedAvatar
+        )
     }
 }
