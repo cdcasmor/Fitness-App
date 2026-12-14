@@ -1,0 +1,2 @@
+# UserDefaults key name flagged by generic-api-key; not a secret (R1 reminders)
+dc8809937a606301f8b23ac88834ff653f327c8a:apps/ios/Monolith/Domain/WorkoutReminders.swift:generic-api-key:19

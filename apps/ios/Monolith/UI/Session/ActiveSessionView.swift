@@ -37,7 +37,9 @@ struct ActiveSessionView: View {
                         RestTimerBar(
                             restEnds: restEnds,
                             onAdd15s: {
-                                self.restEnds = restEnds.addingTimeInterval(15)
+                                let updated = restEnds.addingTimeInterval(15)
+                                self.restEnds = updated
+                                WorkoutReminders.shared.scheduleRestEnd(at: updated, exerciseName: activeExerciseName)
                                 persistAndSync()
                             },
                             onSkip: { finishRest() }
@@ -62,9 +64,7 @@ struct ActiveSessionView: View {
             .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("DISCARD") { confirmDiscard = true }
-                        .font(MonoFont.mono(MonoTypeSize.label2))
-                        .foregroundStyle(MonoColor.secondary)
+                    Button("DISCARD") { confirmDiscard = true }.font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                 }
             }
             .onAppear { restoreAndStart() }
@@ -75,6 +75,7 @@ struct ActiveSessionView: View {
                                 titleVisibility: .visible) {
                 Button("Discard workout", role: .destructive) {
                     ActiveSessionStore.shared.clear()
+                    WorkoutReminders.shared.cancelRestEnd()
                     WorkoutLiveActivityManager.end()
                     onClose()
                 }
@@ -90,6 +91,7 @@ struct ActiveSessionView: View {
                 PostCheckInView(exercises: activeIds, soreness: model.soreness) { answers in
                     showPost = false
                     ActiveSessionStore.shared.clear()
+                    WorkoutReminders.shared.cancelRestEnd()
                     WorkoutLiveActivityManager.end()
                     Task {
                         results = await WorkoutFinisher.finish(model: model, profile: profile, answers: answers)
@@ -143,6 +145,8 @@ struct ActiveSessionView: View {
         )
     }
 
+    private var activeExerciseName: String { model.exerciseName(for: expandedExerciseId) }
+
     private func handleWatchCompleteSet() {
         guard let block = WatchSessionBridge.completeNextSet(in: model, expandedExerciseId: expandedExerciseId) else { return }
         startRest(for: block)
@@ -154,15 +158,16 @@ struct ActiveSessionView: View {
         finishRest()
         let now = Date()
         restStartedAt = now
-        restEnds = now.addingTimeInterval(ActiveSessionMetrics.restSeconds(forBlock: block))
+        let ends = now.addingTimeInterval(ActiveSessionMetrics.restSeconds(forBlock: block))
+        restEnds = ends
+        WorkoutReminders.shared.scheduleRestEnd(at: ends, exerciseName: activeExerciseName)
     }
 
     private func finishRest() {
-        if let start = restStartedAt {
-            accumulatedRestSeconds += max(0, Int(Date().timeIntervalSince(start)))
-        }
+        if let start = restStartedAt { accumulatedRestSeconds += max(0, Int(Date().timeIntervalSince(start))) }
         restStartedAt = nil
         restEnds = nil
+        WorkoutReminders.shared.cancelRestEnd()
         persistAndSync()
     }
 
@@ -178,9 +183,7 @@ struct ActiveSessionView: View {
     private func persistAndSync() {
         persistSnapshot()
         WorkoutLiveActivityManager.update(
-            state: WorkoutLiveActivityManager.makeState(
-                from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds
-            )
+            state: WorkoutLiveActivityManager.makeState(from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds)
         )
     }
 
