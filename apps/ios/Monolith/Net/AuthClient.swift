@@ -31,15 +31,18 @@ struct AuthClient: Sendable {
     private struct VerifyRequest: Encodable { let email: String; let token: String; let type: String }
     private struct IdTokenRequest: Encodable { let provider: String; let id_token: String; let nonce: String }
 
-    private struct AuthResponse: Decodable {
-        struct User: Decodable { let id: String; let email: String? }
-        let access_token: String
-        let refresh_token: String?
-        let expires_in: Int?
-        let user: User
+    private struct UserMetadata: Decodable {
+        let full_name, name, avatar_url, picture: String?
+        var resolvedName: String? { full_name ?? name }
+        var resolvedAvatar: String? { avatar_url ?? picture }
     }
 
-    private struct UserResponse: Decodable { let id: String; let email: String? }
+    private struct AuthResponse: Decodable {
+        struct User: Decodable { let id: String; let email: String?; let user_metadata: UserMetadata? }
+        let access_token: String; let refresh_token: String?; let expires_in: Int?; let user: User
+    }
+
+    private struct UserResponse: Decodable { let id: String; let email: String?; let user_metadata: UserMetadata? }
 
     /// Sends a 6-digit one-time login code via Supabase `signInWithOtp` (not a magic link).
     func sendEmailCode(email: String) async throws {
@@ -118,13 +121,9 @@ struct AuthClient: Sendable {
         let refreshToken = params["refresh_token"] ?? ""
         let expiresIn = Int(params["expires_in"] ?? "")
         let user = try await fetchUser(accessToken: accessToken)
-        return AuthSession(
-            accessToken: accessToken,
-            refreshToken: refreshToken,
-            userId: user.id,
-            email: user.email ?? "",
-            expiresAt: expiresIn.map { Date().addingTimeInterval(TimeInterval($0)) }
-        )
+        return AuthSession(accessToken: accessToken, refreshToken: refreshToken, userId: user.id,
+                           email: user.email ?? "", expiresAt: expiresIn.map { Date().addingTimeInterval(TimeInterval($0)) },
+                           fullName: user.user_metadata?.resolvedName, avatarURL: user.user_metadata?.resolvedAvatar)
     }
 
     /// Exchanges an Apple identity token with Supabase Auth (guarded behind feature flag).
@@ -183,12 +182,9 @@ struct AuthClient: Sendable {
 
     private func decodeSession(from data: Data) throws -> AuthSession {
         let decoded = try JSONDecoder().decode(AuthResponse.self, from: data)
-        return AuthSession(
-            accessToken: decoded.access_token,
-            refreshToken: decoded.refresh_token ?? "",
-            userId: decoded.user.id,
-            email: decoded.user.email ?? "",
-            expiresAt: decoded.expires_in.map { Date().addingTimeInterval(TimeInterval($0)) }
-        )
+        return AuthSession(accessToken: decoded.access_token, refreshToken: decoded.refresh_token ?? "",
+                           userId: decoded.user.id, email: decoded.user.email ?? "",
+                           expiresAt: decoded.expires_in.map { Date().addingTimeInterval(TimeInterval($0)) },
+                           fullName: decoded.user.user_metadata?.resolvedName, avatarURL: decoded.user.user_metadata?.resolvedAvatar)
     }
 }

@@ -38,6 +38,8 @@ struct AuthSession: Codable, Equatable, Sendable {
     var userId: String
     var email: String
     var expiresAt: Date?
+    var fullName: String? = nil
+    var avatarURL: String? = nil
 }
 
 protocol AuthTokenStorage: Sendable {

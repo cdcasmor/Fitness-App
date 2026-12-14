@@ -38,126 +38,126 @@ enum OnboardingFormatting {
     }
 }
 
-/// Step 5: Owned equipment selection.
-struct EquipmentStep: View {
-    @Bindable var draft: OnboardingDraft
-    let next: () -> Void
-
-    var body: some View {
-        StepShell(index: 5, title: "Your equipment", next: "Continue →", enabled: !draft.equipment.isEmpty, action: next) {
-            Text("MONOLITH maps every exercise slot to what you actually have available.")
-                .font(MonoFont.body(MonoTypeSize.label1))
-                .foregroundStyle(MonoColor.secondary)
-            OnboardingAccentHeader(title: "SELECT AVAILABLE EQUIPMENT")
-            ForEach(Equipment.allCases, id: \.self) { eq in
-                let active = draft.equipment.contains(eq)
-                Button {
-                    if active { draft.equipment.remove(eq) } else { draft.equipment.insert(eq) }
-                } label: {
-                    HStack {
-                        Text(eq.label)
-                            .font(MonoFont.mono(MonoTypeSize.label1))
-                            .foregroundStyle(active ? MonoColor.primary : MonoColor.textPrimary)
-                        Spacer()
-                        Image(systemName: active ? "checkmark.square.fill" : "square")
-                            .foregroundStyle(active ? MonoColor.primary : MonoColor.outlineGhost)
-                    }
-                    .padding(MonoSpacing.s12)
-                    .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
-                    .overlay(alignment: .leading) {
-                        if active { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-                    }
-                    .overlay(Rectangle().stroke(active ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-}
-
-/// Step 7: Final review and AI-assisted 6-week block generation with offline template fallback.
+/// Step 4 (U2): Final review showing calculated Mifflin-St Jeor TDEE/macros, inline time zone, and plan build.
 struct ReviewStep: View {
     @Environment(\.modelContext) private var context
-    let draft: OnboardingDraft
+    @Bindable var draft: OnboardingDraft
     @State private var isGenerating = false
     @State private var statusNote: String?
+    @State private var showTimezoneSheet = false
+
+    private var tdee: TdeeResult { draft.computedTdee() }
 
     var body: some View {
         StepShell(
-            index: 7,
-            title: "Review",
-            next: isGenerating ? "Generating program..." : "Generate my program →",
-            enabled: draft.isAdult && !isGenerating,
+            index: 4,
+            title: "Your plan & targets",
+            next: isGenerating ? "Building your plan..." : "Create my program →",
+            enabled: draft.isAdult && !tdee.hasBlocker && !isGenerating,
             action: { Task { await create() } }
         ) {
-            row("NAME", draft.displayName.isEmpty ? "—" : draft.displayName)
-            row("GOAL", draft.goal.label)
-            row("EXPERIENCE", draft.experience.label)
-            row("DAYS / WEEK", "\(draft.days)")
-            row("EQUIPMENT", draft.equipment.map(\.label).sorted().joined(separator: ", "))
-            row("TIME ZONE", "\(draft.timezoneId) (\(OnboardingFormatting.utcOffsetLabel(for: draft.timezoneId)))")
+            VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+                MonoLabel(text: "DAILY NUTRITION TARGETS (MIFFLIN-ST JEOR)", color: MonoColor.primary)
+                HStack(alignment: .firstTextBaseline, spacing: MonoSpacing.s8) {
+                    Text("\(tdee.targetKcal)")
+                        .font(MonoFont.mono(MonoTypeSize.display2))
+                        .foregroundStyle(MonoColor.textPrimary)
+                    MonoLabel(text: "KCAL / DAY · TDEE \(tdee.tdeeKcal) · BMR \(tdee.bmrKcal)", color: MonoColor.secondary)
+                }
+                HStack(spacing: MonoSpacing.s16) {
+                    macroChip("PROTEIN", "\(tdee.proteinG)g")
+                    macroChip("CARBS", "\(tdee.carbsG)g")
+                    macroChip("FAT", "\(tdee.fatG)g")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(MonoSpacing.s12)
+            .background(MonoColor.surfaceContainer)
+            .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
+
+            ForEach(tdee.safeguards) { item in
+                Text(item.message).font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+            }
+
+            row("BODY GOAL", "\(draft.bodyGoal.label) (\(String(format: "%+.2g%%", draft.weeklyRatePctBw)) BW/wk)")
+            row("TRAINING GOAL", "\(draft.goal.label) · \(draft.days)d/wk · \(draft.sessionLengthMin) min")
+            row("ACTIVITY", "\(draft.activityJob.label) · \(draft.dailySteps) steps/day")
+
+            Button { showTimezoneSheet = true } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        MonoLabel(text: "TIME ZONE", color: MonoColor.secondary)
+                        Text("\(draft.timezoneId) (\(OnboardingFormatting.utcOffsetLabel(for: draft.timezoneId)))")
+                            .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+                    }
+                    Spacer()
+                    MonoLabel(text: "CHANGE", color: MonoColor.primary)
+                }
+                .padding(MonoSpacing.s12)
+                .background(MonoColor.surfaceLow)
+            }
+            .buttonStyle(.plain)
+
             if isGenerating {
                 HStack(spacing: MonoSpacing.s8) {
                     ProgressView().tint(MonoColor.primary)
                     MonoLabel(text: "Building your 6-week program...", color: MonoColor.primary)
                 }
-                .padding(.vertical, MonoSpacing.s8)
             } else if let statusNote {
                 MonoLabel(text: statusNote, color: MonoColor.secondary)
-            } else if AiAuthToken.loadAccessToken() == nil {
-                MonoLabel(text: AiAuthError.signedOut.localizedDescription, color: MonoColor.secondary)
-            } else {
-                MonoLabel(text: "TAP BACK TO ADJUST ANYTHING. ALL SETTINGS CAN BE EDITED LATER IN PROFILE.")
+            }
+        }
+        .sheet(isPresented: $showTimezoneSheet) {
+            NavigationStack {
+                ScrollView { TimeZoneStep(timezoneId: $draft.timezoneId).padding(MonoSpacing.s16) }
+                    .monoScreen()
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("DONE") { showTimezoneSheet = false } } }
             }
         }
     }
 
+    private func macroChip(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            MonoLabel(text: label, color: MonoColor.secondary)
+            Text(value).font(MonoFont.mono(MonoTypeSize.headline2)).foregroundStyle(MonoColor.primary)
+        }
+    }
+
     private func row(_ key: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+        VStack(alignment: .leading, spacing: 2) {
             MonoLabel(text: key, color: MonoColor.secondary)
-            Text(value).font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
+            Text(value).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
-        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+        .background(MonoColor.surfaceLow)
     }
 
     private func create() async {
-        isGenerating = true
-        statusNote = nil
+        isGenerating = true; statusNote = nil
         let request = AiProgramClient.Request(
-            goal: draft.goal.rawValue,
-            experience: draft.experience.rawValue,
-            daysPerWeek: draft.days,
-            equipment: draft.equipment.map(\.rawValue).sorted(),
-            sessionLengthMin: 60,
+            goal: draft.goal.rawValue, experience: draft.experience.rawValue,
+            daysPerWeek: draft.days, equipment: draft.equipment.map(\.rawValue).sorted(),
+            sessionLengthMin: draft.sessionLengthMin,
             limitations: draft.limitations.isEmpty ? nil : draft.limitations
         )
         let response: AiProgramClient.ProgramResponse?
         do {
             response = try await AiProgramClient().generate(request: request)
         } catch AiAuthError.signedOut {
-            statusNote = AiAuthError.signedOut.localizedDescription
-            response = nil
+            statusNote = AiAuthError.signedOut.localizedDescription; response = nil
         } catch {
-            statusNote = "Offline — created starter template on device."
-            response = nil
+            statusNote = "Offline — created starter template on device."; response = nil
         }
 
         let profile = draft.makeProfile()
         profile.updatedAt = .now
         context.insert(profile)
         if let response {
-            AiProgramClient.buildPlannedExercises(from: response, owned: draft.equipment)
-                .forEach { context.insert($0) }
+            AiProgramClient.buildPlannedExercises(from: response, owned: draft.equipment).forEach { context.insert($0) }
             ProgramStore.ensureSixWeekProgram(in: context, profile: profile)
         } else {
-            let program = ProgramTemplate.buildProgram(
-                owned: draft.equipment, goal: draft.goal, daysPerWeek: draft.days
-            )
-            context.insert(program)
+            context.insert(ProgramTemplate.buildProgram(owned: draft.equipment, goal: draft.goal, daysPerWeek: draft.days))
         }
         try? context.save()
         Task { await AuthManager.shared.syncNow(in: context) }
