@@ -68,3 +68,23 @@ Do **U0 first** (before U1), then continue U1 → U8, then U9–U10.
 ### U10 Refine screen (`feat/U10-refine-ux`)
 
 - Close (X) top-right like other sheets; suggestion chips wrap instead of truncating; tapping a chip fills the text box and enables Preview.
+
+## Round 3 — Cesar's notes (14 Dec 2026, 23:26)
+
+Order after the current task: U0 → U2/U3 (finish) → L1 → L2 → C1 → rest of the U list → H1 readiness (D-35).
+
+### L1 Library fixes (`feat/L1-library-fixes`)
+
+- The Strength and Endurance tiles do nothing — wire every Library category tile to a working filtered list.
+- Add a **Quick sessions** section for one-off workouts outside the plan: yoga flow, mobility block, conditioning/HIIT, quick full-body, core, stretch/recovery. Each is a single session (no program), loggable like any workout, saved to history, and never changes NSOD progression of the main plan.
+
+### L2 Parallel plans (`feat/L2-parallel-plans`)
+
+- The "+" in the workout section adds a second active plan (e.g. a conditioning plan alongside hypertrophy). Model: a user can have one primary plan plus N secondary plans; Command Center shows today's sessions from all active plans; weekly volume/fatigue counts both.
+- Gate behind an `isPremium` entitlement flag (default true in debug, a paywall stub in release). Real payments come later.
+
+### C1 Warm-up, cool-down and cardio in programming (`feat/C1-cardio-warmups`)
+
+- Every generated session includes a warm-up (5–10 min general + movement-specific ramp sets) and a cool-down (5 min mobility/stretch).
+- Weekly cardio is programmed by goal, deterministic and tested: cut 3–4 sessions (mix Zone 2 + 1 interval), recomp 2–3, maintain 2, lean bulk/bulk 1–2 short Zone 2, strength 1–2. Duration and intensity scale with experience and session length; placed on rest days or after lifting, never before heavy lower-body days.
+- Cardio minutes feed the TDEE/activity estimate so targets stay consistent. NSOD still owns all strength numbers; cardio never changes them. Refine can adjust cardio, but the default plan always includes it.
