@@ -64,28 +64,10 @@ struct SettingsToggleRow: View {
     }
 }
 
-/// P1: Full-width two-cell flat KG / LB segmented control.
+/// P1/U0: KG / LB now uses the native segmented control.
 struct SettingsUnitsBar: View {
     @Binding var units: Units
-
-    var body: some View {
-        HStack(spacing: 0) {
-            cell("KG", active: units == .metric) { units = .metric }
-            cell("LB", active: units == .imperial) { units = .imperial }
-        }
-    }
-
-    private func cell(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(MonoFont.mono(MonoTypeSize.label1))
-                .tracking(1)
-                .frame(maxWidth: .infinity, minHeight: 46)
-                .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
-                .background(active ? MonoColor.primary : MonoColor.surfaceLow)
-        }
-        .buttonStyle(.plain)
-    }
+    var body: some View { MonoUnitsPicker(units: $units) }
 }
 
 /// P1: Grouped bordered container matching Stitch `settings/screen.png`.

@@ -90,7 +90,6 @@ struct MainTabView: View {
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer)
         .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func refreshPendingSnapshot() {

@@ -36,7 +36,6 @@ struct WorkoutHeroHeader: View {
         .overlay(alignment: .leading) {
             Rectangle().fill(MonoColor.primary).frame(width: 2)
         }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func tagChip(_ text: String, highlighted: Bool) -> some View {
@@ -78,7 +77,6 @@ struct WorkoutStatStrip: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 }
 
@@ -96,7 +94,6 @@ struct WorkoutBriefingSections: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(MonoSpacing.s12)
                     .background(MonoColor.surfaceContainer)
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
 
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
@@ -118,7 +115,6 @@ struct WorkoutBriefingSections: View {
                 .padding(MonoSpacing.s12)
                 .background(MonoColor.surfaceContainer)
                 .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
 
             if !summary.equipment.isEmpty {
@@ -135,7 +131,6 @@ struct WorkoutBriefingSections: View {
                                     .foregroundStyle(MonoColor.textPrimary)
                                     .background(MonoColor.surfaceLow)
                                     .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-                                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                             }
                         }
                     }
@@ -175,7 +170,6 @@ struct TargetRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     @ViewBuilder
@@ -184,7 +178,6 @@ struct TargetRow: View {
             Image(name)
                 .resizable().scaledToFill()
                 .frame(width: 52, height: 52).clipped()
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         } else {
             ZStack {
                 Rectangle().fill(MonoColor.surfaceLow)
@@ -192,7 +185,6 @@ struct TargetRow: View {
                     .font(MonoFont.display(MonoTypeSize.title)).foregroundStyle(MonoColor.primary)
             }
             .frame(width: 52, height: 52)
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
     }
 }

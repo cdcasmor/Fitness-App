@@ -18,7 +18,6 @@ struct BodyCompResultView: View {
                         .padding(.horizontal, MonoSpacing.s8)
                         .padding(.vertical, MonoSpacing.s4)
                         .background(MonoColor.surfaceContainer)
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 }
 
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
@@ -94,7 +93,6 @@ struct BodyCompResultView: View {
         }
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceLow)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private var metricsStrip: some View {
@@ -106,7 +104,6 @@ struct BodyCompResultView: View {
             statCell(label: "CHANGE", value: String(format: "%.1f%%", preview.fourWeekDeltaPct), accent: true)
         }
         .background(MonoColor.surfaceLow)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func statCell(label: String, value: String, accent: Bool) -> some View {
