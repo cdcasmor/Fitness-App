@@ -26,7 +26,10 @@ async function classifyWithRetry(
   env: Env,
   model: string,
   req: RefineRequest,
-): Promise<{ ok: true; intent: RefineIntent } | { ok: false; status: 502 | 422; error: string }> {
+): Promise<
+  | { ok: true; intent: RefineIntent }
+  | { ok: false; status: 502 | 422; error: string; upstream?: number }
+> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const input = JSON.stringify({
     userText: req.text,
@@ -36,16 +39,23 @@ async function classifyWithRetry(
 
   let parts = [{ text: `INPUT_JSON:\n${input}` }];
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY ?? "" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
-      }),
-    });
-    if (!res.ok) return { ok: false, status: 502, error: "ai_upstream_error" };
+    const call = () =>
+      fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY ?? "" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: [{ role: "user", parts }],
+          generationConfig: { responseMimeType: "application/json" },
+        }),
+      });
+    let res = await call();
+    if (res.status === 429 || res.status >= 500) {
+      await new Promise((r) => setTimeout(r, 1500));
+      res = await call();
+    }
+    if (!res.ok)
+      return { ok: false, status: 502, error: "ai_upstream_error", upstream: res.status };
     const body = (await res.json().catch(() => null)) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     } | null;
@@ -84,6 +94,11 @@ export async function handleAiRefine(c: Context<{ Bindings: Env }>) {
     }),
   );
 
-  if (!classified.ok) return c.json({ error: classified.error, requestId }, classified.status);
+  if (!classified.ok) {
+    return c.json(
+      { error: classified.error, upstream: classified.upstream, requestId },
+      classified.status,
+    );
+  }
   return c.json(applyRefineIntent(parsedReq.data, classified.intent), 200);
 }

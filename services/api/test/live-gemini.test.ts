@@ -40,6 +40,7 @@ describe.skipIf(!live)("live Gemini: /v1/ai/refine", () => {
     "Focus more on upper back",
   ]) {
     it(`classifies: ${text}`, async () => {
+      await new Promise((r) => setTimeout(r, 4000));
       vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
         String(url).includes("/auth/v1/user")
           ? Promise.resolve(new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 }))
@@ -57,6 +58,6 @@ describe.skipIf(!live)("live Gemini: /v1/ai/refine", () => {
       const body = await res.text();
       console.log(text, "->", res.status, body.slice(0, 200));
       expect(res.status).toBe(200);
-    }, 60_000);
+    }, 90_000);
   }
 });
