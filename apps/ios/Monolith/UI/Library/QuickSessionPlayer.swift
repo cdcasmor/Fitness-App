@@ -71,6 +71,8 @@ struct QuickSessionPlayer: View {
             completedBlocks: done.count, totalBlocks: max(item.blocks.count, item.timedBlocks.count)
         ))
         try? context.save()
+        let (id, start) = (item.id, startedAt)
+        Task { await HealthService.shared.saveWorkout(protocolId: id, start: start, end: .now) }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }
