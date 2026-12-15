@@ -55,7 +55,7 @@ async function fetchOnce(
       ...(seed !== undefined ? { seed } : {}),
     },
   };
-  const res = await fetch(buildGeminiUrl(env, model), {
+  const res = await geminiFetch(buildGeminiUrl(env, model), {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -157,4 +157,16 @@ export function geminiText(payload: unknown): string {
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "")
     .trim();
+}
+
+export const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
+
+/** fetch() for generateContent that falls back once to the stable Flash tier on 429/5xx (overload). */
+export async function geminiFetch(url: string, init: RequestInit): Promise<Response> {
+  const res = await fetch(url, init);
+  if (res.status !== 429 && res.status < 500) return res;
+  const fallback = url.replace(/models\/[^:]+:/, `models/${GEMINI_FALLBACK_MODEL}:`);
+  if (fallback === url) return res;
+  await new Promise((r) => setTimeout(r, 800));
+  return fetch(fallback, init);
 }

@@ -9,7 +9,7 @@ import {
   FoodAnalyzeResponseSchema,
 } from "@monolith/schemas";
 import type { Context } from "hono";
-import { geminiText } from "./gemini";
+import { geminiFetch, geminiText } from "./gemini";
 import type { Env } from "./index";
 
 const SYSTEM_PROMPT = [
@@ -83,7 +83,7 @@ export async function handleAiFood(c: Context<{ Bindings: Env }>) {
 
   let currentParts = parts;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(url, {
+    const res = await geminiFetch(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",

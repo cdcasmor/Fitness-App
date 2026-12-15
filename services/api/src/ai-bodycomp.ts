@@ -13,7 +13,7 @@ import {
 import type { Context } from "hono";
 import type { z } from "zod";
 import { smoothBodyCompEstimate } from "./bodycomp-smoothing";
-import { geminiText } from "./gemini";
+import { geminiFetch, geminiText } from "./gemini";
 import type { Env } from "./index";
 
 const SCAN_PROMPT = [
@@ -60,7 +60,7 @@ async function callVision<T>(
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   let current = parts;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(url, {
+    const res = await geminiFetch(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",
