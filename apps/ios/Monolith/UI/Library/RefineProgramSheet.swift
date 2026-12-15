@@ -151,7 +151,7 @@ struct RefineProgramSheet: View {
         } catch AiAuthError.signedOut {
             errorMessage = AiAuthError.signedOut.localizedDescription
         } catch {
-            errorMessage = "Couldn't reach the refine engine right now. Your program is unchanged."
+            errorMessage = AiErrorText.message(for: error) + " Your program is unchanged."
         }
     }
 }

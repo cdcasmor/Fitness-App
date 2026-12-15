@@ -128,16 +128,17 @@ struct AiProgramImportClient: AiProgramImportServicing, Sendable {
     }
 
     func parse(request: Request) async throws -> Response {
+        await AiAuthToken.refreshIfNeeded()
         var urlReq = try AiAuthToken.authorizedRequest(
             url: baseURL.appendingPathComponent("v1/ai/program-import"),
-            timeout: 30,
+            timeout: 100,
             tokenProvider: tokenProvider
         )
         urlReq.httpBody = try JSONEncoder().encode(request)
         let (data, resp) = try await URLSession.shared.data(for: urlReq)
         let status = (resp as? HTTPURLResponse)?.statusCode
         if status == 401 { throw AiAuthError.signedOut }
-        guard status == 200 else { throw URLError(.badServerResponse) }
+        guard status == 200 else { throw AiHTTPError(status: status ?? 0) }
         return try JSONDecoder().decode(Response.self, from: data)
     }
 

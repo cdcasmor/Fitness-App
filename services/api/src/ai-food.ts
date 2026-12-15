@@ -92,7 +92,7 @@ export async function handleAiFood(c: Context<{ Bindings: Env }>) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents: [{ role: "user", parts: currentParts }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
+        generationConfig: { responseMimeType: "application/json" },
       }),
     });
     if (!res.ok) {

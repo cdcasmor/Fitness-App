@@ -69,7 +69,7 @@ async function callVision<T>(
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents: [{ role: "user", parts: current }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
+        generationConfig: { responseMimeType: "application/json" },
       }),
     });
     if (!res.ok) return { ok: false, status: 502, error: "ai_upstream_error", model };

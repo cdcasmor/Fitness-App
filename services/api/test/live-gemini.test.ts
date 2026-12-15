@@ -61,3 +61,69 @@ describe.skipIf(!live)("live Gemini: /v1/ai/refine", () => {
     }, 60_000);
   }
 });
+
+describe.skipIf(!live)("live Gemini: every AI route (latency report)", () => {
+  const env = {
+    ENVIRONMENT: "test",
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    SUPABASE_URL: "https://example.supabase.co",
+    SUPABASE_ANON_KEY: "test-anon-key",
+  };
+  const realFetch = globalThis.fetch;
+  const routes: Array<[string, unknown]> = [
+    [
+      "/v1/ai/food",
+      { text: "Chicken breast 8 oz with white rice, cucumber and bok choy", units: "imperial" },
+    ],
+    [
+      "/v1/ai/program",
+      {
+        goal: "hypertrophy",
+        experience: "intermediate",
+        daysPerWeek: 4,
+        equipment: ["barbell", "dumbbell", "machine", "cable"],
+        sessionLengthMin: 60,
+      },
+    ],
+    [
+      "/v1/ai/insights",
+      {
+        weekLabel: "Week 1",
+        sessionsCompleted: 3,
+        sessionsPlanned: 4,
+        totalVolumeKg: 12000,
+        priorVolumeKg: 11000,
+        averageRpe: 8,
+        nutritionOnTargetDays: 4,
+        nutritionLoggedDays: 6,
+        avgKcal: 2600,
+        kcalTarget: 2700,
+        avgProteinG: 170,
+        proteinTargetG: 180,
+        prs: [],
+      },
+    ],
+  ];
+  for (const [route, payload] of routes) {
+    it(`responds within the app's wait: ${route}`, async () => {
+      vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+        String(url).includes("/auth/v1/user")
+          ? Promise.resolve(new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 }))
+          : realFetch(url, init),
+      );
+      const t = Date.now();
+      const res = await app.request(
+        route,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json", Authorization: "Bearer t" },
+          body: JSON.stringify(payload),
+        },
+        env,
+      );
+      const body = await res.text();
+      console.log(route, "->", res.status, `${Date.now() - t} ms`, body.slice(0, 160));
+      expect(res.status).toBe(200);
+    }, 120_000);
+  }
+});

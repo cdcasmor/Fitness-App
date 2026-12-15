@@ -72,9 +72,10 @@ struct AiFoodClient: Sendable {
     }
 
     func analyze(text: String?, signedImageUrl: URL? = nil, units: Units = .metric) async throws -> AnalysisResponse {
+        await AiAuthToken.refreshIfNeeded()
         var urlReq = try AiAuthToken.authorizedRequest(
             url: baseURL.appendingPathComponent("v1/ai/food"),
-            timeout: 25,
+            timeout: 60,
             tokenProvider: tokenProvider
         )
         urlReq.httpBody = try JSONEncoder().encode(
@@ -84,7 +85,7 @@ struct AiFoodClient: Sendable {
         let status = (resp as? HTTPURLResponse)?.statusCode
         if status == 401 { throw AiAuthError.signedOut }
         guard status == 200 else {
-            throw URLError(.badServerResponse)
+            throw AiHTTPError(status: status ?? 0)
         }
         return try JSONDecoder().decode(AnalysisResponse.self, from: data)
     }
