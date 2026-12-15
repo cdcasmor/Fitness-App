@@ -17,7 +17,7 @@ struct BodyCompResultView: View {
                     MonoLabel(text: "Sample preview", color: MonoColor.secondary)
                         .padding(.horizontal, MonoSpacing.s8)
                         .padding(.vertical, MonoSpacing.s4)
-                        .background(MonoColor.surfaceContainer)
+                        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 }
 
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
@@ -93,7 +93,7 @@ struct BodyCompResultView: View {
             }
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceLow)
+        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private var metricsStrip: some View {
@@ -104,7 +104,7 @@ struct BodyCompResultView: View {
             Rectangle().fill(MonoColor.outlineGhost).frame(width: 1)
             statCell(label: "CHANGE", value: String(format: "%.1f%%", preview.fourWeekDeltaPct), accent: true)
         }
-        .background(MonoColor.surfaceLow)
+        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func statCell(label: String, value: String, accent: Bool) -> some View {

@@ -66,7 +66,7 @@ struct EmailOtpCodeView: View {
                             .font(MonoFont.number(MonoTypeSize.display3))
                             .foregroundStyle(MonoColor.textPrimary)
                             .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(MonoColor.surfaceContainer)
+                            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                             .overlay(
                                 Rectangle().stroke(
                                     isActive ? MonoColor.primary : (char.isEmpty ? MonoColor.outlineGhost : MonoColor.primary.opacity(0.5)),

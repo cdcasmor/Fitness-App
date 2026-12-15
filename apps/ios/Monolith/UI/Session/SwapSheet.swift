@@ -28,7 +28,7 @@ struct SwapSheet: View {
                         .foregroundStyle(MonoColor.secondary)
                         .padding(MonoSpacing.s12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(MonoColor.surfaceLow)
+                        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 } else {
                     VStack(spacing: MonoSpacing.s12) {
@@ -47,7 +47,7 @@ struct SwapSheet: View {
                     scopeCell("REST OF PROGRAM", active: permanent) { permanent = true }
                 }
                 .padding(MonoSpacing.s4)
-                .background(MonoColor.surfaceLow)
+                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
 
                 PrimaryButton(title: "Swap", enabled: pick != nil) { apply(from: current) }
@@ -79,7 +79,7 @@ struct SwapSheet: View {
                             .foregroundStyle(MonoColor.secondary)
                             .padding(.horizontal, MonoSpacing.s8)
                             .padding(.vertical, MonoSpacing.s4)
-                            .background(MonoColor.surfaceLow)
+                            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                         Text(estimate(option, from: current))
                             .font(MonoFont.mono(MonoTypeSize.label2))

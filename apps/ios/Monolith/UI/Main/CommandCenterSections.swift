@@ -14,7 +14,7 @@ struct CommandCenterTopBar: View {
                     .font(.system(size: MonoTypeSize.title, weight: .semibold))
                     .foregroundStyle(MonoColor.textPrimary)
                     .frame(width: 36, height: 36)
-                    .background(MonoColor.surfaceLow)
+                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("System status")
@@ -31,7 +31,7 @@ struct CommandCenterTopBar: View {
                     .font(MonoFont.mono(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.textPrimary)
                     .frame(width: 36, height: 36)
-                    .background(MonoColor.surfaceContainer)
+                    .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     .overlay(Rectangle().stroke(MonoColor.primary, lineWidth: 1))
             }
             .buttonStyle(.plain)
@@ -138,7 +138,7 @@ struct BodyCompTrackerCard: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, MonoSpacing.s24)
                 .padding(.horizontal, MonoSpacing.s12)
-                .background(MonoColor.surfaceLow)
+                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
             .padding(MonoSpacing.s16)
             .monoGlassTile()
@@ -165,7 +165,7 @@ struct CommandCenterInfoSheet: View {
                         .font(.system(size: MonoTypeSize.body, weight: .semibold))
                         .foregroundStyle(MonoColor.secondary)
                         .frame(width: 36, height: 36)
-                        .background(MonoColor.surfaceLow)
+                        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }

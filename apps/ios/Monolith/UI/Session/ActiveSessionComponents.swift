@@ -65,7 +65,7 @@ struct SessionTitleHeader: View {
             .foregroundStyle(MonoColor.textPrimary)
             .padding(.horizontal, MonoSpacing.s8)
             .padding(.vertical, MonoSpacing.s4)
-            .background(MonoColor.surfaceLow)
+            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 }
@@ -93,7 +93,7 @@ struct RestTimerBar: View {
                         .foregroundStyle(MonoColor.textPrimary)
                         .padding(.horizontal, MonoSpacing.s12)
                         .padding(.vertical, MonoSpacing.s8)
-                        .background(MonoColor.surfaceHighest)
+                        .background(MonoColor.surfaceHighest, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
@@ -109,7 +109,7 @@ struct RestTimerBar: View {
                 .buttonStyle(.plain)
             }
             .padding(MonoSpacing.s12)
-            .background(MonoColor.surfaceContainer)
+            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
@@ -129,7 +129,7 @@ struct MobilityCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }

@@ -30,6 +30,10 @@ public enum MonoSpacing {
 
 public enum MonoRadius {
     public static let all: CGFloat = 0
+    /// D-39: cards and tiles.
+    public static let card: CGFloat = 14
+    /// D-39: inputs, chips and small controls.
+    public static let control: CGFloat = 12
 }
 
 public enum MonoTypeSize {

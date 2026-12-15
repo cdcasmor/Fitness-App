@@ -120,10 +120,11 @@ struct CommandCenterView: View {
     }
 
     private var headerBanner: some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-            MonoLabel(text: "Week \(profile.week) of 6" + (profile.week == 6 ? " · Deload" : ""), color: MonoColor.primary)
-            MonoHeading(text: profile.displayName.isEmpty ? "Ready" : "Ready, \(profile.displayName)", size: MonoTypeSize.display2)
-        }
+        GreetingHeader(
+            firstName: profile.displayName.split(separator: " ").first.map(String.init) ?? "",
+            week: profile.week, todayLabel: sessionLabel.capitalized,
+            trainedDays: GreetingHeader.trainedDays(logs.map(\.startedAt))
+        )
     }
 
     @ViewBuilder
@@ -134,7 +135,7 @@ struct CommandCenterView: View {
                 .foregroundStyle(MonoColor.secondary)
                 .padding(MonoSpacing.s16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         } else {
             ForEach(logs.prefix(5)) { log in
                 NavigationLink { WorkoutLogDetailView(log: log) } label: { LogRow(log: log) }

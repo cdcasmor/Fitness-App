@@ -66,7 +66,7 @@ struct SummaryStatGrid: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         .overlay(alignment: .leading) {
             Rectangle().fill(MonoColor.primary.opacity(0.6)).frame(width: 2)
         }
@@ -102,7 +102,7 @@ struct ProgressionResultCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }

@@ -46,7 +46,7 @@ struct CheckInDueLockView: View {
                             .font(MonoFont.display(MonoTypeSize.body))
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .foregroundStyle(deferral.canDefer ? MonoColor.textPrimary : MonoColor.secondary)
-                            .background(MonoColor.surfaceContainer)
+                            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
@@ -101,7 +101,7 @@ struct CheckInDueLockView: View {
                     .overlay(Rectangle().stroke(borderedTag ? MonoColor.outlineGhost : Color.clear, lineWidth: 1))
             }
             .padding(MonoSpacing.s12)
-            .background(MonoColor.surfaceContainer)
+            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             .overlay(Rectangle().stroke(MonoColor.outlineGhost.opacity(0.6), lineWidth: 1))
         }
         .buttonStyle(.plain)

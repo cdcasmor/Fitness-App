@@ -90,7 +90,7 @@ struct AppMenuSheet: View {
                     .font(.system(size: MonoTypeSize.body, weight: .semibold))
                     .foregroundStyle(MonoColor.secondary)
                     .frame(width: 36, height: 36)
-                    .background(MonoColor.surfaceContainer)
+                    .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close menu")
@@ -116,7 +116,7 @@ struct AppMenuSheet: View {
                 .frame(width: 120)
         }
         .padding(MonoSpacing.s16)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func menuRow(_ item: AppMenuItem) -> some View {
@@ -141,7 +141,7 @@ struct AppMenuSheet: View {
             }
         }
         .padding(MonoSpacing.s16)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func logOut() {

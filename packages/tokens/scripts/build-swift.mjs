@@ -31,6 +31,10 @@ ${spacing}
 
 public enum MonoRadius {
     public static let all: CGFloat = ${t.radius.all}
+    /// D-39: cards and tiles.
+    public static let card: CGFloat = ${t.radius.card}
+    /// D-39: inputs, chips and small controls.
+    public static let control: CGFloat = ${t.radius.control}
 }
 
 public enum MonoTypeSize {

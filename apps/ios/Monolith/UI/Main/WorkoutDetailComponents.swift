@@ -76,7 +76,7 @@ struct WorkoutStatStrip: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 }
 
@@ -101,7 +101,7 @@ struct WorkoutBriefingSections: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onTapGesture { withAnimation { expanded.toggle() } }
                     .padding(MonoSpacing.s12)
-                    .background(MonoColor.surfaceContainer)
+                    .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
 
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
@@ -121,7 +121,7 @@ struct WorkoutBriefingSections: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(MonoSpacing.s12)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
             }
 
@@ -137,7 +137,7 @@ struct WorkoutBriefingSections: View {
                                     .padding(.horizontal, MonoSpacing.s12)
                                     .padding(.vertical, MonoSpacing.s8)
                                     .foregroundStyle(MonoColor.textPrimary)
-                                    .background(MonoColor.surfaceLow)
+                                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                                     .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                             }
                         }
@@ -177,7 +177,7 @@ struct TargetRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     @ViewBuilder

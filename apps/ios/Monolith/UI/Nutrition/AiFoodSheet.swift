@@ -49,12 +49,12 @@ struct AiFoodSheet: View {
                 .font(MonoFont.body())
                 .foregroundStyle(MonoColor.textPrimary)
                 .padding(MonoSpacing.s12)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
 
             let hasMealPhoto = selectedImageData != nil
             Button { showCamera = true } label: {
                 Label("TAKE MEAL PHOTO", systemImage: "camera.fill").font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.textPrimary)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceContainer)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }.buttonStyle(.plain)
             PhotosPicker(selection: $pickedItem, matching: .images) {
                 HStack(spacing: MonoSpacing.s8) {
@@ -65,7 +65,7 @@ struct AiFoodSheet: View {
                     Spacer()
                 }
                 .padding(MonoSpacing.s12)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
 
             if let data = selectedImageData, let uiImage = UIImage(data: data) {
@@ -134,7 +134,7 @@ struct AiFoodSheet: View {
                     }
                 }
                 .padding(MonoSpacing.s12)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
 
             if !current.questions.isEmpty {
@@ -163,7 +163,7 @@ struct AiFoodSheet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s8)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func scaleItem(_ index: Int, factor: Double) {

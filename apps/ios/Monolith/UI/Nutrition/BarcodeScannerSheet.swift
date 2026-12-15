@@ -86,7 +86,7 @@ struct BarcodeScannerSheet: View {
             }
         }
         .padding(MonoSpacing.s16)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func lookup(_ rawCode: String) async {

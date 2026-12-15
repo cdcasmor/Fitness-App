@@ -23,7 +23,7 @@ struct ConsistencyHeatmapCard: View {
                 }
                 .padding(.horizontal, MonoSpacing.s8)
                 .padding(.vertical, MonoSpacing.s4)
-                .background(MonoColor.surfaceLow)
+                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
             }
 
@@ -146,7 +146,7 @@ struct VisionCameraTile: View {
                     .font(.system(size: MonoTypeSize.headline1, weight: .regular))
                     .foregroundStyle(MonoColor.primary)
                     .frame(width: 44, height: 44)
-                    .background(MonoColor.surfaceLow)
+                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
                     HStack {
                         AISparkle()

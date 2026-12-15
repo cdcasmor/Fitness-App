@@ -41,7 +41,7 @@ struct LibraryFilterHeader: View {
             }
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceHigh)
+        .background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         .overlay(alignment: .bottom) {
             if searchFocused || !query.isEmpty {
@@ -86,7 +86,7 @@ struct ProtocolPreviewSheet: View {
                         Image(systemName: "xmark")
                             .foregroundStyle(MonoColor.secondary)
                             .frame(width: 36, height: 36)
-                            .background(MonoColor.surfaceLow)
+                            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
@@ -101,7 +101,7 @@ struct ProtocolPreviewSheet: View {
                         .foregroundStyle(MonoColor.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(MonoSpacing.s12)
-                        .background(MonoColor.surfaceContainer)
+                        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                 }
                 Text("Standalone endurance logging and custom plan refinements are coming soon.")
@@ -128,7 +128,7 @@ struct LibraryQuickSheet: View {
                     Image(systemName: "xmark")
                         .foregroundStyle(MonoColor.secondary)
                         .frame(width: 36, height: 36)
-                        .background(MonoColor.surfaceLow)
+                        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 }
                 .buttonStyle(.plain)

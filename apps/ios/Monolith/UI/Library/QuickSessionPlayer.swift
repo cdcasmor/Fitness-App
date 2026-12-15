@@ -20,7 +20,7 @@ struct QuickSessionPlayer: View {
                     Spacer()
                     Button { confirmDiscard = true } label: {
                         Image(systemName: "xmark").foregroundStyle(MonoColor.secondary)
-                            .frame(width: 44, height: 44).background(MonoColor.surfaceLow)
+                            .frame(width: 44, height: 44).background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
                     .buttonStyle(.plain).accessibilityLabel("Discard session")
                 }
@@ -41,7 +41,7 @@ struct QuickSessionPlayer: View {
                             Text(block).font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
                             Spacer()
                         }
-                        .padding(MonoSpacing.s12).background(MonoColor.surfaceContainer)
+                        .padding(MonoSpacing.s12).background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
