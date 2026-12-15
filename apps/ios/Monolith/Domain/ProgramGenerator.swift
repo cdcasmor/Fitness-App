@@ -1,0 +1,82 @@
+import Foundation
+import SwiftData
+
+extension OnboardingDraft {
+    /// R4-2: prefill the goal-related onboarding steps from the saved profile.
+    static func from(profile p: Profile) -> OnboardingDraft {
+        let d = OnboardingDraft()
+        d.displayName = p.displayName
+        d.dob = p.dob
+        d.sex = p.sex
+        d.heightCm = p.heightCm > 0 ? String(format: "%.0f", p.heightCm) : ""
+        d.weightKg = p.weightKg > 0 ? String(format: "%.1f", p.weightKg) : ""
+        d.units = p.units
+        d.goal = p.goal
+        d.bodyGoal = p.bodyGoal
+        d.weeklyRatePctBw = p.weeklyRatePctBw
+        d.activityJob = p.activityJob
+        d.dailySteps = p.dailySteps
+        d.sessionLengthMin = p.sessionLengthMin
+        d.experience = p.experience
+        d.days = p.daysPerWeek
+        d.limitations = p.limitations
+        d.equipment = p.ownedEquipment
+        d.timezoneId = p.timezoneId
+        return d
+    }
+}
+
+/// R4-2 / D-38: generate a program from a draft (AI structure + NSOD numbers), with offline template fallback.
+@MainActor
+enum ProgramGenerator {
+    /// Returns a status note when the AI route was unavailable (template used instead).
+    static func generate(draft: OnboardingDraft, profile: Profile, in context: ModelContext) async -> String? {
+        let request = AiProgramClient.Request(
+            goal: draft.goal.rawValue, experience: draft.experience.rawValue,
+            daysPerWeek: draft.days, equipment: draft.equipment.map(\.rawValue).sorted(),
+            sessionLengthMin: draft.sessionLengthMin,
+            limitations: draft.limitations.isEmpty ? nil : draft.limitations
+        )
+        var note: String?
+        var response: AiProgramClient.ProgramResponse?
+        do {
+            response = try await AiProgramClient().generate(request: request)
+        } catch AiAuthError.signedOut {
+            note = AiAuthError.signedOut.localizedDescription
+        } catch {
+            note = "AI unavailable — built your program from the starter template."
+        }
+        if let response {
+            AiProgramClient.buildPlannedExercises(from: response, owned: draft.equipment).forEach { context.insert($0) }
+            ProgramStore.ensureSixWeekProgram(in: context, profile: profile)
+        } else {
+            context.insert(ProgramTemplate.buildProgram(owned: draft.equipment, goal: draft.goal, daysPerWeek: draft.days))
+        }
+        return note
+    }
+
+    /// Replaces the active program. Workout history, PRs and food logs are kept; only planned sessions are removed.
+    static func replaceProgram(with draft: OnboardingDraft, profile: Profile, in context: ModelContext) async -> String? {
+        try? context.delete(model: TrainingProgram.self)
+        try? context.delete(model: PlannedExercise.self)
+        profile.goal = draft.goal
+        profile.bodyGoal = draft.bodyGoal
+        profile.weeklyRatePctBw = draft.weeklyRatePctBw
+        profile.daysPerWeek = draft.days
+        profile.sessionLengthMin = draft.sessionLengthMin
+        profile.experience = draft.experience
+        profile.limitations = draft.limitations
+        profile.equipmentRaw = draft.equipment.map(\.rawValue).sorted()
+        profile.completedSessions = 0
+        let tdee = draft.computedTdee()
+        profile.kcalTarget = tdee.targetKcal
+        profile.proteinTargetG = tdee.proteinG
+        profile.carbsTargetG = tdee.carbsG
+        profile.fatTargetG = tdee.fatG
+        profile.updatedAt = .now
+        let note = await generate(draft: draft, profile: profile, in: context)
+        try? context.save()
+        Task { await AuthManager.shared.syncNow(in: context) }
+        return note
+    }
+}
