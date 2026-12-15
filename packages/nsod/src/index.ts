@@ -155,3 +155,4 @@ export function nextTarget(last: LastExercisePerformance, ctx: NsodContext): Nex
   };
 }
 export * from "./readiness";
+export * from "./readiness-apply";

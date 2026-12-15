@@ -48,7 +48,8 @@ enum WorkoutFinisher {
             )
             nextSetsByIndex[i] = nextSets
             let swappedToday = ex.exerciseId != p.exerciseId && !ex.swapPermanent
-            guard !swappedToday else { continue }
+            // A readiness-deload day is a deliberate light day: hold targets, don't progress from it.
+            guard !swappedToday, model.readiness != .deload else { continue }
 
             let last = NsodClient.Last(
                 exerciseId: ex.exerciseId, sets: p.sets, reps: perf.reps, loadKg: perf.loadKg,
