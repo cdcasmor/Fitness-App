@@ -16,8 +16,8 @@ export type GeminiResult<T> =
   | { ok: true; data: T; model: string; requestId: string; latencyMs: number }
   | {
       ok: false;
-      error: "ai_unconfigured" | "ai_upstream_error" | "ai_invalid_output";
-      status: 503 | 502 | 422;
+      error: "ai_unconfigured" | "ai_upstream_error" | "ai_invalid_output" | "ai_quota";
+      status: 503 | 502 | 422 | 429;
       requestId: string;
       latencyMs: number;
     };
@@ -47,7 +47,7 @@ async function fetchOnce(
   parts: GeminiPart[],
   seed?: number,
   timeoutMs = GEMINI_TIMEOUT_MS,
-): Promise<{ ok: true; text: string } | { ok: false }> {
+): Promise<{ ok: true; text: string } | { ok: false; status: number }> {
   const body: Record<string, unknown> = {
     systemInstruction: { parts: [{ text: systemPrompt }] },
     contents: [{ role: "user", parts }],
@@ -69,10 +69,10 @@ async function fetchOnce(
     },
     timeoutMs,
   );
-  if (!res.ok) return { ok: false };
+  if (!res.ok) return { ok: false, status: res.status };
   const payload = (await res.json().catch(() => null)) as GeminiApiResponse | null;
   const text = geminiText(payload);
-  if (text.length === 0) return { ok: false };
+  if (text.length === 0) return { ok: false, status: 502 };
   return { ok: true, text };
 }
 
@@ -119,6 +119,13 @@ export async function callGeminiStructured<T>(options: {
     );
     if (!raw.ok) {
       const latencyMs = Date.now() - startedAt;
+      if (raw.status === 429) {
+        // Both models out of quota: say so, so the app can tell the user instead of "unreachable".
+        console.log(
+          JSON.stringify({ requestId, route: options.route, model, status: 429, latencyMs }),
+        );
+        return { ok: false, error: "ai_quota", status: 429, requestId, latencyMs };
+      }
       console.log(
         JSON.stringify({ requestId, route: options.route, model, status: 502, latencyMs }),
       );

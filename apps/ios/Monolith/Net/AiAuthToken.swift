@@ -78,7 +78,7 @@ enum AiErrorText {
         if let e = error as? AiHTTPError {
             switch e.status {
             case 401: return "Your session expired. Sign out and back in, then try again."
-            case 429: return "Too many AI requests in a short time. Wait a minute and try again."
+            case 429: return "The AI usage limit is used up for now (Gemini quota). Try again later."
             case 502, 504: return "The AI model is busy right now (\(e.status)). Try again in a moment."
             case 503: return "AI isn't configured on the server yet (503)."
             case 422: return "The AI returned something unusable. Try rephrasing."

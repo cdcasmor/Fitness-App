@@ -105,7 +105,9 @@ export async function handleAiFood(c: Context<{ Bindings: Env }>) {
           latencyMs: Date.now() - startedAt,
         }),
       );
-      return c.json({ error: "ai_upstream_error", upstream: res.status, requestId }, 502);
+      return res.status === 429
+        ? c.json({ error: "ai_quota", requestId }, 429)
+        : c.json({ error: "ai_upstream_error", upstream: res.status, requestId }, 502);
     }
     const body = (await res.json().catch(() => null)) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
