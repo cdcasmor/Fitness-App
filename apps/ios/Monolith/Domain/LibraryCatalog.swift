@@ -6,6 +6,7 @@ enum LibraryCatalog {
         case all = "ALL"
         case strength = "STRENGTH"
         case endurance = "ENDURANCE"
+        case quick = "QUICK"
         var id: String { rawValue }
     }
 
@@ -51,7 +52,7 @@ enum LibraryCatalog {
             )
         }
         let cardio = CardioPlanner.weeklyPlan(goal: bodyGoal, experience: experience).map(cardioItem)
-        return programItems + cardio + conditioningProtocols
+        return programItems + cardio + conditioningProtocols + QuickSessionCatalog.items
     }
 
     /// Filters protocols by category chip (`ALL` / `STRENGTH` / `ENDURANCE`) and query string.
@@ -86,6 +87,8 @@ enum LibraryCatalog {
             byCategory = exercises.filter { $0.equipment != .bodyweight }
         case .endurance:
             byCategory = exercises.filter { $0.equipment == .bodyweight || $0.pattern == .lunge || $0.pattern == .calf }
+        case .quick:
+            byCategory = exercises.filter { $0.equipment == .bodyweight || $0.equipment == .dumbbell }
         }
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !q.isEmpty else { return byCategory }

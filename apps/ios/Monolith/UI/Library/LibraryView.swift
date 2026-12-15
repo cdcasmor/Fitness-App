@@ -12,6 +12,7 @@ struct LibraryView: View {
     @State private var showQuickSheet = false
     @State private var showImportSheet = false
     @State private var showMenu = false
+    @State private var playing: LibraryCatalog.ProtocolItem?
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
     private var todayLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
@@ -80,6 +81,7 @@ struct LibraryView: View {
         .sheet(isPresented: $showImportSheet) {
             ProgramImportSheet(profile: profile).presentationDetents([.large])
         }
+        .fullScreenCover(item: $playing) { QuickSessionPlayer(item: $0) }
         .sheet(isPresented: $showMenu) {
             AppMenuSheet(profile: profile).presentationDetents([.medium, .large])
         }
@@ -128,28 +130,9 @@ struct LibraryView: View {
                             ProtocolRowCard(item: item, isActiveToday: idx == todayIndex)
                         }.buttonStyle(.plain)
                     } else {
-                        inlineStandaloneRow(item)
+                        StandaloneProtocolRow(item: item, expandedId: $expandedProtocolId) { playing = item }
                     }
                 }
-            }
-        }
-    }
-
-    private func inlineStandaloneRow(_ item: LibraryCatalog.ProtocolItem) -> some View {
-        let expanded = expandedProtocolId == item.id
-        return VStack(alignment: .leading, spacing: 0) {
-            Button { expandedProtocolId = expanded ? nil : item.id } label: {
-                ProtocolRowCard(item: item, isActiveToday: expanded)
-            }
-            .buttonStyle(.plain)
-            if expanded {
-                VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                    Text(item.overview).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
-                    ForEach(item.blocks, id: \.self) { block in
-                        Text("▸ \(block)").font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.textPrimary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceLow)
             }
         }
     }
