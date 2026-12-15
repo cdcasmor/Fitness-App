@@ -25,7 +25,6 @@ struct TimeZoneStep: View {
                         .padding(.horizontal, MonoSpacing.s8)
                         .padding(.vertical, MonoSpacing.s4)
                         .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     Spacer()
                 }
                 Text(timezoneId)
@@ -38,8 +37,6 @@ struct TimeZoneStep: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(MonoSpacing.s16)
             .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
 
             HStack {
                 MonoLabel(text: "Change time zone", color: MonoColor.primary)
@@ -63,7 +60,6 @@ struct TimeZoneStep: View {
             }
             .padding(MonoSpacing.s12)
             .background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             .overlay(alignment: .bottom) {
                 if searchFocused || !query.isEmpty { Rectangle().fill(MonoColor.primary).frame(height: 2) }
             }
@@ -82,11 +78,10 @@ struct TimeZoneStep: View {
                                 .foregroundStyle(selected ? MonoColor.primary : MonoColor.secondary)
                         }
                         .padding(MonoSpacing.s12)
-                        .background(selected ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
+                        .background(selected ? MonoColor.surfaceContainer : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(alignment: .leading) {
                             if selected { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                         }
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }

@@ -15,7 +15,6 @@ struct LibraryTopBar: View {
                     .foregroundStyle(MonoColor.textPrimary)
                     .frame(width: 36, height: 36)
                     .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
             .buttonStyle(.plain)
 
@@ -31,7 +30,7 @@ struct LibraryTopBar: View {
                 .foregroundStyle(MonoColor.textPrimary)
                 .frame(width: 36, height: 36)
                 .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                .overlay(Rectangle().stroke(MonoColor.primary, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(MonoColor.primary, lineWidth: 1.5))
         }
         .padding(.horizontal, MonoSpacing.s16)
         .padding(.vertical, MonoSpacing.s8)
@@ -86,10 +85,7 @@ struct LibraryTodayHeroCard: View {
             }
             .padding(MonoSpacing.s12)
         }
-        .overlay(alignment: .leading) {
-            Rectangle().fill(MonoColor.primary).frame(width: 2)
-        }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func badge(_ text: String, highlighted: Bool) -> some View {
@@ -99,8 +95,8 @@ struct LibraryTodayHeroCard: View {
             .padding(.horizontal, MonoSpacing.s8)
             .padding(.vertical, MonoSpacing.s4)
             .foregroundStyle(highlighted ? MonoColor.onPrimary : MonoColor.textPrimary)
-            .background(highlighted ? MonoColor.primary : MonoColor.surfaceContainer)
-            .overlay(Rectangle().stroke(highlighted ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
+            .background(highlighted ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
+            .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(highlighted ? MonoColor.primary : Color.clear, lineWidth: 1.5))
     }
 }
 
@@ -176,8 +172,7 @@ private func squareThumb(assetName: String?, fallbackBadge: String) -> some View
             .resizable()
             .scaledToFill()
             .frame(width: 52, height: 52)
-            .clipped()
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
     } else {
         ZStack {
             Rectangle().fill(MonoColor.surfaceLow)
@@ -186,6 +181,5 @@ private func squareThumb(assetName: String?, fallbackBadge: String) -> some View
                 .foregroundStyle(MonoColor.primary)
         }
         .frame(width: 52, height: 52)
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 }

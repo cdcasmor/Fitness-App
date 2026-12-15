@@ -41,7 +41,6 @@ struct AIEstimateBadge: View {
         }
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
     }
 
     static func confidenceLabel(_ c: Double) -> String {

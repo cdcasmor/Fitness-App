@@ -35,15 +35,15 @@ struct CommandCenterTests {
 
     @Test func weekSegmentsMapMondayFirstAndMarkToday() {
         // Sunday = weekday 1 in Gregorian Calendar -> index 6 ("S")
-        let sunSegments = CommandCenterMetrics.weekSegments(completedThisWeek: 2, daysPerWeek: 4, todayWeekday: 1)
+        let sunSegments = CommandCenterMetrics.weekSegments(trainedDays: [1, 3], daysPerWeek: 4, todayWeekday: 1)
         #expect(sunSegments.count == 7)
         #expect(sunSegments.map(\.letter) == ["M", "T", "W", "T", "F", "S", "S"])
-        #expect(sunSegments.filter(\.isCompleted).count == 2)
+        #expect(sunSegments.filter(\.isCompleted).map(\.id) == [1, 3])
         #expect(sunSegments[6].isToday)
         #expect(sunSegments.filter(\.isTargetSlot).count == 4)
 
         // Monday = weekday 2 -> index 0 ("M")
-        let monSegments = CommandCenterMetrics.weekSegments(completedThisWeek: 0, daysPerWeek: 3, todayWeekday: 2)
+        let monSegments = CommandCenterMetrics.weekSegments(trainedDays: [], daysPerWeek: 3, todayWeekday: 2)
         #expect(monSegments[0].isToday)
         #expect(monSegments.filter(\.isCompleted).isEmpty)
     }

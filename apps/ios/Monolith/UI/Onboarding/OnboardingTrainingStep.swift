@@ -23,7 +23,7 @@ struct AthleteStep: View {
                             if active { Image(systemName: "checkmark").foregroundStyle(MonoColor.primary) }
                         }
                         .padding(MonoSpacing.s12)
-                        .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
+                        .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
@@ -38,7 +38,7 @@ struct AthleteStep: View {
                             .font(MonoFont.mono(MonoTypeSize.label2))
                             .frame(maxWidth: .infinity, minHeight: 40)
                             .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.textPrimary)
-                            .background(active ? MonoColor.primary : MonoColor.surfaceLow)
+                            .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -56,7 +56,7 @@ struct AthleteStep: View {
                             if active { Image(systemName: "checkmark").foregroundStyle(MonoColor.primary) }
                         }
                         .padding(MonoSpacing.s12)
-                        .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
+                        .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
@@ -70,7 +70,7 @@ struct AthleteStep: View {
                         Text("\(d)D").font(MonoFont.mono(MonoTypeSize.label2))
                             .frame(maxWidth: .infinity, minHeight: 40)
                             .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.textPrimary)
-                            .background(active ? MonoColor.primary : MonoColor.surfaceLow)
+                            .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -84,7 +84,7 @@ struct AthleteStep: View {
                         Text("\(mins)M").font(MonoFont.mono(MonoTypeSize.label2))
                             .frame(maxWidth: .infinity, minHeight: 40)
                             .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.textPrimary)
-                            .background(active ? MonoColor.primary : MonoColor.surfaceLow)
+                            .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -105,7 +105,7 @@ struct AthleteStep: View {
                                 .foregroundStyle(active ? MonoColor.primary : MonoColor.secondary)
                         }
                         .padding(MonoSpacing.s12)
-                        .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
+                        .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }

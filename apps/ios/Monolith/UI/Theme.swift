@@ -1,3 +1,4 @@
+import UIKit
 import DesignSystem
 import SwiftUI
 
@@ -53,7 +54,6 @@ struct SecondaryButton: View {
                 .font(MonoFont.label(MonoTypeSize.body))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(MonoColor.textPrimary)
-                .overlay(Capsule().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
     }
 }
@@ -74,14 +74,26 @@ struct ChoiceTile: View {
                 .background(selected ? MonoColor.surfaceHigh : MonoColor.surfaceLow,
                             in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous)
-                    .stroke(selected ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
+                    .stroke(selected ? MonoColor.primary : Color.clear, lineWidth: 1.5))
         }
     }
 }
 
 extension View {
+    /// Every screen: dark background, drag-to-dismiss keyboard, and a "Done" key above any keyboard
+    /// (number pads have no return key, so without it the keyboard could not be hidden).
     func monoScreen() -> some View {
-        background(MonoColor.bgBase.ignoresSafeArea()).preferredColorScheme(.dark)
+        background(MonoColor.bgBase.ignoresSafeArea())
+            .preferredColorScheme(.dark)
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+                        .font(MonoFont.body(MonoTypeSize.label1).weight(.semibold))
+                        .foregroundStyle(MonoColor.primary)
+                }
+            }
     }
 
     func monoCard() -> some View {

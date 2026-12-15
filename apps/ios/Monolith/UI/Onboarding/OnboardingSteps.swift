@@ -73,7 +73,6 @@ struct ReviewStep: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(MonoSpacing.s12)
             .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
 
             ForEach(tdee.safeguards) { item in
                 Text(item.message).font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)

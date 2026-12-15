@@ -67,21 +67,22 @@ enum CommandCenterMetrics {
     }
 
     /// Seven Monday-first day segments (`M T W T F S S`) reflecting sessions completed this week.
+    /// `trainedDays`: Monday-first indices of days with a logged session this week (the real days,
+    /// not the first N slots, so Tuesday's workout lights Tuesday).
     static func weekSegments(
-        completedThisWeek: Int,
+        trainedDays: Set<Int>,
         daysPerWeek: Int,
         todayWeekday: Int
     ) -> [DaySegment] {
         let letters = ["M", "T", "W", "T", "F", "S", "S"]
         // Convert Apple Calendar weekday (1=Sun..7=Sat) to Monday-first index (0=Mon..6=Sun).
         let todayIndex = (todayWeekday + 5) % 7
-        let clampedDone = max(0, min(completedThisWeek, 7))
         let clampedTarget = max(1, min(daysPerWeek, 7))
         return letters.enumerated().map { index, letter in
             DaySegment(
                 id: index,
                 letter: letter,
-                isCompleted: index < clampedDone,
+                isCompleted: trainedDays.contains(index),
                 isToday: index == todayIndex,
                 isTargetSlot: index < clampedTarget
             )

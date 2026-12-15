@@ -94,7 +94,7 @@ struct WorkoutDetailView: View {
                     }
                     ForEach(rows) { item in
                         NavigationLink {
-                            if let ex = item.exercise { ExerciseDetailView(exercise: ex) }
+                            if let ex = item.exercise { ExerciseDetailView(exercise: ex, planned: item, owned: profile.ownedEquipment) }
                         } label: {
                             TargetRow(item: item)
                         }
@@ -122,7 +122,7 @@ struct WorkoutDetailView: View {
                                 .foregroundStyle(selected ? MonoColor.onPrimary : MonoColor.secondary)
                                 .padding(.horizontal, MonoSpacing.s12)
                                 .padding(.vertical, MonoSpacing.s8)
-                                .background(selected ? MonoColor.primary : MonoColor.surfaceContainer)
+                                .background(selected ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
                         }
                         .buttonStyle(.plain)
                     }
@@ -139,13 +139,19 @@ struct WorkoutDetailView: View {
             ForEach(1...ProgramTemplate.totalWeeks, id: \.self) { week in
                 let isSelected = activeWeek == week
                 Button { selectedWeek = week } label: {
-                    Text(week == ProgramTemplate.totalWeeks ? "W6 DELOAD" : "W\(week)")
-                        .font(MonoFont.mono(MonoTypeSize.label3))
-                        .foregroundStyle(isSelected ? MonoColor.onPrimary : MonoColor.secondary)
-                        .padding(.horizontal, MonoSpacing.s8)
-                        .padding(.vertical, MonoSpacing.s8)
-                        .frame(maxWidth: week == ProgramTemplate.totalWeeks ? nil : .infinity)
-                        .background(isSelected ? MonoColor.primary : MonoColor.surfaceContainer)
+                    // Every week is the same pill; the deload week is marked with a small icon, not a wider label.
+                    HStack(spacing: 2) {
+                        Text("W\(week)")
+                        if week == ProgramTemplate.totalWeeks {
+                            Image(systemName: "arrow.down.right").font(.system(size: 9, weight: .bold))
+                        }
+                    }
+                    .font(MonoFont.mono(MonoTypeSize.label2))
+                    .foregroundStyle(isSelected ? MonoColor.onPrimary : MonoColor.secondary)
+                    .padding(.vertical, MonoSpacing.s8)
+                    .frame(maxWidth: .infinity)
+                    .background(isSelected ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
+                    .accessibilityLabel(week == ProgramTemplate.totalWeeks ? "Week 6, deload" : "Week \(week)")
                 }
                 .buttonStyle(.plain)
             }

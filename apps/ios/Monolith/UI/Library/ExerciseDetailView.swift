@@ -7,6 +7,9 @@ import UIKit
 /// Keeps the native iOS glass back button via NavigationStack.
 struct ExerciseDetailView: View {
     let exercise: Exercise
+    /// Set when opened from a workout: swap options become tappable and change the plan.
+    var planned: PlannedExercise?
+    var owned: Set<Equipment> = Set(Equipment.allCases)
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
 
     var body: some View {
@@ -48,14 +51,12 @@ struct ExerciseDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(MonoSpacing.s12)
                         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
 
                     sectionCard(label: "Common mistake", bodyText: cue.mistake, bodyColor: MonoColor.secondary)
                 }
 
-                swapSection
+                ExerciseSwapSection(exercise: exercise, planned: planned, owned: owned)
             }
             .padding(MonoSpacing.s16)
         }
@@ -73,14 +74,13 @@ struct ExerciseDetailView: View {
                     .scaledToFill()
                     .frame(maxWidth: .infinity)
                     .aspectRatio(1, contentMode: .fit)
-                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 MonoLabel(text: "Demo photo", color: MonoColor.primary)
                     .padding(.horizontal, MonoSpacing.s8)
                     .padding(.vertical, MonoSpacing.s4)
                     .background(MonoColor.bgBase.opacity(0.85))
                     .padding(MonoSpacing.s12)
             }
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         } else {
             VStack(spacing: MonoSpacing.s8) {
                 Text(LibraryCatalog.equipmentBadge(for: exercise.equipment))
@@ -95,7 +95,6 @@ struct ExerciseDetailView: View {
             .frame(maxWidth: .infinity, minHeight: 180)
             .padding(MonoSpacing.s16)
             .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
     }
 
@@ -108,32 +107,6 @@ struct ExerciseDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(MonoSpacing.s12)
                 .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
-        }
-    }
-
-    private var swapSection: some View {
-        let alts = SwapEstimator.alternatives(for: exercise, owned: Set(Equipment.allCases))
-        return VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-            MonoLabel(text: "Swap options", color: MonoColor.secondary)
-            if alts.isEmpty {
-                Text("No same-pattern swaps in catalog.")
-                    .font(MonoFont.body(MonoTypeSize.label1))
-                    .foregroundStyle(MonoColor.secondary)
-            } else {
-                ForEach(alts) { alt in
-                    HStack {
-                        Text(alt.name.uppercased())
-                            .font(MonoFont.mono(MonoTypeSize.label1))
-                            .foregroundStyle(MonoColor.textPrimary)
-                        Spacer()
-                        MonoLabel(text: alt.equipment.label, color: MonoColor.secondary)
-                    }
-                    .padding(MonoSpacing.s12)
-                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
-                }
-            }
         }
     }
 }

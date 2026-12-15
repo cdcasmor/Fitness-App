@@ -72,7 +72,7 @@ struct AiFoodSheet: View {
                 Image(uiImage: uiImage)
                     .resizable().scaledToFill()
                     .frame(maxWidth: .infinity, maxHeight: 180)
-                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
 
             PrimaryButton(

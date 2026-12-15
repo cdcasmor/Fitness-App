@@ -34,8 +34,9 @@ struct GreetingHeader: View {
     }
 
     /// Weekday indices (Mon = 0) with a logged session in the current ISO week. Pure, tested.
-    static func trainedDays(_ dates: [Date], now: Date = .now) -> Set<Int> {
-        let cal = Calendar(identifier: .iso8601)
+    static func trainedDays(_ dates: [Date], now: Date = .now, calendar: Calendar = Calendar(identifier: .iso8601)) -> Set<Int> {
+        var cal = Calendar(identifier: .iso8601)
+        cal.timeZone = calendar.timeZone
         guard let week = cal.dateInterval(of: .weekOfYear, for: now) else { return [] }
         return Set(dates.filter { week.contains($0) }.map { (cal.component(.weekday, from: $0) + 5) % 7 })
     }

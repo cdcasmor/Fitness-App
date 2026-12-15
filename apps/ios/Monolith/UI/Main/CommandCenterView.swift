@@ -13,7 +13,8 @@ struct CommandCenterView: View {
     @State private var showMenu = false
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
-    private var doneThisWeek: Int { profile.completedSessions % max(1, profile.daysPerWeek) }
+    private var trainedThisWeek: Set<Int> { GreetingHeader.trainedDays(logs.map(\.startedAt), calendar: calendar) }
+    private var doneThisWeek: Int { trainedThisWeek.count }
     private var sessionLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
     private var calendar: Calendar { NutritionDays.calendar(profile.timeZone) }
 
@@ -34,7 +35,7 @@ struct CommandCenterView: View {
 
     private var weekSegments: [CommandCenterMetrics.DaySegment] {
         CommandCenterMetrics.weekSegments(
-            completedThisWeek: doneThisWeek,
+            trainedDays: trainedThisWeek,
             daysPerWeek: profile.daysPerWeek,
             todayWeekday: calendar.component(.weekday, from: .now)
         )
@@ -124,7 +125,7 @@ struct CommandCenterView: View {
         GreetingHeader(
             firstName: profile.displayName.split(separator: " ").first.map(String.init) ?? "",
             week: profile.week, todayLabel: sessionLabel.capitalized,
-            trainedDays: GreetingHeader.trainedDays(logs.map(\.startedAt))
+            trainedDays: trainedThisWeek
         )
     }
 

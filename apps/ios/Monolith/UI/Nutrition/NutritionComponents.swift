@@ -24,7 +24,6 @@ struct ConsistencyHeatmapCard: View {
                 .padding(.horizontal, MonoSpacing.s8)
                 .padding(.vertical, MonoSpacing.s4)
                 .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
             }
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: MonoSpacing.s4), count: 7), spacing: MonoSpacing.s4) {
@@ -122,7 +121,6 @@ struct TodaysFuelCard: View {
         }
         .padding(MonoSpacing.s12)
         .monoGlassTile()
-        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
     }
 
     private func barTint(for id: String) -> Color {

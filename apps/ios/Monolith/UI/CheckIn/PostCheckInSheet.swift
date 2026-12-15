@@ -92,11 +92,10 @@ struct PostCheckInView: View {
                         }
                     }
                     .padding(MonoSpacing.s12)
-                    .background(active ? MonoColor.surfaceHigh : MonoColor.surfaceLow)
+                    .background(active ? MonoColor.surfaceHigh : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     .overlay(alignment: .leading) {
                         if active { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                     }
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -111,13 +110,10 @@ struct PostCheckInView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(MonoSpacing.s12)
                 .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
         }
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 
     private func filledOption(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
@@ -128,8 +124,8 @@ struct PostCheckInView: View {
                 .frame(maxWidth: .infinity, minHeight: 46)
                 .padding(.horizontal, MonoSpacing.s8)
                 .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
-                .background(active ? MonoColor.primary : MonoColor.surfaceLow)
-                .overlay(Rectangle().stroke(active ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
+                .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
+                .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(active ? MonoColor.primary : Color.clear, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
     }

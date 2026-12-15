@@ -121,6 +121,18 @@ enum HistoryMetrics {
         )
     }
 
+    /// Keeps the best point per calendar day (a session logged or synced twice shows once). Chronological.
+    static func onePerDay(_ points: [ExercisePoint], calendar: Calendar = .current) -> [ExercisePoint] {
+        var byDay: [Date: ExercisePoint] = [:]
+        for p in points {
+            let day = calendar.startOfDay(for: p.date)
+            let metric = { (x: ExercisePoint) in x.estimated1RMKg > 0 ? x.estimated1RMKg : Double(x.bestReps) }
+            if let cur = byDay[day], metric(cur) >= metric(p) { continue }
+            byDay[day] = p
+        }
+        return byDay.values.sorted { $0.date < $1.date }
+    }
+
     static func exerciseHistory(for exerciseId: String, from records: [SessionRecord]) -> ExerciseHistory {
         let chronological = records.sorted { $0.endedAt < $1.endedAt }
         var runningBestMetric: Double = 0

@@ -26,7 +26,6 @@ struct WeeklyInsightsCard: View {
         .padding(MonoSpacing.s16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .monoGlassTile()
-        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
     }
 
     private func statChip(_ label: String, _ value: String) -> some View {

@@ -12,7 +12,6 @@ struct BodyStep: View {
                 segmentCell("METRIC", active: draft.units == .metric) { draft.units = .metric }
                 segmentCell("IMPERIAL", active: draft.units == .imperial) { draft.units = .imperial }
             }
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
 
             metricInputRow(
                 label: "WEIGHT",
@@ -34,7 +33,6 @@ struct BodyStep: View {
                     segmentCell("FEMALE", active: draft.sex == .female) { draft.sex = .female }
                     segmentCell("SKIP", active: draft.sex == .unspecified) { draft.sex = .unspecified }
                 }
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
 
             MonoLabel(text: "Saved in kg and cm on this device.", color: MonoColor.secondary)
@@ -49,7 +47,7 @@ struct BodyStep: View {
                 .tracking(1)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
-                .background(active ? MonoColor.primary : MonoColor.surfaceContainer)
+                .background(active ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
         }
         .buttonStyle(.plain)
     }
