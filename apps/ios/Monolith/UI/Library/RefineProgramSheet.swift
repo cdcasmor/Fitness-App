@@ -43,18 +43,7 @@ struct RefineProgramSheet: View {
                         .padding(MonoSpacing.s12)
                         .background(MonoColor.surfaceContainer)
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: MonoSpacing.s8) {
-                            ForEach(suggestions, id: \.self) { chip in
-                                Button(chip) { feedbackText = chip }
-                                    .font(MonoFont.mono(MonoTypeSize.label3))
-                                    .foregroundStyle(MonoColor.textPrimary)
-                                    .padding(.horizontal, MonoSpacing.s12)
-                                    .padding(.vertical, MonoSpacing.s8)
-                                    .background(MonoColor.surfaceLow)
-                            }
-                        }
-                    }
+                    WrapChips(items: suggestions, selected: feedbackText) { feedbackText = $0 }
 
                     PrimaryButton(
                         title: busy ? "Analyzing..." : "Preview changes →",
@@ -76,10 +65,11 @@ struct RefineProgramSheet: View {
             }
             .monoScreen()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("CLOSE") { dismiss() }
-                        .font(MonoFont.mono(MonoTypeSize.label2))
-                        .foregroundStyle(MonoColor.secondary)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").foregroundStyle(MonoColor.secondary).frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Close")
                 }
             }
         }
