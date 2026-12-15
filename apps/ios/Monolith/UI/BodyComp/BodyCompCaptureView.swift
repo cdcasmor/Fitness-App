@@ -114,7 +114,7 @@ struct BodyCompCaptureView: View {
                     }
                     .padding(.horizontal, MonoSpacing.s8)
                     .padding(.vertical, MonoSpacing.s12)
-                    .background(isCurrent ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
+                    .background(isCurrent ? MonoColor.surfaceContainer : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     .overlay(alignment: .leading) {
                         if isDone { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                     }
@@ -161,7 +161,6 @@ struct BodyCompCaptureView: View {
             .padding(MonoSpacing.s12)
         }
         .frame(height: 340)
-        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
     }
 
     private var silhouetteGuide: some View {

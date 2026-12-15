@@ -10,33 +10,31 @@ struct SessionTelemetryStrip: View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             let elapsed = max(0, Int(ctx.date.timeIntervalSince(startedAt)))
             let active = ActiveSessionMetrics.activeSeconds(elapsed: elapsed, accumulatedRest: restSecondsAccumulated)
-            HStack {
-                HStack(spacing: MonoSpacing.s4) {
-                    Rectangle().fill(MonoColor.primary).frame(width: 6, height: 6)
-                    Text("HR -- BPM")
-                        .font(MonoFont.mono(MonoTypeSize.label2))
-                        .foregroundStyle(MonoColor.textPrimary)
+            HStack(alignment: .lastTextBaseline) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Workout time").font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+                    Text(ActiveSessionMetrics.formatClock(active))
+                        .font(MonoFont.display(MonoTypeSize.display1))
+                        .monospacedDigit()
+                        .foregroundStyle(MonoColor.primary)
                 }
                 Spacer()
-                Text("ELAPSED \(ActiveSessionMetrics.formatClock(elapsed))")
-                    .font(MonoFont.mono(MonoTypeSize.label2))
-                    .foregroundStyle(MonoColor.secondary)
-                Spacer()
-                Text("ACTIVE \(ActiveSessionMetrics.formatClock(active))")
-                    .font(MonoFont.mono(MonoTypeSize.label2))
-                    .foregroundStyle(MonoColor.primary)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("Elapsed \(ActiveSessionMetrics.formatClock(elapsed))")
+                    Text("Heart rate --")
+                }
+                .font(MonoFont.mono(MonoTypeSize.label1))
+                .monospacedDigit()
+                .foregroundStyle(MonoColor.secondary)
             }
             .padding(.horizontal, MonoSpacing.s16)
             .padding(.vertical, MonoSpacing.s8)
-            .background(MonoColor.surface)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(MonoColor.surfaceHighest).frame(height: 1)
-            }
+            .background(MonoColor.bgBase)
         }
     }
 }
 
-/// A1: Bracketed session tags (`[ WEEK 01 ] [ DAY 01 ]`) and oversized display title.
+/// A1: Week / day chips and oversized display title.
 struct SessionTitleHeader: View {
     let label: String
     let week: Int
@@ -47,8 +45,8 @@ struct SessionTitleHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s8) {
             HStack(spacing: MonoSpacing.s8) {
-                bracketChip(String(format: "[ WEEK %02d ]", week))
-                bracketChip(String(format: "[ DAY %02d ]", day))
+                bracketChip("Week \(week)")
+                bracketChip("Day \(day)")
                 Spacer()
                 Text("\(completedSets)/\(totalSets) SETS")
                     .font(MonoFont.mono(MonoTypeSize.label2))
@@ -60,13 +58,11 @@ struct SessionTitleHeader: View {
 
     private func bracketChip(_ text: String) -> some View {
         Text(text)
-            .font(MonoFont.mono(MonoTypeSize.label2))
-            .tracking(1)
+            .font(MonoFont.body(MonoTypeSize.label1))
             .foregroundStyle(MonoColor.textPrimary)
-            .padding(.horizontal, MonoSpacing.s8)
+            .padding(.horizontal, MonoSpacing.s12)
             .padding(.vertical, MonoSpacing.s4)
-            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+            .background(MonoColor.surfaceContainer, in: Capsule())
     }
 }
 
@@ -94,7 +90,6 @@ struct RestTimerBar: View {
                         .padding(.horizontal, MonoSpacing.s12)
                         .padding(.vertical, MonoSpacing.s8)
                         .background(MonoColor.surfaceHighest, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 Button(action: onSkip) {
@@ -104,14 +99,11 @@ struct RestTimerBar: View {
                         .padding(.horizontal, MonoSpacing.s12)
                         .padding(.vertical, MonoSpacing.s8)
                         .background(MonoColor.bgBase)
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
             .padding(MonoSpacing.s12)
             .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
     }
 }
@@ -130,8 +122,6 @@ struct MobilityCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
     }
 }
 

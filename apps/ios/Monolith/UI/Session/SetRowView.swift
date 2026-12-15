@@ -13,7 +13,13 @@ struct SetRow: View {
     let onDone: () -> Void
     let onMutate: () -> Void
     var onRemove: (() -> Void)? = nil
+    /// Called when the user (not autofill) changes this set's weight.
+    var onLoadEdited: (() -> Void)? = nil
     @State private var dragX: CGFloat = 0
+    @FocusState private var focus: Field?
+    @State private var rpeText = ""
+
+    private enum Field { case load, reps, rpe }
 
     var body: some View {
         ZStack {
@@ -66,23 +72,14 @@ struct SetRow: View {
                 .foregroundStyle(set.done ? MonoColor.onPrimary : (isActive ? MonoColor.primary : MonoColor.secondary))
                 .frame(maxWidth: .infinity)
 
-            numericField($set.load, pad: .decimalPad)
-            numericField($set.reps, pad: .numberPad)
-
-            Menu {
-                ForEach(Array(stride(from: 6.0, through: 10.0, by: 0.5)), id: \.self) { v in
-                    Button(Format.kg(v)) {
-                        set.rpe = v
-                        onMutate()
-                    }
+            numericField($set.load, pad: .decimalPad, field: .load)
+            numericField($set.reps, pad: .numberPad, field: .reps)
+            numericField($rpeText, pad: .decimalPad, field: .rpe)
+                .onAppear { rpeText = Format.kg(set.rpe) }
+                .onChange(of: set.rpe) { _, v in if focus != .rpe { rpeText = Format.kg(v) } }
+                .onChange(of: rpeText) { _, t in
+                    if let v = Double(t.replacingOccurrences(of: ",", with: ".")), (1...10).contains(v) { set.rpe = v }
                 }
-            } label: {
-                Text(Format.kg(set.rpe))
-                    .font(MonoFont.mono(MonoTypeSize.label1))
-                    .foregroundStyle(set.done ? MonoColor.onPrimary : MonoColor.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 38)
-                    .background(set.done ? MonoColor.primary : MonoColor.surfaceLow)
-            }
 
             Button {
                 set.done.toggle()
@@ -99,7 +96,7 @@ struct SetRow: View {
         }
         .padding(.vertical, MonoSpacing.s4)
         .padding(.horizontal, MonoSpacing.s4)
-        .background(set.done ? MonoColor.primary : (isActive ? MonoColor.surfaceHigh : MonoColor.surfaceLow))
+        .background(set.done ? MonoColor.primary : (isActive ? MonoColor.surfaceHigh : MonoColor.surfaceLow), in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
         .overlay(alignment: .bottom) {
             if isActive && !set.done {
                 Rectangle().fill(MonoColor.primary).frame(height: 2)
@@ -107,14 +104,20 @@ struct SetRow: View {
         }
     }
 
-    private func numericField(_ text: Binding<String>, pad: UIKeyboardType) -> some View {
+    private func numericField(_ text: Binding<String>, pad: UIKeyboardType, field: Field) -> some View {
         TextField("—", text: text)
             .keyboardType(pad)
+            .focused($focus, equals: field)
             .multilineTextAlignment(.center)
             .font(MonoFont.mono(MonoTypeSize.label1))
             .foregroundStyle(set.done ? MonoColor.onPrimary : MonoColor.textPrimary)
             .frame(maxWidth: .infinity, minHeight: 38)
-            .background(set.done ? MonoColor.primary : MonoColor.surfaceLow)
-            .onChange(of: text.wrappedValue) { _, _ in onMutate() }
+            .background(set.done ? MonoColor.primary : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
+            .onChange(of: text.wrappedValue) { _, _ in
+                guard focus == field else { return }
+                set.touched = true
+                if field == .load { onLoadEdited?() }
+                onMutate()
+            }
     }
 }

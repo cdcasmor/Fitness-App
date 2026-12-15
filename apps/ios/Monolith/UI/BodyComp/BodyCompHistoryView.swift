@@ -157,7 +157,7 @@ private struct PrivateSignedPhotoTile: View {
                 }
             }
             .frame(width: 96, height: 120)
-            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
 
             Text(media.kind.replacingOccurrences(of: "_", with: " ").uppercased())
                 .font(MonoFont.mono(MonoTypeSize.label3))

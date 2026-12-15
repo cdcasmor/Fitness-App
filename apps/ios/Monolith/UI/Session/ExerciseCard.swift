@@ -100,9 +100,21 @@ struct ExerciseCard: View {
             .padding(.horizontal, MonoSpacing.s8)
             .padding(.vertical, MonoSpacing.s8)
             .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
         .buttonStyle(.plain)
+    }
+
+    /// Weight typed → copy down; set finished → re-estimate later sets from its reps + RPE.
+    private func autofill(after i: Int, completed: Bool) {
+        let rows = draft.sets.map {
+            SetAutofill.Row(load: Double($0.load.replacingOccurrences(of: ",", with: ".")), reps: Int($0.reps) ?? 0,
+                            rpe: $0.rpe, done: $0.done, touched: $0.touched)
+        }
+        let inc = ExerciseCatalog.exercise(draft.exerciseId)?.equipment.incrementKg ?? 0
+        let out = completed ? SetAutofill.afterCompletion(rows, completed: i, increment: inc) : SetAutofill.copyLoadDown(rows, from: i)
+        for j in out.indices where out[j] != rows[j] {
+            draft.sets[j].load = out[j].load.map(Format.kg) ?? draft.sets[j].load
+        }
     }
 
     private func celebrate(_ i: Int) {
@@ -139,12 +151,13 @@ struct ExerciseCard: View {
                     index: i,
                     set: $draft.sets[i],
                     isActive: activeSetIndex == i,
-                    onDone: { celebrate(i); onSetDone(draft.planned.block) },
+                    onDone: { autofill(after: i, completed: true); celebrate(i); onSetDone(draft.planned.block) },
                     onMutate: onMutate,
                     onRemove: draft.sets.count > 1 && !draft.sets[i].done ? {
                         withAnimation { _ = draft.sets.remove(at: i) }
                         onMutate()
-                    } : nil
+                    } : nil,
+                    onLoadEdited: { autofill(after: i, completed: false) }
                 )
             }
 
@@ -159,7 +172,6 @@ struct ExerciseCard: View {
                 .foregroundStyle(MonoColor.primary)
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
             .buttonStyle(.plain)
             .padding(.top, MonoSpacing.s4)
@@ -172,8 +184,7 @@ struct ExerciseCard: View {
            UIImage(named: name) != nil {
             Image(name)
                 .resizable().scaledToFill()
-                .frame(width: size, height: size).clipped()
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+                .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
         } else {
             ZStack {
                 Rectangle().fill(MonoColor.surfaceLow)
@@ -182,7 +193,6 @@ struct ExerciseCard: View {
                     .foregroundStyle(MonoColor.primary)
             }
             .frame(width: size, height: size)
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
     }
 }

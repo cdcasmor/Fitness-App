@@ -50,7 +50,6 @@ struct SummaryView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(MonoSpacing.s12)
                     .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             } else {
                 ForEach(results) { result in
                     ProgressionResultCard(result: result)

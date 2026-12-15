@@ -27,8 +27,7 @@ struct BarcodeScannerSheet: View {
                             Task { await lookup(code) }
                         }
                         .frame(height: 260)
-                        .clipped()
-                        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
+                        .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     } else if scannedItem == nil {
                         Text("Camera barcode scanner is unavailable on this device. Enter the barcode digits below.")
                             .font(MonoFont.body(MonoTypeSize.label1))

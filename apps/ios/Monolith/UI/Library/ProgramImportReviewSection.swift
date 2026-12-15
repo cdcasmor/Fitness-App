@@ -25,7 +25,6 @@ struct ProgramImportReviewSection: View {
                 .padding(MonoSpacing.s12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
             }
 
             ForEach($draft.sessions) { $session in
@@ -103,7 +102,7 @@ struct ProgramImportReviewSection: View {
                         MonoLabel(text: "KEEP MATCH", color: MonoColor.onPrimary)
                             .padding(.horizontal, MonoSpacing.s12)
                             .padding(.vertical, MonoSpacing.s8)
-                            .background(MonoColor.primary)
+                            .background(MonoColor.primary, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }

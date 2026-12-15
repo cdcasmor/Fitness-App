@@ -29,7 +29,6 @@ struct SwapSheet: View {
                         .padding(MonoSpacing.s12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 } else {
                     VStack(spacing: MonoSpacing.s12) {
                         ForEach(options) { option in
@@ -48,7 +47,6 @@ struct SwapSheet: View {
                 }
                 .padding(MonoSpacing.s4)
                 .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
 
                 PrimaryButton(title: "Swap", enabled: pick != nil) { apply(from: current) }
                 Button(action: onDone) {
@@ -80,7 +78,6 @@ struct SwapSheet: View {
                             .padding(.horizontal, MonoSpacing.s8)
                             .padding(.vertical, MonoSpacing.s4)
                             .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                         Text(estimate(option, from: current))
                             .font(MonoFont.mono(MonoTypeSize.label2))
                             .foregroundStyle(MonoColor.secondary)
@@ -95,11 +92,11 @@ struct SwapSheet: View {
             }
             .padding(MonoSpacing.s16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(selected ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
+            .background(selected ? MonoColor.surfaceContainer : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             .overlay(alignment: .leading) {
                 if selected { Rectangle().fill(MonoColor.primary).frame(width: 3) }
             }
-            .overlay(Rectangle().stroke(selected ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(selected ? MonoColor.primary : Color.clear, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
     }
@@ -111,7 +108,7 @@ struct SwapSheet: View {
                 .tracking(0.8)
                 .frame(maxWidth: .infinity, minHeight: 42)
                 .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
-                .background(active ? MonoColor.primary : Color.clear)
+                .background(active ? MonoColor.primary : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
     }

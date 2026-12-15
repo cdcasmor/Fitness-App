@@ -107,7 +107,7 @@ struct ScanAnchorSheet: View {
                 .font(MonoFont.mono(MonoTypeSize.label2))
                 .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
                 .frame(maxWidth: .infinity, minHeight: 38)
-                .background(active ? MonoColor.primary : MonoColor.surfaceContainer)
+                .background(active ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
         }
         .buttonStyle(.plain)
     }

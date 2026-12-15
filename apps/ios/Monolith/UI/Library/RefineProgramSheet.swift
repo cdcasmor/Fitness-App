@@ -85,7 +85,6 @@ struct RefineProgramSheet: View {
             .padding(MonoSpacing.s12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
         }
 
         if res.status == "clarify" {

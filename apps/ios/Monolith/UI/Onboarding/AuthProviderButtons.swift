@@ -28,7 +28,7 @@ struct GoogleHigSignInButton: View {
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(isLastUsed ? MonoColor.primary : Color.white.opacity(0.15), lineWidth: isLastUsed ? 2 : 1)
+                        .stroke(isLastUsed ? MonoColor.primary : Color.clear, lineWidth: 2)
                 )
             }
             .buttonStyle(.plain)
@@ -77,7 +77,7 @@ struct EmailHigSignInSection: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(isLastUsed ? MonoColor.primary.opacity(0.6) : MonoColor.outlineGhost, lineWidth: 1)
+                        .stroke(isLastUsed ? MonoColor.primary.opacity(0.6) : Color.clear, lineWidth: 1)
                 )
 
             Button(action: onContinue) {

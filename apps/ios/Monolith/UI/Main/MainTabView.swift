@@ -89,7 +89,6 @@ struct MainTabView: View {
         }
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
     }
 
     private func refreshPendingSnapshot() {

@@ -138,7 +138,7 @@ struct ProfileStep: View {
         Button(action: action) {
             Text(title).font(MonoFont.mono(MonoTypeSize.label2)).frame(maxWidth: .infinity, minHeight: 40)
                 .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
-                .background(active ? MonoColor.primary : MonoColor.surfaceContainer)
+                .background(active ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
         }
         .buttonStyle(.plain)
     }

@@ -47,7 +47,6 @@ struct CheckInDueLockView: View {
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .foregroundStyle(deferral.canDefer ? MonoColor.textPrimary : MonoColor.secondary)
                             .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .disabled(!deferral.canDefer)
@@ -64,7 +63,6 @@ struct CheckInDueLockView: View {
             .padding(MonoSpacing.s24)
             .background(MonoColor.surface)
             .overlay(alignment: .top) { Rectangle().fill(MonoColor.primary).frame(height: 4) }
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             .padding(MonoSpacing.s16)
         }
         .monoScreen()
@@ -82,7 +80,7 @@ struct CheckInDueLockView: View {
             HStack(spacing: MonoSpacing.s12) {
                 ZStack {
                     Rectangle()
-                        .stroke(checked.wrappedValue ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1)
+                        .stroke(checked.wrappedValue ? MonoColor.primary : MonoColor.secondary, lineWidth: 1.5)
                         .frame(width: 16, height: 16)
                     if checked.wrappedValue {
                         Rectangle().fill(MonoColor.primary).frame(width: 8, height: 8)
@@ -98,11 +96,10 @@ struct CheckInDueLockView: View {
                     .foregroundStyle(MonoColor.secondary)
                     .padding(.horizontal, borderedTag ? MonoSpacing.s8 : 0)
                     .padding(.vertical, borderedTag ? MonoSpacing.s4 : 0)
-                    .overlay(Rectangle().stroke(borderedTag ? MonoColor.outlineGhost : Color.clear, lineWidth: 1))
+                    
             }
             .padding(MonoSpacing.s12)
             .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            .overlay(Rectangle().stroke(MonoColor.outlineGhost.opacity(0.6), lineWidth: 1))
         }
         .buttonStyle(.plain)
     }

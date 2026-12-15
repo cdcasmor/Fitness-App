@@ -32,7 +32,7 @@ struct CommandCenterTopBar: View {
                     .foregroundStyle(MonoColor.textPrimary)
                     .frame(width: 36, height: 36)
                     .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                    .overlay(Rectangle().stroke(MonoColor.primary, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(MonoColor.primary, lineWidth: 1.5))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Athlete profile summary")

@@ -27,6 +27,8 @@ struct LibraryFilterHeader: View {
                     .foregroundStyle(MonoColor.secondary)
             )
             .focused($searchFocused)
+            .submitLabel(.search)
+            .onSubmit { searchFocused = false }
             .font(MonoFont.mono(MonoTypeSize.label1))
             .foregroundStyle(MonoColor.textPrimary)
             .autocorrectionDisabled()
@@ -39,15 +41,15 @@ struct LibraryFilterHeader: View {
                 }
                 .buttonStyle(.plain)
             }
-        }
-        .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
-        .overlay(alignment: .bottom) {
-            if searchFocused || !query.isEmpty {
-                Rectangle().fill(MonoColor.primary).frame(height: 2)
+            if searchFocused {
+                Button("Done") { searchFocused = false }
+                    .font(MonoFont.body(MonoTypeSize.label1))
+                    .foregroundStyle(MonoColor.primary)
             }
         }
+        .padding(MonoSpacing.s12)
+        .background(MonoColor.surfaceHigh, in: Capsule())
+        .overlay(Capsule().stroke(searchFocused ? MonoColor.primary : Color.clear, lineWidth: 1.5))
     }
 
     private var categoryChips: some View {
@@ -61,8 +63,8 @@ struct LibraryFilterHeader: View {
                         .padding(.horizontal, MonoSpacing.s12)
                         .padding(.vertical, MonoSpacing.s8)
                         .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
-                        .background(active ? MonoColor.primary : MonoColor.surfaceLow)
-                        .overlay(Rectangle().stroke(active ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
+                        .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
+                        .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(active ? MonoColor.primary : Color.clear, lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
             }
@@ -87,7 +89,6 @@ struct ProtocolPreviewSheet: View {
                             .foregroundStyle(MonoColor.secondary)
                             .frame(width: 36, height: 36)
                             .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                            .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -102,7 +103,6 @@ struct ProtocolPreviewSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(MonoSpacing.s12)
                         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                        .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                 }
                 Text("Standalone endurance logging and custom plan refinements are coming soon.")
                     .font(MonoFont.body(MonoTypeSize.label1))
@@ -129,7 +129,6 @@ struct LibraryQuickSheet: View {
                         .foregroundStyle(MonoColor.secondary)
                         .frame(width: 36, height: 36)
                         .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }

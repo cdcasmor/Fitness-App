@@ -85,7 +85,6 @@ struct MonoField: View {
                 .keyboardType(keyboard)
                 .font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
                 .padding(MonoSpacing.s12).background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 .overlay(alignment: .bottom) {
                     if focused { Rectangle().fill(MonoColor.primary).frame(height: 2) }
                 }

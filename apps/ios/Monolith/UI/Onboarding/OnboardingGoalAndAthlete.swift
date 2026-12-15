@@ -30,7 +30,7 @@ struct GoalStep: View {
                             if active { Image(systemName: "checkmark").foregroundStyle(MonoColor.primary) }
                         }
                         .padding(MonoSpacing.s12)
-                        .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
+                        .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(alignment: .leading) {
                             if active { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                         }
@@ -49,7 +49,7 @@ struct GoalStep: View {
                                 .font(MonoFont.mono(MonoTypeSize.label2))
                                 .frame(maxWidth: .infinity, minHeight: 42)
                                 .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.textPrimary)
-                                .background(active ? MonoColor.primary : MonoColor.surfaceLow)
+                                .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
                         }
                         .buttonStyle(.plain)
                     }
@@ -91,7 +91,7 @@ struct GoalStep: View {
                             if selected { Image(systemName: "checkmark").foregroundStyle(MonoColor.primary) }
                         }
                         .padding(MonoSpacing.s12)
-                        .background(selected ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
+                        .background(selected ? MonoColor.surfaceContainer : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(alignment: .leading) {
                             if selected { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                         }

@@ -16,7 +16,7 @@ struct WrapChips: View {
                         .foregroundStyle(chip == selected ? MonoColor.onPrimary : MonoColor.textPrimary)
                         .padding(.horizontal, MonoSpacing.s12)
                         .padding(.vertical, MonoSpacing.s8)
-                        .background(chip == selected ? MonoColor.primary : MonoColor.surfaceLow)
+                        .background(chip == selected ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }

@@ -85,7 +85,7 @@ struct AddFoodSheet: View {
                         .font(MonoFont.mono(MonoTypeSize.label2))
                         .frame(maxWidth: .infinity, minHeight: 38)
                         .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
-                        .background(active ? MonoColor.primary : MonoColor.surfaceLow)
+                        .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -104,7 +104,7 @@ struct AddFoodSheet: View {
                         .font(MonoFont.mono(MonoTypeSize.label2))
                         .padding(.horizontal, MonoSpacing.s8).padding(.vertical, MonoSpacing.s4)
                         .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.textPrimary)
-                        .background(active ? MonoColor.primary : MonoColor.surfaceContainer)
+                        .background(active ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }

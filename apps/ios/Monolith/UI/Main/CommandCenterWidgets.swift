@@ -36,7 +36,7 @@ struct ReadinessDialCard: View {
                         .padding(.horizontal, MonoSpacing.s8)
                         .padding(.vertical, MonoSpacing.s4)
                         .foregroundStyle(state.isConnected ? MonoColor.onPrimary : MonoColor.textPrimary)
-                        .background(state.isConnected ? MonoColor.primary : MonoColor.surfaceHighest)
+                        .background(state.isConnected ? MonoColor.primary : MonoColor.surfaceHighest, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -102,7 +102,7 @@ struct TodayWorkoutHeroCard: View {
                     .resizable()
                     .scaledToFill()
                     .frame(maxWidth: .infinity, minHeight: 220, maxHeight: 240)
-                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             } else {
                 Rectangle()
                     .fill(MonoColor.surfaceContainer)
@@ -133,6 +133,7 @@ struct TodayWorkoutHeroCard: View {
             .padding(MonoSpacing.s12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func tagChip(_ text: String, highlighted: Bool) -> some View {
@@ -142,7 +143,7 @@ struct TodayWorkoutHeroCard: View {
             .padding(.horizontal, MonoSpacing.s8)
             .padding(.vertical, MonoSpacing.s4)
             .foregroundStyle(highlighted ? MonoColor.onPrimary : MonoColor.textPrimary)
-            .background(highlighted ? MonoColor.primary : MonoColor.surfaceContainer.opacity(0.9))
+            .background(highlighted ? MonoColor.primary : MonoColor.surfaceContainer.opacity(0.9), in: Capsule())
     }
 }
 
@@ -162,7 +163,7 @@ struct WeekCadenceCard: View {
             HStack(spacing: MonoSpacing.s4) {
                 ForEach(segments) { seg in
                     VStack(spacing: MonoSpacing.s4) {
-                        Rectangle()
+                        Capsule()
                             .fill(seg.isCompleted ? MonoColor.primary : (seg.isToday ? MonoColor.surfaceHigh : MonoColor.surfaceHighest))
                             .frame(height: 10)
                         Text(seg.letter)

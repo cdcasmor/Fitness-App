@@ -10,12 +10,12 @@ struct ExerciseHistoryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                Text(exerciseName.uppercased())
+                Text(exerciseName)
                     .font(MonoFont.display(MonoTypeSize.title))
                     .foregroundStyle(MonoColor.textPrimary)
                 Spacer()
                 if history.totalSessions > 0 {
-                    MonoLabel(text: "\(history.totalSessions) SESSIONS", color: MonoColor.primary)
+                    Text("\(history.totalSessions) sessions").font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.primary)
                 }
             }
 
@@ -34,36 +34,23 @@ struct ExerciseHistoryCard: View {
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
+    /// One compact line instead of three boxed tiles (they repeated what the chart and list show).
     private var statStrip: some View {
-        HStack(spacing: MonoSpacing.s8) {
-            statTile(
-                label: "BEST LOAD",
-                value: history.bestLoadKg > 0 ? "\(Format.kg(history.bestLoadKg)) KG" : "BW",
-                accent: false
-            )
-            statTile(
-                label: "EST. 1RM PR",
-                value: history.bestE1RMKg > 0 ? "\(Format.kg(history.bestE1RMKg)) KG" : "—",
-                accent: true
-            )
-            statTile(label: "LOGGED SETS", value: "\(history.totalSets)", accent: false)
+        HStack(spacing: MonoSpacing.s16) {
+            stat("Best", history.bestLoadKg > 0 ? "\(Format.kg(history.bestLoadKg)) kg" : "BW", accent: false)
+            stat("Est. 1RM", history.bestE1RMKg > 0 ? "\(Format.kg(history.bestE1RMKg)) kg" : "—", accent: true)
+            stat("Sets", "\(history.totalSets)", accent: false)
         }
     }
 
-    private func statTile(label: String, value: String, accent: Bool) -> some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-            Text(label)
-                .font(MonoFont.mono(MonoTypeSize.label3))
-                .foregroundStyle(MonoColor.secondary)
+    private func stat(_ label: String, _ value: String, accent: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
             Text(value)
                 .font(MonoFont.number(MonoTypeSize.title))
                 .foregroundStyle(accent ? MonoColor.primary : MonoColor.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(1).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(MonoSpacing.s8)
-        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private var prChart: some View {
@@ -103,33 +90,29 @@ struct ExerciseHistoryCard: View {
         .padding(.top, MonoSpacing.s4)
     }
 
+    /// One row per training day (same-day duplicates merged), plain rows separated by hairlines.
     private var recentRows: some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-            MonoLabel(text: "Recent entries", color: MonoColor.secondary)
-            ForEach(history.points.reversed().prefix(4)) { point in
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Recent").font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+                .padding(.bottom, MonoSpacing.s4)
+            ForEach(Array(HistoryMetrics.onePerDay(history.points).reversed().prefix(4).enumerated()), id: \.element.id) { index, point in
+                if index > 0 { Rectangle().fill(MonoColor.surfaceHigh).frame(height: 1) }
                 HStack {
-                    VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        Text(point.date.formatted(date: .abbreviated, time: .omitted).uppercased())
-                            .font(MonoFont.mono(MonoTypeSize.label3))
-                            .foregroundStyle(MonoColor.secondary)
-                        Text("\(Format.kg(point.bestLoadKg)) KG × \(point.bestReps) @ RPE \(Format.kg(point.bestRpe))")
-                            .font(MonoFont.mono(MonoTypeSize.label1))
-                            .foregroundStyle(MonoColor.textPrimary)
-                    }
+                    Text(point.date.formatted(.dateTime.month(.abbreviated).day()))
+                        .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+                        .frame(width: 64, alignment: .leading)
+                    Text("\(Format.kg(point.bestLoadKg)) kg × \(point.bestReps) · RPE \(Format.kg(point.bestRpe))")
+                        .font(MonoFont.mono(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
                     Spacer()
                     if point.isPR {
-                        Text("PR")
-                            .font(MonoFont.mono(MonoTypeSize.label3))
-                            .foregroundStyle(MonoColor.onPrimary)
-                            .padding(.horizontal, MonoSpacing.s8)
-                            .padding(.vertical, MonoSpacing.s4)
-                            .background(MonoColor.primary)
+                        Text("PR").font(MonoFont.mono(MonoTypeSize.label3)).foregroundStyle(MonoColor.onPrimary)
+                            .padding(.horizontal, MonoSpacing.s8).padding(.vertical, 2)
+                            .background(MonoColor.primary, in: Capsule())
                     } else {
-                        MonoLabel(text: "\(point.setCount) SETS", color: MonoColor.secondary)
+                        Text("\(point.setCount) sets").font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                     }
                 }
-                .padding(MonoSpacing.s8)
-                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+                .padding(.vertical, MonoSpacing.s8)
             }
         }
     }

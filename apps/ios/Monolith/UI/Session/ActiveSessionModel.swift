@@ -10,6 +10,8 @@ final class ActiveSessionModel: Identifiable {
         var reps: String
         var rpe: Double
         var done = false
+        /// The user typed in this set, so autofill must not overwrite it.
+        var touched = false
     }
 
     struct ExerciseDraft: Identifiable {

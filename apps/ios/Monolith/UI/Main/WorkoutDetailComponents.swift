@@ -14,7 +14,7 @@ struct WorkoutHeroHeader: View {
             if UIImage(named: heroAssetName) != nil {
                 Image(heroAssetName)
                     .resizable().scaledToFill()
-                    .frame(maxWidth: .infinity, minHeight: 240, maxHeight: 270).clipped()
+                    .frame(maxWidth: .infinity, minHeight: 240, maxHeight: 270).clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             } else {
                 Rectangle().fill(MonoColor.surfaceContainer)
                     .frame(maxWidth: .infinity, minHeight: 240, maxHeight: 270)
@@ -33,9 +33,7 @@ struct WorkoutHeroHeader: View {
             }
             .padding(MonoSpacing.s16)
         }
-        .overlay(alignment: .leading) {
-            Rectangle().fill(MonoColor.primary).frame(width: 2)
-        }
+        .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func tagChip(_ text: String, highlighted: Bool) -> some View {
@@ -45,8 +43,8 @@ struct WorkoutHeroHeader: View {
             .padding(.horizontal, MonoSpacing.s8)
             .padding(.vertical, MonoSpacing.s4)
             .foregroundStyle(highlighted ? MonoColor.onPrimary : MonoColor.textPrimary)
-            .background(highlighted ? MonoColor.primary : MonoColor.surfaceContainer)
-            .overlay(Rectangle().stroke(highlighted ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
+            .background(highlighted ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
+            .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(highlighted ? MonoColor.primary : Color.clear, lineWidth: 1.5))
     }
 }
 
@@ -122,7 +120,6 @@ struct WorkoutBriefingSections: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(MonoSpacing.s12)
                 .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
             }
 
             if !summary.equipment.isEmpty {
@@ -138,7 +135,6 @@ struct WorkoutBriefingSections: View {
                                     .padding(.vertical, MonoSpacing.s8)
                                     .foregroundStyle(MonoColor.textPrimary)
                                     .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                                    .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                             }
                         }
                     }
@@ -185,7 +181,7 @@ struct TargetRow: View {
         if let name = assetName, UIImage(named: name) != nil {
             Image(name)
                 .resizable().scaledToFill()
-                .frame(width: 52, height: 52).clipped()
+                .frame(width: 52, height: 52).clipShape(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
         } else {
             ZStack {
                 Rectangle().fill(MonoColor.surfaceLow)
