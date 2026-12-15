@@ -78,7 +78,8 @@ final class OnboardingDraft {
             sessionLengthMin: sessionLengthMin,
             experience: experience,
             bodyGoal: bodyGoal,
-            weeklyRatePctBw: weeklyRatePctBw
+            weeklyRatePctBw: weeklyRatePctBw,
+            cardioMinutesPerWeek: CardioPlanner.weeklyMinutes(goal: bodyGoal, experience: experience)
         ))
     }
 

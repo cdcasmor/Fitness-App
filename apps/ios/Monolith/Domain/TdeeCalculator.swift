@@ -13,6 +13,8 @@ struct TdeeInput: Equatable, Sendable {
     var bodyGoal: BodyGoal
     /// Signed weekly body-weight change in %BW/wk (negative = loss, positive = gain).
     var weeklyRatePctBw: Double
+    /// C1: programmed weekly cardio minutes (≈7 kcal/min moderate effort), averaged per day.
+    var cardioMinutesPerWeek: Int = 0
 }
 
 struct TdeeSafeguard: Identifiable, Equatable, Sendable {
@@ -63,7 +65,8 @@ enum TdeeCalculator {
         let stepDelta = min(0.25, max(-0.05, (Double(input.dailySteps) - 5000.0) / 10000.0 * 0.15))
         let activityFactor = max(1.15, input.jobActivity.multiplier + stepDelta)
         let trainingDaily = (Double(max(0, input.trainingDaysPerWeek)) * Double(max(0, input.sessionLengthMin)) * 5.0) / 7.0
-        let tdee = (bmr * activityFactor) + trainingDaily
+        let cardioDaily = Double(max(0, input.cardioMinutesPerWeek)) * 7.0 / 7.0
+        let tdee = (bmr * activityFactor) + trainingDaily + cardioDaily
 
         let weeklyKg = weight * (input.weeklyRatePctBw / 100.0)
         let dailyDelta = (weeklyKg * kcalPerKgTissue) / 7.0
