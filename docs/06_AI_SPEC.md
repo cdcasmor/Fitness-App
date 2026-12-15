@@ -4,12 +4,12 @@ All calls go **Worker → Cloudflare AI Gateway → Gemini API**. Never from the
 
 ## Model tiers (updated 15 Dec 2026 after a live probe, D-36)
 
-| Tier      | Model               | When                                                        | Notes                                                                                  |
-| --------- | ------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Reasoning | `gemini-4-hydrogen` | Program structure proposal, weekly insights, program import | `gemini-4-neon` returned 429 (quota) on our key on 15 Dec; revisit when billing allows |
-| Fast      | `gemini-4-hydrogen` | Refine classification, food text parsing, coaching copy     | Verified 200 on 15 Dec                                                                 |
-| Vision    | `gemini-4-hydrogen` | Food photo, body-comp photos                                | Multimodal; benchmark accuracy with the eval set                                       |
-| Fallback  | `gemini-3.8-flash`  | Automatic single retry on 429 / 5xx from any tier           | `geminiFetch()`; hydrogen was intermittently 503 on 15 Dec                             |
+| Tier      | Model               | When                                                        | Notes                                                                                            |
+| --------- | ------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Reasoning | `gemini-4-hydrogen` | Program structure proposal, weekly insights, program import | `gemini-4-neon` returned 429 (quota) on our key on 15 Dec; revisit when billing allows           |
+| Fast      | `gemini-4-hydrogen` | Refine classification, food text parsing, coaching copy     | Verified 200 on 15 Dec                                                                           |
+| Vision    | `gemini-4-hydrogen` | Food photo, body-comp photos                                | Multimodal; benchmark accuracy with the eval set                                                 |
+| Fallback  | `gemini-3.8-flash`  | Automatic single retry on 429 / 5xx from any tier           | `geminiFetch()`; hydrogen was intermittently 503 on 15 Dec; every call has a 20 s timeout (D-43) |
 
 Model IDs are config (`AI_MODEL_*` env vars), never hard-coded, so upgrades are one-line changes. Re-benchmark on each new release with the eval set below. `gemini-4-argon` is retired for new users (404) — do not use.
 
@@ -42,7 +42,7 @@ Model IDs are config (`AI_MODEL_*` env vars), never hard-coded, so upgrades are 
 ### A4 — Body composition estimate (F-14)
 
 - In: front/side/back signed URLs, last BF%, weight change over 14 days, last scan anchor.
-- System prompt (from V5, kept and tightened): *"You are a body-composition analyst. Estimate body-fat percentage from the images. The user's last recorded body fat was {X}% and weight changed {Y} kg in 14 days. Your estimate must not deviate more than ±1.5 points from the baseline unless the visual evidence is unambiguous. Output JSON only: {estimated_bf, confidence_score, notes}. Do not comment on attractiveness, health status or diagnose anything."*
+- System prompt (from V5, kept and tightened): _"You are a body-composition analyst. Estimate body-fat percentage from the images. The user's last recorded body fat was {X}% and weight changed {Y} kg in 14 days. Your estimate must not deviate more than ±1.5 points from the baseline unless the visual evidence is unambiguous. Output JSON only: {estimated_bf, confidence_score, notes}. Do not comment on attractiveness, health status or diagnose anything."_
 - Server applies smoothing (01_PRD F-14). Wording in-app: "estimate", never "measurement".
 
 ### A5 — Weekly insights (F-20, v1.x)

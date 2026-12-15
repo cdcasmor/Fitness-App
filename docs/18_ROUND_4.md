@@ -2,6 +2,8 @@
 
 Build in this order. One task = one branch from fresh origin/main = one PR. Follow CLAUDE.md (NSOD/TDEE own numbers, Zod on every AI response, files ≤ 200 lines, tests first, tokens only, no secrets/personal data). U0–U10, L1, C1, U7b are merged — do not redo them.
 
+> **Status (15 Dec 2026):** all of R4-1 to R4-7 merged — #89 header, #90 alternatives, #91 change program, #92 custom goal, #93 lifestyle settings, #94/#95 rounded design + carousels + detail, #96 readiness math, #97 Apple Health dial + workouts to Health, #98 second plan. Open follow-ups: NSOD v2 applying Rf_z, Watch live mirroring of guided timers, per-sport photos, second-plan minutes in weekly insights.
+
 ## R4-1 Alternatives catalog + substitute today's workout (`feat/R4-1-alternatives`)
 
 - "All protocols" no longer lists the user's own program days (those stay under My program / the week view). It becomes an **Alternatives** catalog of whole workouts the user can do instead of today's session: Boxing, HIIT, HYROX-style, Running (easy / tempo / intervals), Cycling, Rowing, Swimming, Yoga, Pilates, Mobility, Calisthenics, Kettlebell, Core, Recovery. Grouped in horizontal photo carousels per category with "View all" (see R4-6).
