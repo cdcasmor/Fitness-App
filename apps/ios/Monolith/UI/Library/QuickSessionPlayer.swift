@@ -30,6 +30,9 @@ struct QuickSessionPlayer: View {
                         .font(MonoFont.display(MonoTypeSize.display1)).foregroundStyle(MonoColor.textPrimary)
                         .monospacedDigit()
                 }
+                if !item.timedBlocks.isEmpty {
+                    GuidedTimerView(blocks: item.timedBlocks, completed: $done)
+                } else {
                 ForEach(Array(item.blocks.enumerated()), id: \.offset) { idx, block in
                     Button { toggle(idx) } label: {
                         HStack(spacing: MonoSpacing.s12) {
@@ -41,6 +44,7 @@ struct QuickSessionPlayer: View {
                         .padding(MonoSpacing.s12).background(MonoColor.surfaceContainer)
                     }
                     .buttonStyle(.plain)
+                }
                 }
                 MonoLabel(text: "How hard was it? RPE \(Int(rpe))", color: MonoColor.secondary)
                 Slider(value: $rpe, in: 1...10, step: 1).tint(MonoColor.primary)
@@ -64,7 +68,7 @@ struct QuickSessionPlayer: View {
         context.insert(QuickSessionLog(
             protocolId: item.id, title: item.title, category: item.category.rawValue,
             startedAt: startedAt, durationMinutes: minutes, rpe: rpe,
-            completedBlocks: done.count, totalBlocks: item.blocks.count
+            completedBlocks: done.count, totalBlocks: max(item.blocks.count, item.timedBlocks.count)
         ))
         try? context.save()
         UINotificationFeedbackGenerator().notificationOccurred(.success)

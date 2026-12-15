@@ -1,4 +1,5 @@
 import DesignSystem
+import SwiftData
 import SwiftUI
 
 /// Library (F-06, F4): in-place category filtering (`ALL` / `STRENGTH` / `ENDURANCE`),
@@ -13,6 +14,8 @@ struct LibraryView: View {
     @State private var showImportSheet = false
     @State private var showMenu = false
     @State private var playing: LibraryCatalog.ProtocolItem?
+    @State private var pendingAlt: LibraryCatalog.ProtocolItem?
+    @Query(sort: \WorkoutLog.startedAt, order: .reverse) private var logs: [WorkoutLog]
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
     private var todayLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
@@ -21,7 +24,7 @@ struct LibraryView: View {
 
     private var filteredProtocols: [LibraryCatalog.ProtocolItem] {
         let all = LibraryCatalog.allProtocols(goal: profile.goal, daysPerWeek: profile.daysPerWeek, bodyGoal: profile.bodyGoal, experience: profile.experience)
-        return LibraryCatalog.filterProtocols(all, category: filter, query: query)
+        return LibraryCatalog.filterProtocols(all, category: filter, query: query).filter { $0.sessionIndex == nil }
     }
 
     private var filteredExercises: [Exercise] {
@@ -84,6 +87,11 @@ struct LibraryView: View {
             ProgramImportSheet(profile: profile).presentationDetents([.large])
         }
         .fullScreenCover(item: $playing) { QuickSessionPlayer(item: $0) }
+        .modifier(SubstitutionDialog(pending: $pendingAlt, plannedLabel: todayLabel, trainedToday: false) { item, choice in
+            profile.completedSessions = ScheduleShift.completedSessions(after: choice, current: profile.completedSessions)
+            pendingAlt = nil
+            playing = item
+        })
         .sheet(isPresented: $showMenu) {
             AppMenuSheet(profile: profile).presentationDetents([.medium, .large])
         }
@@ -119,7 +127,7 @@ struct LibraryView: View {
     private var protocolsSection: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: filter == .all ? "All protocols" : "\(filter.rawValue.capitalized) protocols", color: MonoColor.secondary)
+                MonoLabel(text: filter == .all ? "Alternatives to today" : "\(filter.rawValue.capitalized) alternatives", color: MonoColor.secondary)
                 Spacer()
                 MonoLabel(text: "\(filteredProtocols.count) shown", color: MonoColor.primary)
             }
@@ -132,7 +140,9 @@ struct LibraryView: View {
                             ProtocolRowCard(item: item, isActiveToday: idx == todayIndex)
                         }.buttonStyle(.plain)
                     } else {
-                        StandaloneProtocolRow(item: item, expandedId: $expandedProtocolId) { playing = item }
+                        StandaloneProtocolRow(item: item, expandedId: $expandedProtocolId) {
+                            if logs.first.map({ Calendar.current.isDateInToday($0.startedAt) }) == true { playing = item } else { pendingAlt = item }
+                        }
                     }
                 }
             }

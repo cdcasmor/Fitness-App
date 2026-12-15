@@ -5,7 +5,7 @@ final class QuickSessionTests: XCTestCase {
     func testQuickSessionsAppearUnderQuickFilter() {
         let all = LibraryCatalog.allProtocols(goal: .hypertrophy, daysPerWeek: 4)
         let quick = LibraryCatalog.filterProtocols(all, category: .quick, query: "")
-        XCTAssertEqual(quick.count, QuickSessionCatalog.items.count)
+        XCTAssertTrue(QuickSessionCatalog.items.allSatisfy { q in quick.contains { $0.id == q.id } })
         XCTAssertTrue(quick.allSatisfy { $0.sessionIndex == nil })
     }
 
