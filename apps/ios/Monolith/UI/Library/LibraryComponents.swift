@@ -166,7 +166,7 @@ struct ExerciseRowCard: View {
 
 /// Shared 52×52 square thumbnail renderer for Library rows (0 px radius, pure tokens).
 @ViewBuilder
-private func squareThumb(assetName: String?, fallbackBadge: String) -> some View {
+func squareThumb(assetName: String?, fallbackBadge: String) -> some View {
     if let name = assetName, UIImage(named: name) != nil {
         Image(name)
             .resizable()

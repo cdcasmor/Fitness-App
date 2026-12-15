@@ -56,6 +56,7 @@ struct ExerciseDetailView: View {
                     sectionCard(label: "Common mistake", bodyText: cue.mistake, bodyColor: MonoColor.secondary)
                 }
 
+                if planned == nil { AddToTodayButton(exercise: exercise) }
                 ExerciseSwapSection(exercise: exercise, planned: planned, owned: owned)
             }
             .padding(MonoSpacing.s16)
