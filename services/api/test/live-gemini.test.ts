@@ -127,3 +127,43 @@ describe.skipIf(!live)("live Gemini: every AI route (latency report)", () => {
     }, 120_000);
   }
 });
+
+describe.skipIf(!live)("live Gemini: model latency probe", () => {
+  for (const model of ["gemini-4-hydrogen", "gemini-3.8-flash"]) {
+    it(`probe ${model}`, async () => {
+      vi.unstubAllGlobals();
+      const t = Date.now();
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-goog-api-key": process.env.GEMINI_API_KEY ?? "",
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { text: 'Return JSON {"kcal": number} for 8 oz chicken breast with 1 cup rice.' },
+                ],
+              },
+            ],
+            generationConfig: { responseMimeType: "application/json" },
+          }),
+        },
+      );
+      const body = await res.text();
+      console.log(
+        "probe",
+        model,
+        "->",
+        res.status,
+        `${Date.now() - t} ms`,
+        body.replace(/\s+/g, " ").slice(0, 120),
+      );
+      expect(res.status).toBe(200);
+    }, 90_000);
+  }
+});
