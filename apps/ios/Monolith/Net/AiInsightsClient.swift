@@ -73,16 +73,17 @@ struct AiInsightsClient: Sendable {
     }
 
     func fetchInsights(snapshot: WeeklyInsightsMetrics.Snapshot) async throws -> Response {
+        await AiAuthToken.refreshIfNeeded()
         var req = try AiAuthToken.authorizedRequest(
             url: baseURL.appendingPathComponent("v1/ai/insights"),
-            timeout: 20,
+            timeout: 60,
             tokenProvider: tokenProvider
         )
         req.httpBody = try JSONEncoder().encode(Request(from: snapshot))
         let (data, resp) = try await URLSession.shared.data(for: req)
         let status = (resp as? HTTPURLResponse)?.statusCode
         if status == 401 { throw AiAuthError.signedOut }
-        guard status == 200 else { throw URLError(.badServerResponse) }
+        guard status == 200 else { throw AiHTTPError(status: status ?? 0) }
         return try JSONDecoder().decode(Response.self, from: data)
     }
 }

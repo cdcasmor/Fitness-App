@@ -54,30 +54,32 @@ struct AiBodyCompClient: Sendable {
     }
 
     func estimateFromPhotos(_ request: PhotoRequest) async throws -> PhotoResponse {
+        await AiAuthToken.refreshIfNeeded()
         var req = try AiAuthToken.authorizedRequest(
             url: baseURL.appendingPathComponent("v1/ai/bodycomp"),
-            timeout: 30,
+            timeout: 60,
             tokenProvider: tokenProvider
         )
         req.httpBody = try JSONEncoder().encode(request)
         let (data, resp) = try await URLSession.shared.data(for: req)
         let status = (resp as? HTTPURLResponse)?.statusCode
         if status == 401 { throw AiAuthError.signedOut }
-        guard status == 200 else { throw URLError(.badServerResponse) }
+        guard status == 200 else { throw AiHTTPError(status: status ?? 0) }
         return try JSONDecoder().decode(PhotoResponse.self, from: data)
     }
 
     func extractScan(_ request: ScanRequest) async throws -> ScanResponse {
+        await AiAuthToken.refreshIfNeeded()
         var req = try AiAuthToken.authorizedRequest(
             url: baseURL.appendingPathComponent("v1/ai/scan-extract"),
-            timeout: 30,
+            timeout: 60,
             tokenProvider: tokenProvider
         )
         req.httpBody = try JSONEncoder().encode(request)
         let (data, resp) = try await URLSession.shared.data(for: req)
         let status = (resp as? HTTPURLResponse)?.statusCode
         if status == 401 { throw AiAuthError.signedOut }
-        guard status == 200 else { throw URLError(.badServerResponse) }
+        guard status == 200 else { throw AiHTTPError(status: status ?? 0) }
         return try JSONDecoder().decode(ScanResponse.self, from: data)
     }
 }

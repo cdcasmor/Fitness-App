@@ -190,7 +190,7 @@ struct AiFoodSheet: View {
         } catch AiAuthError.signedOut {
             statusMessage = AiAuthError.signedOut.localizedDescription
         } catch {
-            statusMessage = "Couldn't reach AI meal analysis. Use Search or Quick add to log manually."
+            statusMessage = AiErrorText.message(for: error) + " You can still use Search or Quick add."
         }
     }
 }

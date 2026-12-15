@@ -28,7 +28,7 @@ async function classifyWithRetry(
   req: RefineRequest,
 ): Promise<
   | { ok: true; intent: RefineIntent }
-  | { ok: false; status: 502 | 422; error: string; upstream?: number }
+  | { ok: false; status: 502 | 422 | 429; error: string; upstream?: number }
 > {
   const urlFor = (m: string) =>
     `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
@@ -50,7 +50,9 @@ async function classifyWithRetry(
       }),
     });
     if (!res.ok)
-      return { ok: false, status: 502, error: "ai_upstream_error", upstream: res.status };
+      return res.status === 429
+        ? { ok: false, status: 429, error: "ai_quota", upstream: 429 }
+        : { ok: false, status: 502, error: "ai_upstream_error", upstream: res.status };
     const body = (await res.json().catch(() => null)) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     } | null;
