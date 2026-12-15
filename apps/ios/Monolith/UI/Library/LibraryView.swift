@@ -71,7 +71,7 @@ struct LibraryView: View {
             fabButton
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            LibraryTopBar(initials: initials) { showMenu = true }
+            AvatarTopBar(initials: initials) { showMenu = true }
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)

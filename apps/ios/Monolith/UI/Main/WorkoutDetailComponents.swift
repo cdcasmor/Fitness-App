@@ -83,15 +83,23 @@ struct WorkoutStatStrip: View {
 /// W1: Program Overview, numbered Core Objectives, and Required Equipment modules.
 struct WorkoutBriefingSections: View {
     let summary: WorkoutEstimates.Summary
+    @State private var expanded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                MonoLabel(text: "Program overview", color: MonoColor.secondary)
+                HStack {
+                    MonoLabel(text: "Program overview", color: MonoColor.secondary)
+                    Spacer()
+                    Button(expanded ? "LESS" : "MORE") { withAnimation { expanded.toggle() } }
+                        .font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.primary)
+                }
                 Text(summary.overview)
                     .font(MonoFont.body())
                     .foregroundStyle(MonoColor.textPrimary)
+                    .lineLimit(expanded ? nil : 2)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .onTapGesture { withAnimation { expanded.toggle() } }
                     .padding(MonoSpacing.s12)
                     .background(MonoColor.surfaceContainer)
             }
