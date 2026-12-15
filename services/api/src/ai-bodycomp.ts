@@ -2,6 +2,7 @@
  * POST /v1/ai/bodycomp and POST /v1/ai/scan-extract (A4/F-14).
  * Images are fetched strictly via private Supabase Storage signed URLs (validated against SUPABASE_URL).
  */
+
 import {
   BodyCompPhotoRequestSchema,
   BodyCompPhotoResponseSchema,
@@ -12,6 +13,7 @@ import {
 import type { Context } from "hono";
 import type { z } from "zod";
 import { smoothBodyCompEstimate } from "./bodycomp-smoothing";
+import { geminiText } from "./gemini";
 import type { Env } from "./index";
 
 const SCAN_PROMPT = [
@@ -54,7 +56,7 @@ async function callVision<T>(
   | { ok: true; data: T; model: string }
   | { ok: false; status: 502 | 422; error: string; model: string }
 > {
-  const model = env.AI_MODEL_VISION ?? "gemini-4-neon";
+  const model = env.AI_MODEL_VISION ?? "gemini-4-hydrogen";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   let current = parts;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -74,7 +76,7 @@ async function callVision<T>(
     const body = (await res.json().catch(() => null)) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     } | null;
-    const text = body?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    const text = geminiText(body);
     try {
       const parsed = schema.safeParse(JSON.parse(text));
       if (parsed.success) return { ok: true, data: parsed.data, model };

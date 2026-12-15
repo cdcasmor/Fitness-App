@@ -1,0 +1,20 @@
+name: live-ai
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["services/api/src/ai-*.ts", "services/api/src/gemini.ts", "packages/schemas/src/ai-*.ts"]
+jobs:
+  live:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Live Gemini smoke test (key never printed)
+        env:
+          LIVE_GEMINI: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: pnpm --filter api exec vitest run test/live-gemini.test.ts

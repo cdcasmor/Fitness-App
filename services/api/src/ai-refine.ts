@@ -2,8 +2,10 @@
  * POST /v1/ai/refine (A2/F-11): classifies free text into RefineIntent via Gemini Fast tier,
  * validates with Zod (1 retry on invalid JSON), and delegates deltas to deterministic refine-engine.
  */
+
 import { RefineIntent, type RefineRequest, RefineRequestSchema } from "@monolith/schemas";
 import type { Context } from "hono";
+import { geminiText } from "./gemini";
 import type { Env } from "./index";
 import { applyRefineIntent } from "./refine-engine";
 
@@ -47,7 +49,7 @@ async function classifyWithRetry(
     const body = (await res.json().catch(() => null)) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     } | null;
-    const rawText = body?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    const rawText = geminiText(body);
     try {
       const parsed = RefineIntent.safeParse(JSON.parse(rawText));
       if (parsed.success) return { ok: true, intent: parsed.data };

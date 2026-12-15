@@ -3,7 +3,7 @@ import { z } from "zod";
 const RefineEquipment = z.enum(["barbell", "dumbbell", "machine", "cable", "bodyweight"]);
 
 /** Gemini A2 output, validated before NSOD applies it (docs/06). */
-export const RefineIntent = z.object({
+const RefineIntentStrict = z.object({
   scope: z.enum(["program", "session", "exercise"]),
   targets: z.array(z.string()).min(1),
   action: z.enum([
@@ -19,6 +19,28 @@ export const RefineIntent = z.object({
   safety_flag: z.enum(["none", "pain", "injury"]),
   confidence: z.number().min(0).max(1),
 });
+
+/** Normalises harmless model drift (empty targets, string magnitude, missing defaults) before strict validation. */
+export const RefineIntent = z.preprocess((raw) => {
+  if (!raw || typeof raw !== "object") return raw;
+  const r = { ...(raw as Record<string, unknown>) };
+  const lower = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : v);
+  r.scope = lower(r.scope) ?? "program";
+  r.action = lower(r.action);
+  r.safety_flag = lower(r.safety_flag) ?? "none";
+  const targets = Array.isArray(r.targets)
+    ? r.targets.filter((t) => typeof t === "string" && t)
+    : [];
+  r.targets = targets.length > 0 ? targets : ["program"];
+  r.constraints = Array.isArray(r.constraints)
+    ? r.constraints.filter((c) => typeof c === "string")
+    : [];
+  const m = Math.round(Number(r.magnitude));
+  r.magnitude = Number.isFinite(m) ? Math.min(3, Math.max(1, m)) : 1;
+  const c = Number(r.confidence);
+  r.confidence = Number.isFinite(c) ? Math.min(1, Math.max(0, c)) : 0.5;
+  return r;
+}, RefineIntentStrict);
 
 export const RefineProgramSlotSchema = z.object({
   sessionIndex: z.number().int().min(0),
