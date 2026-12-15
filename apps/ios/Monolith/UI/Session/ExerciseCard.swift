@@ -140,7 +140,11 @@ struct ExerciseCard: View {
                     set: $draft.sets[i],
                     isActive: activeSetIndex == i,
                     onDone: { celebrate(i); onSetDone(draft.planned.block) },
-                    onMutate: onMutate
+                    onMutate: onMutate,
+                    onRemove: draft.sets.count > 1 && !draft.sets[i].done ? {
+                        withAnimation { _ = draft.sets.remove(at: i) }
+                        onMutate()
+                    } : nil
                 )
             }
 
