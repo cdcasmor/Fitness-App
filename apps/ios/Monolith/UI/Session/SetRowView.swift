@@ -1,6 +1,9 @@
 import DesignSystem
 import SwiftUI
 
+/// U7b: swipe distance (pt) needed to trigger complete / remove.
+enum SwipeRules { static let threshold: CGFloat = 80 }
+
 /// Single set logging row matching Stitch `active_session`.
 /// Completed sets remain directly editable for load, reps, and RPE and notify `onMutate` on edits.
 struct SetRow: View {
@@ -9,8 +12,54 @@ struct SetRow: View {
     let isActive: Bool
     let onDone: () -> Void
     let onMutate: () -> Void
+    var onRemove: (() -> Void)? = nil
+    @State private var dragX: CGFloat = 0
 
     var body: some View {
+        ZStack {
+            swipeBackground
+            rowContent
+                .offset(x: dragX)
+                .simultaneousGesture(swipe)
+        }
+        .clipped()
+    }
+
+    /// U7b: swipe right to complete, swipe left to remove the set.
+    private var swipe: some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onChanged { v in
+                guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                dragX = max(-120, min(120, v.translation.width))
+            }
+            .onEnded { v in
+                let w = v.translation.width
+                if w > SwipeRules.threshold, !set.done {
+                    set.done = true
+                    onMutate()
+                    onDone()
+                } else if w < -SwipeRules.threshold, let onRemove {
+                    UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+                    onRemove()
+                }
+                withAnimation(.spring(duration: 0.25)) { dragX = 0 }
+            }
+    }
+
+    private var swipeBackground: some View {
+        HStack {
+            Label("DONE", systemImage: "checkmark").opacity(dragX > 0 ? 1 : 0)
+            Spacer()
+            Label("REMOVE", systemImage: "trash").opacity(dragX < 0 && onRemove != nil ? 1 : 0)
+        }
+        .font(MonoFont.mono(MonoTypeSize.label1))
+        .foregroundStyle(MonoColor.onPrimary)
+        .padding(.horizontal, MonoSpacing.s12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(dragX >= 0 ? MonoColor.primary : Color.red.opacity(0.85))
+    }
+
+    private var rowContent: some View {
         HStack(spacing: MonoSpacing.s4) {
             Text(ActiveSessionMetrics.setNumber(index))
                 .font(MonoFont.mono(MonoTypeSize.label1))
