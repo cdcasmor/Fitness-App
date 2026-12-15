@@ -15,7 +15,6 @@ struct CommandCenterTopBar: View {
                     .foregroundStyle(MonoColor.textPrimary)
                     .frame(width: 36, height: 36)
                     .background(MonoColor.surfaceLow)
-                    .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("System status")
@@ -167,7 +166,6 @@ struct CommandCenterInfoSheet: View {
                         .foregroundStyle(MonoColor.secondary)
                         .frame(width: 36, height: 36)
                         .background(MonoColor.surfaceLow)
-                        .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }

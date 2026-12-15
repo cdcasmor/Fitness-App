@@ -12,7 +12,7 @@ public enum MonoColor {
     public static let primaryDim = Color(red: 0.7804, green: 0.9373, blue: 0.0000) // #C7EF00
     public static let primaryContainer = Color(red: 0.8196, green: 0.9882, blue: 0.0000) // #D1FC00
     public static let onPrimary = Color(red: 0.0000, green: 0.0000, blue: 0.0000) // #000000
-    public static let secondary = Color(red: 0.4392, green: 0.5020, blue: 0.5647) // #708090
+    public static let secondary = Color(red: 0.6235, green: 0.6745, blue: 0.7255) // #9FACB9
     public static let tertiary = Color(red: 0.8627, green: 0.9373, blue: 1.0000) // #DCEFFF
     public static let textPrimary = Color(red: 1.0000, green: 1.0000, blue: 1.0000) // #FFFFFF
     public static let outlineGhost = Color(red: 0.2824, green: 0.2824, blue: 0.2824) // #484848
@@ -39,10 +39,10 @@ public enum MonoTypeSize {
     public static let headline1: CGFloat = 24
     public static let headline2: CGFloat = 20
     public static let title: CGFloat = 17
-    public static let body: CGFloat = 15
-    public static let label1: CGFloat = 12
-    public static let label2: CGFloat = 11
-    public static let label3: CGFloat = 10
+    public static let body: CGFloat = 16
+    public static let label1: CGFloat = 14
+    public static let label2: CGFloat = 13
+    public static let label3: CGFloat = 13
 }
 
 public enum MonoFontFamily {
