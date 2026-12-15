@@ -1,4 +1,5 @@
 import DesignSystem
+import SwiftData
 import SwiftUI
 
 /// Active Session logger (PRD F-07, C3): auto-persists snapshot across app kill/relaunch,
@@ -16,6 +17,7 @@ struct ActiveSessionView: View {
     @State private var showPost = false
     @State private var results: [WorkoutFinisher.Result]?
     @State private var confirmDiscard = false
+    @Query private var logs: [WorkoutLog]
 
     private var dayNumber: Int {
         ActiveSessionMetrics.dayNumber(completedSessions: profile.completedSessions, daysPerWeek: profile.daysPerWeek)
@@ -120,14 +122,14 @@ struct ActiveSessionView: View {
                             onToggleSkip: { model.toggleSkip(at: idx); advanceIfExerciseFinished(at: idx); persistAndSync() },
                             onAddSet: { model.addSet(at: idx); persistAndSync() },
                             onMutate: { persistAndSync() },
-                            onSetDone: { b in startRest(for: b); advanceIfExerciseFinished(at: idx); persistAndSync() }
+                            onSetDone: { b in startRest(for: b); advanceIfExerciseFinished(at: idx); persistAndSync() },
+                            previousBest: SessionFeedback.bests(from: logs.flatMap(\.sets))[model.exercises[idx].exerciseId]
                         )
                     }
                 }
             }
         }
     }
-
     private func restoreAndStart() {
         if accumulatedRestSeconds == 0 && model.initialAccumulatedRestSeconds > 0 {
             accumulatedRestSeconds = model.initialAccumulatedRestSeconds
@@ -153,7 +155,6 @@ struct ActiveSessionView: View {
         if let idx = model.exercises.firstIndex(where: { $0.id == expandedExerciseId }) { advanceIfExerciseFinished(at: idx) }
         persistAndSync()
     }
-
     private func startRest(for block: Int) {
         finishRest()
         let now = Date()
