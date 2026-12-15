@@ -6,6 +6,8 @@ import UIKit
 /// Greyed with "CONNECT HEALTH" until Apple Health integration ships in M5.
 struct ReadinessDialCard: View {
     let state: CommandCenterMetrics.ReadinessState
+    var caption = "Ready"
+    var detail: String?
     let onConnectTap: () -> Void
 
     var body: some View {
@@ -17,9 +19,9 @@ struct ReadinessDialCard: View {
                         text: state.isConnected ? "Readiness active" : "Apple Health not connected",
                         color: state.isConnected ? MonoColor.primary : MonoColor.secondary
                     )
-                    Text(state.isConnected
+                    Text(detail ?? (state.isConnected
                          ? "Daily readiness from HRV, sleep arc and training strain."
-                         : "Connect Apple Health to unlock readiness scoring and auto-deloads.")
+                         : "Connect Apple Health to unlock readiness scoring and auto-deloads."))
                         .font(MonoFont.body(MonoTypeSize.label1))
                         .foregroundStyle(MonoColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -61,7 +63,7 @@ struct ReadinessDialCard: View {
                 Text(state.dialLabel)
                     .font(MonoFont.number(MonoTypeSize.display3))
                     .foregroundStyle(state.isConnected ? MonoColor.textPrimary : MonoColor.secondary)
-                Text("Ready").font(MonoFont.label(MonoTypeSize.label3)).foregroundStyle(MonoColor.secondary)
+                Text(caption).font(MonoFont.label(MonoTypeSize.label3)).foregroundStyle(MonoColor.secondary)
             }
         }
         .frame(width: 112, height: 112)

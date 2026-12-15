@@ -67,7 +67,7 @@ struct CommandCenterView: View {
                     )
                 }
                 .buttonStyle(.plain)
-                ConnectHealthRow { activeModal = .healthKit }
+                ReadinessSection(logs: logs)
 
                 sectionLabel("Weekly cadence")
                 WeekCadenceCard(segments: weekSegments, completedCount: doneThisWeek, daysPerWeek: profile.daysPerWeek)
