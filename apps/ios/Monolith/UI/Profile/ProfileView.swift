@@ -24,6 +24,11 @@ struct ProfileView: View {
                     }
                     .buttonStyle(.plain)
                     SettingsRowDivider()
+                    NavigationLink { LifestyleSettingsView(profile: profile) } label: {
+                        SettingsRowLabel(title: "Lifestyle & activity", value: profile.activityJob.label.uppercased())
+                    }
+                    .buttonStyle(.plain)
+                    SettingsRowDivider()
                     NavigationLink { TrainingSettingsView(profile: profile) } label: {
                         SettingsRowLabel(title: "Experience", value: ProfileFormatting.experienceShort(profile.experience))
                     }

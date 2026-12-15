@@ -63,6 +63,8 @@ struct EditProfileView: View {
 
                 MonoField(label: "HEIGHT (CM)", text: $height, keyboard: .decimalPad)
                 MonoField(label: "WEIGHT (KG)", text: $weight, keyboard: .decimalPad)
+                    .onChange(of: weight) { _, v in if let w = Double(v.replacingOccurrences(of: ",", with: ".")) { profile.weightKg = w } }
+                TargetsRecalcBanner(profile: profile)
             }
             .padding(MonoSpacing.s16)
         }
