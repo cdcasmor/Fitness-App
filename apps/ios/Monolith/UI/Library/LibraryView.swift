@@ -150,27 +150,7 @@ struct LibraryView: View {
         if logs.first.map({ Calendar.current.isDateInToday($0.startedAt) }) == true { playing = item } else { pendingAlt = item }
     }
 
-    private var exercisesSection: some View {
-        let groups = Dictionary(grouping: filteredExercises, by: \.pattern)
-        return VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-            HStack {
-                MonoLabel(text: filter == .all ? "Exercises" : "\(filter.rawValue.capitalized) exercises", color: MonoColor.secondary)
-                Spacer()
-                MonoLabel(text: "\(filteredExercises.count) movements", color: MonoColor.primary)
-            }
-            if filteredExercises.isEmpty {
-                emptyBox("No exercises match your current filter.")
-            } else {
-                ForEach(groups.keys.sorted { $0.label < $1.label }, id: \.self) { pattern in
-                    MonoLabel(text: pattern.label, color: MonoColor.primary)
-                    ForEach(groups[pattern] ?? []) { ex in
-                        NavigationLink { ExerciseDetailView(exercise: ex) } label: { ExerciseRowCard(exercise: ex) }
-                            .buttonStyle(.plain)
-                    }
-                }
-            }
-        }
-    }
+    private var exercisesSection: some View { ExerciseEncyclopediaSection(query: query) }
 
     private func emptyBox(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s8) {
