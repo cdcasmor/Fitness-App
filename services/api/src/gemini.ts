@@ -162,11 +162,24 @@ export function geminiText(payload: unknown): string {
 export const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
 
 /** fetch() for generateContent that falls back once to the stable Flash tier on 429/5xx (overload). */
-export async function geminiFetch(url: string, init: RequestInit): Promise<Response> {
-  const res = await fetch(url, init);
+export async function geminiFetch(
+  url: string,
+  init: RequestInit,
+  timeoutMs = GEMINI_TIMEOUT_MS,
+): Promise<Response> {
+  const once = async (u: string): Promise<Response> => {
+    try {
+      return await fetch(u, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+    } catch {
+      return new Response(null, { status: 504 }); // timeout / network → treated like overload
+    }
+  };
+  const res = await once(url);
   if (res.status !== 429 && res.status < 500) return res;
   const fallback = url.replace(/models\/[^:]+:/, `models/${GEMINI_FALLBACK_MODEL}:`);
   if (fallback === url) return res;
-  await new Promise((r) => setTimeout(r, 800));
-  return fetch(fallback, init);
+  return once(fallback);
 }
+
+/** Upper bound per Gemini attempt so the app never waits forever (fallback gets the same budget). */
+export const GEMINI_TIMEOUT_MS = 20_000;
