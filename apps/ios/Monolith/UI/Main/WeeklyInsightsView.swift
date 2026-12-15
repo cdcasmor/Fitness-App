@@ -99,7 +99,7 @@ struct WeeklyInsightsView: View {
     private var narrativeCard: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             HStack {
-                MonoLabel(text: narrative == nil ? "Summary" : "AI Weekly Brief", color: MonoColor.primary)
+                AILabel(text: narrative == nil ? "Summary" : "Weekly brief", color: MonoColor.primary)
                 Spacer()
                 if busy { ProgressView().tint(MonoColor.primary) }
             }
