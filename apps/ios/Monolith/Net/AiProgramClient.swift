@@ -24,6 +24,13 @@ struct AiProgramClient: AiProgramServicing, Sendable {
         let equipment: [String]
         let sessionLengthMin: Int
         let limitations: String?
+        var customGoal: String?
+        var bodyGoal: String?
+        var weeklyRatePctBw: Double?
+        var activityJob: String?
+        var dailySteps: Int?
+        var ageYears: Int?
+        var sex: String?
     }
 
     struct ExerciseSlot: Codable, Equatable, Sendable {

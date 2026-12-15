@@ -58,6 +58,6 @@ describe.skipIf(!live)("live Gemini: /v1/ai/refine", () => {
       const body = await res.text();
       console.log(text, "->", res.status, body.slice(0, 200));
       expect(res.status).toBe(200);
-    }, 90_000);
+    }, 60_000);
   }
 });

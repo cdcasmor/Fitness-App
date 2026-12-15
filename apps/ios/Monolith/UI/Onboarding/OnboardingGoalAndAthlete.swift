@@ -99,6 +99,14 @@ struct GoalStep: View {
                     .buttonStyle(.plain)
                 }
             }
+            OnboardingAccentHeader(title: "OTHER GOAL (OPTIONAL)")
+            TextField("Describe it, e.g. run a half marathon in May while keeping strength",
+                      text: $draft.customGoalText, axis: .vertical)
+                .lineLimit(2...4)
+                .font(MonoFont.body())
+                .padding(MonoSpacing.s12)
+                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .onChange(of: draft.customGoalText) { _, v in if v.count > 300 { draft.customGoalText = String(v.prefix(300)) } }
         }
     }
 

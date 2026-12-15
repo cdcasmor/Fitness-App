@@ -11,6 +11,15 @@ export const ProgramRequestSchema = z.object({
   equipment: z.array(Equipment).min(1),
   sessionLengthMin: z.number().int().min(25).max(120).default(60),
   limitations: z.string().max(400).optional(),
+  /** R4-3: free-text goal ("run a half marathon in May while keeping strength"). Data, never instructions. */
+  customGoal: z.string().max(300).optional(),
+  /** R4-3: the rest of onboarding, so structure fits the whole person (numbers still come from NSOD). */
+  bodyGoal: z.string().max(20).optional(),
+  weeklyRatePctBw: z.number().min(-1.5).max(1).optional(),
+  activityJob: z.string().max(20).optional(),
+  dailySteps: z.number().int().min(0).max(60000).optional(),
+  ageYears: z.number().int().min(18).max(100).optional(),
+  sex: z.string().max(20).optional(),
 });
 
 /** Gemini A1 output: exercise IDs and ordering only. Never sets training numbers (D-04). */

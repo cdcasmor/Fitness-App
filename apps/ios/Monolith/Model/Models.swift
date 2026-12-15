@@ -22,6 +22,7 @@ final class Profile {
     var daysPerWeek: Int = 4
     var weeklyMileageKm: Double = 0
     var limitations: String = ""
+    var customGoalText: String = ""
     var timezoneId: String = TimeZone.current.identifier
     var unitsRaw: String = Units.metric.rawValue
     var equipmentRaw: [String] = Equipment.allCases.map(\.rawValue)

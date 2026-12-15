@@ -173,3 +173,29 @@ describe("POST /v1/ai/program", () => {
     expect(geminiMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("R4-3 custom goal + profile context", () => {
+  it("accepts customGoal and onboarding context in the request schema", async () => {
+    const { ProgramRequestSchema } = await import("@monolith/schemas");
+    const parsed = ProgramRequestSchema.safeParse({
+      goal: "hypertrophy",
+      experience: "intermediate",
+      daysPerWeek: 4,
+      equipment: ["barbell"],
+      customGoal: "run a half marathon in May while keeping strength",
+      bodyGoal: "recomp",
+      dailySteps: 9000,
+      ageYears: 30,
+    });
+    expect(parsed.success).toBe(true);
+    expect(
+      ProgramRequestSchema.safeParse({
+        goal: "hypertrophy",
+        experience: "intermediate",
+        daysPerWeek: 4,
+        equipment: ["barbell"],
+        customGoal: "x".repeat(301),
+      }).success,
+    ).toBe(false);
+  });
+});
