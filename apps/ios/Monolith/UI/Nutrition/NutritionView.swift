@@ -79,9 +79,6 @@ struct NutritionView: View {
             }
             .padding(MonoSpacing.s16)
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            AvatarTopBar(initials: initials) { showMenu = true }
-        }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showMenu) {

@@ -70,9 +70,6 @@ struct LibraryView: View {
             }
             fabButton
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            AvatarTopBar(initials: initials) { showMenu = true }
-        }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showQuickSheet) {
@@ -164,7 +161,9 @@ struct LibraryView: View {
             Image(systemName: "plus")
                 .font(.system(size: MonoTypeSize.headline1, weight: .bold))
                 .foregroundStyle(MonoColor.onPrimary)
-                .frame(width: 52, height: 52).background(MonoColor.primary)
+                .frame(width: 56, height: 56)
+                .background(MonoColor.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
         }
         .buttonStyle(.plain).padding(MonoSpacing.s16)
         .accessibilityLabel("Add or refine protocol")

@@ -96,9 +96,6 @@ struct CommandCenterView: View {
             }
             .padding(MonoSpacing.s16)
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            AvatarTopBar(initials: initials) { showMenu = true }
-        }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { WorkoutLiveActivityManager.syncHomeWidget(profile: profile) }
