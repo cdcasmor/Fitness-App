@@ -20,6 +20,6 @@ struct WarmCoolSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 }

@@ -116,7 +116,7 @@ struct NutritionView: View {
                     .foregroundStyle(MonoColor.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(MonoSpacing.s12)
-                    .background(MonoColor.surfaceLow)
+                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             } else {
                 ForEach(today) { entry in
                     foodRow(entry)
@@ -158,7 +158,7 @@ struct NutritionTopBar: View {
                     .font(.system(size: MonoTypeSize.title, weight: .semibold))
                     .foregroundStyle(MonoColor.textPrimary)
                     .frame(width: 36, height: 36)
-                    .background(MonoColor.surfaceLow)
+                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
             .buttonStyle(.plain)
             Text("MONOLITH")
@@ -170,7 +170,7 @@ struct NutritionTopBar: View {
                 .font(MonoFont.mono(MonoTypeSize.label1))
                 .foregroundStyle(MonoColor.textPrimary)
                 .frame(width: 36, height: 36)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(Rectangle().stroke(MonoColor.primary, lineWidth: 1))
         }
         .padding(.horizontal, MonoSpacing.s16)

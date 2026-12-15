@@ -43,7 +43,7 @@ struct ConnectHealthRow: View {
                 Image(systemName: "chevron.right").foregroundStyle(MonoColor.secondary)
             }
             .padding(MonoSpacing.s12)
-            .background(MonoColor.surfaceContainer)
+            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         }
         .buttonStyle(.plain)
     }

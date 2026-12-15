@@ -31,7 +31,7 @@ struct ExerciseHistoryCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s16)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private var statStrip: some View {
@@ -63,7 +63,7 @@ struct ExerciseHistoryCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s8)
-        .background(MonoColor.surfaceLow)
+        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private var prChart: some View {
@@ -129,7 +129,7 @@ struct ExerciseHistoryCard: View {
                     }
                 }
                 .padding(MonoSpacing.s8)
-                .background(MonoColor.surfaceLow)
+                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
         }
     }

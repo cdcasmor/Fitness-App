@@ -18,7 +18,7 @@ struct StitchInputField: View {
                 .font(MonoFont.body())
                 .foregroundStyle(MonoColor.textPrimary)
                 .padding(MonoSpacing.s12)
-                .background(MonoColor.surfaceHigh)
+                .background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(alignment: .bottom) {
                     if focused || !text.isEmpty {
                         Rectangle().fill(MonoColor.primary).frame(height: 2)
@@ -113,7 +113,7 @@ func nutritionSheetHeader(title: String, onClose: @escaping () -> Void) -> some 
                 .font(.system(size: MonoTypeSize.body, weight: .semibold))
                 .foregroundStyle(MonoColor.secondary)
                 .frame(width: 36, height: 36)
-                .background(MonoColor.surfaceLow)
+                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close")

@@ -72,7 +72,7 @@ struct ReviewStep: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(MonoSpacing.s12)
-            .background(MonoColor.surfaceContainer)
+            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
 
             ForEach(tdee.safeguards) { item in
@@ -94,7 +94,7 @@ struct ReviewStep: View {
                     MonoLabel(text: "CHANGE", color: MonoColor.primary)
                 }
                 .padding(MonoSpacing.s12)
-                .background(MonoColor.surfaceLow)
+                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
             .buttonStyle(.plain)
 
@@ -130,7 +130,7 @@ struct ReviewStep: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceLow)
+        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func create() async {

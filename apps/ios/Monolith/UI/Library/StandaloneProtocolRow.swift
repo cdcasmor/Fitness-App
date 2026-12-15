@@ -22,7 +22,7 @@ struct StandaloneProtocolRow: View {
                     }
                     PrimaryButton(title: "Start session", action: onStart)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceLow)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
         }
     }

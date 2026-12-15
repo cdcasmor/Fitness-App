@@ -47,7 +47,7 @@ struct LogRow: View {
             }
         }
         .padding(MonoSpacing.s16)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 }
 
@@ -88,7 +88,7 @@ struct WorkoutLogDetailView: View {
                                 )
                             }
                             .padding(MonoSpacing.s12)
-                            .background(MonoColor.surfaceContainer)
+                            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         }
                     }
                 }
@@ -104,7 +104,7 @@ struct WorkoutLogDetailView: View {
                             MonoLabel(text: "\(Format.kg(s.loadKg)) KG × \(s.reps) @ \(Format.kg(s.rpe))")
                         }
                         .padding(MonoSpacing.s12)
-                        .background(MonoColor.surfaceContainer)
+                        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
                 }
 
@@ -128,6 +128,6 @@ struct WorkoutLogDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 }

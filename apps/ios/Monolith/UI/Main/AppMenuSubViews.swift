@@ -30,7 +30,7 @@ struct AppPrivacyView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(MonoSpacing.s16)
-                    .background(MonoColor.surfaceContainer)
+                    .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 }
             }
             .padding(MonoSpacing.s16)
@@ -69,7 +69,7 @@ struct AppHelpView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(MonoSpacing.s16)
-                    .background(MonoColor.surfaceContainer)
+                    .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 }
             }
             .padding(MonoSpacing.s16)

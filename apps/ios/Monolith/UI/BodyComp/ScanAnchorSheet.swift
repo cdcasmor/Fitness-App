@@ -46,7 +46,7 @@ struct ScanAnchorSheet: View {
                                 .font(MonoFont.mono(MonoTypeSize.label2))
                                 .foregroundStyle(MonoColor.textPrimary)
                                 .frame(maxWidth: .infinity, minHeight: 48)
-                                .background(MonoColor.surfaceContainer)
+                                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         }
                     }
 

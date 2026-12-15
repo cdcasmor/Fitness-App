@@ -102,7 +102,7 @@ struct ProfileStep: View {
                 if showDatePicker {
                     DatePicker("", selection: $draft.dob, in: ...Date.now, displayedComponents: .date)
                         .labelsHidden().datePickerStyle(.wheel).colorScheme(.dark)
-                        .frame(maxWidth: .infinity).background(MonoColor.surfaceLow)
+                        .frame(maxWidth: .infinity).background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 }
             }
 
@@ -110,7 +110,7 @@ struct ProfileStep: View {
                 Text("MONOLITH IS FOR ATHLETES 18 AND OVER. ADJUST DATE OF BIRTH TO CONTINUE.")
                     .font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.tertiary)
                     .padding(MonoSpacing.s12).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(MonoColor.surfaceContainer)
+                    .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
 
             HStack(spacing: 0) {

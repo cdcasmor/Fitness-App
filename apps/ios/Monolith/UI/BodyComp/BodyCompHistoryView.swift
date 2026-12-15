@@ -28,14 +28,14 @@ struct BodyCompHistoryView: View {
                         .foregroundStyle(MonoColor.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(MonoSpacing.s16)
-                        .background(MonoColor.surfaceContainer)
+                        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 } else if entries.isEmpty {
                     Text("No body-composition scans or photo check-ins synced yet.")
                         .font(MonoFont.body(MonoTypeSize.label1))
                         .foregroundStyle(MonoColor.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(MonoSpacing.s16)
-                        .background(MonoColor.surfaceContainer)
+                        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 } else {
                     ForEach(entries) { entry in
                         entryCard(entry)

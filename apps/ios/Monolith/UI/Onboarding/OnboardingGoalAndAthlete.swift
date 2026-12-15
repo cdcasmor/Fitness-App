@@ -66,7 +66,7 @@ struct GoalStep: View {
                 }
                 .padding(MonoSpacing.s12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(alignment: .leading) {
                     Rectangle().fill(guardItem.severity == .block ? Color.red : MonoColor.primary).frame(width: 2)
                 }

@@ -123,7 +123,7 @@ struct WeeklyInsightsView: View {
             }
             .padding(MonoSpacing.s12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(MonoColor.surfaceLow)
+            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
 
             if let statusNote {
                 Text(statusNote).font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)

@@ -128,7 +128,7 @@ struct AddFoodSheet: View {
                 }
                 .buttonStyle(.plain).accessibilityLabel("Scan barcode")
             }
-            .padding(MonoSpacing.s12).background(MonoColor.surfaceHigh)
+            .padding(MonoSpacing.s12).background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
 
             HStack(spacing: MonoSpacing.s8) {
                 SecondaryButton(title: "Scan barcode") { showBarcodeScanner = true }
@@ -153,7 +153,7 @@ struct AddFoodSheet: View {
         if items.isEmpty {
             Text(empty).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s16)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         } else {
             ForEach(items) { item in
                 FoodPickerRow(

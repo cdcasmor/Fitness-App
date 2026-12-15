@@ -114,10 +114,11 @@ struct LibraryView: View {
                 Button { mode = item } label: {
                     Text(item.rawValue)
                         .font(MonoFont.mono(MonoTypeSize.label1)).tracking(1)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .foregroundStyle(active ? MonoColor.primary : MonoColor.secondary)
-                        .background(active ? MonoColor.surfaceContainer : MonoColor.surfaceLow)
-                        .overlay(alignment: .leading) { if active { Rectangle().fill(MonoColor.primary).frame(width: 2) } }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .foregroundStyle(active ? MonoColor.textPrimary : MonoColor.secondary)
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(active ? MonoColor.primary : MonoColor.outlineGhost).frame(height: active ? 2 : 1)
+                        }
                 }
                 .buttonStyle(.plain)
             }
@@ -192,6 +193,6 @@ struct LibraryView: View {
                     .font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.primary)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceLow)
+        .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 }

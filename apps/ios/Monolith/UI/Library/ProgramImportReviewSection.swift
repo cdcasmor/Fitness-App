@@ -24,7 +24,7 @@ struct ProgramImportReviewSection: View {
                 }
                 .padding(MonoSpacing.s12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
             }
 
@@ -64,7 +64,7 @@ struct ProgramImportReviewSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func slotRow(slot: Binding<AiProgramImportClient.EditableSlot>) -> some View {
@@ -133,13 +133,13 @@ struct ProgramImportReviewSection: View {
                     MonoLabel(text: "SWAP EXERCISE ▾", color: MonoColor.textPrimary)
                         .padding(.horizontal, MonoSpacing.s12)
                         .padding(.vertical, MonoSpacing.s8)
-                        .background(MonoColor.surfaceLow)
+                        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         .overlay(alignment: .leading) {
             if needsReview { Rectangle().fill(MonoColor.primary).frame(width: 2) }
         }

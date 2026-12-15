@@ -47,7 +47,7 @@ struct ExerciseDetailView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(MonoSpacing.s12)
-                        .background(MonoColor.surfaceContainer)
+                        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
                         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     }
@@ -94,7 +94,7 @@ struct ExerciseDetailView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 180)
             .padding(MonoSpacing.s16)
-            .background(MonoColor.surfaceLow)
+            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
     }
@@ -107,7 +107,7 @@ struct ExerciseDetailView: View {
                 .foregroundStyle(bodyColor)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(MonoSpacing.s12)
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
     }
@@ -130,7 +130,7 @@ struct ExerciseDetailView: View {
                         MonoLabel(text: alt.equipment.label, color: MonoColor.secondary)
                     }
                     .padding(MonoSpacing.s12)
-                    .background(MonoColor.surfaceLow)
+                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 }
             }

@@ -24,7 +24,7 @@ struct TimeZoneStep: View {
                     MonoLabel(text: isDeviceZone ? "Detected" : "Selected", color: MonoColor.primary)
                         .padding(.horizontal, MonoSpacing.s8)
                         .padding(.vertical, MonoSpacing.s4)
-                        .background(MonoColor.surfaceLow)
+                        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                     Spacer()
                 }
@@ -37,7 +37,7 @@ struct TimeZoneStep: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(MonoSpacing.s16)
-            .background(MonoColor.surfaceContainer)
+            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             .overlay(alignment: .leading) { Rectangle().fill(MonoColor.primary).frame(width: 2) }
             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
 
@@ -62,7 +62,7 @@ struct TimeZoneStep: View {
                 .textInputAutocapitalization(.never)
             }
             .padding(MonoSpacing.s12)
-            .background(MonoColor.surfaceHigh)
+            .background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             .overlay(alignment: .bottom) {
                 if searchFocused || !query.isEmpty { Rectangle().fill(MonoColor.primary).frame(height: 2) }

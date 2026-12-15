@@ -44,7 +44,7 @@ struct ProgramImportSheet: View {
                         .font(MonoFont.body())
                         .foregroundStyle(MonoColor.textPrimary)
                         .padding(MonoSpacing.s12)
-                        .background(MonoColor.surfaceContainer)
+                        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
 
                     attachmentControls
 
@@ -62,7 +62,7 @@ struct ProgramImportSheet: View {
                             .foregroundStyle(MonoColor.secondary)
                         }
                         .padding(MonoSpacing.s12)
-                        .background(MonoColor.surfaceLow)
+                        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
 
                     PrimaryButton(title: busy ? "Parsing program..." : "Parse program →", enabled: canParse) {
@@ -107,14 +107,14 @@ struct ProgramImportSheet: View {
             Button { showPdfPicker = true } label: {
                 MonoLabel(text: "ATTACH PDF", color: MonoColor.textPrimary)
                     .frame(maxWidth: .infinity, minHeight: 42)
-                    .background(MonoColor.surfaceLow)
+                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
             .buttonStyle(.plain)
 
             PhotosPicker(selection: $photoItem, matching: .images) {
                 MonoLabel(text: hasPhoto ? "CHANGE IMAGE" : "ATTACH IMAGE", color: MonoColor.textPrimary)
                     .frame(maxWidth: .infinity, minHeight: 42)
-                    .background(MonoColor.surfaceLow)
+                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
             .buttonStyle(.plain)
         }

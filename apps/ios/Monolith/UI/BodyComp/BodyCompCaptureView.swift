@@ -45,7 +45,7 @@ struct BodyCompCaptureView: View {
                             .font(.system(size: MonoTypeSize.headline2, weight: .semibold))
                             .foregroundStyle(MonoColor.primary)
                             .frame(width: 52, height: 52)
-                            .background(MonoColor.surfaceContainer)
+                            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
                 }
 
@@ -147,7 +147,7 @@ struct BodyCompCaptureView: View {
                         .foregroundStyle(timerEnabled ? MonoColor.primary : MonoColor.secondary)
                         .padding(.horizontal, MonoSpacing.s8)
                         .padding(.vertical, MonoSpacing.s4)
-                        .background(MonoColor.surfaceLow)
+                        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
@@ -183,7 +183,7 @@ struct BodyCompCaptureView: View {
             .foregroundStyle(MonoColor.textPrimary)
             .padding(.horizontal, MonoSpacing.s8)
             .padding(.vertical, MonoSpacing.s4)
-            .background(MonoColor.surfaceContainer)
+            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func recordCapture(_ data: Data) {

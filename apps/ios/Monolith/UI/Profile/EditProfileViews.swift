@@ -32,7 +32,7 @@ struct EditProfileView: View {
                                 .foregroundStyle(MonoColor.primary)
                         }
                         .padding(MonoSpacing.s12)
-                        .background(MonoColor.surfaceHigh)
+                        .background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         .overlay(alignment: .bottom) {
                             if showDobPicker { Rectangle().fill(MonoColor.primary).frame(height: 2) }
                         }
@@ -45,7 +45,7 @@ struct EditProfileView: View {
                             .datePickerStyle(.wheel)
                             .colorScheme(.dark)
                             .frame(maxWidth: .infinity)
-                            .background(MonoColor.surfaceLow)
+                            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                     }
                 }
 

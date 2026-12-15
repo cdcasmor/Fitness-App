@@ -52,7 +52,7 @@ struct StepShell<Content: View>: View {
                 }
                 ProgressView(value: Double(index), total: Double(Self.total))
                     .tint(MonoColor.primary)
-                    .background(MonoColor.surfaceHighest)
+                    .background(MonoColor.surfaceHighest, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             }
 
             if !title.isEmpty { MonoHeading(text: title, size: MonoTypeSize.display2) }
@@ -84,7 +84,7 @@ struct MonoField: View {
                 .focused($focused)
                 .keyboardType(keyboard)
                 .font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
-                .padding(MonoSpacing.s12).background(MonoColor.surfaceHigh)
+                .padding(MonoSpacing.s12).background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
                 .overlay(alignment: .bottom) {
                     if focused { Rectangle().fill(MonoColor.primary).frame(height: 2) }

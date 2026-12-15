@@ -66,7 +66,7 @@ struct ProfileView: View {
                                 .foregroundStyle(MonoColor.textPrimary)
                                 .padding(.horizontal, MonoSpacing.s12)
                                 .padding(.vertical, MonoSpacing.s8)
-                                .background(MonoColor.surfaceContainer)
+                                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                         }
                         .padding(.horizontal, MonoSpacing.s16)
                         .padding(.vertical, MonoSpacing.s12)

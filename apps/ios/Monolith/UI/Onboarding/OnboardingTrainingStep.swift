@@ -116,7 +116,7 @@ struct AthleteStep: View {
                       prompt: Text("Any movements to avoid?").font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary),
                       axis: .vertical)
                 .lineLimit(2...4).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
-                .padding(MonoSpacing.s12).background(MonoColor.surfaceLow)
+                .padding(MonoSpacing.s12).background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         }
     }
 }

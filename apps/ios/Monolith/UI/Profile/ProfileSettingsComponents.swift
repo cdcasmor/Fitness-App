@@ -82,7 +82,7 @@ struct SettingsSectionBox<Content: View>: View {
                 .tracking(1.4)
                 .foregroundStyle(MonoColor.secondary)
             VStack(spacing: 0) { content }
-                .background(MonoColor.surfaceContainer)
+                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         }
     }
 }

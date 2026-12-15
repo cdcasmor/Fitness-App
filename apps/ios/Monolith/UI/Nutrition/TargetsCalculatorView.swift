@@ -78,6 +78,6 @@ struct TargetsCalculatorView: View {
             Text("\(value)\(unit)").font(MonoFont.display(MonoTypeSize.title)).foregroundStyle(MonoColor.primary)
             MonoLabel(text: title, color: MonoColor.secondary)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, MonoSpacing.s12).background(MonoColor.surfaceContainer)
+        .frame(maxWidth: .infinity).padding(.vertical, MonoSpacing.s12).background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 }

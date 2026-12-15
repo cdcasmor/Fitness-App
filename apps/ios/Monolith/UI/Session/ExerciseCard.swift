@@ -35,7 +35,7 @@ struct ExerciseCard: View {
             }
         }
         .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         .opacity(draft.skipped ? 0.65 : 1)
         .overlay(alignment: .leading) {
             if !draft.skipped && (isExpanded || completedCount == draft.sets.count) {
@@ -99,7 +99,7 @@ struct ExerciseCard: View {
             .foregroundStyle(accent ? MonoColor.primary : MonoColor.secondary)
             .padding(.horizontal, MonoSpacing.s8)
             .padding(.vertical, MonoSpacing.s8)
-            .background(MonoColor.surfaceLow)
+            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -158,7 +158,7 @@ struct ExerciseCard: View {
                 }
                 .foregroundStyle(MonoColor.primary)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(MonoColor.surfaceLow)
+                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
             }
             .buttonStyle(.plain)

@@ -38,7 +38,7 @@ struct PrimaryButton: View {
                 .font(MonoFont.display(MonoTypeSize.title))
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .foregroundStyle(MonoColor.onPrimary)
-                .background(enabled ? MonoColor.primary : MonoColor.surfaceHighest)
+                .background(enabled ? MonoColor.primary : MonoColor.surfaceHighest, in: Capsule())
         }
         .disabled(!enabled)
     }
@@ -53,7 +53,7 @@ struct SecondaryButton: View {
                 .font(MonoFont.label(MonoTypeSize.body))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(MonoColor.textPrimary)
-                .overlay(Rectangle().stroke(MonoColor.outlineGhost, lineWidth: 1))
+                .overlay(Capsule().stroke(MonoColor.outlineGhost, lineWidth: 1))
         }
     }
 }
@@ -71,8 +71,10 @@ struct ChoiceTile: View {
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .padding(.horizontal, MonoSpacing.s8)
                 .foregroundStyle(selected ? MonoColor.primary : MonoColor.textPrimary)
-                .background(selected ? MonoColor.surfaceHigh : MonoColor.surfaceLow)
-                .overlay(Rectangle().stroke(selected ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
+                .background(selected ? MonoColor.surfaceHigh : MonoColor.surfaceLow,
+                            in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous)
+                    .stroke(selected ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 1))
         }
     }
 }
