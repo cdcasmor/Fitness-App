@@ -67,6 +67,7 @@ struct CommandCenterView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                SecondPlanTodayCard(profile: profile)
                 ReadinessSection(logs: logs)
 
                 sectionLabel("Weekly cadence")

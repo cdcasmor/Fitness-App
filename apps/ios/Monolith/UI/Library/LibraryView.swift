@@ -86,9 +86,7 @@ struct LibraryView: View {
             RefineProgramSheet(profile: profile).presentationDetents([.large])
         }
         .sheet(isPresented: $showChangeProgram) { ChangeProgramSheet(profile: profile) }
-        .alert("Second plans are coming next", isPresented: $showSecondPlan) { Button("OK") {} } message: {
-            Text("Running a conditioning or running plan alongside your main program is being built as a Premium feature.")
-        }
+        .sheet(isPresented: $showSecondPlan) { SecondPlanSheet(profile: profile) }
         .sheet(isPresented: $showImportSheet) {
             ProgramImportSheet(profile: profile).presentationDetents([.large])
         }

@@ -9,7 +9,7 @@ struct LibraryFab: View {
     var body: some View {
         Menu {
             Button(action: onChange) { Label("Change my program", systemImage: "arrow.triangle.2.circlepath") }
-            Button(action: onSecondPlan) { Label("Add a second plan (Premium)", systemImage: "plus.square.on.square") }
+            Button(action: onSecondPlan) { Label("Add a second plan (Premium)", systemImage: "plus.square.on.square") }.disabled(!SecondPlan.premiumEnabled)
         } label: {
             Image(systemName: "plus")
                 .font(.system(size: MonoTypeSize.headline1, weight: .bold))
