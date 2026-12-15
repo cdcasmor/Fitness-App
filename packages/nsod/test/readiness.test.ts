@@ -135,3 +135,47 @@ describe("readiness properties (AC6, AC10)", () => {
     );
   });
 });
+
+import { applyReadiness } from "../src/readiness-apply";
+
+describe("NSOD v2 readiness effect (AC7)", () => {
+  const t = { sets: 3, repsTarget: 8, loadKg: 100, incrementKg: 2.5 };
+  it("deload cuts load 15% rounded to the increment, keeps sets and reps", () => {
+    expect(applyReadiness(t, { deload: true, surplus: false })).toEqual({
+      rule: "READINESS_DELOAD",
+      target: { ...t, loadKg: 85 },
+    });
+    expect(
+      applyReadiness({ ...t, loadKg: 62.5 }, { deload: true, surplus: false }).target.loadKg,
+    ).toBe(52.5);
+  });
+  it("surplus adds one set within the cap of 5", () => {
+    expect(applyReadiness(t, { deload: false, surplus: true }).target.sets).toBe(4);
+    expect(applyReadiness({ ...t, sets: 5 }, { deload: false, surplus: true }).rule).toBe("NONE");
+  });
+  it("deload week wins; bodyweight unchanged", () => {
+    expect(applyReadiness(t, { deload: true, surplus: false }, { deloadWeek: true }).rule).toBe(
+      "NONE",
+    );
+    expect(
+      applyReadiness({ ...t, loadKg: 0, incrementKg: 0 }, { deload: true, surplus: false }).target
+        .loadKg,
+    ).toBe(0);
+  });
+  it("a readiness deload never increases anything", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 5 }),
+        fc.double({ min: 0, max: 300, noNaN: true }),
+        fc.constantFrom(2, 2.5, 5),
+        (sets, load, inc) => {
+          const before = { sets, repsTarget: 8, loadKg: load, incrementKg: inc };
+          const after = applyReadiness(before, { deload: true, surplus: true }).target;
+          expect(after.loadKg).toBeLessThanOrEqual(load);
+          expect(after.sets).toBe(sets);
+          expect(after.repsTarget).toBe(8);
+        },
+      ),
+    );
+  });
+});

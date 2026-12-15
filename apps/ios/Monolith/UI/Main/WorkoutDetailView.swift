@@ -45,6 +45,7 @@ struct WorkoutDetailView: View {
                     week: activeWeek
                 )
                 weekSelector
+                ReadinessAdjustBanner(rule: readinessRule, score: HealthService.shared.result?.score)
                 WorkoutStatStrip(summary: summary)
                 WarmCoolSection(title: "Warm-up", minutes: 8, lines: CardioPlanner.warmUp(
                     firstExerciseName: items.first?.exercise?.name ?? "first lift", workingKg: items.first?.loadKg ?? 0))
@@ -151,12 +152,17 @@ struct WorkoutDetailView: View {
         }
     }
 
+    private var readinessRule: ReadinessAdjust.Rule {
+        ReadinessAdjust.rule(for: HealthService.shared.result, deloadWeek: activeWeek == ProgramTemplate.totalWeeks)
+    }
+
     private func start() {
         if profile.sorenessCheck { showPreCheckIn = true } else { begin(soreness: .none, mobility: false) }
     }
 
     private func begin(soreness: Soreness, mobility: Bool) {
         session = ActiveSessionModel(label: label, planned: items, soreness: soreness,
-                                     mobility: mobility, weekNumber: activeWeek, sessionIndex: sessionIndex)
+                                     mobility: mobility, weekNumber: activeWeek, sessionIndex: sessionIndex,
+                                     readiness: readinessRule)
     }
 }

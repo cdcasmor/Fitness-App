@@ -28,25 +28,33 @@ final class ActiveSessionModel: Identifiable {
     let startedAt: Date
     let soreness: Soreness
     let mobility: Bool
+    /// NSOD v2: today's readiness adjustment (deload sessions do not feed progression).
+    let readiness: ReadinessAdjust.Rule
     var exercises: [ExerciseDraft]
     var initialAccumulatedRestSeconds: Int = 0
     var initialRestEnds: Date?
     var initialExpandedOrder: Int?
 
     init(label: String, planned: [PlannedExercise], soreness: Soreness, mobility: Bool,
-         weekNumber: Int? = nil, sessionIndex: Int? = nil, startedAt: Date = Date()) {
+         weekNumber: Int? = nil, sessionIndex: Int? = nil, startedAt: Date = Date(),
+         readiness: ReadinessAdjust.Rule = .none) {
         self.label = label
         self.weekNumber = weekNumber ?? planned.first?.weekNumber ?? 1
         self.sessionIndex = sessionIndex ?? planned.first?.sessionIndex ?? 0
         self.startedAt = startedAt
         self.soreness = soreness
         self.mobility = mobility
+        self.readiness = readiness
         exercises = planned.map { p in
-            let load = p.loadKg > 0 ? Format.kg(p.loadKg) : ""
+            let inc = ExerciseCatalog.exercise(p.exerciseId)?.equipment.incrementKg ?? 0
+            let today = ReadinessAdjust.apply(
+                .init(sets: p.sets, repsTarget: p.repsTarget, loadKg: p.loadKg, incrementKg: inc),
+                deload: readiness == .deload, surplus: readiness == .surplus, deloadWeek: false).target
+            let load = today.loadKg > 0 ? Format.kg(today.loadKg) : ""
             return ExerciseDraft(
                 planned: p,
                 exerciseId: p.exerciseId,
-                sets: (0..<p.sets).map { _ in SetDraft(load: load, reps: "\(p.repsTarget)", rpe: p.rpeTarget) }
+                sets: (0..<today.sets).map { _ in SetDraft(load: load, reps: "\(today.repsTarget)", rpe: p.rpeTarget) }
             )
         }
     }

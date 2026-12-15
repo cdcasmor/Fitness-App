@@ -44,7 +44,7 @@ struct ReadinessSection: View {
             return "Learning your baseline. Wear your Watch to sleep; readiness appears after 7 days of data."
         }
         let drivers = r.reasons.isEmpty ? "All signals near your normal" : r.reasons.joined(separator: ", ")
-        let effect = r.deload ? " A lighter day (−15%) is suggested." : ""
+        let effect = r.deload ? " Loads are 15% lighter today." : ""
         return "\(drivers).\(effect) Fitness estimate, not medical advice."
     }
 
@@ -54,5 +54,27 @@ struct ReadinessSection: View {
             log.sets.isEmpty ? nil : log.sets.map(\.rpe).reduce(0, +) / Double(log.sets.count)
         }
         await health.refresh(sessionRpe: rpe, logged: ordered.map { DateInterval(start: $0.startedAt, end: max($0.startedAt, $0.endedAt)) })
+    }
+}
+
+/// NSOD v2: tells the user today's prescription was adjusted by readiness (D-35).
+struct ReadinessAdjustBanner: View {
+    let rule: ReadinessAdjust.Rule
+    let score: Int?
+
+    var body: some View {
+        if rule != .none {
+            HStack(spacing: MonoSpacing.s12) {
+                Image(systemName: rule == .deload ? "arrow.down.heart" : "bolt.heart")
+                    .font(.system(size: 18, weight: .semibold)).foregroundStyle(MonoColor.primary)
+                Text(rule == .deload
+                     ? "Readiness \(score ?? 0): loads are 15% lighter today. Sets and reps unchanged."
+                     : "Readiness \(score ?? 0): you're well recovered, so each exercise gets one extra set today.")
+                    .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+            }
+            .padding(MonoSpacing.s12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+        }
     }
 }
