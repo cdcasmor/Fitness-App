@@ -1,0 +1,273 @@
+{
+  "_readme": "Readiness answer key (F-03/F-10). Expected W, Rf_z, score, state and NSOD effect copied from the test matrix in docs/01_PRD.md \u00a7F-03, approved by Cesar 13 Dec 2026 (D-35). Only Cesar changes 'expected'. Rows assume a user past the 30-day down-only lock (readinessDays 60) unless opts says otherwise. R13 (sleep merge, app workouts excluded) is iOS aggregation and is tested in Swift.",
+  "rows": [
+    {
+      "id": "R01",
+      "scenario": "All signals at personal mean",
+      "z": {
+        "hrv": 0,
+        "rhr": 0,
+        "sleep": 0,
+        "rpe": 0,
+        "load": 0
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 1.0,
+        "rfZ": 0.0,
+        "score": 75,
+        "state": "READY",
+        "deload": false,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R02",
+      "scenario": "Peak recovery + low effort",
+      "z": {
+        "hrv": 1.4,
+        "rhr": 1.0,
+        "sleep": 1.2,
+        "rpe": 0.8,
+        "load": 0.2
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 1.0,
+        "rfZ": 1.08,
+        "score": 91,
+        "state": "READY",
+        "deload": false,
+        "surplus": true
+      }
+    },
+    {
+      "id": "R03",
+      "scenario": "Readiness deload exact boundary",
+      "z": {
+        "hrv": -2,
+        "rhr": -1.5,
+        "sleep": -1.5,
+        "rpe": -1,
+        "load": -0.5
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 1.0,
+        "rfZ": -1.5,
+        "score": 53,
+        "state": "READY",
+        "deload": true,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R04",
+      "scenario": "Just above deload threshold",
+      "z": {
+        "hrv": -1.8,
+        "rhr": -1.4,
+        "sleep": -1.6,
+        "rpe": -1,
+        "load": -1
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 1.0,
+        "rfZ": -1.49,
+        "score": 53,
+        "state": "READY",
+        "deload": false,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R05",
+      "scenario": "Cold-start (< 7 baseline days)",
+      "z": {},
+      "opts": {
+        "rpeDays": 4,
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 0.0,
+        "rfZ": 0.0,
+        "score": null,
+        "state": "CALIBRATING",
+        "deload": false,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R06",
+      "scenario": "HealthKit permission denied",
+      "z": {},
+      "opts": {
+        "healthDenied": true,
+        "rpeDays": 3,
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 0.0,
+        "rfZ": 0.0,
+        "score": null,
+        "state": "UNAVAILABLE",
+        "deload": false,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R07",
+      "scenario": "Partial signals (HRV+Sleep only)",
+      "z": {
+        "hrv": -1.6,
+        "sleep": -1.4
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 0.6,
+        "rfZ": -1.52,
+        "score": 52,
+        "state": "READY",
+        "deload": true,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R08",
+      "scenario": "Insufficient weight (< 0.50)",
+      "z": {
+        "rhr": -2,
+        "load": -2
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 0.25,
+        "rfZ": 0.0,
+        "score": null,
+        "state": "CALIBRATING",
+        "deload": false,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R09",
+      "scenario": "Stale biometrics (> 36 h old)",
+      "z": {
+        "rpe": -1
+      },
+      "opts": {
+        "rpeDays": 14,
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 0.15,
+        "rfZ": 0.0,
+        "score": null,
+        "state": "CALIBRATING",
+        "deload": false,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R10",
+      "scenario": "Zero-variance baseline (sd=0) -> sd_min",
+      "z": {
+        "hrv": -2,
+        "rhr": 0,
+        "sleep": 0,
+        "rpe": 0,
+        "load": 0
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 1.0,
+        "rfZ": -0.7,
+        "score": 65,
+        "state": "READY",
+        "deload": false,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R11",
+      "scenario": "Extreme outlier clamping",
+      "z": {
+        "hrv": -3,
+        "rhr": -3,
+        "sleep": -3,
+        "rpe": -3,
+        "load": -3
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 1.0,
+        "rfZ": -3.0,
+        "score": 30,
+        "state": "READY",
+        "deload": true,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R12",
+      "scenario": "Sedentary day load cap (+0.5)",
+      "z": {
+        "hrv": 0,
+        "rhr": 0,
+        "sleep": 0,
+        "rpe": 0,
+        "load": 0.5
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 1.0,
+        "rfZ": 0.05,
+        "score": 76,
+        "state": "READY",
+        "deload": false,
+        "surplus": false
+      }
+    },
+    {
+      "id": "R14",
+      "scenario": "Surplus blocked by high RPE",
+      "z": {
+        "hrv": 2,
+        "rhr": 1.5,
+        "sleep": 1.5,
+        "rpe": -0.8,
+        "load": 0
+      },
+      "opts": {
+        "readinessDays": 60
+      },
+      "expected": {
+        "weight": 1.0,
+        "rfZ": 1.18,
+        "score": 93,
+        "state": "READY",
+        "deload": false,
+        "surplus": false
+      }
+    }
+  ]
+}
