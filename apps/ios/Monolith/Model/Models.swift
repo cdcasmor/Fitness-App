@@ -23,6 +23,10 @@ final class Profile {
     var weeklyMileageKm: Double = 0
     var limitations: String = ""
     var customGoalText: String = ""
+    /// R4-2b: parallel second plan (Premium). Empty = none.
+    var secondPlanRaw: String = ""
+    var secondPlanDaysPerWeek: Int = 2
+    var secondPlanStartedAt: Date?
     var timezoneId: String = TimeZone.current.identifier
     var unitsRaw: String = Units.metric.rawValue
     var equipmentRaw: [String] = Equipment.allCases.map(\.rawValue)
