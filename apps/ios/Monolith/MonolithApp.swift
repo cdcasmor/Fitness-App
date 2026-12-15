@@ -4,7 +4,7 @@ import SwiftUI
 
 @main
 struct MonolithApp: App {
-    init() { MonoFonts.register() }
+    init() { MonoFonts.register(); MonoSegmentedAppearance.apply() }
 
     var body: some Scene {
         WindowGroup {

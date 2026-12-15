@@ -71,7 +71,7 @@ struct QuickSessionPlayer: View {
         dismiss()
     }
 
-    static func clock(_ seconds: TimeInterval) -> String {
+    nonisolated static func clock(_ seconds: TimeInterval) -> String {
         let s = max(0, Int(seconds))
         return String(format: "%02d:%02d", s / 60, s % 60)
     }

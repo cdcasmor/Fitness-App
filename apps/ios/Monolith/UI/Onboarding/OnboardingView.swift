@@ -2,7 +2,8 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// F-01 onboarding: NavigationStack preserving native iOS glass back navigation across all steps.
+/// F-01 + U2 onboarding: streamlined 4-step flow with Google metadata prefill,
+/// progress bar + native glass back button on every step, and deterministic TDEE safeguards.
 struct OnboardingView: View {
     @State private var draft = OnboardingDraft()
     @State private var path: [OnboardingStep] = []
@@ -13,16 +14,9 @@ struct OnboardingView: View {
                 .navigationDestination(for: OnboardingStep.self) { step in
                     Group {
                         switch step {
-                        case .profile: ProfileStep(draft: draft) { path.append(.body) }
-                        case .body: BodyStep(draft: draft) { path.append(.goal) }
-                        case .goal: GoalStep(draft: draft) { path.append(.athlete) }
-                        case .athlete: AthleteStep(draft: draft) { path.append(.equipment) }
-                        case .equipment: EquipmentStep(draft: draft) { path.append(.timezone) }
-                        case .timezone:
-                            StepShell(index: 6, title: "", next: "Continue →", enabled: true,
-                                      action: { path.append(.review) }) {
-                                TimeZoneStep(timezoneId: $draft.timezoneId)
-                            }
+                        case .profile: ProfileStep(draft: draft) { path.append(.goals) }
+                        case .goals: GoalStep(draft: draft) { path.append(.training) }
+                        case .training: AthleteStep(draft: draft) { path.append(.review) }
                         case .review: ReviewStep(draft: draft)
                         }
                     }
@@ -30,10 +24,11 @@ struct OnboardingView: View {
                 }
         }
         .tint(MonoColor.primary)
+        .onAppear { draft.prefill(from: AuthManager.shared.session) }
     }
 }
 
-/// Common Stitch step shell: segmented lime step bar, scrollable content, pinned flat-lime CTA.
+/// Common onboarding step shell: progress bar + native back button + pinned primary CTA.
 struct StepShell<Content: View>: View {
     let index: Int
     let title: String
@@ -41,27 +36,23 @@ struct StepShell<Content: View>: View {
     let enabled: Bool
     let action: () -> Void
     @ViewBuilder let content: Content
-    static var total: Int { 7 }
+    static var total: Int { 4 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-            HStack {
-                Text("MONOLITH")
-                    .font(MonoFont.display(MonoTypeSize.title))
-                    .foregroundStyle(MonoColor.primary)
-                Spacer()
-                VStack(alignment: .trailing, spacing: MonoSpacing.s4) {
-                    Text(String(format: "STEP %02d / %02d", index, Self.total))
+            VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+                HStack {
+                    Text("MONOLITH")
+                        .font(MonoFont.display(MonoTypeSize.title))
+                        .foregroundStyle(MonoColor.primary)
+                    Spacer()
+                    Text("STEP \(index) OF \(Self.total)")
                         .font(MonoFont.mono(MonoTypeSize.label3))
                         .foregroundStyle(MonoColor.secondary)
-                    HStack(spacing: MonoSpacing.s4) {
-                        ForEach(1...Self.total, id: \.self) { step in
-                            Rectangle()
-                                .fill(step <= index ? MonoColor.primary : MonoColor.surfaceHighest)
-                                .frame(width: 14, height: 3)
-                        }
-                    }
                 }
+                ProgressView(value: Double(index), total: Double(Self.total))
+                    .tint(MonoColor.primary)
+                    .background(MonoColor.surfaceHighest)
             }
 
             if !title.isEmpty { MonoHeading(text: title, size: MonoTypeSize.display2) }

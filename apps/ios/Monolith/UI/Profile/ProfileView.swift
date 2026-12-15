@@ -88,6 +88,8 @@ struct ProfileView: View {
                     SettingsToggleRow(title: "Pre-workout soreness check", isOn: $profile.sorenessCheck)
                 }
 
+                RemindersSettingsSection(daysPerWeek: profile.daysPerWeek)
+
                 SettingsSectionBox(title: "HEALTH") {
                     Button { infoModal = .appleHealth } label: {
                         SettingsRowLabel(title: "Apple Health", value: "Not connected", valueColor: MonoColor.primary)

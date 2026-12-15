@@ -112,25 +112,11 @@ struct AppMenuSheet: View {
                     .foregroundStyle(MonoColor.secondary)
             }
             Spacer()
-            HStack(spacing: 0) {
-                unitChip("KG", active: profile.units == .metric) { profile.units = .metric }
-                unitChip("LB", active: profile.units == .imperial) { profile.units = .imperial }
-            }
+            MonoUnitsPicker(units: Binding(get: { profile.units }, set: { profile.units = $0 }))
+                .frame(width: 120)
         }
         .padding(MonoSpacing.s16)
         .background(MonoColor.surfaceContainer)
-    }
-
-    private func unitChip(_ label: String, active: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(MonoFont.mono(MonoTypeSize.label3))
-                .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
-                .padding(.horizontal, MonoSpacing.s12)
-                .padding(.vertical, MonoSpacing.s8)
-                .background(active ? MonoColor.primary : MonoColor.surfaceLow)
-        }
-        .buttonStyle(.plain)
     }
 
     private func menuRow(_ item: AppMenuItem) -> some View {

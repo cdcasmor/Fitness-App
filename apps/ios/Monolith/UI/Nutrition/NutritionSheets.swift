@@ -36,6 +36,7 @@ struct TargetsSheet: View {
     @State private var protein = ""
     @State private var carbs = ""
     @State private var fat = ""
+    @State private var calculate = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -43,9 +44,14 @@ struct TargetsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     MonoHeading(text: "Daily targets", size: MonoTypeSize.display3)
-                    Text("Set your daily targets now. Automatic targets that adapt to your weight trend are coming soon.")
-                        .font(MonoFont.body(MonoTypeSize.label1))
-                        .foregroundStyle(MonoColor.secondary)
+                    Picker("Mode", selection: $calculate) {
+                        Text("Calculate for me").tag(true)
+                        Text("Set manually").tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    if calculate {
+                        TargetsCalculatorView(profile: profile) { dismiss() }
+                    } else {
                     StitchInputField(label: "Calories (kcal)", tag: "", text: $kcal, keyboard: .numberPad)
                     StitchInputField(label: "Protein (g)", tag: "", text: $protein, keyboard: .numberPad)
                     StitchInputField(label: "Carbs (g)", tag: "", text: $carbs, keyboard: .numberPad)
@@ -56,6 +62,7 @@ struct TargetsSheet: View {
                         profile.carbsTargetG = Int(carbs) ?? 0
                         profile.fatTargetG = Int(fat) ?? 0
                         dismiss()
+                    }
                     }
                 }
                 .padding(MonoSpacing.s16)

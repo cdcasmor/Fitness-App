@@ -47,7 +47,10 @@ struct WorkoutDetailView: View {
                 weekSelector
                 WorkoutStatStrip(summary: summary)
                 WorkoutBriefingSections(summary: summary)
+                WarmCoolSection(title: "Warm-up", minutes: 8, lines: CardioPlanner.warmUp(
+                    firstExerciseName: items.first?.exercise?.name ?? "first lift", workingKg: items.first?.loadKg ?? 0))
                 blocksSection
+                WarmCoolSection(title: "Cool-down", minutes: 5, lines: CardioPlanner.coolDown)
                 exerciseHistorySection
             }
             .padding(MonoSpacing.s16)

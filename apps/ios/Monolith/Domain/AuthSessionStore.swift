@@ -92,6 +92,8 @@ struct AuthSession: Codable, Equatable, Sendable {
     var userId: String
     var email: String
     var expiresAt: Date?
+    var fullName: String? = nil
+    var avatarURL: String? = nil
 
     /// Returns true if the access token is expired or within `leeway` seconds of expiring (default 5 min).
     func needsRefresh(now: Date = .now, leeway: TimeInterval = 300) -> Bool {

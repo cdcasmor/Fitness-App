@@ -20,7 +20,7 @@ struct LibraryView: View {
     private var isFiltering: Bool { filter != .all || !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private var filteredProtocols: [LibraryCatalog.ProtocolItem] {
-        let all = LibraryCatalog.allProtocols(goal: profile.goal, daysPerWeek: profile.daysPerWeek)
+        let all = LibraryCatalog.allProtocols(goal: profile.goal, daysPerWeek: profile.daysPerWeek, bodyGoal: profile.bodyGoal, experience: profile.experience)
         return LibraryCatalog.filterProtocols(all, category: filter, query: query)
     }
 
