@@ -44,16 +44,21 @@ struct LibraryView: View {
                         }
                         Spacer()
                         HStack(spacing: MonoSpacing.s8) {
-                            Button { showImportSheet = true } label: {
-                                HStack(spacing: MonoSpacing.s4) { AISparkle(); MonoLabel(text: "IMPORT", color: MonoColor.textPrimary) }
-                                    .padding(.horizontal, MonoSpacing.s12).padding(.vertical, MonoSpacing.s8)
-                                    .background(MonoColor.surfaceContainer)
-                            }.buttonStyle(.plain)
                             Button { showQuickSheet = true } label: {
-                                HStack(spacing: MonoSpacing.s4) { AISparkle(color: MonoColor.onPrimary); MonoLabel(text: "REFINE →", color: MonoColor.onPrimary) }
-                                    .padding(.horizontal, MonoSpacing.s12).padding(.vertical, MonoSpacing.s8)
-                                    .background(MonoColor.primary)
+                                Label("Refine", systemImage: "sparkle")
+                                    .font(MonoFont.mono(MonoTypeSize.label1)).lineLimit(1).fixedSize()
+                                    .foregroundStyle(MonoColor.onPrimary)
+                                    .padding(.horizontal, MonoSpacing.s16).frame(minHeight: 44)
+                                    .background(MonoColor.primary, in: Capsule())
                             }.buttonStyle(.plain)
+                            Menu {
+                                Button { showImportSheet = true } label: { Label("Import a program", systemImage: "square.and.arrow.down") }
+                            } label: {
+                                Image(systemName: "ellipsis").font(.system(size: MonoTypeSize.title, weight: .semibold))
+                                    .foregroundStyle(MonoColor.textPrimary)
+                                    .frame(width: 44, height: 44).background(MonoColor.surfaceContainer, in: Circle())
+                            }
+                            .accessibilityLabel("More library actions")
                         }
                     }
                     LibraryFilterHeader(query: $query, filter: $filter)
