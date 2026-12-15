@@ -9,7 +9,6 @@ struct LibraryView: View {
     @State private var mode: LibraryCatalog.Mode = .program
     @State private var filter: LibraryCatalog.Filter = .all
     @State private var query = ""
-    @State private var expandedProtocolId: String?
     @State private var showQuickSheet = false
     @State private var showImportSheet = false
     @State private var showMenu = false
@@ -142,19 +141,15 @@ struct LibraryView: View {
             if filteredProtocols.isEmpty {
                 emptyBox("No protocols match your current filter.")
             } else {
-                ForEach(filteredProtocols) { item in
-                    if let idx = item.sessionIndex {
-                        NavigationLink { WorkoutDetailView(profile: profile, sessionIndex: idx) } label: {
-                            ProtocolRowCard(item: item, isActiveToday: idx == todayIndex)
-                        }.buttonStyle(.plain)
-                    } else {
-                        StandaloneProtocolRow(item: item, expandedId: $expandedProtocolId) {
-                            if logs.first.map({ Calendar.current.isDateInToday($0.startedAt) }) == true { playing = item } else { pendingAlt = item }
-                        }
-                    }
+                ForEach(AlternativeGroups.sections(filteredProtocols)) { section in
+                    AlternativeCarousel(section: section) { startAlternative($0) }
                 }
             }
         }
+    }
+
+    private func startAlternative(_ item: LibraryCatalog.ProtocolItem) {
+        if logs.first.map({ Calendar.current.isDateInToday($0.startedAt) }) == true { playing = item } else { pendingAlt = item }
     }
 
     private var exercisesSection: some View {
