@@ -2,6 +2,8 @@
 
 This folder is the **single source of truth** for building MONOLITH. It replaces every earlier PRD, roadmap and checklist (listed in `reference/SOURCE_INVENTORY.md`). Agents (Claude Code, Antigravity, Gemini) read this folder from the repo's `docs/` directory; humans read it here, in Notion, or in the Graph Atlas page.
 
+> **Update 15 Dec 2026 (v6.2):** see the status table in `07_ROADMAP.md` and decisions D-36–D-41 (AI models + fallback, substitution flow, change-program flow, rounded-corner design, temporarily public repo, builder fallback). D-39 supersedes the 0 px corner rule below.
+>
 > **Status:** v6.1. Platform decisions **LOCKED** by Cesar on 12 Dec 2026: native SwiftUI, Supabase, Cloudflare Workers, AI Studio archived, #CCFF00 with 0 px corners, Stitch experience bands, read-only Watch first, pricing at M9. All 28 decisions are now LOCKED, including: Antigravity (Gemini) builds and Claude reviews; min age 18; bundle ID `com.cdcasmor.monolith`. Five small questions remain open (`12_OPEN_QUESTIONS.md`), none blocking M0. Building starts at M0.
 
 ## How to read this set

@@ -1,3 +1,5 @@
+> **Superseded:** sections A–C are done. Current work: `17_UX_ROUND_2.md` (done) and `18_ROUND_4.md` (open).
+
 # Antigravity queue — core functionality first (13 Dec 2026, 18:10)
 
 Cesar's priority: **core app functionality first, AI features next, nice-to-haves (widgets, glass polish, logo) last.**

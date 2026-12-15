@@ -2,15 +2,20 @@
 
 All calls go **Worker → Cloudflare AI Gateway → Gemini API**. Never from the client. Every response uses structured JSON output, validated by Zod; invalid → one retry → graceful fallback. Every call is logged in `ai_calls` with tokens and cost. Graphs: `graphs/06_refine_sequence.mmd`, `07_bodycomp_pipeline.mmd`, `08_food_pipeline.mmd`.
 
-## Model tiers (checked 12 Dec 2026)
+## Model tiers (updated 15 Dec 2026 after a live probe, D-36)
 
-| Tier      | Model                    | When                                                        | Notes                                                         |
-| --------- | ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------- |
-| Reasoning | `gemini-4-neon`          | Program structure proposal, weekly insights, program import | $3 / $15 per 1M in/out tokens; cached input $0.15; 1M context |
-| Fast      | `gemini-4-hydrogen`      | Refine classification, food text parsing, coaching copy     | About half Neon's input price                                 |
-| Vision    | `gemini-4-neon` (images) | Food photo, body-comp photos                                | Benchmark Hydrogen in M6; drop to it if accuracy holds        |
+| Tier      | Model               | When                                                        | Notes                                                                                  |
+| --------- | ------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Reasoning | `gemini-4-hydrogen` | Program structure proposal, weekly insights, program import | `gemini-4-neon` returned 429 (quota) on our key on 15 Dec; revisit when billing allows |
+| Fast      | `gemini-4-hydrogen` | Refine classification, food text parsing, coaching copy     | Verified 200 on 15 Dec                                                                 |
+| Vision    | `gemini-4-hydrogen` | Food photo, body-comp photos                                | Multimodal; benchmark accuracy with the eval set                                       |
+| Fallback  | `gemini-3.8-flash`  | Automatic single retry on 429 / 5xx from any tier           | `geminiFetch()`; hydrogen was intermittently 503 on 15 Dec                             |
 
-Model IDs are config (`AI_MODEL_*` env vars), never hard-coded, so upgrades are one-line changes. Re-benchmark on each new release with the eval set below.
+Model IDs are config (`AI_MODEL_*` env vars), never hard-coded, so upgrades are one-line changes. Re-benchmark on each new release with the eval set below. `gemini-4-argon` is retired for new users (404) — do not use.
+
+**Response parsing (Gemini 4):** output can be split across several `parts` and carries `thoughtSignature`s, so always read text with `geminiText()` (joins all non-thought text parts, strips ``` fences) — never `parts[0]`. `temperature` is deprecated on Gemini 4; omit it. Validate with Zod; normalise harmless drift (e.g. empty `targets`) before strict validation.
+
+**Live smoke test:** `.github/workflows/live-ai.yml` runs `services/api/test/live-gemini.test.ts` against the real API on AI-route PRs (or manually). It is skipped in normal CI.
 
 ## Calls
 

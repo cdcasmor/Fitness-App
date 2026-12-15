@@ -1,6 +1,6 @@
 # CLAUDE.md — MONOLITH
 
-Your default role on MONOLITH is **reviewer (Gate 2) and logic-risk adversary**; Antigravity (Gemini) is the builder (D-15). When asked to build as fallback, the rules below apply in full. MONOLITH is a native SwiftUI iOS + watchOS athletic telemetry app with a Cloudflare Worker API and Supabase.
+Your default role on MONOLITH is **reviewer (Gate 2) and logic-risk adversary**; Antigravity is the builder (D-15) — on Gemini, or on Claude Sonnet in a fresh conversation when the Gemini quota is out (D-41). When asked to build as fallback, the rules below apply in full. MONOLITH is a native SwiftUI iOS + watchOS athletic telemetry app with a Cloudflare Worker API and Supabase.
 
 ## Read first, every session
 
