@@ -55,7 +55,7 @@ async function fetchOnce(
       ...(seed !== undefined ? { seed } : {}),
     },
   };
-  const res = await fetch(buildGeminiUrl(env, model), {
+  const res = await geminiFetch(buildGeminiUrl(env, model), {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -65,8 +65,8 @@ async function fetchOnce(
   });
   if (!res.ok) return { ok: false };
   const payload = (await res.json().catch(() => null)) as GeminiApiResponse | null;
-  const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (typeof text !== "string" || text.trim().length === 0) return { ok: false };
+  const text = geminiText(payload);
+  if (text.length === 0) return { ok: false };
   return { ok: true, text };
 }
 
@@ -135,4 +135,38 @@ export async function callGeminiStructured<T>(options: {
   const latencyMs = Date.now() - startedAt;
   console.log(JSON.stringify({ requestId, route: options.route, model, status: 422, latencyMs }));
   return { ok: false, error: "ai_invalid_output", status: 422, requestId, latencyMs };
+}
+
+/**
+ * Joins every non-thought text part of the first candidate and strips ```json fences.
+ * Gemini 4 can split output across parts and attach thought signatures, so parts[0] alone is unreliable.
+ */
+export function geminiText(payload: unknown): string {
+  const parts =
+    (
+      payload as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+      } | null
+    )?.candidates?.[0]?.content?.parts ?? [];
+  const joined = parts
+    .filter((p) => !p.thought && typeof p.text === "string")
+    .map((p) => p.text)
+    .join("")
+    .trim();
+  return joined
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+}
+
+export const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
+
+/** fetch() for generateContent that falls back once to the stable Flash tier on 429/5xx (overload). */
+export async function geminiFetch(url: string, init: RequestInit): Promise<Response> {
+  const res = await fetch(url, init);
+  if (res.status !== 429 && res.status < 500) return res;
+  const fallback = url.replace(/models\/[^:]+:/, `models/${GEMINI_FALLBACK_MODEL}:`);
+  if (fallback === url) return res;
+  await new Promise((r) => setTimeout(r, 800));
+  return fetch(fallback, init);
 }

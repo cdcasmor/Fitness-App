@@ -1,0 +1,63 @@
+import { describe, expect, it, vi } from "vitest";
+import app from "../src/index";
+
+/** Opt-in live smoke test against the real Gemini API (CI diag only): LIVE_GEMINI=1 GEMINI_API_KEY=… */
+const live = process.env.LIVE_GEMINI === "1" && !!process.env.GEMINI_API_KEY;
+
+describe.skipIf(!live)("live Gemini: /v1/ai/refine", () => {
+  const env = {
+    ENVIRONMENT: "test",
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    SUPABASE_URL: "https://example.supabase.co",
+    SUPABASE_ANON_KEY: "test-anon-key",
+  };
+  const realFetch = globalThis.fetch;
+  const slots = [
+    {
+      sessionIndex: 0,
+      order: 0,
+      block: 1,
+      exerciseId: "bench_bb",
+      sets: 4,
+      loadKg: 80,
+      equipment: "barbell",
+    },
+    {
+      sessionIndex: 1,
+      order: 0,
+      block: 1,
+      exerciseId: "deadlift_bb",
+      sets: 3,
+      loadKg: 120,
+      equipment: "barbell",
+    },
+  ];
+
+  for (const text of [
+    "Too much volume this week",
+    "Lower back sore on deadlifts",
+    "Feeling weak — drop weights slightly",
+    "Focus more on upper back",
+  ]) {
+    it(`classifies: ${text}`, async () => {
+      await new Promise((r) => setTimeout(r, 4000));
+      vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+        String(url).includes("/auth/v1/user")
+          ? Promise.resolve(new Response(JSON.stringify({ id: "test-user-1" }), { status: 200 }))
+          : realFetch(url, init),
+      );
+      const res = await app.request(
+        "/v1/ai/refine",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json", Authorization: "Bearer t" },
+          body: JSON.stringify({ text, slots, ownedEquipment: ["barbell", "dumbbell"] }),
+        },
+        env,
+      );
+      const body = await res.text();
+      console.log(text, "->", res.status, body.slice(0, 200));
+      expect(res.status).toBe(200);
+    }, 90_000);
+  }
+});

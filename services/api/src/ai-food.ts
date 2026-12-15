@@ -2,12 +2,14 @@
  * POST /v1/ai/food (A3/F-13): analyzes meal text or private Supabase Storage signed image URL,
  * returns structured items + macro totals + confidence. User always edits & confirms on iOS.
  */
+
 import {
   FoodAnalyzeRequestSchema,
   type FoodAnalyzeResponse,
   FoodAnalyzeResponseSchema,
 } from "@monolith/schemas";
 import type { Context } from "hono";
+import { geminiFetch, geminiText } from "./gemini";
 import type { Env } from "./index";
 
 const SYSTEM_PROMPT = [
@@ -75,13 +77,13 @@ export async function handleAiFood(c: Context<{ Bindings: Env }>) {
   });
 
   const model = req.signedImageUrl
-    ? (c.env.AI_MODEL_VISION ?? "gemini-4-neon")
+    ? (c.env.AI_MODEL_VISION ?? "gemini-4-hydrogen")
     : (c.env.AI_MODEL_FAST ?? "gemini-4-hydrogen");
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   let currentParts = parts;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(url, {
+    const res = await geminiFetch(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -108,7 +110,7 @@ export async function handleAiFood(c: Context<{ Bindings: Env }>) {
     const body = (await res.json().catch(() => null)) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     } | null;
-    const rawText = body?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    const rawText = geminiText(body);
     try {
       const parsed = FoodAnalyzeResponseSchema.safeParse(JSON.parse(rawText));
       if (parsed.success) {
