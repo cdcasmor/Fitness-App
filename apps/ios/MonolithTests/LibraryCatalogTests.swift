@@ -9,7 +9,7 @@ struct LibraryCatalogTests {
         let endurance = items.filter { $0.category == .endurance }
         #expect(programSessions.count == ProgramTemplate.sessions.count)
         #expect(!endurance.isEmpty)
-        #expect(items.count == programSessions.count + endurance.count)
+        #expect(items.count == programSessions.count + endurance.count + items.filter { $0.category == .quick }.count)
     }
 
     @Test func categoryFilterSeparatesStrengthAndEndurance() {
@@ -18,7 +18,7 @@ struct LibraryCatalogTests {
         let endurance = LibraryCatalog.filterProtocols(items, category: .endurance, query: "")
         #expect(strength.allSatisfy { $0.category == .strength })
         #expect(endurance.allSatisfy { $0.category == .endurance })
-        #expect(strength.count + endurance.count == items.count)
+        #expect(strength.count + endurance.count + items.filter { $0.category == .quick }.count == items.count)
     }
 
     @Test func queryMatchesProtocolTitleAndMuscleKeywords() {
