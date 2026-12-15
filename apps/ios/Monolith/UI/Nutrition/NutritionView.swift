@@ -59,14 +59,6 @@ struct NutritionView: View {
                     MonoHeading(text: "Nutrition", size: MonoTypeSize.display2)
                 }
 
-                MonoLabel(text: "28-day consistency", color: MonoColor.secondary)
-                ConsistencyHeatmapCard(
-                    intensities: heatmapIntensities,
-                    streakDays: streakDays,
-                    hasEntries: !entries.isEmpty,
-                    hasTarget: profile.kcalTarget > 0
-                )
-
                 MonoLabel(text: "Today's fuel", color: MonoColor.secondary)
                 TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
 
@@ -74,11 +66,18 @@ struct NutritionView: View {
                 VisionCameraTile { showingCameraPreview = true }
 
                 todayLogSection
+
+                if Set(entries.map { cal.startOfDay(for: $0.loggedAt) }).count >= 3 {
+                    MonoLabel(text: "28-day consistency", color: MonoColor.secondary)
+                    ConsistencyHeatmapCard(
+                        intensities: heatmapIntensities,
+                        streakDays: streakDays,
+                        hasEntries: !entries.isEmpty,
+                        hasTarget: profile.kcalTarget > 0
+                    )
+                }
             }
             .padding(MonoSpacing.s16)
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            NutritionTopBar(initials: initials) { showMenu = true }
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)

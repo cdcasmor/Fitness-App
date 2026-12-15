@@ -54,9 +54,6 @@ struct CommandCenterView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 headerBanner
-                sectionLabel("Readiness")
-                ReadinessDialCard(state: .disconnected) { activeModal = .healthKit }
-
                 sectionLabel("Today's workout")
                 NavigationLink {
                     WorkoutDetailView(profile: profile, sessionIndex: todayIndex)
@@ -70,6 +67,7 @@ struct CommandCenterView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                ConnectHealthRow { activeModal = .healthKit }
 
                 sectionLabel("Weekly cadence")
                 WeekCadenceCard(segments: weekSegments, completedCount: doneThisWeek, daysPerWeek: profile.daysPerWeek)
@@ -97,13 +95,6 @@ struct CommandCenterView: View {
                 recentSessions
             }
             .padding(MonoSpacing.s16)
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            CommandCenterTopBar(
-                initials: initials,
-                onMenuTap: { showMenu = true },
-                onAvatarTap: { showMenu = true }
-            )
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
