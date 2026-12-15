@@ -15,6 +15,8 @@ struct LibraryView: View {
     @State private var showMenu = false
     @State private var playing: LibraryCatalog.ProtocolItem?
     @State private var pendingAlt: LibraryCatalog.ProtocolItem?
+    @State private var showChangeProgram = false
+    @State private var showSecondPlan = false
     @Query(sort: \WorkoutLog.startedAt, order: .reverse) private var logs: [WorkoutLog]
 
     private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
@@ -55,6 +57,7 @@ struct LibraryView: View {
                                     .background(MonoColor.primary, in: Capsule())
                             }.buttonStyle(.plain)
                             Menu {
+                                Button { showChangeProgram = true } label: { Label("Change my program", systemImage: "arrow.triangle.2.circlepath") }
                                 Button { showImportSheet = true } label: { Label("Import a program", systemImage: "square.and.arrow.down") }
                             } label: {
                                 Image(systemName: "ellipsis").font(.system(size: MonoTypeSize.title, weight: .semibold))
@@ -76,12 +79,16 @@ struct LibraryView: View {
                 .animation(.easeOut(duration: 0.16), value: filter)
                 .animation(.easeOut(duration: 0.16), value: mode)
             }
-            fabButton
+            LibraryFab(onChange: { showChangeProgram = true }, onSecondPlan: { showSecondPlan = true })
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showQuickSheet) {
             RefineProgramSheet(profile: profile).presentationDetents([.large])
+        }
+        .sheet(isPresented: $showChangeProgram) { ChangeProgramSheet(profile: profile) }
+        .alert("Second plans are coming next", isPresented: $showSecondPlan) { Button("OK") {} } message: {
+            Text("Running a conditioning or running plan alongside your main program is being built as a Premium feature.")
         }
         .sheet(isPresented: $showImportSheet) {
             ProgramImportSheet(profile: profile).presentationDetents([.large])
@@ -169,19 +176,6 @@ struct LibraryView: View {
                 }
             }
         }
-    }
-
-    private var fabButton: some View {
-        Button { showQuickSheet = true } label: {
-            Image(systemName: "plus")
-                .font(.system(size: MonoTypeSize.headline1, weight: .bold))
-                .foregroundStyle(MonoColor.onPrimary)
-                .frame(width: 56, height: 56)
-                .background(MonoColor.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
-        }
-        .buttonStyle(.plain).padding(MonoSpacing.s16)
-        .accessibilityLabel("Add or refine protocol")
     }
 
     private func emptyBox(_ message: String) -> some View {
