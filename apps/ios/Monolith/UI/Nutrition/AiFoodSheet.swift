@@ -11,6 +11,7 @@ struct AiFoodSheet: View {
 
     @State private var mealText = ""
     @State private var pickedItem: PhotosPickerItem?
+    @State private var showCamera = false
     @State private var selectedImageData: Data?
     @State private var busy = false
     @State private var statusMessage: String?
@@ -31,13 +32,11 @@ struct AiFoodSheet: View {
             }
         }
         .monoScreen()
-        .onChange(of: pickedItem) { _, item in
-            Task {
-                selectedImageData = try? await item?.loadTransferable(type: Data.self)
-            }
+        .onChange(of: pickedItem) { _, item in Task { selectedImageData = try? await item?.loadTransferable(type: Data.self) } }
+        .fullScreenCover(isPresented: $showCamera) {
+            LiveCameraView(title: "MEAL PHOTO") { DocumentFrameGuide() } onFinish: { showCamera = false; if let d = $0 { selectedImageData = d } }
         }
     }
-
     private var inputView: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
             MonoHeading(text: "Describe or photograph your meal", size: MonoTypeSize.display3)
@@ -53,6 +52,10 @@ struct AiFoodSheet: View {
                 .background(MonoColor.surfaceContainer)
 
             let hasMealPhoto = selectedImageData != nil
+            Button { showCamera = true } label: {
+                Label("TAKE MEAL PHOTO", systemImage: "camera.fill").font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(MonoSpacing.s12).background(MonoColor.surfaceContainer)
+            }.buttonStyle(.plain)
             PhotosPicker(selection: $pickedItem, matching: .images) {
                 HStack(spacing: MonoSpacing.s8) {
                     Image(systemName: "camera.viewfinder").foregroundStyle(MonoColor.primary)

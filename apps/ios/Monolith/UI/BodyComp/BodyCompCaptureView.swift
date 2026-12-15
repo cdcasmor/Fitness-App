@@ -67,8 +67,11 @@ struct BodyCompCaptureView: View {
                 }
             }
         }
-        .sheet(isPresented: $showCamera) {
-            CameraPickerView { data in
+        .fullScreenCover(isPresented: $showCamera) {
+            LiveCameraView(title: "\(currentAngle.title) PHOTO", allowTimer: true) {
+                silhouetteGuide.scaleEffect(3.2)
+            } onFinish: { data in
+                showCamera = false
                 if let data { recordCapture(data) }
             }
         }
