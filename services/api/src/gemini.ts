@@ -16,16 +16,17 @@ export type GeminiResult<T> =
   | { ok: true; data: T; model: string; requestId: string; latencyMs: number }
   | {
       ok: false;
-      error: "ai_unconfigured" | "ai_upstream_error" | "ai_invalid_output";
-      status: 503 | 502 | 422;
+      error: "ai_unconfigured" | "ai_upstream_error" | "ai_invalid_output" | "ai_quota";
+      status: 503 | 502 | 422 | 429;
       requestId: string;
       latencyMs: number;
     };
 
 export function resolveModel(env: Env | undefined, tier: ModelTier): string {
+  // D-36: hydrogen for every tier (neon is over quota, argon retired); flash is the fallback.
   if (tier === "fast") return env?.AI_MODEL_FAST ?? "gemini-4-hydrogen";
-  if (tier === "vision") return env?.AI_MODEL_VISION ?? "gemini-4-neon";
-  return env?.AI_MODEL_REASONING ?? "gemini-4-neon";
+  if (tier === "vision") return env?.AI_MODEL_VISION ?? "gemini-4-hydrogen";
+  return env?.AI_MODEL_REASONING ?? "gemini-4-hydrogen";
 }
 
 function buildGeminiUrl(env: Env, model: string): string {
@@ -45,28 +46,33 @@ async function fetchOnce(
   systemPrompt: string,
   parts: GeminiPart[],
   seed?: number,
-): Promise<{ ok: true; text: string } | { ok: false }> {
+  timeoutMs = GEMINI_TIMEOUT_MS,
+): Promise<{ ok: true; text: string } | { ok: false; status: number }> {
   const body: Record<string, unknown> = {
     systemInstruction: { parts: [{ text: systemPrompt }] },
     contents: [{ role: "user", parts }],
+    // No temperature: deprecated on Gemini 4 (docs/06).
     generationConfig: {
       responseMimeType: "application/json",
-      temperature: seed !== undefined ? 0 : 0.2,
       ...(seed !== undefined ? { seed } : {}),
     },
   };
-  const res = await geminiFetch(buildGeminiUrl(env, model), {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-goog-api-key": env.GEMINI_API_KEY ?? "",
+  const res = await geminiFetch(
+    buildGeminiUrl(env, model),
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": env.GEMINI_API_KEY ?? "",
+      },
+      body: JSON.stringify(body),
     },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) return { ok: false };
+    timeoutMs,
+  );
+  if (!res.ok) return { ok: false, status: res.status };
   const payload = (await res.json().catch(() => null)) as GeminiApiResponse | null;
   const text = geminiText(payload);
-  if (text.length === 0) return { ok: false };
+  if (text.length === 0) return { ok: false, status: 502 };
   return { ok: true, text };
 }
 
@@ -100,9 +106,26 @@ export async function callGeminiStructured<T>(options: {
 
   let parts = options.parts;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const raw = await fetchOnce(options.env, model, options.systemPrompt, parts, options.seed);
+    // Second attempt (repair) only while the app is still waiting (client budget, D-46).
+    if (attempt > 0 && Date.now() - startedAt > REPAIR_BUDGET_MS) break;
+    const timeout = options.tier === "fast" ? GEMINI_TIMEOUT_MS : GEMINI_SLOW_TIMEOUT_MS;
+    const raw = await fetchOnce(
+      options.env,
+      model,
+      options.systemPrompt,
+      parts,
+      options.seed,
+      timeout,
+    );
     if (!raw.ok) {
       const latencyMs = Date.now() - startedAt;
+      if (raw.status === 429) {
+        // Both models out of quota: say so, so the app can tell the user instead of "unreachable".
+        console.log(
+          JSON.stringify({ requestId, route: options.route, model, status: 429, latencyMs }),
+        );
+        return { ok: false, error: "ai_quota", status: 429, requestId, latencyMs };
+      }
       console.log(
         JSON.stringify({ requestId, route: options.route, model, status: 502, latencyMs }),
       );
@@ -182,4 +205,8 @@ export async function geminiFetch(
 }
 
 /** Upper bound per Gemini attempt so the app never waits forever (fallback gets the same budget). */
-export const GEMINI_TIMEOUT_MS = 20_000;
+export const GEMINI_TIMEOUT_MS = 25_000;
+/** Program / import / insights / vision prompts are larger; thinking models need longer. */
+export const GEMINI_SLOW_TIMEOUT_MS = 35_000;
+/** Skip the invalid-JSON repair retry after this long, so the whole call fits the app's 100 s wait. */
+export const REPAIR_BUDGET_MS = 30_000;

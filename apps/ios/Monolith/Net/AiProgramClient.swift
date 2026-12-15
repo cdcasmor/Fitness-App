@@ -62,9 +62,10 @@ struct AiProgramClient: AiProgramServicing, Sendable {
     }
 
     func generate(request: Request) async throws -> ProgramResponse {
+        await AiAuthToken.refreshIfNeeded()
         var urlReq = try AiAuthToken.authorizedRequest(
             url: baseURL.appendingPathComponent("v1/ai/program"),
-            timeout: 20,
+            timeout: 100,
             tokenProvider: tokenProvider
         )
         urlReq.httpBody = try JSONEncoder().encode(request)
@@ -72,7 +73,7 @@ struct AiProgramClient: AiProgramServicing, Sendable {
         let status = (resp as? HTTPURLResponse)?.statusCode
         if status == 401 { throw AiAuthError.signedOut }
         guard status == 200 else {
-            throw URLError(.badServerResponse)
+            throw AiHTTPError(status: status ?? 0)
         }
         return try JSONDecoder().decode(ProgramResponse.self, from: data)
     }

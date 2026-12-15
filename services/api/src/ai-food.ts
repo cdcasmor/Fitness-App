@@ -92,7 +92,7 @@ export async function handleAiFood(c: Context<{ Bindings: Env }>) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents: [{ role: "user", parts: currentParts }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
+        generationConfig: { responseMimeType: "application/json" },
       }),
     });
     if (!res.ok) {
@@ -105,7 +105,9 @@ export async function handleAiFood(c: Context<{ Bindings: Env }>) {
           latencyMs: Date.now() - startedAt,
         }),
       );
-      return c.json({ error: "ai_upstream_error", requestId }, 502);
+      return res.status === 429
+        ? c.json({ error: "ai_quota", requestId }, 429)
+        : c.json({ error: "ai_upstream_error", upstream: res.status, requestId }, 502);
     }
     const body = (await res.json().catch(() => null)) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
