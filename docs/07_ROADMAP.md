@@ -1,4 +1,19 @@
-# MONOLITH — Roadmap v6.1 (milestones + task graph)
+# MONOLITH — Roadmap v6.2 (milestones + task graph)
+
+## Status — 15 Dec 2026
+
+| Milestone                                                             | Status                                                                                                          |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| M0 Foundations                                                        | ✅ Done — CI gates (lint/types/tests, iOS, RLS, secrets), staging deploy, Supabase + Worker                     |
+| M1 Design completion                                                  | ✅ Done — Stitch screens, tokens, logo/icon, imagery; legibility pass (U0)                                      |
+| M2 App shell + onboarding                                             | ✅ Done — onboarding with body goal, rate, activity, steps, TDEE safeguards, Google prefill                     |
+| M3 NSOD v1 + programs                                                 | ✅ Done — NSOD v1 matrix green; AI program generation (A1)                                                      |
+| M4 Training loop                                                      | ✅ Done — session logging, resume, history, PRs, swipe sets, plate calculator, warm-up/cool-down, weekly cardio |
+| M5 HealthKit + readiness                                              | 🟡 Spec approved (D-35); build queued (R4-7)                                                                    |
+| M6 Nutrition + body comp                                              | ✅ Done — targets Calculate/Manual, food DB + barcode, AI food, live camera scans, body-comp history            |
+| M7 Auth + Refine                                                      | 🟡 Email code + Google done; Refine fixed (D-36); Sign in with Apple waits on the paid Apple developer account  |
+| M8 Watch + beta                                                       | 🟡 Watch skeleton + Live Activity done; TestFlight waits on the paid account                                    |
+| Round 4 (alternatives, change program, custom goal, settings, design) | 🟡 Queued — `18_ROUND_4.md`                                                                                     |
 
 Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones (right column). Task graph: `graphs/11_task_dag.mmd`. Every task node = one GitHub issue = one branch = one PR, with acceptance criteria and a test.
 
