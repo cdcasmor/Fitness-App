@@ -1,0 +1,20 @@
+name: diag-gemini
+on: pull_request
+jobs:
+  probe:
+    if: github.head_ref == 'diag/gemini'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe Gemini models (key never printed)
+        env:
+          K: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          [ -n "$K" ] && echo "key present (len ${#K})" || echo "KEY MISSING"
+          U=https://generativelanguage.googleapis.com/v1beta/models
+          for m in gemini-4-hydrogen gemini-4-neon gemini-4-argon gemini-3.8-flash; do
+            for cfg in '{"responseMimeType":"application/json","temperature":0.1}' '{"responseMimeType":"application/json"}'; do
+              body="{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"Return {\\\"ok\\\":true} as JSON\"}]}],\"generationConfig\":$cfg}"
+              code=$(curl -s -o r.json -w '%{http_code}' -X POST "$U/$m:generateContent" -H "x-goog-api-key: $K" -H 'content-type: application/json' -d "$body")
+              echo "$m cfg=$(echo $cfg | cut -c1-60) -> $code $(head -c 220 r.json | tr '\n' ' ')"
+            done
+          done
