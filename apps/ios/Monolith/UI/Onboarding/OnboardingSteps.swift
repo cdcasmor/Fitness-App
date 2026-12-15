@@ -135,30 +135,10 @@ struct ReviewStep: View {
 
     private func create() async {
         isGenerating = true; statusNote = nil
-        let request = AiProgramClient.Request(
-            goal: draft.goal.rawValue, experience: draft.experience.rawValue,
-            daysPerWeek: draft.days, equipment: draft.equipment.map(\.rawValue).sorted(),
-            sessionLengthMin: draft.sessionLengthMin,
-            limitations: draft.limitations.isEmpty ? nil : draft.limitations
-        )
-        let response: AiProgramClient.ProgramResponse?
-        do {
-            response = try await AiProgramClient().generate(request: request)
-        } catch AiAuthError.signedOut {
-            statusNote = AiAuthError.signedOut.localizedDescription; response = nil
-        } catch {
-            statusNote = "Offline — created starter template on device."; response = nil
-        }
-
         let profile = draft.makeProfile()
         profile.updatedAt = .now
         context.insert(profile)
-        if let response {
-            AiProgramClient.buildPlannedExercises(from: response, owned: draft.equipment).forEach { context.insert($0) }
-            ProgramStore.ensureSixWeekProgram(in: context, profile: profile)
-        } else {
-            context.insert(ProgramTemplate.buildProgram(owned: draft.equipment, goal: draft.goal, daysPerWeek: draft.days))
-        }
+        statusNote = await ProgramGenerator.generate(draft: draft, profile: profile, in: context)
         try? context.save()
         Task { await AuthManager.shared.syncNow(in: context) }
         isGenerating = false

@@ -24,6 +24,8 @@ final class OnboardingDraft {
     var days = 4
     var mileageKm = ""
     var limitations = ""
+    /// R4-3: optional free-text goal sent to the AI program route.
+    var customGoalText = ""
     var equipment: Set<Equipment> = Set(Equipment.allCases)
     var timezoneId = TimeZone.current.identifier
 
@@ -101,6 +103,7 @@ final class OnboardingDraft {
         p.sessionLengthMin = sessionLengthMin
         p.weeklyMileageKm = Double(mileageKm) ?? 0
         p.limitations = limitations
+        p.customGoalText = String(customGoalText.prefix(300))
         let tdee = computedTdee()
         p.kcalTarget = tdee.targetKcal
         p.proteinTargetG = tdee.proteinG

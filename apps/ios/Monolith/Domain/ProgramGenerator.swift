@@ -20,6 +20,7 @@ extension OnboardingDraft {
         d.experience = p.experience
         d.days = p.daysPerWeek
         d.limitations = p.limitations
+        d.customGoalText = p.customGoalText
         d.equipment = p.ownedEquipment
         d.timezoneId = p.timezoneId
         return d
@@ -35,7 +36,11 @@ enum ProgramGenerator {
             goal: draft.goal.rawValue, experience: draft.experience.rawValue,
             daysPerWeek: draft.days, equipment: draft.equipment.map(\.rawValue).sorted(),
             sessionLengthMin: draft.sessionLengthMin,
-            limitations: draft.limitations.isEmpty ? nil : draft.limitations
+            limitations: draft.limitations.isEmpty ? nil : draft.limitations,
+            customGoal: draft.customGoalText.isEmpty ? nil : String(draft.customGoalText.prefix(300)),
+            bodyGoal: draft.bodyGoal.rawValue, weeklyRatePctBw: draft.weeklyRatePctBw,
+            activityJob: draft.activityJob.rawValue, dailySteps: draft.dailySteps,
+            ageYears: draft.ageYears, sex: draft.sex.rawValue
         )
         var note: String?
         var response: AiProgramClient.ProgramResponse?
@@ -66,6 +71,7 @@ enum ProgramGenerator {
         profile.sessionLengthMin = draft.sessionLengthMin
         profile.experience = draft.experience
         profile.limitations = draft.limitations
+        profile.customGoalText = String(draft.customGoalText.prefix(300))
         profile.equipmentRaw = draft.equipment.map(\.rawValue).sorted()
         profile.completedSessions = 0
         let tdee = draft.computedTdee()
