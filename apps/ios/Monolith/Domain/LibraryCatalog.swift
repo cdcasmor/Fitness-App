@@ -28,6 +28,14 @@ enum LibraryCatalog {
         let sessionIndex: Int?
         let overview: String
         let blocks: [String]
+        /// R4-1: guided, auto-advancing timer blocks (empty = checklist session).
+        var timedBlocks: [TimedBlock] = []
+    }
+
+    struct TimedBlock: Equatable, Sendable {
+        let name: String
+        let seconds: Int
+        var isRest = false
     }
 
     /// Combines the user's active 4-session program with on-device endurance/conditioning protocols.
@@ -52,7 +60,7 @@ enum LibraryCatalog {
             )
         }
         let cardio = CardioPlanner.weeklyPlan(goal: bodyGoal, experience: experience).map(cardioItem)
-        return programItems + cardio + conditioningProtocols + QuickSessionCatalog.items
+        return programItems + cardio + conditioningProtocols + QuickSessionCatalog.items + AlternativesCatalog.items
     }
 
     /// Filters protocols by category chip (`ALL` / `STRENGTH` / `ENDURANCE`) and query string.
@@ -64,6 +72,7 @@ enum LibraryCatalog {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return items.filter { item in
             let matchesCategory = (category == .all) || (item.category == category)
+                || (category == .quick && item.durationMinutes <= 20)
             guard matchesCategory else { return false }
             guard !q.isEmpty else { return true }
             let haystack = ([item.title, item.subtitle, item.tagSummary, item.overview] + item.muscleTags)
