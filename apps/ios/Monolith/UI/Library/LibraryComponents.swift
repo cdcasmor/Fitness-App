@@ -175,7 +175,8 @@ func squareThumb(assetName: String?, fallbackBadge: String) -> some View {
             .clipShape(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
     } else {
         ZStack {
-            Rectangle().fill(MonoColor.surfaceLow)
+            RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous)
+                .fill(MonoColor.surfaceLow)
             Text(fallbackBadge)
                 .font(MonoFont.display(MonoTypeSize.title))
                 .foregroundStyle(MonoColor.primary)

@@ -5,12 +5,14 @@ import SwiftUI
 struct LibraryFilterHeader: View {
     @Binding var query: String
     @Binding var filter: LibraryCatalog.Filter
+    var showCategoryChips = true
+    var searchPrompt = "FILTER BY PROTOCOL OR MUSCLE"
     @FocusState private var searchFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             searchBar
-            categoryChips
+            if showCategoryChips { categoryChips }
         }
     }
 
@@ -22,7 +24,7 @@ struct LibraryFilterHeader: View {
             TextField(
                 "",
                 text: $query,
-                prompt: Text("FILTER BY PROTOCOL OR MUSCLE")
+                prompt: Text(searchPrompt)
                     .font(MonoFont.mono(MonoTypeSize.label2))
                     .foregroundStyle(MonoColor.secondary)
             )

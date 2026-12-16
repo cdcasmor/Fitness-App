@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 
 /// Swap options on the exercise screen. From a workout they are tappable: swap in this workout
-/// only, or for the rest of the program. Starting load is estimated (SwapEstimator) and editable later.
+/// only, or for the rest of the program. From the encyclopedia, tapping opens that exercise.
 struct ExerciseSwapSection: View {
     let exercise: Exercise
     let planned: PlannedExercise?
@@ -21,20 +21,17 @@ struct ExerciseSwapSection: View {
                     .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
             }
             ForEach(alts) { alt in
-                Button { pending = alt } label: {
-                    HStack {
-                        Text(alt.name).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
-                        Spacer()
-                        Text(alt.equipment.label).font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
-                        if planned != nil {
-                            Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(MonoColor.primary)
-                        }
+                if planned != nil {
+                    Button { pending = alt } label: {
+                        swapRow(alt, icon: "arrow.triangle.2.circlepath", iconColor: MonoColor.primary)
                     }
-                    .padding(MonoSpacing.s12)
-                    .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
+                    .buttonStyle(.plain)
+                } else {
+                    NavigationLink { ExerciseDetailView(exercise: alt) } label: {
+                        swapRow(alt, icon: "chevron.right", iconColor: MonoColor.secondary)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .disabled(planned == nil)
             }
         }
         .confirmationDialog("Swap to \(pending?.name ?? "")?", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
@@ -45,6 +42,17 @@ struct ExerciseSwapSection: View {
         } message: {
             Text("Starting weight is estimated from your current load; adjust it on your first set.")
         }
+    }
+
+    private func swapRow(_ alt: Exercise, icon: String, iconColor: Color) -> some View {
+        HStack {
+            Text(alt.name).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+            Spacer()
+            Text(alt.equipment.label.capitalized).font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+            Image(systemName: icon).font(.system(size: 12, weight: .semibold)).foregroundStyle(iconColor)
+        }
+        .padding(MonoSpacing.s12)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
     }
 
     private func apply(permanent: Bool) {
