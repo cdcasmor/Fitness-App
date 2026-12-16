@@ -12,7 +12,6 @@ struct CommandCenterView: View {
     @State private var activeModal: CommandCenterModal?
     @State private var showBodyCompFlow = false
     @State private var showMenu = false
-    @State private var fuelWeekly = false
 
     private var todayIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
     private var todayExerciseCount: Int {
@@ -86,18 +85,8 @@ struct CommandCenterView: View {
                 }
                 .buttonStyle(.plain)
 
-                HStack {
-                    sectionLabel("Metabolic adherence")
-                    Spacer()
-                    DayWeekToggle(weekly: $fuelWeekly)
-                }
-                if fuelWeekly {
-                    FuelWeekCard(summary: NutritionWeek.summary(entries: foodEntries.map { ($0.loggedAt, $0.kcal) },
-                                                                dailyTarget: profile.kcalTarget, calendar: calendar),
-                                 dailyTarget: profile.kcalTarget)
-                } else {
-                    MetabolicAdherenceCard(summary: metabolicSummary)
-                }
+                DashboardFuelSection(profile: profile, entries: foodEntries.map { ($0.loggedAt, $0.kcal) },
+                                     calendar: calendar, today: MetabolicAdherenceCard(summary: metabolicSummary))
 
                 sectionLabel("Body composition")
                 BodyCompTrackerCard { showBodyCompFlow = true }

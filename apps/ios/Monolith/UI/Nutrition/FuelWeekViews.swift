@@ -111,3 +111,26 @@ struct WaterCard: View {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 }
+
+/// Dashboard "Metabolic adherence" with the same Today / This week toggle.
+struct DashboardFuelSection<Today: View>: View {
+    let profile: Profile
+    let entries: [(Date, Int)]
+    let calendar: Calendar
+    let today: Today
+    @State private var weekly = false
+
+    var body: some View {
+        HStack {
+            Text("Metabolic adherence").font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+            Spacer()
+            DayWeekToggle(weekly: $weekly)
+        }
+        if weekly {
+            FuelWeekCard(summary: NutritionWeek.summary(entries: entries, dailyTarget: profile.kcalTarget, calendar: calendar),
+                         dailyTarget: profile.kcalTarget)
+        } else {
+            today
+        }
+    }
+}
