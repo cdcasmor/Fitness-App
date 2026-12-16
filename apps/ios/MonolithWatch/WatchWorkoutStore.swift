@@ -73,6 +73,8 @@ final class WatchWorkoutStore: NSObject {
     }
 
     private func apply(_ payload: WatchPayload) {
+        // iPhone ended the session → end the watch workout too (saves it to Health / Fitness).
+        if isActive && !payload.isActive { Task { await WatchWorkoutSession.shared.end() } }
         workoutLabel = payload.workoutLabel
         exerciseName = payload.exerciseName
         setNumber = payload.setNumber

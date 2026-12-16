@@ -105,7 +105,10 @@ struct CommandCenterView: View {
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { WorkoutLiveActivityManager.syncHomeWidget(profile: profile) }
+        .onAppear {
+            WorkoutLiveActivityManager.syncHomeWidget(profile: profile, logDates: logs.map(\.startedAt),
+                                                     readiness: HealthService.shared.result?.score)
+        }
         .sheet(item: $activeModal) { modal in
             CommandCenterInfoSheet(
                 tag: modal.tag,
