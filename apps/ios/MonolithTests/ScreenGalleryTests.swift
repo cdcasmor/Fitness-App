@@ -38,12 +38,16 @@ final class ScreenGalleryTests: XCTestCase {
         ]
         for (name, view) in screens {
             let host = UIHostingController(rootView: view.modelContainer(container).preferredColorScheme(.dark))
-            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 2200))
+            let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+            let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
+            window.frame = CGRect(x: 0, y: 0, width: 393, height: 2200)
             window.rootViewController = host
             window.makeKeyAndVisible()
-            RunLoop.main.run(until: Date().addingTimeInterval(1.5))
-            let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
-                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            host.view.frame = window.bounds
+            host.view.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(2))
+            let image = UIGraphicsImageRenderer(bounds: window.bounds).image { ctx in
+                host.view.layer.render(in: ctx.cgContext)
             }
             try image.pngData()?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
             window.isHidden = true
