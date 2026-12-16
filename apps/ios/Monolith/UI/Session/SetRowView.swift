@@ -15,11 +15,16 @@ struct SetRow: View {
     var onRemove: (() -> Void)? = nil
     /// Called when the user (not autofill) changes this set's weight.
     var onLoadEdited: (() -> Void)? = nil
+    /// Called when a finished set's weight, reps or RPE is corrected: later sets are re-suggested.
+    var onDoneSetEdited: (() -> Void)? = nil
     @State private var dragX: CGFloat = 0
     @FocusState private var focus: Field?
     @State private var rpeText = ""
 
-    private enum Field { case load, reps, rpe }
+    private enum Field {
+        case load, reps, rpe
+        var entryKind: NumericEntry.Kind { self == .load ? .load : (self == .reps ? .reps : .rpe) }
+    }
 
     var body: some View {
         ZStack {
@@ -62,7 +67,9 @@ struct SetRow: View {
         .foregroundStyle(MonoColor.onPrimary)
         .padding(.horizontal, MonoSpacing.s12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(dragX >= 0 ? MonoColor.primary : Color.red.opacity(0.85))
+        .background(dragX >= 0 ? MonoColor.primary : Color.red.opacity(0.85),
+                    in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
+        .opacity(dragX == 0 ? 0 : 1) // was always drawn: its square corners showed as a lime border
     }
 
     private var rowContent: some View {
@@ -78,7 +85,7 @@ struct SetRow: View {
                 .onAppear { rpeText = Format.kg(set.rpe) }
                 .onChange(of: set.rpe) { _, v in if focus != .rpe { rpeText = Format.kg(v) } }
                 .onChange(of: rpeText) { _, t in
-                    if let v = Double(t.replacingOccurrences(of: ",", with: ".")), (1...10).contains(v) { set.rpe = v }
+                    if let v = Double(t), (1...10).contains(v) { set.rpe = v }
                 }
 
             Button {
@@ -97,27 +104,32 @@ struct SetRow: View {
         .padding(.vertical, MonoSpacing.s4)
         .padding(.horizontal, MonoSpacing.s4)
         .background(set.done ? MonoColor.primary : (isActive ? MonoColor.surfaceHigh : MonoColor.surfaceLow), in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
-        .overlay(alignment: .bottom) {
-            if isActive && !set.done {
-                Rectangle().fill(MonoColor.primary).frame(height: 2)
-            }
-        }
+        .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous)
+            .stroke(isActive && !set.done ? MonoColor.primary : Color.clear, lineWidth: 1.5)) // current set only
     }
 
     private func numericField(_ text: Binding<String>, pad: UIKeyboardType, field: Field) -> some View {
         TextField("—", text: text)
             .keyboardType(pad)
             .focused($focus, equals: field)
+            .accessibilityIdentifier("set\(index)-\(field)")
             .multilineTextAlignment(.center)
             .font(MonoFont.mono(MonoTypeSize.label1))
             .foregroundStyle(set.done ? MonoColor.onPrimary : MonoColor.textPrimary)
             .frame(maxWidth: .infinity, minHeight: 38)
             .background(set.done ? MonoColor.primary : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
-            .onChange(of: text.wrappedValue) { _, _ in
+            .onChange(of: text.wrappedValue) { old, new in
                 guard focus == field else { return }
+                let clean = NumericEntry.sanitize(new, kind: field.entryKind, growing: new.count > old.count)
+                if clean != new { text.wrappedValue = clean; return }
                 set.touched = true
-                if field == .load { onLoadEdited?() }
+                if set.done { onDoneSetEdited?() } else if field == .load { onLoadEdited?() }
                 onMutate()
+            }
+            // Tapping a filled box selects its number so typing replaces it.
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
+                guard focus == field, let tf = note.object as? UITextField else { return }
+                DispatchQueue.main.async { tf.selectAll(nil) }
             }
     }
 }

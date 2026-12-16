@@ -46,7 +46,7 @@ struct ChangeProgramSheet: View {
             }
         }
         .alert("Program updated", isPresented: Binding(get: { note != nil }, set: { if !$0 { note = nil; dismiss() } })) {
-            Button("OK") { note = nil; dismiss() }
+            Button("OK") { note = nil; dismiss(); ProgramPreviewSheet.reopenAfterSheetCloses() }
         } message: { Text(note ?? "") }
     }
 

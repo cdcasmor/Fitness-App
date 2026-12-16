@@ -13,6 +13,10 @@ struct WorkoutDetailView: View {
     @State private var selectedWeek: Int?
     @State private var showPreCheckIn = false
     @State private var session: ActiveSessionModel?
+    @State private var confirmSkip = false
+    @Environment(\.dismiss) private var dismiss
+    private var count: Int { ProgramTemplate.sessions.count }
+    private var isToday: Bool { ScheduleNav.today(completed: profile.completedSessions, count: count) == sessionIndex }
 
     private var activeWeek: Int { selectedWeek ?? profile.week }
     private var items: [PlannedExercise] {
@@ -57,15 +61,34 @@ struct WorkoutDetailView: View {
             .padding(MonoSpacing.s16)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) {
-                Rectangle().fill(MonoColor.surfaceHighest).frame(height: 1)
-                PrimaryButton(title: "Start workout →") { start() }
-                    .padding(MonoSpacing.s16)
-                    .background(MonoColor.bgBase)
-            }
+            PrimaryButton(title: "Start workout →") { start() }
+                .padding(MonoSpacing.s16)
+                .background(MonoColor.bgBase)
         }
         .monoScreen()
         .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if isToday {
+                        Button { confirmSkip = true } label: { Label("Skip today's workout", systemImage: "forward") }
+                    } else {
+                        Button { profile.completedSessions = ScheduleNav.jump(to: sessionIndex, completed: profile.completedSessions, count: count) } label: {
+                            Label("Do this workout today", systemImage: "arrow.uturn.forward")
+                        }
+                    }
+                } label: { Image(systemName: "ellipsis.circle").foregroundStyle(MonoColor.primary) }
+                .accessibilityLabel("Workout options")
+            }
+        }
+        .confirmationDialog("Skip \(label)?", isPresented: $confirmSkip, titleVisibility: .visible) {
+            Button("Skip — move on to \(ProgramTemplate.label(sessionIndex: sessionIndex + 1))") {
+                profile.completedSessions = ScheduleNav.skipToday(completed: profile.completedSessions)
+                dismiss()
+            }
+        } message: {
+            Text("Nothing is logged for it. Missed a day instead? Just open the app and do this workout — the program waits for you.")
+        }
         .sheet(isPresented: $showPreCheckIn) {
             PreCheckInSheet { soreness, mobility in
                 showPreCheckIn = false

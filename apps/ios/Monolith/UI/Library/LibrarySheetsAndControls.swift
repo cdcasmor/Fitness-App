@@ -51,6 +51,8 @@ struct LibraryFilterHeader: View {
         }
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceHigh, in: Capsule())
+        .contentShape(Capsule())
+        .onTapGesture { searchFocused = true }
         .overlay(Capsule().stroke(searchFocused ? MonoColor.primary : Color.clear, lineWidth: 1.5))
     }
 

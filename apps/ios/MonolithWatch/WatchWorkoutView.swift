@@ -57,10 +57,21 @@ struct WatchWorkoutView: View {
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(lime, in: RoundedRectangle(cornerRadius: 8))
+                            .background(lime, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .padding(.top, 4)
+                    HStack(spacing: 6) {
+                        Button("Skip") { store.send(command: "skipExercise") }
+                            .font(.system(size: 12, weight: .semibold))
+                            .frame(maxWidth: .infinity).padding(.vertical, 6)
+                            .background(surface, in: Capsule())
+                        Button("End") { store.send(command: "endWorkout") }
+                            .font(.system(size: 12, weight: .semibold))
+                            .frame(maxWidth: .infinity).padding(.vertical, 6)
+                            .background(surface, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
                 } else {
                     Text("Open MONOLITH on iPhone to start today's session.")
                         .font(.caption2)

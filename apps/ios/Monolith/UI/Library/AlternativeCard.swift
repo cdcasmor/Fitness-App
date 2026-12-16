@@ -10,7 +10,7 @@ struct AlternativeCard: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             Image(AlternativeGroups.heroAsset(forId: item.id))
-                .resizable().scaledToFill()
+                .resizable().scaledToFill().allowsHitTesting(false)
                 .frame(width: width, height: height).frame(maxWidth: width == nil ? .infinity : nil)
                 .clipped()
             LinearGradient(colors: [.clear, MonoColor.bgBase.opacity(0.9)], startPoint: .center, endPoint: .bottom)

@@ -1,3 +1,4 @@
+import DesignSystem
 import Foundation
 import Observation
 import WatchConnectivity
@@ -163,6 +164,10 @@ extension WatchSessionBridge: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         if let bpm = message["heartRate"] as? Double {
             Task { @MainActor in self.heartRate = bpm }
+            return
+        }
+        if let cmd = message["command"] as? String, cmd != Self.completeSetCommand, WorkoutCommand(rawValue: cmd) != nil {
+            Task { @MainActor in NotificationCenter.default.post(name: WorkoutCommand.notification, object: cmd) }
             return
         }
         guard (message["command"] as? String) == Self.completeSetCommand else { return }

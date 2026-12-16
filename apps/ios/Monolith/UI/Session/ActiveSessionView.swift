@@ -16,6 +16,8 @@ struct ActiveSessionView: View {
     @State private var swapIndex: Int?
     @State private var showPost = false
     @State private var results: [WorkoutFinisher.Result]?
+    @State private var keyboardUp = false
+
     @State private var confirmDiscard = false
     @Query private var logs: [WorkoutLog]
 
@@ -55,13 +57,18 @@ struct ActiveSessionView: View {
                 SessionTelemetryStrip(startedAt: model.startedAt, restSecondsAccumulated: accumulatedRestSeconds)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    Rectangle().fill(MonoColor.surfaceHighest).frame(height: 1)
+                // Hidden while typing so it never floats above the keyboard with a gap (Cesar, 16 Dec).
+                if !keyboardUp {
                     PrimaryButton(title: "End workout →", enabled: model.completedSets > 0) { showPost = true }
                         .padding(MonoSpacing.s16)
                         .background(MonoColor.bgBase)
                 }
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
+            .onReceive(NotificationCenter.default.publisher(for: WorkoutCommand.notification)) { note in
+                handleRemote(WorkoutCommand(rawValue: note.object as? String ?? ""))
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
             .monoScreen()
             .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
             .toolbar {
@@ -103,7 +110,7 @@ struct ActiveSessionView: View {
                 }
             }
             .fullScreenCover(isPresented: Binding(get: { results != nil }, set: { if !$0 { results = nil } })) {
-                SummaryView(results: results ?? [], onDone: onClose)
+                SummaryView(results: results ?? [], comparison: PlanComparison.report(for: model), onDone: onClose)
             }
         }
     }
@@ -149,6 +156,20 @@ struct ActiveSessionView: View {
     }
 
     private var activeExerciseName: String { model.exerciseName(for: expandedExerciseId) }
+
+    /// Live Activity buttons and watch Skip / End (Cesar, 16 Dec).
+    private func handleRemote(_ command: WorkoutCommand?) {
+        switch command {
+        case .completeSet: handleWatchCompleteSet()
+        case .skipExercise:
+            guard let idx = model.exercises.firstIndex(where: { $0.id == expandedExerciseId }) else { return }
+            model.toggleSkip(at: idx)
+            advanceIfExerciseFinished(at: idx)
+            persistAndSync()
+        case .endWorkout: if model.completedSets > 0 { showPost = true }
+        case nil: break
+        }
+    }
 
     private func handleWatchCompleteSet() {
         guard let block = WatchSessionBridge.completeNextSet(in: model, expandedExerciseId: expandedExerciseId) else { return }

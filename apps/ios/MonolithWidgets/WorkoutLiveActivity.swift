@@ -41,6 +41,7 @@ struct WorkoutLiveActivity: Widget {
                         }
                         ProgressView(value: context.state.progress)
                             .tint(MonoColor.primary)
+                        controls()
                     }
                 }
             } compactLeading: {
@@ -103,9 +104,32 @@ struct WorkoutLiveActivity: Widget {
 
             ProgressView(value: context.state.progress)
                 .tint(MonoColor.primary)
+            controls()
         }
         .padding(14)
         .modifier(LiveActivityGlassBackground())
+    }
+
+
+    /// Interactive controls (Cesar, 16 Dec): complete the set, skip the exercise, end the workout.
+    private func controls() -> some View {
+        HStack(spacing: 8) {
+            Button(intent: WorkoutCommandIntent(.completeSet)) {
+                Label("Set done", systemImage: "checkmark").frame(maxWidth: .infinity)
+            }
+            .tint(MonoColor.primary).foregroundStyle(MonoColor.onPrimary)
+            Button(intent: WorkoutCommandIntent(.skipExercise)) {
+                Label("Skip", systemImage: "forward.end").frame(maxWidth: .infinity)
+            }
+            .tint(MonoColor.surfaceContainer).foregroundStyle(MonoColor.textPrimary)
+            Button(intent: WorkoutCommandIntent(.endWorkout)) {
+                Label("End", systemImage: "stop.fill").frame(maxWidth: .infinity)
+            }
+            .tint(MonoColor.surfaceContainer).foregroundStyle(MonoColor.textPrimary)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .font(.custom(MonoFontFamily.mono, size: 12))
     }
 
     @ViewBuilder

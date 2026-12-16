@@ -6,6 +6,7 @@ import SwiftUI
 struct ReadinessSection: View {
     let logs: [WorkoutLog]
     private let health = HealthService.shared
+    @State private var showDetail = false
 
     var body: some View {
         Group {
@@ -14,10 +15,16 @@ struct ReadinessSection: View {
             } else if !health.isConnected {
                 ConnectHealthRow { Task { await health.connect(); await refresh() } }
             } else {
-                ReadinessDialCard(state: state, caption: caption, detail: detail) { Task { await refresh() } }
+                Button { showDetail = true } label: {
+                    ReadinessDialCard(state: state, caption: caption, detail: detail) { Task { await refresh() } }
+                        .contentShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows how readiness is calculated")
             }
         }
         .task { await refresh() }
+        .sheet(isPresented: $showDetail) { ReadinessDetailView() }
     }
 
     private var state: CommandCenterMetrics.ReadinessState {
@@ -45,7 +52,7 @@ struct ReadinessSection: View {
         }
         let drivers = r.reasons.isEmpty ? "All signals near your normal" : r.reasons.joined(separator: ", ")
         let effect = r.deload ? " Loads are 15% lighter today." : ""
-        return "\(drivers).\(effect) Fitness estimate, not medical advice."
+        return "\(drivers).\(effect)"
     }
 
     private func refresh() async {

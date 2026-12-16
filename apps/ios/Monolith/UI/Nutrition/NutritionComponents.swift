@@ -28,7 +28,7 @@ struct ConsistencyHeatmapCard: View {
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: MonoSpacing.s4), count: 7), spacing: MonoSpacing.s4) {
                 ForEach(Array(intensities.enumerated()), id: \.offset) { _, tier in
-                    Rectangle()
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(cellColor(for: tier))
                         .aspectRatio(1, contentMode: .fit)
                 }
@@ -63,7 +63,7 @@ struct ConsistencyHeatmapCard: View {
 
     private func legendItem(color: Color, label: String) -> some View {
         HStack(spacing: MonoSpacing.s4) {
-            Rectangle()
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .fill(color)
                 .frame(width: 10, height: 10)
             Text(label)

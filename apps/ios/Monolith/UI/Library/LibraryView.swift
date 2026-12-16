@@ -80,6 +80,7 @@ struct LibraryView: View {
                     modeChips
                     if !isFiltering && mode == .program {
                         todayHeroSection
+                        UpNextRow(profile: profile, trainedThisWeek: GreetingHeader.trainedDays(logs.map(\.startedAt)).count)
                     }
                     if mode == .program { protocolsSection } else { exercisesSection }
                 }
@@ -131,9 +132,10 @@ struct LibraryView: View {
                     Text(item.rawValue)
                         .font(MonoFont.mono(MonoTypeSize.label1)).tracking(1)
                         .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle()) // whole tab is tappable, not just the letters
                         .foregroundStyle(active ? MonoColor.textPrimary : MonoColor.secondary)
                         .overlay(alignment: .bottom) {
-                            Rectangle().fill(active ? MonoColor.primary : MonoColor.outlineGhost).frame(height: active ? 2 : 1)
+                            Capsule().fill(active ? MonoColor.primary : Color.clear).frame(height: 2)
                         }
                 }
                 .buttonStyle(.plain)

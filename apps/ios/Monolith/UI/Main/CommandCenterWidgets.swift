@@ -100,7 +100,7 @@ struct TodayWorkoutHeroCard: View {
             if UIImage(named: heroAssetName) != nil {
                 Image(heroAssetName)
                     .resizable()
-                    .scaledToFill()
+                    .scaledToFill().allowsHitTesting(false)
                     .frame(maxWidth: .infinity, minHeight: 220, maxHeight: 240)
                     .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             } else {

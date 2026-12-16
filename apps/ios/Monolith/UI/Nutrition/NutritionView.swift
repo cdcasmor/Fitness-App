@@ -12,9 +12,10 @@ struct NutritionView: View {
     @State private var editingTargets = false
     @State private var showingCameraPreview = false
     @State private var showMenu = false
+    @State private var weekly = false
 
     private var cal: Calendar { NutritionDays.calendar(profile.timeZone) }
-    private var today: [FoodEntry] { entries.filter { cal.isDateInToday($0.loggedAt) } }
+    private var today: [FoodEntry] { entries.filter { cal.isDateInToday($0.loggedAt) && $0.waterMl == 0 } }
     private var entryPairs: [(Date, Int)] { entries.map { ($0.loggedAt, $0.kcal) } }
 
     private var macroBars: [NutritionDays.MacroBar] {
@@ -59,15 +60,24 @@ struct NutritionView: View {
                     MonoHeading(text: "Nutrition", size: MonoTypeSize.display2)
                 }
 
-                MonoLabel(text: "Today's fuel", color: MonoColor.secondary)
-                TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
+                HStack {
+                    MonoLabel(text: weekly ? "This week's fuel" : "Today's fuel", color: MonoColor.secondary)
+                    Spacer()
+                    DayWeekToggle(weekly: $weekly)
+                }
+                if weekly {
+                    FuelWeekCard(summary: NutritionWeek.summary(entries: entryPairs, dailyTarget: profile.kcalTarget, calendar: cal),
+                                 dailyTarget: profile.kcalTarget)
+                } else {
+                    TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
+                }
+                WaterCard(goalMl: NutritionWeek.waterGoalMl(weightKg: profile.weightKg))
 
                 MonoLabel(text: "Photo meal log", color: MonoColor.secondary)
                 VisionCameraTile { showingCameraPreview = true }
 
                 todayLogSection
 
-                if Set(entries.map { cal.startOfDay(for: $0.loggedAt) }).count >= 3 {
                     MonoLabel(text: "28-day consistency", color: MonoColor.secondary)
                     ConsistencyHeatmapCard(
                         intensities: heatmapIntensities,
@@ -75,7 +85,6 @@ struct NutritionView: View {
                         hasEntries: !entries.isEmpty,
                         hasTarget: profile.kcalTarget > 0
                     )
-                }
             }
             .padding(MonoSpacing.s16)
         }

@@ -6,6 +6,7 @@ import SwiftUI
 /// NSOD next-session progression breakdown, and pinned flat-lime finish CTA.
 struct SummaryView: View {
     let results: [WorkoutFinisher.Result]
+    var comparison: PlanComparison.Report?
     let onDone: () -> Void
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
 
@@ -21,17 +22,15 @@ struct SummaryView: View {
             VStack(alignment: .leading, spacing: MonoSpacing.s24) {
                 SummaryHeroHeader(sessionLabel: latestLog?.sessionLabel)
                 SummaryStatGrid(stats: stats)
+                if let comparison { PlanComparisonCard(report: comparison) }
                 progressionSection
             }
             .padding(MonoSpacing.s16)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) {
-                Rectangle().fill(MonoColor.surfaceHighest).frame(height: 1)
-                PrimaryButton(title: "Finish workout →", action: onDone)
-                    .padding(MonoSpacing.s16)
-                    .background(MonoColor.bgBase)
-            }
+            PrimaryButton(title: "Finish workout →", action: onDone)
+                .padding(MonoSpacing.s16)
+                .background(MonoColor.bgBase)
         }
         .monoScreen()
     }
@@ -55,6 +54,40 @@ struct SummaryView: View {
                     ProgressionResultCard(result: result)
                 }
             }
+        }
+    }
+}
+
+/// How the session went against the plan (Cesar, 16 Dec).
+struct PlanComparisonCard: View {
+    let report: PlanComparison.Report
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+            HStack {
+                Text("vs. your plan").font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+                Spacer()
+                Text(report.verdict).font(MonoFont.mono(MonoTypeSize.label1)).foregroundStyle(MonoColor.onPrimary)
+                    .padding(.horizontal, MonoSpacing.s12).padding(.vertical, MonoSpacing.s4)
+                    .background(MonoColor.primary, in: Capsule())
+            }
+            Text("\(report.doneSets) of \(report.plannedSets) planned sets")
+                .font(MonoFont.display(MonoTypeSize.headline2)).foregroundStyle(MonoColor.textPrimary)
+            ForEach(report.notes, id: \.self) { note in
+                Label(note, systemImage: "circle.fill").labelStyle(BulletLabel())
+            }
+        }
+        .padding(MonoSpacing.s16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+    }
+}
+
+private struct BulletLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: MonoSpacing.s8) {
+            Circle().fill(MonoColor.primary).frame(width: 5, height: 5)
+            configuration.title.font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
         }
     }
 }

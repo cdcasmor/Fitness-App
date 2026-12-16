@@ -147,7 +147,7 @@ private struct PrivateSignedPhotoTile: View {
                     AsyncImage(url: url) { phase in
                         switch phase {
                         case .success(let image):
-                            image.resizable().scaledToFill()
+                            image.resizable().scaledToFill().allowsHitTesting(false)
                         default:
                             Rectangle().fill(MonoColor.surfaceLow)
                         }

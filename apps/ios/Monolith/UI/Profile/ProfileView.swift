@@ -110,6 +110,9 @@ struct ProfileView: View {
                 }
 
                 SettingsSectionBox(title: "DATA") {
+                    NavigationLink { TermsView() } label: { SettingsRowLabel(title: "Terms & conditions") }
+                        .buttonStyle(.plain)
+                    SettingsRowDivider()
                     Button { infoModal = .exportData } label: {
                         SettingsRowLabel(title: "Export my data")
                     }
