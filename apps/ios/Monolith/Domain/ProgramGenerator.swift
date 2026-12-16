@@ -57,6 +57,7 @@ enum ProgramGenerator {
         } else {
             context.insert(ProgramTemplate.buildProgram(owned: draft.equipment, goal: draft.goal, daysPerWeek: draft.days))
         }
+        UserDefaults.standard.set(true, forKey: ProgramPreviewSheet.pendingKey) // show the program before it starts
         return note
     }
 

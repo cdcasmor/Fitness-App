@@ -10,6 +10,7 @@ struct MainTabView: View {
     @State private var resumedSession: ActiveSessionModel?
     @State private var pendingSnapshot: ActiveSessionSnapshot?
     @State private var confirmDiscardPending = false
+    @AppStorage(ProgramPreviewSheet.pendingKey) private var programPreviewPending = false
 
     init(profile: Profile) {
         self.profile = profile
@@ -45,6 +46,7 @@ struct MainTabView: View {
             }
         }
         .onAppear { refreshPendingSnapshot() }
+        .sheet(isPresented: $programPreviewPending) { ProgramPreviewSheet(profile: profile) }
         .fullScreenCover(item: $resumedSession) { model in
             ActiveSessionView(model: model, profile: profile) {
                 resumedSession = nil
