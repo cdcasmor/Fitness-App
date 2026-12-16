@@ -46,7 +46,7 @@ struct PreCheckInSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 72)
                         .padding(.horizontal, MonoSpacing.s4)
                         .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
-                        .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(active ? MonoColor.primary : Color.clear, lineWidth: 1.5))
+                        .overlay(Capsule().stroke(active ? MonoColor.primary : Color.clear, lineWidth: 1.5))
                     }
                     .buttonStyle(.plain)
                 }
@@ -103,7 +103,7 @@ struct PreCheckInSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 42)
                         .foregroundStyle(addMobility ? MonoColor.onPrimary : MonoColor.textPrimary)
                         .background(addMobility ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
-                        .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(addMobility ? MonoColor.primary : Color.clear, lineWidth: 1.5))
+                        .overlay(Capsule().stroke(addMobility ? MonoColor.primary : Color.clear, lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
                 Button { addMobility = false } label: {
@@ -113,7 +113,7 @@ struct PreCheckInSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 42)
                         .foregroundStyle(!addMobility ? MonoColor.onPrimary : MonoColor.textPrimary)
                         .background(!addMobility ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
-                        .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(!addMobility ? MonoColor.primary : Color.clear, lineWidth: 1.5))
+                        .overlay(Capsule().stroke(!addMobility ? MonoColor.primary : Color.clear, lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
             }

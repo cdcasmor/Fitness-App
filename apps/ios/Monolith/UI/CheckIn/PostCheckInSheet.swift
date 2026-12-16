@@ -125,7 +125,7 @@ struct PostCheckInView: View {
                 .padding(.horizontal, MonoSpacing.s8)
                 .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
                 .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
-                .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(active ? MonoColor.primary : Color.clear, lineWidth: 1.5))
+                .overlay(Capsule().stroke(active ? MonoColor.primary : Color.clear, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
     }

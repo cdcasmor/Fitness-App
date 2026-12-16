@@ -53,23 +53,24 @@ struct LibraryFilterHeader: View {
     }
 
     private var categoryChips: some View {
-        HStack(spacing: MonoSpacing.s8) {
+        ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: MonoSpacing.s8) {
             ForEach(LibraryCatalog.Filter.allCases) { item in
                 let active = filter == item
                 Button { filter = item } label: {
                     Text(item.rawValue)
                         .font(MonoFont.mono(MonoTypeSize.label2))
                         .tracking(1)
+                        .lineLimit(1)
+                        .fixedSize()
                         .padding(.horizontal, MonoSpacing.s12)
                         .padding(.vertical, MonoSpacing.s8)
                         .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
                         .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
-                        .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(active ? MonoColor.primary : Color.clear, lineWidth: 1.5))
+                        .overlay(Capsule().stroke(active ? MonoColor.primary : Color.clear, lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
             }
-            Spacer()
-        }
+        } }
     }
 }
 
