@@ -108,8 +108,8 @@ struct TodaysFuelCard: View {
                         }
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
-                                Rectangle().fill(MonoColor.surfaceHighest)
-                                Rectangle()
+                                Capsule().fill(MonoColor.surfaceHighest)
+                                Capsule()
                                     .fill(barTint(for: bar.id))
                                     .frame(width: geo.size.width * bar.progress)
                             }

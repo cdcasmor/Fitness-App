@@ -76,8 +76,8 @@ struct MetabolicAdherenceCard: View {
                         }
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
-                                Rectangle().fill(MonoColor.surfaceHighest)
-                                Rectangle()
+                                Capsule().fill(MonoColor.surfaceHighest)
+                                Capsule()
                                     .fill(barColor(for: bar.id))
                                     .frame(width: geo.size.width * bar.progress)
                             }
