@@ -22,10 +22,12 @@ enum Terms {
 struct TermsView: View {
     var requireAcceptance = false
     var onAccept: (() -> Void)?
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        if requireAcceptance { NavigationStack { content } } else { content }
+    }
+
+    private var content: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     Text("Placeholder terms for the beta — final terms will be reviewed by a lawyer.")
@@ -51,11 +53,5 @@ struct TermsView: View {
             .monoScreen()
             .navigationTitle("Terms & conditions")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if !requireAcceptance {
-                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.foregroundStyle(MonoColor.primary) }
-                }
-            }
-        }
     }
 }
