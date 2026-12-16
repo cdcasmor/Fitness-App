@@ -35,6 +35,8 @@ final class ScreenGalleryTests: XCTestCase {
             ("2-library", AnyView(NavigationStack { LibraryView(profile: profile) })),
             ("3-nutrition", AnyView(NavigationStack { NutritionView(profile: profile) })),
             ("4-profile", AnyView(NavigationStack { ProfileView(profile: profile) })),
+            ("5-exercises", AnyView(NavigationStack { ScrollView { ExerciseEncyclopediaSection(query: "").padding() }.monoScreen() })),
+            ("6-exercise-detail", AnyView(NavigationStack { ExerciseDetailView(exercise: ExerciseCatalog.all.first { $0.id == "bench_bb" } ?? ExerciseCatalog.all[0]) })),
         ]
         for (name, view) in screens {
             let host = UIHostingController(rootView: view.modelContainer(container).preferredColorScheme(.dark))

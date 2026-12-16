@@ -44,7 +44,7 @@ struct WorkoutHeroHeader: View {
             .padding(.vertical, MonoSpacing.s4)
             .foregroundStyle(highlighted ? MonoColor.onPrimary : MonoColor.textPrimary)
             .background(highlighted ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
-            .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous).stroke(highlighted ? MonoColor.primary : Color.clear, lineWidth: 1.5))
+            .overlay(Capsule().stroke(highlighted ? MonoColor.primary : Color.clear, lineWidth: 1.5))
     }
 }
 
