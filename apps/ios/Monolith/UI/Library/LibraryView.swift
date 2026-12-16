@@ -6,7 +6,7 @@ import SwiftUI
 /// search, today's workout hero, and on-device protocol/exercise catalog.
 struct LibraryView: View {
     @Bindable var profile: Profile
-    @State private var mode: LibraryCatalog.Mode = .program
+    @State private var mode: LibraryCatalog.Mode
     @State private var filter: LibraryCatalog.Filter = .all
     @State private var query = ""
     @State private var showQuickSheet = false
@@ -17,19 +17,24 @@ struct LibraryView: View {
     @State private var showChangeProgram = false
     @State private var showSecondPlan = false
     @Query(sort: \WorkoutLog.startedAt, order: .reverse) private var logs: [WorkoutLog]
+    @Query(sort: [SortDescriptor(\PlannedExercise.order)]) private var planned: [PlannedExercise]
 
-    private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
+    init(profile: Profile, initialMode: LibraryCatalog.Mode = .program) {
+        self.profile = profile
+        _mode = State(initialValue: initialMode)
+    }
+
+    private var todayIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
     private var todayLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
-    private var todayCount: Int { ProgramTemplate.sessions[todayIndex].slots.count }
+    private var todayCount: Int {
+        let count = planned.filter { $0.weekNumber == profile.week && $0.sessionIndex == todayIndex }.count
+        return count > 0 ? count : ProgramTemplate.sessions[todayIndex].slots.count
+    }
     private var isFiltering: Bool { filter != .all || !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private var filteredProtocols: [LibraryCatalog.ProtocolItem] {
         let all = LibraryCatalog.allProtocols(goal: profile.goal, daysPerWeek: profile.daysPerWeek, bodyGoal: profile.bodyGoal, experience: profile.experience)
         return LibraryCatalog.filterProtocols(all, category: filter, query: query).filter { $0.sessionIndex == nil }
-    }
-
-    private var filteredExercises: [Exercise] {
-        LibraryCatalog.filterExercises(category: filter, query: query)
     }
 
     private var initials: String {
@@ -66,7 +71,12 @@ struct LibraryView: View {
                             .accessibilityLabel("More library actions")
                         }
                     }
-                    LibraryFilterHeader(query: $query, filter: $filter)
+                    LibraryFilterHeader(
+                        query: $query,
+                        filter: $filter,
+                        showCategoryChips: mode == .program,
+                        searchPrompt: mode == .program ? "FILTER BY PROTOCOL OR MUSCLE" : "SEARCH EXERCISES, PATTERN OR EQUIPMENT"
+                    )
                     modeChips
                     if !isFiltering && mode == .program {
                         todayHeroSection
@@ -78,7 +88,9 @@ struct LibraryView: View {
                 .animation(.easeOut(duration: 0.16), value: filter)
                 .animation(.easeOut(duration: 0.16), value: mode)
             }
-            LibraryFab(onChange: { showChangeProgram = true }, onSecondPlan: { showSecondPlan = true })
+            if mode == .program {
+                LibraryFab(onChange: { showChangeProgram = true }, onSecondPlan: { showSecondPlan = true })
+            }
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)

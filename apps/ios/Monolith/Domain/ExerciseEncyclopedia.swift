@@ -1,7 +1,8 @@
 import Foundation
+import SwiftData
 
 /// Exercise encyclopedia (Cesar, 15 Dec): every catalog exercise, filterable by equipment and
-/// movement, with the user's best lift. Pure; the UI only renders.
+/// movement, with the user's best lift. Pure helpers + SwiftData add-to-today action.
 enum ExerciseEncyclopedia {
     static func filter(_ all: [Exercise], equipment: Equipment?, pattern: Pattern?, query: String) -> [Exercise] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -23,12 +24,48 @@ enum ExerciseEncyclopedia {
         return out
     }
 
-    /// Slot for adding an exercise to today's session: after the last exercise, accessory block,
+    /// Slot for adding an exercise to today's session: appended in accessory block (block 2),
     /// 3 × 8–12 @ RPE 8, weight entered on the first set (NSOD takes over from the next session).
     struct NewSlot: Equatable { let order: Int; let block: Int; let sets: Int; let repMin: Int; let repMax: Int; let rpe: Double }
 
     static func slotForToday(existingOrders: [Int], existingBlocks: [Int]) -> NewSlot {
-        NewSlot(order: (existingOrders.max() ?? -1) + 1, block: max(2, existingBlocks.max() ?? 2),
-                sets: 3, repMin: 8, repMax: 12, rpe: 8)
+        NewSlot(order: (existingOrders.max() ?? -1) + 1, block: 2, sets: 3, repMin: 8, repMax: 12, rpe: 8)
+    }
+
+    @MainActor
+    static func todaySessionIndex(for profile: Profile) -> Int {
+        profile.completedSessions % ProgramTemplate.sessions.count
+    }
+
+    @MainActor
+    static func todayPlanned(for profile: Profile, in context: ModelContext) -> [PlannedExercise] {
+        let week = profile.week
+        let session = todaySessionIndex(for: profile)
+        let predicate = #Predicate<PlannedExercise> { $0.weekNumber == week && $0.sessionIndex == session }
+        let descriptor = FetchDescriptor(predicate: predicate, sortBy: [SortDescriptor(\.order)])
+        return (try? context.fetch(descriptor)) ?? []
+    }
+
+    /// Appends `exerciseId` to today's workout (block 2, 3 × 8–12 @ RPE 8). Returns `false` if already present.
+    @MainActor
+    @discardableResult
+    static func addToToday(exerciseId: String, profile: Profile, in context: ModelContext) -> Bool {
+        let today = todayPlanned(for: profile, in: context)
+        guard !today.contains(where: { $0.exerciseId == exerciseId }) else { return false }
+
+        let session = todaySessionIndex(for: profile)
+        let slot = slotForToday(existingOrders: today.map(\.order), existingBlocks: today.map(\.block))
+        let row = PlannedExercise(
+            weekNumber: profile.week, sessionIndex: session, order: slot.order, block: slot.block,
+            exerciseId: exerciseId, sets: slot.sets, repMin: slot.repMin, repMax: slot.repMax,
+            rpeTarget: slot.rpe
+        )
+        if let todayDay = today.first?.day {
+            row.day = todayDay
+            todayDay.exercises.append(row)
+        }
+        context.insert(row)
+        try? context.save()
+        return true
     }
 }

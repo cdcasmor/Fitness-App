@@ -15,7 +15,8 @@ struct ExerciseHistoryCard: View {
                     .foregroundStyle(MonoColor.textPrimary)
                 Spacer()
                 if history.totalSessions > 0 {
-                    Text("\(history.totalSessions) sessions").font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.primary)
+                    Text(history.totalSessions == 1 ? "1 session" : "\(history.totalSessions) sessions")
+                        .font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.primary)
                 }
             }
 
