@@ -174,6 +174,8 @@ final class FoodEntry {
     var proteinG: Double = 0
     var carbsG: Double = 0
     var fatG: Double = 0
+    /// Water logged with this entry (water-only entries have kcal 0 and name "Water").
+    var waterMl: Int = 0
 
     init(name: String, kcal: Int, proteinG: Double, carbsG: Double, fatG: Double, at: Date = .now) {
         self.name = name
