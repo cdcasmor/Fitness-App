@@ -15,10 +15,10 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(context.attributes.sessionLabel)
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .font(.custom(MonoFontFamily.mono, size: 10))
                             .foregroundStyle(MonoColor.primary)
                         Text(context.state.exerciseName)
-                            .font(.system(size: 14, weight: .bold))
+                            .font(MonoFonts.displayFont(size: 14))
                             .foregroundStyle(MonoColor.textPrimary)
                             .lineLimit(1)
                     }
@@ -30,12 +30,12 @@ struct WorkoutLiveActivity: Widget {
                     VStack(spacing: 6) {
                         HStack {
                             Text("SET \(context.state.currentSet)/\(context.state.totalSets) · \(context.state.targetSummary)")
-                                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                                .font(.custom(MonoFontFamily.mono, size: 12))
                                 .foregroundStyle(MonoColor.secondary)
                                 .monospacedDigit()
                             Spacer()
                             Text("\(context.state.completedSets)/\(context.state.totalSessionSets)")
-                                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                                .font(.custom(MonoFontFamily.mono, size: 12))
                                 .foregroundStyle(MonoColor.primary)
                                 .monospacedDigit()
                         }
@@ -46,28 +46,28 @@ struct WorkoutLiveActivity: Widget {
             } compactLeading: {
                 HStack(spacing: 4) {
                     Image(systemName: "dumbbell.fill")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(MonoFonts.displayFont(size: 11))
                         .foregroundStyle(MonoColor.primary)
                     Text("\(context.state.currentSet)/\(context.state.totalSets)")
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .font(.custom(MonoFontFamily.mono, size: 12))
                         .foregroundStyle(MonoColor.textPrimary)
                         .monospacedDigit()
                 }
             } compactTrailing: {
                 if let end = context.state.restEndsAt, end > Date.now {
                     Text(timerInterval: Date.now...end, countsDown: true)
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .font(.custom(MonoFontFamily.mono, size: 12))
                         .foregroundStyle(MonoColor.primary)
                         .monospacedDigit()
                         .frame(maxWidth: 46)
                 } else {
                     Text("GO")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .font(.custom(MonoFontFamily.mono, size: 11))
                         .foregroundStyle(MonoColor.primary)
                 }
             } minimal: {
                 Image(systemName: "dumbbell.fill")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(MonoFonts.displayFont(size: 11))
                     .foregroundStyle(MonoColor.primary)
             }
         }
@@ -78,10 +78,10 @@ struct WorkoutLiveActivity: Widget {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(context.attributes.sessionLabel)
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .font(.custom(MonoFontFamily.mono, size: 11))
                         .foregroundStyle(MonoColor.primary)
                     Text(context.state.exerciseName)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(MonoFonts.displayFont(size: 16))
                         .foregroundStyle(MonoColor.textPrimary)
                         .lineLimit(1)
                 }
@@ -91,12 +91,12 @@ struct WorkoutLiveActivity: Widget {
 
             HStack {
                 Text("SET \(context.state.currentSet)/\(context.state.totalSets) · \(context.state.targetSummary)")
-                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                    .font(.custom(MonoFontFamily.mono, size: 12))
                     .foregroundStyle(MonoColor.secondary)
                     .monospacedDigit()
                 Spacer()
                 Text("\(context.state.completedSets)/\(context.state.totalSessionSets)")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .font(.custom(MonoFontFamily.mono, size: 12))
                     .foregroundStyle(MonoColor.textPrimary)
                     .monospacedDigit()
             }
@@ -113,20 +113,20 @@ struct WorkoutLiveActivity: Widget {
         if let end = state.restEndsAt, end > Date.now {
             VStack(alignment: .trailing, spacing: 2) {
                 Text("REST")
-                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                    .font(.custom(MonoFontFamily.mono, size: 9))
                     .foregroundStyle(MonoColor.secondary)
                 Text(timerInterval: Date.now...end, countsDown: true)
-                    .font(.system(size: 18, weight: .bold, design: .monospaced))
+                    .font(.custom(MonoFontFamily.mono, size: 18))
                     .foregroundStyle(MonoColor.primary)
                     .monospacedDigit()
             }
         } else {
             VStack(alignment: .trailing, spacing: 2) {
                 Text("SET")
-                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                    .font(.custom(MonoFontFamily.mono, size: 9))
                     .foregroundStyle(MonoColor.secondary)
                 Text("\(state.currentSet)/\(state.totalSets)")
-                    .font(.system(size: 18, weight: .bold, design: .monospaced))
+                    .font(.custom(MonoFontFamily.mono, size: 18))
                     .foregroundStyle(MonoColor.primary)
                     .monospacedDigit()
             }
@@ -134,16 +134,9 @@ struct WorkoutLiveActivity: Widget {
     }
 }
 
+/// Solid black like the app (the glass version drew a light rim that read as a grey border).
 private struct LiveActivityGlassBackground: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content
-                .background(MonoColor.surface.opacity(0.35))
-                .glassEffect(.regular)
-        } else {
-            content
-                .background(.ultraThinMaterial)
-                .background(MonoColor.surface.opacity(0.45))
-        }
+        content.background(MonoColor.bgBase)
     }
 }

@@ -56,6 +56,10 @@ public struct TodayWorkoutSnapshot: Codable, Equatable, Sendable {
     public let daysPerWeek: Int
     public let readinessPercent: Int?
     public let updatedAt: Date
+    /// Monday-first indices (0–6) of days trained this week; nil in snapshots saved by older builds.
+    public let trainedDays: [Int]?
+    /// First exercises of today's session ("Bench Press · 3 × 6–8").
+    public let topExercises: [String]?
 
     public init(
         sessionLabel: String,
@@ -65,7 +69,9 @@ public struct TodayWorkoutSnapshot: Codable, Equatable, Sendable {
         completedThisWeek: Int,
         daysPerWeek: Int,
         readinessPercent: Int?,
-        updatedAt: Date = .now
+        updatedAt: Date = .now,
+        trainedDays: [Int]? = nil,
+        topExercises: [String]? = nil
     ) {
         self.sessionLabel = sessionLabel
         self.goalLabel = goalLabel
@@ -75,6 +81,8 @@ public struct TodayWorkoutSnapshot: Codable, Equatable, Sendable {
         self.daysPerWeek = daysPerWeek
         self.readinessPercent = readinessPercent
         self.updatedAt = updatedAt
+        self.trainedDays = trainedDays
+        self.topExercises = topExercises
     }
 
     public static let placeholder = TodayWorkoutSnapshot(
@@ -84,7 +92,9 @@ public struct TodayWorkoutSnapshot: Codable, Equatable, Sendable {
         exerciseCount: 7,
         completedThisWeek: 2,
         daysPerWeek: 4,
-        readinessPercent: nil
+        readinessPercent: 78,
+        trainedDays: [0, 2],
+        topExercises: ["Barbell Bench Press · 3 × 6–8", "Barbell Row · 3 × 6–8", "Incline DB Press · 3 × 8–12"]
     )
 }
 

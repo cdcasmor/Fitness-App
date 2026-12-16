@@ -8,12 +8,10 @@ struct TodayWorkoutEntry: TimelineEntry {
 }
 
 struct TodayWorkoutProvider: TimelineProvider {
-    func placeholder(in context: Context) -> TodayWorkoutEntry {
-        TodayWorkoutEntry(date: .now, snapshot: .placeholder)
-    }
+    func placeholder(in context: Context) -> TodayWorkoutEntry { TodayWorkoutEntry(date: .now, snapshot: .placeholder) }
 
     func getSnapshot(in context: Context, completion: @escaping (TodayWorkoutEntry) -> Void) {
-        completion(TodayWorkoutEntry(date: .now, snapshot: WidgetSnapshotStore.load()))
+        completion(TodayWorkoutEntry(date: .now, snapshot: context.isPreview ? .placeholder : WidgetSnapshotStore.load()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TodayWorkoutEntry>) -> Void) {
@@ -23,7 +21,8 @@ struct TodayWorkoutProvider: TimelineProvider {
     }
 }
 
-/// F8: Home Screen widget showing today's workout, weekly progress, and readiness summary.
+/// F8: Home + Lock Screen widget in the app's design language (black, lime, italic display
+/// heading, mono labels, rounded surfaces, no outlines — Cesar, 16 Dec).
 struct TodayWorkoutWidget: Widget {
     let kind = "TodayWorkoutWidget"
 
@@ -33,79 +32,110 @@ struct TodayWorkoutWidget: Widget {
                 .containerBackground(MonoColor.bgBase, for: .widget)
         }
         .configurationDisplayName("Today's Workout")
-        .description("Quick glance at today's training session and weekly progress.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("Today's session, your week and readiness.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline, .accessoryCircular])
     }
 }
 
-private struct TodayWorkoutWidgetView: View {
+private enum WFont {
+    static func display(_ size: CGFloat) -> Font { MonoFonts.displayFont(size: size) }
+    static func mono(_ size: CGFloat) -> Font { .custom(MonoFontFamily.mono, size: size) }
+    static func body(_ size: CGFloat) -> Font { .custom(MonoFontFamily.body, size: size) }
+}
+
+struct TodayWorkoutWidgetView: View {
     let snapshot: TodayWorkoutSnapshot
     @Environment(\.widgetFamily) private var family
 
+    init(snapshot: TodayWorkoutSnapshot) {
+        self.snapshot = snapshot
+        MonoFonts.register()
+    }
+
     var body: some View {
-        if family == .systemMedium {
-            mediumLayout
-        } else {
-            smallLayout
+        switch family {
+        case .systemMedium: medium
+        case .accessoryRectangular: lockRect
+        case .accessoryInline: Text("\(snapshot.sessionLabel) · Week \(snapshot.week)")
+        case .accessoryCircular: lockCircle
+        default: small
         }
     }
 
-    private var smallLayout: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("MONOLITH")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
-                    .foregroundStyle(MonoColor.primary)
-                Spacer()
-                Text("W\(snapshot.week)")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
-                    .foregroundStyle(MonoColor.secondary)
-            }
+    private var header: some View {
+        HStack {
+            Text("TODAY").font(WFont.mono(10)).tracking(1).foregroundStyle(MonoColor.primary)
             Spacer()
-            Text("Today's workout")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(MonoColor.secondary)
-            Text(snapshot.sessionLabel)
-                .font(.system(size: 22, weight: .black))
-                .foregroundStyle(MonoColor.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            Text("\(snapshot.exerciseCount) exercises")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(MonoColor.primary)
+            Text("WEEK \(snapshot.week)/6").font(WFont.mono(10)).foregroundStyle(MonoColor.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var mediumLayout: some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("MONOLITH · WEEK \(snapshot.week)")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
-                    .foregroundStyle(MonoColor.primary)
-                Text(snapshot.sessionLabel)
-                    .font(.system(size: 24, weight: .black))
-                    .foregroundStyle(MonoColor.textPrimary)
-                    .lineLimit(1)
-                Text("\(snapshot.exerciseCount) exercises · \(snapshot.goalLabel)")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(MonoColor.secondary)
-                Spacer(minLength: 0)
-                Text("\(snapshot.completedThisWeek) of \(snapshot.daysPerWeek) sessions this week")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(MonoColor.textPrimary)
+    private var title: some View {
+        Text(snapshot.sessionLabel)
+            .font(WFont.display(26)).foregroundStyle(MonoColor.textPrimary)
+            .lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    private var weekDots: some View {
+        let trained = Set(snapshot.trainedDays ?? [])
+        let today = (Calendar(identifier: .iso8601).component(.weekday, from: .now) + 5) % 7
+        return HStack(spacing: 5) {
+            ForEach(0..<7, id: \.self) { i in
+                Circle()
+                    .fill(trained.contains(i) ? MonoColor.primary : MonoColor.surfaceContainer)
+                    .frame(width: 9, height: 9)
+                    .overlay(Circle().stroke(i == today && !trained.contains(i) ? MonoColor.primary : .clear, lineWidth: 1.5))
             }
+        }
+    }
+
+    private var small: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            header
             Spacer(minLength: 0)
-            VStack(spacing: 4) {
-                Text(snapshot.readinessPercent.map { "\($0)%" } ?? "--%")
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
-                    .foregroundStyle(snapshot.readinessPercent != nil ? MonoColor.primary : MonoColor.secondary)
-                Text("Readiness")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(MonoColor.secondary)
+            title
+            Text("\(snapshot.exerciseCount) exercises").font(WFont.mono(11)).foregroundStyle(MonoColor.primary)
+            weekDots
+        }
+    }
+
+    private var medium: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                header
+                title
+                ForEach((snapshot.topExercises ?? []).prefix(3), id: \.self) { line in
+                    Text(line).font(WFont.body(11)).foregroundStyle(MonoColor.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                weekDots
             }
-            .padding(12)
-            .background(MonoColor.surfaceContainer)
+            VStack(spacing: 2) {
+                Text(snapshot.readinessPercent.map(String.init) ?? "--")
+                    .font(WFont.display(28))
+                    .foregroundStyle(snapshot.readinessPercent != nil ? MonoColor.primary : MonoColor.secondary)
+                Text("READINESS").font(WFont.mono(8)).tracking(1).foregroundStyle(MonoColor.secondary)
+            }
+            .frame(width: 84, height: 84)
+            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+
+    private var lockRect: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text("TODAY · WEEK \(snapshot.week)").font(WFont.mono(10))
+            Text(snapshot.sessionLabel).font(WFont.display(18)).lineLimit(1)
+            Text("\(snapshot.exerciseCount) exercises").font(WFont.body(11))
+        }
+    }
+
+    private var lockCircle: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 0) {
+                Text("W\(snapshot.week)").font(WFont.mono(11))
+                Text(String(snapshot.sessionLabel.prefix(1))).font(WFont.display(16))
+            }
         }
     }
 }
