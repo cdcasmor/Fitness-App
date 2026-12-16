@@ -13,7 +13,20 @@ final class AppAuditUITests: XCTestCase {
         app.launch()
     }
 
+    override func tearDown() {
+        if let run = testRun, run.failureCount > 0 {
+            shot("FAIL-\(name.components(separatedBy: " ").last?.dropLast() ?? "x")")
+            let tree = app.debugDescription.components(separatedBy: "\n").filter { $0.contains("label:") }.prefix(60)
+            print("AX-TREE-BEGIN \(name)\n" + tree.joined(separator: "\n") + "\nAX-TREE-END")
+        }
+        super.tearDown()
+    }
+
     // MARK: helpers
+
+    private func exactButton(_ text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch
+    }
 
     private func el(_ text: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
@@ -55,13 +68,13 @@ final class AppAuditUITests: XCTestCase {
         tab("LIBRARY")
         waitFor(el("shown"), "alternatives count")
         let before = el("shown").label
-        waitFor(button("ENDURANCE"), "Endurance chip").tap()
+        waitFor(exactButton("ENDURANCE"), "Endurance chip").tap()
         XCTAssertTrue(el("Endurance alternatives").waitForExistence(timeout: 3), "Endurance chip did not filter")
-        waitFor(button("QUICK"), "Quick chip").tap()
+        waitFor(exactButton("QUICK"), "Quick chip").tap()
         XCTAssertTrue(el("Quick alternatives").waitForExistence(timeout: 3), "Quick chip did not filter")
         XCTAssertNotEqual(el("shown").label, before, "Count did not change after filtering")
         shot("library-quick")
-        button("ALL").tap()
+        exactButton("ALL").tap()
         XCTAssertTrue(el("Alternatives to today").waitForExistence(timeout: 3), "All chip did not reset")
     }
 
@@ -79,7 +92,7 @@ final class AppAuditUITests: XCTestCase {
 
     func testExercisesTabEncyclopedia() {
         tab("LIBRARY")
-        waitFor(button("EXERCISES"), "Exercises tab").tap()
+        waitFor(exactButton("EXERCISES"), "Exercises tab").tap()
         waitFor(el("exercises"), "exercise count in Exercises tab")
         shot("exercises")
         waitFor(button("Dumbbell"), "Dumbbell chip").tap()
@@ -97,8 +110,8 @@ final class AppAuditUITests: XCTestCase {
     func testWorkoutDetailWeeksAndSwap() {
         tab("LIBRARY")
         waitFor(el("TODAY'S WORKOUT"), "today's workout card").tap()
-        waitFor(button("W2"), "week pills").tap()
-        button("W1").tap()
+        waitFor(button("Week 2"), "week pills").tap()
+        button("Week 1").tap()
         shot("workout-detail")
         let first = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Barbell' OR label CONTAINS[c] 'Dumbbell'")).firstMatch
         scrollTo(first)
@@ -116,7 +129,8 @@ final class AppAuditUITests: XCTestCase {
         let start = button("Start workout")
         scrollTo(start)
         waitFor(start, "Start workout").tap()
-        if button("Start").waitForExistence(timeout: 3), !button("Start workout").exists { button("Start").tap() }
+        let preCheck = exactButton("Start workout")
+        if preCheck.waitForExistence(timeout: 4) { preCheck.tap() }
         waitFor(el("Workout time"), "big workout clock")
         let weights = app.textFields
         waitFor(weights.firstMatch, "set weight field").tap()
@@ -137,7 +151,10 @@ final class AppAuditUITests: XCTestCase {
             app.swipeDown()
         }
         let add = button("ADD FOOD")
-        if add.exists { add.tap(); app.swipeDown() }
+        scrollTo(add)
+        waitFor(add, "Add food").tap()
+        sleep(1)
+        shot("nutrition-add")
     }
 
     func testProfileRowsOpen() {
