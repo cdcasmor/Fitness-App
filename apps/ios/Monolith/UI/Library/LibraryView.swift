@@ -80,6 +80,7 @@ struct LibraryView: View {
                     modeChips
                     if !isFiltering && mode == .program {
                         todayHeroSection
+                        UpNextRow(profile: profile, trainedThisWeek: GreetingHeader.trainedDays(logs.map(\.startedAt)).count)
                     }
                     if mode == .program { protocolsSection } else { exercisesSection }
                 }
