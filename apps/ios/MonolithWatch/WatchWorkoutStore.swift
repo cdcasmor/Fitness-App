@@ -72,6 +72,17 @@ final class WatchWorkoutStore: NSObject {
         }
     }
 
+    /// Skip the current exercise or end the workout on iPhone from the watch (Cesar, 16 Dec).
+    func send(command: String) {
+        guard isActive, WCSession.isSupported() else { return }
+        let payload: [String: Any] = ["command": command, "timestamp": Date().timeIntervalSince1970]
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(payload, replyHandler: nil, errorHandler: nil)
+        } else {
+            WCSession.default.transferUserInfo(payload)
+        }
+    }
+
     private func apply(_ payload: WatchPayload) {
         // iPhone ended the session → end the watch workout too (saves it to Health / Fitness).
         if isActive && !payload.isActive { Task { await WatchWorkoutSession.shared.end() } }
