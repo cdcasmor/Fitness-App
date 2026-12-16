@@ -87,18 +87,25 @@ enum WorkoutLiveActivityManager {
     #endif
 
     /// Persists today's workout snapshot and refreshes Home Screen widgets.
-    static func syncHomeWidget(profile: Profile) {
+    static func syncHomeWidget(profile: Profile, logDates: [Date] = [], readiness: Int? = nil) {
         let todayIndex = profile.completedSessions % ProgramTemplate.sessions.count
         let session = ProgramTemplate.sessions[todayIndex]
-        let doneThisWeek = profile.completedSessions % max(1, profile.daysPerWeek)
+        let trained = GreetingHeader.trainedDays(logDates)
+        let top = session.slots.prefix(3).compactMap { slot -> String? in
+            guard let ex = ExerciseCatalog.exercise(slot.exerciseId) else { return nil }
+            let r = ProgramTemplate.repRange(block: slot.block)
+            return "\(ex.name) · \(ProgramTemplate.sets(block: slot.block)) × \(r.lowerBound)–\(r.upperBound)"
+        }
         let snapshot = TodayWorkoutSnapshot(
             sessionLabel: session.label,
             goalLabel: profile.goal.label.capitalized,
             week: profile.week,
             exerciseCount: session.slots.count,
-            completedThisWeek: doneThisWeek,
+            completedThisWeek: trained.count,
             daysPerWeek: profile.daysPerWeek,
-            readinessPercent: nil
+            readinessPercent: readiness,
+            trainedDays: trained.sorted(),
+            topExercises: top
         )
         WidgetSnapshotStore.save(snapshot)
         #if canImport(WidgetKit)
