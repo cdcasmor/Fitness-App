@@ -17,6 +17,15 @@ struct ActiveSessionView: View {
     @State private var showPost = false
     @State private var results: [WorkoutFinisher.Result]?
     @State private var keyboardUp = false
+
+    private var planReport: PlanComparison.Report {
+        PlanComparison.report(model.exercises.map { d in
+            let done = d.sets.filter(\.done)
+            return .init(name: ExerciseCatalog.exercise(d.exerciseId)?.name ?? d.exerciseId,
+                         plannedSets: d.planned.sets, doneSets: done.count, targetRpe: d.planned.rpeTarget,
+                         avgRpe: done.isEmpty ? nil : done.map(\.rpe).reduce(0, +) / Double(done.count), skipped: d.skipped)
+        })
+    }
     @State private var confirmDiscard = false
     @Query private var logs: [WorkoutLog]
 
@@ -105,7 +114,7 @@ struct ActiveSessionView: View {
                 }
             }
             .fullScreenCover(isPresented: Binding(get: { results != nil }, set: { if !$0 { results = nil } })) {
-                SummaryView(results: results ?? [], onDone: onClose)
+                SummaryView(results: results ?? [], comparison: planReport, onDone: onClose)
             }
         }
     }
