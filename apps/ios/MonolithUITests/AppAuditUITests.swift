@@ -109,7 +109,7 @@ final class AppAuditUITests: XCTestCase {
 
     func testWorkoutDetailWeeksAndSwap() {
         tab("LIBRARY")
-        waitFor(el("TODAY'S WORKOUT"), "today's workout card").tap()
+        waitFor(button("ACTIVE BLOCK"), "today's workout card").tap()
         waitFor(button("Week 2"), "week pills").tap()
         button("Week 1").tap()
         shot("workout-detail")
@@ -125,7 +125,7 @@ final class AppAuditUITests: XCTestCase {
 
     func testStartWorkoutLogSetAndAutofill() {
         tab("LIBRARY")
-        waitFor(el("TODAY'S WORKOUT"), "today's workout card").tap()
+        waitFor(button("ACTIVE BLOCK"), "today's workout card").tap()
         let start = button("Start workout")
         scrollTo(start)
         waitFor(start, "Start workout").tap()
