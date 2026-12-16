@@ -32,6 +32,18 @@ struct WatchWorkoutView: View {
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(.secondary)
 
+                let workout = WatchWorkoutSession.shared
+                if workout.running {
+                    HStack(spacing: 4) {
+                        Image(systemName: "heart.fill").foregroundStyle(.red)
+                        Text(workout.heartRate.map { "\(Int($0)) BPM" } ?? "-- BPM")
+                            .font(.system(size: 15, weight: .semibold, design: .monospaced)).monospacedDigit()
+                        Spacer()
+                        Button("End") { Task { await workout.end() } }
+                            .font(.system(size: 12, weight: .bold)).foregroundStyle(lime)
+                    }
+                }
+
                 if let restEnds = store.restEndsAt {
                     restTimerBadge(endsAt: restEnds)
                 }

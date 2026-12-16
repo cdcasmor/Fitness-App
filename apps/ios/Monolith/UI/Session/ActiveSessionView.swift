@@ -70,6 +70,7 @@ struct ActiveSessionView: View {
                 }
             }
             .onAppear { restoreAndStart() }
+            .onDisappear { WatchSessionBridge.shared.push(state: .idle) } // ends the watch workout too
             .onChange(of: scenePhase) { _, phase in
                 if phase == .inactive || phase == .background { persistSnapshot() }
             }

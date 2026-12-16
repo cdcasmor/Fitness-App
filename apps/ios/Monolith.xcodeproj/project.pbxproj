@@ -557,6 +557,10 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = MONOLITH;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.cdcasmor.monolith.dev;
+				CODE_SIGN_ENTITLEMENTS = MonolithWatch.entitlements;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "MONOLITH reads heart rate during workouts started from your iPhone.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "MONOLITH saves workouts started from your iPhone to Apple Health and Fitness.";
+				INFOPLIST_KEY_WKBackgroundModes = "workout-processing";
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -583,6 +587,10 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = MONOLITH;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.cdcasmor.monolith;
+				CODE_SIGN_ENTITLEMENTS = MonolithWatch.entitlements;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "MONOLITH reads heart rate during workouts started from your iPhone.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "MONOLITH saves workouts started from your iPhone to Apple Health and Fitness.";
+				INFOPLIST_KEY_WKBackgroundModes = "workout-processing";
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

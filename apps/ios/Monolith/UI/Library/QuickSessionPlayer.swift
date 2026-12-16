@@ -13,6 +13,17 @@ struct QuickSessionPlayer: View {
     @State private var confirmDiscard = false
 
     var body: some View {
+        content
+            .onAppear {
+                WatchWorkoutLauncher.start(HealthService.activityType(forProtocolId: item.id))
+                WatchSessionBridge.shared.push(state: WatchWorkoutState(
+                    workoutLabel: item.title, exerciseName: "Guided session", setNumber: 0, totalSets: 0,
+                    targetSummary: "\(item.durationMinutes) min", restEndsEpoch: nil, isActive: true))
+            }
+            .onDisappear { WatchSessionBridge.shared.push(state: .idle) }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 HStack {
@@ -72,7 +83,9 @@ struct QuickSessionPlayer: View {
         ))
         try? context.save()
         let (id, start) = (item.id, startedAt)
-        Task { await HealthService.shared.saveWorkout(protocolId: id, start: start, end: .now) }
+        if !WatchWorkoutLauncher.watchRecords {
+            Task { await HealthService.shared.saveWorkout(protocolId: id, start: start, end: .now) }
+        }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }
