@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import WatchConnectivity
 
 /// Shared workout snapshot synced between iPhone and Apple Watch via WatchConnectivity (W1).
@@ -72,13 +73,15 @@ struct WatchWorkoutState: Codable, Equatable, Sendable {
 }
 
 /// iPhone-side WatchConnectivity bridge sending live workout updates and handling `completeSet` from Watch.
-@MainActor
+@MainActor @Observable
 final class WatchSessionBridge: NSObject {
     static let shared = WatchSessionBridge()
     nonisolated static let completeSetCommand = "completeSet"
 
-    var onCompleteSetFromWatch: (() -> Void)?
-    private var activated = false
+    @ObservationIgnored var onCompleteSetFromWatch: (() -> Void)?
+    @ObservationIgnored private var activated = false
+    /// Live heart rate relayed from the watch workout (nil when no watch workout is running).
+    private(set) var heartRate: Double?
 
     func activateIfNeeded() {
         guard !activated, WCSession.isSupported() else { return }
@@ -89,6 +92,7 @@ final class WatchSessionBridge: NSObject {
     }
 
     func push(state: WatchWorkoutState) {
+        if !state.isActive { heartRate = nil }
         activateIfNeeded()
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
@@ -157,6 +161,10 @@ extension WatchSessionBridge: WCSessionDelegate {
     nonisolated func sessionDidDeactivate(_ session: WCSession) { session.activate() }
 
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        if let bpm = message["heartRate"] as? Double {
+            Task { @MainActor in self.heartRate = bpm }
+            return
+        }
         guard (message["command"] as? String) == Self.completeSetCommand else { return }
         Task { @MainActor in self.onCompleteSetFromWatch?() }
     }
