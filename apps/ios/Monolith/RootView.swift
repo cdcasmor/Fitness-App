@@ -16,6 +16,7 @@ struct RootView: View {
             } else if let profile = profiles.first {
                 MainTabView(profile: profile)
                     .task {
+                        guard !UITestSeed.isActive else { return }
                         _ = await auth.restoreAndRefreshIfNeeded()
                         await ProgramStore.onLaunch(in: context, profile: profile)
                         await auth.syncNow(in: context)
