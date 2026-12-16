@@ -108,6 +108,7 @@ struct SetRow: View {
         TextField("—", text: text)
             .keyboardType(pad)
             .focused($focus, equals: field)
+            .accessibilityIdentifier("set\(index)-\(field)")
             .multilineTextAlignment(.center)
             .font(MonoFont.mono(MonoTypeSize.label1))
             .foregroundStyle(set.done ? MonoColor.onPrimary : MonoColor.textPrimary)

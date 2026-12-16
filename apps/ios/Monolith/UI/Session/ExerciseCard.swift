@@ -183,7 +183,7 @@ struct ExerciseCard: View {
         if let name = MediaAssets.exerciseThumbnail(forExerciseId: draft.exerciseId),
            UIImage(named: name) != nil {
             Image(name)
-                .resizable().scaledToFill()
+                .resizable().scaledToFill().allowsHitTesting(false)
                 .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
         } else {
             ZStack {

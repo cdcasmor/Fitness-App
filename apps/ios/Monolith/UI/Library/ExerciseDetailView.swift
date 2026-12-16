@@ -72,7 +72,7 @@ struct ExerciseDetailView: View {
             ZStack(alignment: .topLeading) {
                 Image(assetName)
                     .resizable()
-                    .scaledToFill()
+                    .scaledToFill().allowsHitTesting(false)
                     .frame(maxWidth: .infinity)
                     .aspectRatio(1, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))

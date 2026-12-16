@@ -54,7 +54,7 @@ struct LibraryTodayHeroCard: View {
             if UIImage(named: heroAsset) != nil {
                 Image(heroAsset)
                     .resizable()
-                    .scaledToFill()
+                    .scaledToFill().allowsHitTesting(false)
                     .frame(maxWidth: .infinity, minHeight: 184, maxHeight: 204)
                     .clipped()
             } else {
@@ -86,6 +86,7 @@ struct LibraryTodayHeroCard: View {
             .padding(MonoSpacing.s12)
         }
         .clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func badge(_ text: String, highlighted: Bool) -> some View {
@@ -170,7 +171,7 @@ func squareThumb(assetName: String?, fallbackBadge: String) -> some View {
     if let name = assetName, UIImage(named: name) != nil {
         Image(name)
             .resizable()
-            .scaledToFill()
+            .scaledToFill().allowsHitTesting(false)
             .frame(width: 52, height: 52)
             .clipShape(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
     } else {

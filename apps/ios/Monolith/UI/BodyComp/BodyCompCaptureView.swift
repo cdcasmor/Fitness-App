@@ -127,7 +127,7 @@ struct BodyCompCaptureView: View {
     private var viewfinderCard: some View {
         ZStack {
             if let data = capturedPhotos[currentAngle], let img = UIImage(data: data) {
-                Image(uiImage: img).resizable().scaledToFill().frame(height: 340).clipped().opacity(0.65)
+                Image(uiImage: img).resizable().scaledToFill().allowsHitTesting(false).frame(height: 340).clipped().opacity(0.65)
             } else {
                 Rectangle().fill(MonoColor.bgBase)
             }

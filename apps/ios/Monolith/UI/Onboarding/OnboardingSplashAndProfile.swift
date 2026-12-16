@@ -65,7 +65,7 @@ struct ProfileStep: View {
             if let url = URL(string: draft.avatarURL), !draft.avatarURL.isEmpty {
                 HStack(spacing: MonoSpacing.s12) {
                     AsyncImage(url: url) { image in
-                        image.resizable().scaledToFill()
+                        image.resizable().scaledToFill().allowsHitTesting(false)
                     } placeholder: {
                         Circle().fill(MonoColor.surfaceContainer)
                     }

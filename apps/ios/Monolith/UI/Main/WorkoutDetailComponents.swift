@@ -13,7 +13,7 @@ struct WorkoutHeroHeader: View {
         ZStack(alignment: .bottomLeading) {
             if UIImage(named: heroAssetName) != nil {
                 Image(heroAssetName)
-                    .resizable().scaledToFill()
+                    .resizable().scaledToFill().allowsHitTesting(false)
                     .frame(maxWidth: .infinity, minHeight: 240, maxHeight: 270).clipShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             } else {
                 Rectangle().fill(MonoColor.surfaceContainer)
@@ -180,7 +180,7 @@ struct TargetRow: View {
     private var thumbnail: some View {
         if let name = assetName, UIImage(named: name) != nil {
             Image(name)
-                .resizable().scaledToFill()
+                .resizable().scaledToFill().allowsHitTesting(false)
                 .frame(width: 52, height: 52).clipShape(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
         } else {
             ZStack {

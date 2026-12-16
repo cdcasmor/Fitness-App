@@ -132,11 +132,11 @@ final class AppAuditUITests: XCTestCase {
         let preCheck = exactButton("Start workout")
         if preCheck.waitForExistence(timeout: 4) { preCheck.tap() }
         waitFor(el("Workout time"), "big workout clock")
-        let weights = app.textFields
-        waitFor(weights.firstMatch, "set weight field").tap()
-        weights.firstMatch.typeText("100")
+        let set1 = waitFor(app.textFields["set0-load"].firstMatch, "set 1 weight field")
+        set1.tap()
+        set1.typeText("100")
         waitFor(button("Done"), "Done above number pad").tap()
-        XCTAssertEqual(weights.element(boundBy: 3).value as? String, "100", "Set 2 weight was not pre-filled from set 1")
+        XCTAssertEqual(app.textFields["set1-load"].firstMatch.value as? String, "100", "Set 2 weight was not pre-filled from set 1")
         shot("session")
     }
 
@@ -147,8 +147,8 @@ final class AppAuditUITests: XCTestCase {
         let ai = button("SCAN OR DESCRIBE")
         if ai.waitForExistence(timeout: 3) {
             ai.tap()
-            waitFor(app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch, "meal text box")
-            app.swipeDown()
+            waitFor(el("DESCRIBE OR PHOTOGRAPH"), "AI meal log sheet")
+            waitFor(button("Close"), "close AI sheet").tap()
         }
         let add = button("ADD FOOD")
         scrollTo(add)

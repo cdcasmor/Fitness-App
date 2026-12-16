@@ -52,7 +52,7 @@ struct ScanAnchorSheet: View {
 
                     if let data = scanImageData, let img = UIImage(data: data) {
                         Image(uiImage: img)
-                            .resizable().scaledToFill()
+                            .resizable().scaledToFill().allowsHitTesting(false)
                             .frame(maxWidth: .infinity, maxHeight: 160).clipped()
                     }
 
