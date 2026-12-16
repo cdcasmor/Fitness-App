@@ -23,7 +23,16 @@ jobs:
           echo "SIM=$DEST" >> "$GITHUB_ENV"
           echo "Using $DEST"
       - name: Build and test
+        env:
+          TEST_RUNNER_SCREEN_GALLERY_DIR: ${{ runner.temp }}/screen-gallery
         run: >
           xcodebuild -project apps/ios/Monolith.xcodeproj -scheme Monolith
           -destination "platform=iOS Simulator,name=$SIM"
           CODE_SIGNING_ALLOWED=NO test
+      - name: Upload screen gallery
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-gallery
+          path: ${{ runner.temp }}/screen-gallery
+          if-no-files-found: ignore
