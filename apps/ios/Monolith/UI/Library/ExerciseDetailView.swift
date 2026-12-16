@@ -79,7 +79,7 @@ struct ExerciseDetailView: View {
                 MonoLabel(text: "Demo photo", color: MonoColor.primary)
                     .padding(.horizontal, MonoSpacing.s8)
                     .padding(.vertical, MonoSpacing.s4)
-                    .background(MonoColor.bgBase.opacity(0.85))
+                    .background(MonoColor.bgBase.opacity(0.85), in: Capsule())
                     .padding(MonoSpacing.s12)
             }
         } else {

@@ -8,11 +8,16 @@ struct CommandCenterView: View {
     @Bindable var profile: Profile
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var foodEntries: [FoodEntry]
+    @Query(sort: [SortDescriptor(\PlannedExercise.order)]) private var planned: [PlannedExercise]
     @State private var activeModal: CommandCenterModal?
     @State private var showBodyCompFlow = false
     @State private var showMenu = false
 
-    private var todayIndex: Int { profile.completedSessions % ProgramTemplate.sessions.count }
+    private var todayIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
+    private var todayExerciseCount: Int {
+        let count = planned.filter { $0.weekNumber == profile.week && $0.sessionIndex == todayIndex }.count
+        return count > 0 ? count : ProgramTemplate.sessions[todayIndex].slots.count
+    }
     private var trainedThisWeek: Set<Int> { GreetingHeader.trainedDays(logs.map(\.startedAt), calendar: calendar) }
     private var doneThisWeek: Int { trainedThisWeek.count }
     private var sessionLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
@@ -64,7 +69,7 @@ struct CommandCenterView: View {
                         goalTag: CommandCenterMetrics.shortGoalTag(for: profile.goal),
                         phaseTag: CommandCenterMetrics.phaseTag(week: profile.week),
                         week: profile.week,
-                        exerciseCount: ProgramTemplate.sessions[todayIndex].slots.count
+                        exerciseCount: todayExerciseCount
                     )
                 }
                 .buttonStyle(.plain)
