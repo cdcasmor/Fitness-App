@@ -8,10 +8,13 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Query private var profiles: [Profile]
     @State private var auth = AuthManager.shared
+    @State private var termsAccepted = Terms.accepted || UITestSeed.isActive
 
     var body: some View {
         Group {
-            if auth.requiresReauthentication {
+            if !termsAccepted {
+                TermsView(requireAcceptance: true) { termsAccepted = true }
+            } else if auth.requiresReauthentication {
                 AuthWelcomeView()
             } else if let profile = profiles.first {
                 MainTabView(profile: profile)
