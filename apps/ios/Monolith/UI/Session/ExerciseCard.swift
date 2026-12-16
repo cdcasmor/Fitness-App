@@ -37,11 +37,6 @@ struct ExerciseCard: View {
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         .opacity(draft.skipped ? 0.65 : 1)
-        .overlay(alignment: .leading) {
-            if !draft.skipped && (isExpanded || completedCount == draft.sets.count) {
-                Rectangle().fill(MonoColor.primary).frame(width: 2)
-            }
-        }
     }
 
     private var headerRow: some View {
@@ -157,7 +152,8 @@ struct ExerciseCard: View {
                         withAnimation { _ = draft.sets.remove(at: i) }
                         onMutate()
                     } : nil,
-                    onLoadEdited: { autofill(after: i, completed: false) }
+                    onLoadEdited: { autofill(after: i, completed: false) },
+                    onDoneSetEdited: { autofill(after: i, completed: true) }
                 )
             }
 

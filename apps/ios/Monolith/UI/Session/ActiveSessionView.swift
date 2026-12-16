@@ -16,6 +16,7 @@ struct ActiveSessionView: View {
     @State private var swapIndex: Int?
     @State private var showPost = false
     @State private var results: [WorkoutFinisher.Result]?
+    @State private var keyboardUp = false
     @State private var confirmDiscard = false
     @Query private var logs: [WorkoutLog]
 
@@ -55,13 +56,15 @@ struct ActiveSessionView: View {
                 SessionTelemetryStrip(startedAt: model.startedAt, restSecondsAccumulated: accumulatedRestSeconds)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    Rectangle().fill(MonoColor.surfaceHighest).frame(height: 1)
+                // Hidden while typing so it never floats above the keyboard with a gap (Cesar, 16 Dec).
+                if !keyboardUp {
                     PrimaryButton(title: "End workout →", enabled: model.completedSets > 0) { showPost = true }
                         .padding(MonoSpacing.s16)
                         .background(MonoColor.bgBase)
                 }
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
             .monoScreen()
             .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
             .toolbar {

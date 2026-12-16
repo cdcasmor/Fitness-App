@@ -16,20 +16,7 @@ struct GreetingHeader: View {
             Text(firstName.isEmpty ? "Hello," : "Hello \(firstName),")
                 .font(MonoFont.display(MonoTypeSize.display2)).foregroundStyle(MonoColor.textPrimary)
             Text("Today: \(todayLabel)").font(MonoFont.body()).foregroundStyle(MonoColor.secondary)
-            HStack(spacing: MonoSpacing.s12) {
-                ForEach(0..<7, id: \.self) { i in
-                    VStack(spacing: MonoSpacing.s4) {
-                        Text(["M", "T", "W", "T", "F", "S", "S"][i])
-                            .font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
-                        Circle()
-                            .fill(trainedDays.contains(i) ? MonoColor.primary : Color.clear)
-                            .overlay(Circle().stroke(i == todayIndex ? MonoColor.primary : MonoColor.outlineGhost, lineWidth: 2))
-                            .frame(width: 22, height: 22)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(trainedDays.contains(i) ? "Trained" : (i == todayIndex ? "Today" : "Not trained"))
-                }
-            }
+            // Mon–Sun dots removed: the Weekly target card below shows the week (Cesar, 16 Dec).
         }
     }
 
