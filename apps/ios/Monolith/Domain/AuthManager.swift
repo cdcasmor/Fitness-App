@@ -19,15 +19,18 @@ final class AuthManager {
     private let methodStore: SignInMethodStore
     private let client: AuthClient
     private let syncService: SyncService
+    private let backupService: BackupService
 
     init(store: any AuthTokenStorage = KeychainAuthStore.shared,
          methodStore: SignInMethodStore = SignInMethodStore(),
          client: AuthClient = AuthClient(),
-         syncService: SyncService = SyncService()) {
+         syncService: SyncService = SyncService(),
+         backupService: BackupService = BackupService()) {
         self.store = store
         self.methodStore = methodStore
         self.client = client
         self.syncService = syncService
+        self.backupService = backupService
         self.session = store.load()
         self.lastSignInMethod = methodStore.load()
     }
@@ -47,7 +50,11 @@ final class AuthManager {
         if let owner, owner != newSession.userId {
             ProgramStore.deleteAllData(in: context)
             ActiveSessionStore.shared.clear()
+            BodyCompStore.shared.replaceAll([])
+            BackupSentStore(userId: newSession.userId).clear()
         }
+        // D-53: every sign-in merges the cloud backup in before anything is uploaded.
+        UserDefaults.standard.removeObject(forKey: BackupService.restoredKey(newSession.userId))
         UserDefaults.standard.set(newSession.userId, forKey: Self.ownerKey)
         signedOutExplicitly = false
         session = newSession
@@ -94,6 +101,7 @@ final class AuthManager {
         guard let session else { return }
         isSyncing = true
         await syncService.syncAll(session: session, in: context)
+        await backupService.sync(session: session, in: context)
         isSyncing = false
     }
 
@@ -127,6 +135,11 @@ final class AuthManager {
         store.clear()
         ProgramStore.deleteAllData(in: context)
         ActiveSessionStore.shared.clear()
+        BodyCompStore.shared.replaceAll([])
+        if let owner = UserDefaults.standard.string(forKey: Self.ownerKey) {
+            BackupSentStore(userId: owner).clear()
+            UserDefaults.standard.removeObject(forKey: BackupService.restoredKey(owner))
+        }
         UserDefaults.standard.removeObject(forKey: Self.ownerKey)
     }
 }

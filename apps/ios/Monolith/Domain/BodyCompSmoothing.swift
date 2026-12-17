@@ -119,6 +119,12 @@ final class BodyCompStore: @unchecked Sendable {
         return (try? JSONDecoder().decode([BodyCompSmoothing.Reading].self, from: data)) ?? []
     }
 
+    func replaceAll(_ readings: [BodyCompSmoothing.Reading]) {
+        if let data = try? JSONEncoder().encode(readings) {
+            defaults.set(data, forKey: key)
+        }
+    }
+
     func append(_ reading: BodyCompSmoothing.Reading) {
         var all = loadAll()
         all.append(reading)

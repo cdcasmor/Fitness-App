@@ -96,6 +96,7 @@ struct QuickSessionPlayer: View {
             completedBlocks: done.count, totalBlocks: max(item.blocks.count, item.timedBlocks.count)
         ))
         try? context.save()
+        Task { await AuthManager.shared.syncNow(in: context) }
         let (id, start) = (item.id, startedAt)
         if !WatchWorkoutLauncher.watchRecords {
             Task { await HealthService.shared.saveWorkout(protocolId: id, start: start, end: .now) }

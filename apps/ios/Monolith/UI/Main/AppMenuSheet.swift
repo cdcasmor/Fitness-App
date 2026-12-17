@@ -31,7 +31,7 @@ enum AppMenuItem: String, CaseIterable, Identifiable, Sendable {
         case .units: "Switch between kilograms (KG) and pounds (LB)"
         case .privacy: "Encrypted private photos and on-device control"
         case .help: "How progression, check-ins, and swaps work"
-        case .logOut: "Sign out and clear local session data"
+        case .logOut: "Sign out. Your history stays on this phone and in your backup"
         }
     }
 
@@ -69,11 +69,11 @@ struct AppMenuSheet: View {
             .monoScreen()
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(
-                "Log out and clear your local profile and session cache on this device?",
+                "Sign out? Your workouts and history stay on this phone.",
                 isPresented: $confirmLogOut,
                 titleVisibility: .visible
             ) {
-                Button("Log out", role: .destructive) { logOut() }
+                Button("Sign out", role: .destructive) { logOut() }
             }
         }
         .tint(MonoColor.primary)
@@ -144,12 +144,9 @@ struct AppMenuSheet: View {
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
+    /// Same as Profile > Sign out: keeps history (17 Dec: this path used to wipe it).
     private func logOut() {
-        try? context.delete(model: PlannedExercise.self)
-        try? context.delete(model: WorkoutLog.self)
-        try? context.delete(model: FoodEntry.self)
-        try? context.delete(model: Profile.self)
-        try? context.save()
         dismiss()
+        Task { await AuthManager.shared.signOutKeepingLocal() }
     }
 }
