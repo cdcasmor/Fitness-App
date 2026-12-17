@@ -24,6 +24,9 @@ struct SummaryView: View {
                 SummaryHeroHeader(sessionLabel: latestLog?.sessionLabel)
                 SummaryStatGrid(stats: stats)
                 WatchStatsRow(stats: watch)
+                if Wearable.current.dataArrivesLater && watch.avgHR == nil {
+                    MonoLabel(text: "Heart rate shows in History once Google Health syncs")
+                }
                 if let comparison { PlanComparisonCard(report: comparison) }
                 ShareWorkoutButton(card: WorkoutShareCard(
                     title: latestLog?.sessionLabel ?? "Workout", date: latestLog?.startedAt ?? .now,
