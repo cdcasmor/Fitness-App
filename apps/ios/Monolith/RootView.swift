@@ -20,6 +20,7 @@ struct RootView: View {
                 MainTabView(profile: profile)
                     .task {
                         guard !UITestSeed.isActive else { return }
+                        WatchSessionBridge.shared.activateIfNeeded() // link ready before the first workout
                         _ = await auth.restoreAndRefreshIfNeeded()
                         await ProgramStore.onLaunch(in: context, profile: profile)
                         await auth.syncNow(in: context)

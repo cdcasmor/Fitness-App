@@ -83,6 +83,7 @@ struct MainTabView: View {
             Button("RESUME") {
                 if let model = ActiveSessionModel.restore(from: snapshot, planned: planned) {
                     resumedSession = model
+                    WatchWorkoutLauncher.start(.traditionalStrengthTraining) // a resumed workout continues on the watch
                 } else {
                     ActiveSessionStore.shared.clear()
                     WorkoutLiveActivityManager.end()

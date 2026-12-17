@@ -76,7 +76,7 @@ final class WorkoutReminders {
         guard seconds > 1 else { return nil }
         let content = UNMutableNotificationContent()
         content.title = "Rest complete"
-        content.body = exerciseName.isEmpty ? "Time for your next set." : "Next set: \(exerciseName)"
+        content.body = exerciseName.isEmpty ? "Time for your next set." : "Up next: \(exerciseName)"
         content.sound = .default
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)

@@ -20,6 +20,8 @@ struct SetRow: View {
     @State private var dragX: CGFloat = 0
     @FocusState private var focus: Field?
     @State private var rpeText = ""
+    /// Value a field had before it was tapped; shown faintly and restored if nothing new is typed.
+    @State private var ghost: [Field: String] = [:]
 
     private enum Field {
         case load, reps, rpe
@@ -46,6 +48,7 @@ struct SetRow: View {
             .onEnded { v in
                 let w = v.translation.width
                 if w > SwipeRules.threshold, !set.done {
+                    restoreClearedField()
                     set.done = true
                     onMutate()
                     onDone()
@@ -85,10 +88,11 @@ struct SetRow: View {
                 .onAppear { rpeText = Format.kg(set.rpe) }
                 .onChange(of: set.rpe) { _, v in if focus != .rpe { rpeText = Format.kg(v) } }
                 .onChange(of: rpeText) { _, t in
-                    if let v = Double(t), (1...10).contains(v) { set.rpe = v }
+                    if let v = NumericEntry.rpeValue(t) { set.rpe = v }
                 }
 
             Button {
+                restoreClearedField()
                 set.done.toggle()
                 onMutate()
                 if set.done { onDone() }
@@ -108,8 +112,20 @@ struct SetRow: View {
             .stroke(isActive && !set.done ? MonoColor.primary : Color.clear, lineWidth: 1.5)) // current set only
     }
 
+    /// Completing a set while a box is still cleared from a tap keeps its old value instead of saving it empty.
+    private func restoreClearedField() {
+        guard let field = focus, let previous = ghost[field] else { return }
+        switch field {
+        case .load: if set.load.isEmpty { set.load = previous }
+        case .reps: if set.reps.isEmpty { set.reps = previous }
+        case .rpe: if rpeText.isEmpty { rpeText = previous }
+        }
+        ghost[field] = nil
+        focus = nil
+    }
+
     private func numericField(_ text: Binding<String>, pad: UIKeyboardType, field: Field) -> some View {
-        TextField("—", text: text)
+        TextField(ghost[field] ?? "—", text: text)
             .keyboardType(pad)
             .focused($focus, equals: field)
             .accessibilityIdentifier("set\(index)-\(field)")
@@ -122,14 +138,22 @@ struct SetRow: View {
                 guard focus == field else { return }
                 let clean = NumericEntry.sanitize(new, kind: field.entryKind, growing: new.count > old.count)
                 if clean != new { text.wrappedValue = clean; return }
+                guard !clean.isEmpty else { return } // cleared on tap: nothing typed yet
                 set.touched = true
                 if set.done { onDoneSetEdited?() } else if field == .load { onLoadEdited?() }
                 onMutate()
             }
-            // Tapping a filled box selects its number so typing replaces it.
-            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
-                guard focus == field, let tf = note.object as? UITextField else { return }
-                DispatchQueue.main.async { tf.selectAll(nil) }
+            // Tester feedback (17 Dec): tapping a box clears it, keeping the old value as a faint hint;
+            // leaving it empty puts the old value back.
+            .onChange(of: focus) { old, new in
+                if new == field {
+                    ghost[field] = text.wrappedValue
+                    text.wrappedValue = ""
+                } else if old == field {
+                    if text.wrappedValue.isEmpty, let previous = ghost[field] { text.wrappedValue = previous }
+                    if field == .rpe { rpeText = Format.kg(set.rpe) } // show the snapped value
+                    ghost[field] = nil
+                }
             }
     }
 }

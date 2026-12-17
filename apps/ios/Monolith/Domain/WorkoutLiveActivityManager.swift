@@ -17,7 +17,7 @@ enum WorkoutLiveActivityManager {
         expandedExerciseId: UUID?,
         restEnds: Date?
     ) -> WorkoutActivityAttributes.ContentState {
-        let totalSessionSets = model.exercises.reduce(0) { $0 + $1.sets.count }
+        let totalSessionSets = model.totalSets
         let activeDraft = model.exercises.first { $0.id == expandedExerciseId }
             ?? model.exercises.first { !$0.sets.allSatisfy(\.done) }
             ?? model.exercises.first

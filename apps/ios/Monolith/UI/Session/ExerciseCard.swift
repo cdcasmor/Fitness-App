@@ -102,7 +102,7 @@ struct ExerciseCard: View {
         }
     }
 
-    /// Weight typed → copy down; set finished → re-estimate later sets from its reps + RPE.
+    /// Weight typed → copy down; set finished → copy its weight and reps down, RPE nudging the weight.
     private func autofill(after i: Int, completed: Bool) {
         let rows = draft.sets.map {
             SetAutofill.Row(load: Double($0.load.replacingOccurrences(of: ",", with: ".")), reps: Int($0.reps) ?? 0,
@@ -112,6 +112,7 @@ struct ExerciseCard: View {
         let out = completed ? SetAutofill.afterCompletion(rows, completed: i, increment: inc) : SetAutofill.copyLoadDown(rows, from: i)
         for j in out.indices where out[j] != rows[j] {
             draft.sets[j].load = out[j].load.map(Format.kg) ?? draft.sets[j].load
+            if out[j].reps != rows[j].reps, out[j].reps > 0 { draft.sets[j].reps = "\(out[j].reps)" }
         }
     }
 

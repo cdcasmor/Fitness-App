@@ -16,6 +16,8 @@ struct ActiveSessionSnapshot: Codable, Equatable, Sendable {
         var swapPermanent: Bool
         var skipped: Bool
         var sets: [SetSnapshot]
+        /// Today's target sets (optional: saves from before 17 Dec don't have it).
+        var targetSets: Int?
     }
 
     var sessionIndex: Int

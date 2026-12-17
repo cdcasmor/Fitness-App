@@ -45,6 +45,12 @@ struct WearableSettingsView: View {
                 if wearable == .appleWatch {
                     Text("Starting a workout on your iPhone starts it on your Apple Watch, with live heart rate and Skip / End on the wrist.")
                         .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+                    Label(WatchWorkoutLauncher.statusText, systemImage: "applewatch")
+                        .font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.textPrimary)
+                    if let error = WatchWorkoutLauncher.lastStartError {
+                        Text("Last start didn't reach the watch: \(error)")
+                            .font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.statusLow)
+                    }
                 }
             }
             .padding(MonoSpacing.s16)
