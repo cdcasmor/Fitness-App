@@ -79,7 +79,7 @@ enum WorkoutLiveActivityManager {
 
     /// A Live Activity nobody has updated for 20 minutes past its rest timer shows as stale (greyed, no buttons),
     /// so a forgotten workout never looks live on the Lock Screen.
-    static func staleDate(for state: WorkoutActivityAttributes.ContentState, now: Date = .now) -> Date {
+    nonisolated static func staleDate(for state: WorkoutActivityAttributes.ContentState, now: Date = .now) -> Date {
         max(state.restEndsAt ?? now, now).addingTimeInterval(20 * 60)
     }
 
