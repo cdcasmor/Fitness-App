@@ -58,7 +58,13 @@ export function structuredConfig(schema: z.ZodType, seed?: number): Record<strin
   };
 }
 
-type Issue = { path: PropertyKey[]; code: string; expected?: string };
+type Issue = {
+  path: PropertyKey[];
+  code: string;
+  expected?: string;
+  origin?: string;
+  maximum?: number | bigint;
+};
 
 function getAt(root: unknown, path: PropertyKey[]): unknown {
   let cur = root;
@@ -86,6 +92,8 @@ function repair(json: unknown, issues: Issue[]): boolean {
     const v = getAt(json, issue.path);
     let next: unknown;
     if (issue.expected === "string") next = firstString(v);
+    else if (issue.code === "too_big" && issue.origin === "string" && typeof v === "string")
+      next = v.slice(0, Number(issue.maximum)).trim();
     else if (issue.expected === "number" || issue.expected === "int") {
       const n =
         typeof v === "string"

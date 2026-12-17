@@ -24,6 +24,15 @@ describe("D-59 AI output handling", () => {
     expect(r.data.questions).toEqual(["Was the skin eaten?"]);
   });
 
+  it("shortens an over-long text field instead of failing the whole reply", () => {
+    const long = {
+      ...meal,
+      items: [{ ...meal.items[0], name: "Roast chicken thigh ".repeat(10) }],
+    };
+    const r = parseAiOutput(FoodAnalyzeResponseSchema, JSON.stringify(long));
+    expect(r.ok && r.data.items[0]?.name.length).toBeLessThanOrEqual(120);
+  });
+
   it("still rejects replies that are missing data, and names only the fields", () => {
     const r = parseAiOutput(FoodAnalyzeResponseSchema, JSON.stringify({ items: [], kcal: 0 }));
     expect(r.ok).toBe(false);
