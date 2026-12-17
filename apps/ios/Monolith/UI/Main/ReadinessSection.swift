@@ -1,4 +1,5 @@
 import DesignSystem
+import SwiftData
 import SwiftUI
 
 /// R4-7 / F-03: Apple Health connect row, then the readiness dial once connected.
@@ -7,6 +8,9 @@ struct ReadinessSection: View {
     let logs: [WorkoutLog]
     private let health = HealthService.shared
     @State private var showDetail = false
+    @State private var stepsToday: Int?
+    @Query private var profiles: [Profile]
+    private var profile: Profile? { profiles.first }
 
     var body: some View {
         Group {
@@ -46,16 +50,16 @@ struct ReadinessSection: View {
         }
     }
 
+    /// Short line under the dial (Cesar, 17 Dec: the long explanation moved to the detail sheet).
     private var detail: String {
-        guard let r = health.result, r.state == .ready else {
-            return "Learning your baseline. Wear your Watch to sleep; readiness appears after 7 days of data."
-        }
-        let drivers = r.reasons.isEmpty ? "All signals near your normal" : r.reasons.joined(separator: ", ")
-        let effect = r.deload ? " Loads are 15% lighter today." : ""
-        return "\(drivers).\(effect)"
+        let goal = profile?.dailySteps ?? 7500
+        let steps = stepsToday.map { "Steps today \($0.formatted()) / \(goal.formatted())" } ?? "Steps today —"
+        return steps + " · Tap for details"
     }
 
     private func refresh() async {
+        if health.isConnected { await health.connect() } // asks once for newly added types (heart rate, calories)
+        stepsToday = await health.stepsToday()
         let ordered = logs.sorted { $0.startedAt < $1.startedAt }
         let rpe = ordered.compactMap { log -> Double? in
             log.sets.isEmpty ? nil : log.sets.map(\.rpe).reduce(0, +) / Double(log.sets.count)

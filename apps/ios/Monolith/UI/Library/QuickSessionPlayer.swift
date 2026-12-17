@@ -11,8 +11,19 @@ struct QuickSessionPlayer: View {
     @State private var done: Set<Int> = []
     @State private var rpe: Double = 6
     @State private var confirmDiscard = false
+    @State private var finished: (minutes: Int, end: Date)?
 
     var body: some View {
+        if let finished {
+            QuickSessionSummary(item: item, startedAt: startedAt, endedAt: finished.end, minutes: finished.minutes,
+                                rpe: Int(rpe), blocksDone: done.count,
+                                totalBlocks: max(item.blocks.count, item.timedBlocks.count)) { dismiss() }
+        } else {
+            player
+        }
+    }
+
+    private var player: some View {
         content
             .onAppear {
                 WatchWorkoutLauncher.start(HealthService.activityType(forProtocolId: item.id))
@@ -75,7 +86,10 @@ struct QuickSessionPlayer: View {
     }
 
     private func save() {
-        let minutes = max(1, Int((Date.now.timeIntervalSince(startedAt) / 60).rounded()))
+        let end = Date.now
+        let minutes = max(1, Int((end.timeIntervalSince(startedAt) / 60).rounded()))
+        // Also a WorkoutLog, so it counts as today's training (recent sessions, weekly target, history).
+        context.insert(WorkoutLog(sessionLabel: item.title, startedAt: startedAt, endedAt: end, sets: []))
         context.insert(QuickSessionLog(
             protocolId: item.id, title: item.title, category: item.category.rawValue,
             startedAt: startedAt, durationMinutes: minutes, rpe: rpe,
@@ -87,7 +101,8 @@ struct QuickSessionPlayer: View {
             Task { await HealthService.shared.saveWorkout(protocolId: id, start: start, end: .now) }
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        dismiss()
+        WatchSessionBridge.shared.push(state: .idle) // ends the watch workout
+        finished = (minutes, end)
     }
 
     nonisolated static func clock(_ seconds: TimeInterval) -> String {

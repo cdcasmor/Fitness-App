@@ -27,7 +27,8 @@ final class HealthService {
 
     private var readTypes: Set<HKObjectType> {
         [HKCategoryType(.sleepAnalysis), HKQuantityType(.heartRateVariabilitySDNN),
-         HKQuantityType(.restingHeartRate), HKQuantityType(.stepCount), HKObjectType.workoutType()]
+         HKQuantityType(.restingHeartRate), HKQuantityType(.stepCount), HKObjectType.workoutType(),
+         HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned)]
     }
 
     func connect() async {
@@ -101,6 +102,33 @@ final class HealthService {
         } catch {
             return
         }
+    }
+
+    /// Heart rate and calories recorded (by the watch) during a session, for the summary screen.
+    struct SessionStats: Equatable, Sendable { var avgHR: Int?; var maxHR: Int?; var activeKcal: Int? }
+
+    func sessionStats(start: Date, end: Date) async -> SessionStats {
+        guard isAvailable else { return SessionStats() }
+        let p = HKQuery.predicateForSamples(withStart: start, end: end)
+        func stat(_ id: HKQuantityTypeIdentifier, _ opt: HKStatisticsOptions) async -> HKStatistics? {
+            let d = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(id), predicate: p), options: opt)
+            return try? await d.result(for: store)
+        }
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        let hr = await stat(.heartRate, [.discreteAverage, .discreteMax])
+        let kcal = await stat(.activeEnergyBurned, .cumulativeSum)
+        return SessionStats(
+            avgHR: hr?.averageQuantity().map { Int($0.doubleValue(for: bpm)) },
+            maxHR: hr?.maximumQuantity().map { Int($0.doubleValue(for: bpm)) },
+            activeKcal: kcal?.sumQuantity().map { Int($0.doubleValue(for: .kilocalorie())) })
+    }
+
+    /// Today's step count (shown on the dashboard).
+    func stepsToday() async -> Int? {
+        guard isAvailable, isConnected else { return nil }
+        let p = HKQuery.predicateForSamples(withStart: Calendar.current.startOfDay(for: .now), end: .now)
+        let d = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.stepCount), predicate: p), options: .cumulativeSum)
+        return (try? await d.result(for: store))?.sumQuantity().map { Int($0.doubleValue(for: .count())) }
     }
 
     nonisolated static func activityType(forProtocolId id: String) -> HKWorkoutActivityType {

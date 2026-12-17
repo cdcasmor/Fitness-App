@@ -34,7 +34,22 @@ final class AuthManager {
 
     var isSignedIn: Bool { session != nil }
 
+    /// Set by an explicit sign-out so the app returns to Welcome while keeping this phone's history.
+    var signedOutExplicitly = UserDefaults.standard.bool(forKey: AuthManager.signedOutKey) {
+        didSet { UserDefaults.standard.set(signedOutExplicitly, forKey: AuthManager.signedOutKey) }
+    }
+    static let signedOutKey = "monolith.signedOutExplicitly"
+    static let ownerKey = "monolith.localDataOwnerUserId"
+
     func setSignedIn(_ newSession: AuthSession, method: SignInMethod? = nil, context: ModelContext) async {
+        // Local history belongs to one account: keep it for the same person, wipe it for someone else.
+        let owner = UserDefaults.standard.string(forKey: Self.ownerKey)
+        if let owner, owner != newSession.userId {
+            ProgramStore.deleteAllData(in: context)
+            ActiveSessionStore.shared.clear()
+        }
+        UserDefaults.standard.set(newSession.userId, forKey: Self.ownerKey)
+        signedOutExplicitly = false
         session = newSession
         requiresReauthentication = false
         store.save(newSession)
@@ -83,11 +98,18 @@ final class AuthManager {
     }
 
     /// Signs out and clears local SwiftData records after confirmation (C4).
-    func signOutAndClearLocal(in context: ModelContext) async {
+    /// Signs out but keeps this phone's history (Cesar, 17 Dec: signing out had wiped his workouts).
+    /// Data is removed only if a different account signs in, or via Delete account.
+    func signOutKeepingLocal() async {
         if let token = session?.accessToken {
             await client.signOut(accessToken: token)
         }
-        clearLocalState(in: context)
+        session = nil
+        skippedAuthForLocalMode = false
+        requiresReauthentication = false
+        store.clear()
+        ActiveSessionStore.shared.clear()
+        signedOutExplicitly = true
     }
 
     /// Calls Worker `DELETE /v1/account` (if signed in) and wipes all local data (C4).
@@ -104,5 +126,7 @@ final class AuthManager {
         requiresReauthentication = false
         store.clear()
         ProgramStore.deleteAllData(in: context)
+        ActiveSessionStore.shared.clear()
+        UserDefaults.standard.removeObject(forKey: Self.ownerKey)
     }
 }
