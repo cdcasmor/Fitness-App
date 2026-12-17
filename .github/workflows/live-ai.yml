@@ -18,4 +18,4 @@ jobs:
         env:
           LIVE_GEMINI: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: pnpm --filter api exec vitest run test/live-gemini.test.ts
+        run: pnpm --filter api exec vitest run test/live-gemini.test.ts test/live-food-photo.test.ts
