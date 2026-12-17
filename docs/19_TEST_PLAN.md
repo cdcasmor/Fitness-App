@@ -74,3 +74,15 @@ Two layers: **automated** (runs on every PR) and **on-device** (Cesar, after eac
 - [ ] Airplane mode → AI says you're offline
 - [ ] Gemini quota out → "AI usage limit is used up for now"
 - [ ] Left open > 1 h → AI still works (token refresh)
+
+## UI tap-through suite (added 16 Dec)
+
+`apps/ios/MonolithUITests/AppAuditUITests.swift` runs on a simulator in CI with a fake athlete (`-uiTesting`: in-memory store, no sign-in, no network). It covers: all tabs load; Library chips filter; search + keyboard Done; Exercises encyclopedia (filter, open, Add to today); workout detail weeks + swap; start workout, log a set; Nutrition sheets; Profile rows. The set copy-down check is reported but non-blocking (simulator typing races SwiftUI focus; verified on device and by `SetAutofillTests`).
+
+## Round 6 on-device checks (17 Dec)
+
+- [ ] Sign out → Welcome; sign back in → history still there
+- [ ] Boxing as "extra": watch starts a boxing workout; finish shows a summary; session appears in Recent sessions and the weekly target
+- [ ] Summary shows Avg/Max HR and active kcal when the watch recorded the session
+- [ ] Share workout → Instagram Story shows the card
+- [ ] Dashboard shows steps today under the readiness dial
