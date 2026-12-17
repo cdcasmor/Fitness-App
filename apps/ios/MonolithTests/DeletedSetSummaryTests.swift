@@ -2,6 +2,7 @@ import XCTest
 @testable import Monolith
 
 /// Tester bug (17 Dec): deleting a set made the summary say every set was done.
+@MainActor
 final class DeletedSetSummaryTests: XCTestCase {
     private func model() -> ActiveSessionModel {
         let p = PlannedExercise(sessionIndex: 0, order: 0, block: 1, exerciseId: "squat_bb", sets: 3, repMin: 5, repMax: 8, rpeTarget: 8)
