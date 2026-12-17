@@ -112,18 +112,21 @@ async function recordCalls(
   console.log(JSON.stringify({ metric: "ai_cost", feature, calls: rows.length, usd: total }));
 }
 
-const isLocal = (env: GateEnv | undefined) =>
-  env?.ENVIRONMENT === "test" || env?.ENVIRONMENT === "local";
+/** Production refuses AI calls it can't meter; elsewhere they run unmetered with a warning. */
+const failsClosed = (env: GateEnv | undefined) => env?.ENVIRONMENT === "production";
 
-/** Runs after requireUser (which sets the verified user id on the request header map). */
+/** Runs after requireUser, which sets the verified user id. */
 export const aiGate: MiddlewareHandler<AppEnv> = async (c, next) => {
   const feature = FEATURE_BY_ROUTE[c.req.path];
   const userId = c.get("userId");
   if (!feature || !userId) return next();
   const configured = Boolean(c.env?.SUPABASE_URL && c.env?.SUPABASE_SERVICE_ROLE_KEY);
   if (!configured) {
-    if (isLocal(c.env)) return next();
-    return c.json({ error: "metering_not_configured" }, 503);
+    if (failsClosed(c.env)) return c.json({ error: "metering_not_configured" }, 503);
+    console.log(
+      JSON.stringify({ warn: "metering_not_configured", env: c.env?.ENVIRONMENT ?? "unknown" }),
+    );
+    return next();
   }
   const state = await loadBudgetState(c.env, userId);
   if (!state) return c.json({ error: "metering_unavailable" }, 503);

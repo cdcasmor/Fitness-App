@@ -195,7 +195,7 @@ describe("D-58 gate", () => {
     });
   });
 
-  it("fails closed outside local runs when metering isn't configured", async () => {
+  it("fails closed in production when metering isn't configured", async () => {
     stub({}, []);
     const res = await app.request(
       "/v1/ai/food",
@@ -204,7 +204,7 @@ describe("D-58 gate", () => {
         headers: { "content-type": "application/json", Authorization: "Bearer test-token" },
         body: JSON.stringify({ text: "x" }),
       },
-      { ...env, SUPABASE_SERVICE_ROLE_KEY: undefined },
+      { ...env, ENVIRONMENT: "production", SUPABASE_SERVICE_ROLE_KEY: undefined },
     );
     expect(res.status).toBe(503);
   });
