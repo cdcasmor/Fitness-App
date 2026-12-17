@@ -12,6 +12,7 @@ interface AuthUser {
 
 interface StorageObject {
   name: string;
+  id?: string | null;
 }
 
 async function verifyCaller(
@@ -31,34 +32,50 @@ async function verifyCaller(
   return typeof user?.id === "string" && user.id.length > 0 ? user.id : null;
 }
 
-async function deleteUserStorage(
+/**
+ * W3.3: removes every object under `<userId>/`, folders included, and reports failure so the
+ * account is only deleted once its media is gone (the app can retry).
+ */
+export async function deleteUserStorage(
   supabaseUrl: string,
   serviceKey: string,
   userId: string,
-): Promise<void> {
-  const listRes = await fetch(`${supabaseUrl}/storage/v1/object/list/user_media`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${serviceKey}`,
-      apikey: serviceKey,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ prefix: `${userId}/`, limit: 1000 }),
-  });
-  if (!listRes.ok) return;
-  const objects = (await listRes.json().catch(() => [])) as StorageObject[];
-  const prefixes = objects.map((o) => `${userId}/${o.name}`).filter((p) => p.length > 0);
-  if (prefixes.length === 0) return;
-
-  await fetch(`${supabaseUrl}/storage/v1/object/user_media`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${serviceKey}`,
-      apikey: serviceKey,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ prefixes }),
-  });
+): Promise<boolean> {
+  const headers = {
+    Authorization: `Bearer ${serviceKey}`,
+    apikey: serviceKey,
+    "content-type": "application/json",
+  };
+  const files: string[] = [];
+  const queue = [`${userId}/`];
+  for (let guard = 0; queue.length > 0 && guard < 200; guard++) {
+    const prefix = queue.shift() as string;
+    for (let offset = 0; ; offset += 1000) {
+      const listRes = await fetch(`${supabaseUrl}/storage/v1/object/list/user_media`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ prefix, limit: 1000, offset }),
+      }).catch(() => null);
+      if (!listRes?.ok) return false;
+      const objects = (await listRes.json().catch(() => null)) as StorageObject[] | null;
+      if (!objects) return false;
+      for (const o of objects) {
+        // Folders come back without an id; list inside them too.
+        if (o.id === null || o.id === undefined) queue.push(`${prefix}${o.name}/`);
+        else files.push(`${prefix}${o.name}`);
+      }
+      if (objects.length < 1000) break;
+    }
+  }
+  for (let i = 0; i < files.length; i += 500) {
+    const res = await fetch(`${supabaseUrl}/storage/v1/object/user_media`, {
+      method: "DELETE",
+      headers,
+      body: JSON.stringify({ prefixes: files.slice(i, i + 500) }),
+    }).catch(() => null);
+    if (!res?.ok) return false;
+  }
+  return true;
 }
 
 export async function handleDeleteAccount(c: Context<AppEnv>) {
@@ -82,7 +99,12 @@ export async function handleDeleteAccount(c: Context<AppEnv>) {
     return c.json({ error: "unauthorized", requestId }, 401);
   }
 
-  await deleteUserStorage(supabaseUrl, serviceKey, userId);
+  if (!(await deleteUserStorage(supabaseUrl, serviceKey, userId))) {
+    console.log(
+      JSON.stringify({ requestId, route: "DELETE /v1/account", status: 502, step: "storage" }),
+    );
+    return c.json({ error: "storage_cleanup_failed", requestId }, 502);
+  }
 
   const delRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
     method: "DELETE",
