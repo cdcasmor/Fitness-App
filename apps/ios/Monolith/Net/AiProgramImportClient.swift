@@ -26,6 +26,8 @@ struct AiProgramImportClient: AiProgramImportServicing, Sendable {
         let goal: String
         let experience: String
         let equipment: [String]
+        /// D-61: library version this app knows.
+        var catalogVersion: Int? = ExerciseCatalog.version
     }
 
     struct ExerciseSlot: Codable, Equatable, Sendable {

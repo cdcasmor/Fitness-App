@@ -15,7 +15,7 @@
 
 ## Style
 
-- Files ≤ 200 lines; functions ≤ 40 lines where practical.
+- Files ≤ 200 lines; functions ≤ 40 lines where practical. Generated data files (`*.generated.*`, e.g. the exercise library) are exempt; edit their source and regenerate.
 - Doc comments (`///` in Swift, TSDoc in TS) explain _why_ and boundaries.
 - Naming: `FeatureNameView`, `FeatureNameViewModel`; TS files kebab-case.
 - Tokens only: `Color.mono.primary`, `Font.mono.display`, `Spacing.s16`.

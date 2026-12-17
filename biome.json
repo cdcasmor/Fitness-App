@@ -8,6 +8,7 @@
       "!**/.wrangler",
       "!**/docs/graphs/graph-atlas.html",
       "!**/apps/ios/**/*.swift",
+      "!**/services/api/src/catalog.generated.ts",
       "!**/supabase/config.jsonc",
       "!**/docs/reference/stitch"
     ]

@@ -12,6 +12,8 @@ export const ProgramImportRequestSchema = z
     goal: Goal.default("hypertrophy"),
     experience: Experience.default("intermediate"),
     equipment: z.array(Equipment).min(1).default(["barbell", "dumbbell", "cable", "machine"]),
+    /** D-61: exercise catalogue version the app knows; absent = 1. */
+    catalogVersion: z.number().int().min(1).max(99).optional(),
   })
   .refine((d) => Boolean(d.text) || (Boolean(d.mediaBase64) && Boolean(d.mimeType)), {
     message: "Provide program text or a PDF/image attachment.",

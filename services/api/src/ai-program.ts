@@ -12,7 +12,7 @@ import {
 } from "@monolith/schemas";
 import type { Context } from "hono";
 import { meterOf } from "./ai-gate";
-import { EXERCISE_BY_ID, EXERCISE_CATALOG } from "./catalog";
+import { catalogFor } from "./catalog";
 import { callGeminiStructured } from "./gemini";
 import type { AppEnv } from "./index";
 import { guardSession } from "./program-guards";
@@ -89,12 +89,12 @@ export function applyNsodStartingRules(
   });
 }
 
-function findUnknownExerciseIds(proposal: ProgramProposal): string[] {
+function findUnknownExerciseIds(proposal: ProgramProposal, knownIds: Set<string>): string[] {
   const unknown: string[] = [];
   for (const session of proposal.sessions) {
     for (const blk of session.blocks) {
       for (const id of blk.exerciseIds) {
-        if (!EXERCISE_BY_ID.has(id)) unknown.push(id);
+        if (!knownIds.has(id)) unknown.push(id);
       }
     }
   }
@@ -112,13 +112,17 @@ export async function handleAiProgram(c: Context<AppEnv>) {
 
   const req = parsedReq.data;
   const seed = computeProgramSeed(req);
-  const allowedCatalogue = EXERCISE_CATALOG.filter((e) => req.equipment.includes(e.equipment)).map(
-    (e) => ({ id: e.id, pattern: e.pattern, equipment: e.equipment }),
-  );
-  const catalogueForPrompt =
-    allowedCatalogue.length > 0
-      ? allowedCatalogue
-      : EXERCISE_CATALOG.map((e) => ({ id: e.id, pattern: e.pattern, equipment: e.equipment }));
+  const known = catalogFor(req.catalogVersion);
+  const knownIds = new Set(known.map((e) => e.id));
+  const toPrompt = (e: (typeof known)[number]) => ({
+    id: e.id,
+    pattern: e.pattern,
+    equipment: e.equipment,
+    level: e.level,
+    mechanics: e.mechanics,
+  });
+  const allowedCatalogue = known.filter((e) => req.equipment.includes(e.equipment)).map(toPrompt);
+  const catalogueForPrompt = allowedCatalogue.length > 0 ? allowedCatalogue : known.map(toPrompt);
 
   const userPayload = JSON.stringify({
     goal: req.goal,
@@ -145,7 +149,7 @@ export async function handleAiProgram(c: Context<AppEnv>) {
     parts: [{ text: `INPUT_JSON:\n${userPayload}` }],
     seed,
     extraValidate: (proposal) => {
-      const unknown = findUnknownExerciseIds(proposal);
+      const unknown = findUnknownExerciseIds(proposal, knownIds);
       return unknown.length > 0 ? `unknown exerciseIds: ${unknown.join(", ")}` : null;
     },
   });

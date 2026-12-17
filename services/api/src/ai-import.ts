@@ -12,7 +12,7 @@ import {
 } from "@monolith/schemas";
 import type { Context } from "hono";
 import { meterOf } from "./ai-gate";
-import { type CatalogExercise, EXERCISE_BY_ID, EXERCISE_CATALOG } from "./catalog";
+import { type CatalogExercise, catalogFor, EXERCISE_CATALOG } from "./catalog";
 import { callGeminiStructured, type GeminiPart } from "./gemini";
 import type { AppEnv } from "./index";
 import { PROMPTS } from "./prompts";
@@ -51,10 +51,12 @@ export function matchClosestCatalogExercise(
   rawName: string,
   catalogId: string | null | undefined,
   ownedEquipment: string[],
+  catalog: readonly CatalogExercise[] = EXERCISE_CATALOG,
 ): { exerciseId: string; matchedFromCatalog: boolean; alternatives: string[] } {
-  if (catalogId && EXERCISE_BY_ID.has(catalogId)) {
-    const exact = EXERCISE_BY_ID.get(catalogId);
-    const alts = EXERCISE_CATALOG.filter((e) => e.pattern === exact?.pattern && e.id !== catalogId)
+  const exact = catalogId ? catalog.find((e) => e.id === catalogId) : undefined;
+  if (catalogId && exact) {
+    const alts = catalog
+      .filter((e) => e.pattern === exact.pattern && e.id !== catalogId)
       .slice(0, 3)
       .map((e) => e.id);
     return { exerciseId: catalogId, matchedFromCatalog: true, alternatives: alts };
@@ -62,10 +64,10 @@ export function matchClosestCatalogExercise(
 
   const owned = new Set(ownedEquipment);
   const lower = `${rawName} ${catalogId ?? ""}`.toLowerCase();
-  const ranked = [...EXERCISE_CATALOG].sort(
+  const ranked = [...catalog].sort(
     (a, b) => scoreCandidate(lower, b, owned) - scoreCandidate(lower, a, owned),
   );
-  const best = ranked[0] ?? EXERCISE_CATALOG[0];
+  const best = ranked[0] ?? catalog[0];
   return {
     exerciseId: best ? best.id : "bench_bb",
     matchedFromCatalog: false,
@@ -80,10 +82,11 @@ export function buildImportedProgram(
 ): ProgramImportResponse {
   const periodization = req.experience === "beginner" ? "linear" : "double_progression";
   let unresolvedCount = 0;
+  const known = catalogFor(req.catalogVersion);
 
   const sessions = proposal.sessions.map((session, sessionIndex) => {
     const exercises = session.exercises.map((ex, order) => {
-      const match = matchClosestCatalogExercise(ex.rawName, ex.catalogId, req.equipment);
+      const match = matchClosestCatalogExercise(ex.rawName, ex.catalogId, req.equipment, known);
       if (!match.matchedFromCatalog) unresolvedCount += 1;
 
       const repRange =
@@ -137,7 +140,8 @@ export async function handleAiProgramImport(c: Context<AppEnv>) {
   if (req.mediaBase64 && req.mimeType) {
     parts.push({ inlineData: { mimeType: req.mimeType, data: req.mediaBase64 } });
   }
-  const catalogue = EXERCISE_CATALOG.map((e) => ({
+  const known = catalogFor(req.catalogVersion);
+  const catalogue = known.map((e) => ({
     id: e.id,
     name: e.name,
     pattern: e.pattern,
