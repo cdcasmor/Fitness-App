@@ -2,9 +2,12 @@
  * Shared Gemini REST client for Worker AI routes (docs/06_AI_SPEC.md).
  * Key lives exclusively in Worker `env.GEMINI_API_KEY`. Logs only requestId & latency.
  */
-import type { z } from "zod";
 import type { Meter } from "./ai-gate";
+import { geminiText, parseAiOutput, structuredConfig } from "./ai-output";
 import type { Env } from "./index";
+import { type PromptSpec, promptTag, renderPrompt } from "./prompts";
+
+export { geminiText } from "./ai-output";
 
 export type ModelTier = "reasoning" | "fast" | "vision";
 
@@ -46,6 +49,7 @@ async function fetchOnce(
   model: string,
   systemPrompt: string,
   parts: GeminiPart[],
+  responseSchema: Parameters<typeof structuredConfig>[0],
   seed?: number,
   timeoutMs = GEMINI_TIMEOUT_MS,
   meter?: Meter | undefined,
@@ -53,11 +57,8 @@ async function fetchOnce(
   const body: Record<string, unknown> = {
     systemInstruction: { parts: [{ text: systemPrompt }] },
     contents: [{ role: "user", parts }],
-    // No temperature: deprecated on Gemini 4 (docs/06).
-    generationConfig: {
-      responseMimeType: "application/json",
-      ...(seed !== undefined ? { seed } : {}),
-    },
+    // No temperature: deprecated on Gemini 4 (docs/06). D-59: output held to the prompt's schema.
+    generationConfig: structuredConfig(responseSchema, seed),
   };
   const res = await geminiFetch(
     buildGeminiUrl(env, model),
@@ -87,9 +88,10 @@ export async function callGeminiStructured<T>(options: {
   env: Env | undefined;
   route: string;
   tier: ModelTier;
-  systemPrompt: string;
+  /** D-59: the registry entry (system text + output schema). */
+  prompt: PromptSpec<T>;
+  promptVars?: Record<string, string | number>;
   parts: GeminiPart[];
-  schema: z.ZodType<T>;
   seed?: number;
   extraValidate?: (parsed: T) => string | null;
   /** D-58: prices each Gemini call of this request (from meterOf(c)). */
@@ -98,6 +100,9 @@ export async function callGeminiStructured<T>(options: {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   const model = resolveModel(options.env, options.tier);
+  const prompt = promptTag(options.prompt);
+  const systemPrompt = renderPrompt(options.prompt, options.promptVars);
+  let issues: string[] = [];
 
   if (!options.env?.GEMINI_API_KEY) {
     return {
@@ -117,8 +122,9 @@ export async function callGeminiStructured<T>(options: {
     const raw = await fetchOnce(
       options.env,
       model,
-      options.systemPrompt,
+      systemPrompt,
       parts,
+      options.prompt.output,
       options.seed,
       timeout,
       options.meter,
@@ -138,22 +144,25 @@ export async function callGeminiStructured<T>(options: {
       return { ok: false, error: "ai_upstream_error", status: 502, requestId, latencyMs };
     }
 
-    let json: unknown = null;
-    try {
-      json = JSON.parse(raw.text);
-    } catch {
-      json = null;
-    }
-
-    const parsed = json !== null ? options.schema.safeParse(json) : null;
-    const semanticErr = parsed?.success ? (options.extraValidate?.(parsed.data) ?? null) : null;
-    if (parsed?.success && semanticErr === null) {
+    const parsed = parseAiOutput(options.prompt.output, raw.text);
+    const semanticErr = parsed.ok ? (options.extraValidate?.(parsed.data) ?? null) : null;
+    if (parsed.ok && semanticErr === null) {
       const latencyMs = Date.now() - startedAt;
       console.log(
-        JSON.stringify({ requestId, route: options.route, model, status: 200, latencyMs }),
+        JSON.stringify({
+          requestId,
+          route: options.route,
+          prompt,
+          model,
+          status: 200,
+          latencyMs,
+          repaired: parsed.repaired,
+          attempt,
+        }),
       );
       return { ok: true, data: parsed.data, model, requestId, latencyMs };
     }
+    issues = parsed.ok ? ["extra_validate"] : parsed.issues;
 
     const repairHint = semanticErr
       ? `Previous JSON violated rule: ${semanticErr}. Return ONLY valid JSON adhering strictly to the schema and catalogue.`
@@ -162,30 +171,18 @@ export async function callGeminiStructured<T>(options: {
   }
 
   const latencyMs = Date.now() - startedAt;
-  console.log(JSON.stringify({ requestId, route: options.route, model, status: 422, latencyMs }));
+  console.log(
+    JSON.stringify({
+      requestId,
+      route: options.route,
+      prompt,
+      model,
+      status: 422,
+      latencyMs,
+      issues,
+    }),
+  );
   return { ok: false, error: "ai_invalid_output", status: 422, requestId, latencyMs };
-}
-
-/**
- * Joins every non-thought text part of the first candidate and strips ```json fences.
- * Gemini 4 can split output across parts and attach thought signatures, so parts[0] alone is unreliable.
- */
-export function geminiText(payload: unknown): string {
-  const parts =
-    (
-      payload as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
-      } | null
-    )?.candidates?.[0]?.content?.parts ?? [];
-  const joined = parts
-    .filter((p) => !p.thought && typeof p.text === "string")
-    .map((p) => p.text)
-    .join("")
-    .trim();
-  return joined
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "")
-    .trim();
 }
 
 export const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
