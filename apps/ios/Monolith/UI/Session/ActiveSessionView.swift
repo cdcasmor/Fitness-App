@@ -76,8 +76,8 @@ struct ActiveSessionView: View {
                     Button("DISCARD") { confirmDiscard = true }.font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                 }
             }
-            .onAppear { restoreAndStart() }
-            .onDisappear { WatchSessionBridge.shared.push(state: .idle) } // ends the watch workout too
+            .onAppear { WorkoutCommand.liveSessionActive = true; restoreAndStart() }
+            .onDisappear { WorkoutCommand.liveSessionActive = false; WatchSessionBridge.shared.push(state: .idle) }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .inactive || phase == .background { persistSnapshot() }
             }

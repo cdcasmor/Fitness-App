@@ -7,6 +7,12 @@ import Foundation
 public enum WorkoutCommand: String, Sendable, CaseIterable {
     case completeSet, skipExercise, endWorkout
     public static let notification = Notification.Name("monolith.workoutCommand")
+
+    /// True while a workout screen is open to receive commands (set by the app).
+    @MainActor public static var liveSessionActive = false
+    /// Called when a command arrives with no workout open, e.g. the app was closed and the workout discarded.
+    /// The app ends the leftover Live Activity there instead of the button silently doing nothing.
+    @MainActor public static var onUnhandled: (() -> Void)?
 }
 
 @available(iOS 17.0, watchOS 10.0, *)
@@ -21,7 +27,11 @@ public struct WorkoutCommandIntent: LiveActivityIntent {
 
     @MainActor
     public func perform() async throws -> some IntentResult {
-        NotificationCenter.default.post(name: WorkoutCommand.notification, object: command)
+        if WorkoutCommand.liveSessionActive {
+            NotificationCenter.default.post(name: WorkoutCommand.notification, object: command)
+        } else {
+            WorkoutCommand.onUnhandled?()
+        }
         return .result()
     }
 }

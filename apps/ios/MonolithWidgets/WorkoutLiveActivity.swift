@@ -41,7 +41,7 @@ struct WorkoutLiveActivity: Widget {
                         }
                         ProgressView(value: context.state.progress)
                             .tint(MonoColor.primary)
-                        controls()
+                        if context.isStale { staleNote() } else { controls() }
                     }
                 }
             } compactLeading: {
@@ -104,12 +104,21 @@ struct WorkoutLiveActivity: Widget {
 
             ProgressView(value: context.state.progress)
                 .tint(MonoColor.primary)
-            controls()
+            if context.isStale { staleNote() } else { controls() }
         }
+        .opacity(context.isStale ? 0.6 : 1)
         .padding(14)
         .modifier(LiveActivityGlassBackground())
     }
 
+
+    /// Shown once nobody has updated the activity for a while (see WorkoutLiveActivityManager.staleDate).
+    private func staleNote() -> some View {
+        Text("Paused — open MONOLITH to continue")
+            .font(.custom(MonoFontFamily.mono, size: 12))
+            .foregroundStyle(MonoColor.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
     /// Interactive controls (Cesar, 16 Dec): complete the set, skip the exercise, end the workout.
     private func controls() -> some View {

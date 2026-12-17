@@ -55,7 +55,7 @@ enum WorkoutLiveActivityManager {
     static func start(sessionLabel: String, state: WorkoutActivityAttributes.ContentState) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let attributes = WorkoutActivityAttributes(sessionLabel: sessionLabel)
-        let content = ActivityContent(state: state, staleDate: state.restEndsAt)
+        let content = ActivityContent(state: state, staleDate: staleDate(for: state))
         Task.detached {
             for activity in Activity<WorkoutActivityAttributes>.activities {
                 await activity.end(nil, dismissalPolicy: .immediate)
@@ -69,12 +69,26 @@ enum WorkoutLiveActivityManager {
     }
 
     static func update(state: WorkoutActivityAttributes.ContentState) {
-        let content = ActivityContent(state: state, staleDate: state.restEndsAt)
+        let content = ActivityContent(state: state, staleDate: staleDate(for: state))
         Task.detached {
             for activity in Activity<WorkoutActivityAttributes>.activities {
                 await activity.update(content)
             }
         }
+    }
+
+    /// A Live Activity nobody has updated for 20 minutes past its rest timer shows as stale (greyed, no buttons),
+    /// so a forgotten workout never looks live on the Lock Screen.
+    static func staleDate(for state: WorkoutActivityAttributes.ContentState, now: Date = .now) -> Date {
+        max(state.restEndsAt ?? now, now).addingTimeInterval(20 * 60)
+    }
+
+    /// Ends any Live Activity left behind with no workout to drive it (app closed mid-workout, then discarded,
+    /// or killed). Runs at launch, when the app becomes active, and when a Lock Screen button finds no workout.
+    @MainActor
+    static func endIfOrphaned() {
+        guard ActiveSessionStore.shared.load() == nil else { return }
+        end()
     }
 
     static func end() {

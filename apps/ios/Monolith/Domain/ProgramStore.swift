@@ -12,6 +12,8 @@ enum ProgramStore {
     static func onLaunch(in context: ModelContext, profile: Profile,
                          client: any NsodServicing = NsodClient()) async {
         ensureSixWeekProgram(in: context, profile: profile)
+        ProgramSchedule.refresh(in: context)
+        WorkoutLiveActivityManager.endIfOrphaned()
         _ = await flushPendingSyncs(in: context, client: client)
     }
 

@@ -7,7 +7,9 @@ public enum MonoFonts {
     public static func register() {
         let names = ["SpaceGrotesk_700Bold", "Inter_400Regular", "Inter_600SemiBold", "JetBrainsMono_500Medium"]
         for name in names {
-            guard let url = Bundle.module.url(forResource: name, withExtension: "ttf") else { continue }
+            // Widgets and Live Activities ship their own copies (UIAppFonts); the package bundle may be absent there.
+            guard let url = Bundle.module.url(forResource: name, withExtension: "ttf")
+                ?? Bundle.main.url(forResource: name, withExtension: "ttf") else { continue }
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
     }

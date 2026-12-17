@@ -7,6 +7,8 @@ struct MonolithApp: App {
     private let container: ModelContainer
 
     init() {
+        // Lock Screen buttons pressed with no workout open end the leftover Live Activity.
+        WorkoutCommand.onUnhandled = { WorkoutLiveActivityManager.endIfOrphaned() }
         MonoFonts.register()
         MonoSegmentedAppearance.apply()
         container = UITestSeed.isActive ? UITestSeed.makeContainer() : Self.makeContainer(inMemory: false)

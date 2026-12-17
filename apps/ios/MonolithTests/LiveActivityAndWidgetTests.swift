@@ -4,6 +4,18 @@ import Testing
 @testable import Monolith
 
 struct LiveActivityAndWidgetTests {
+    /// Tester bug (17 Dec): a forgotten workout kept looking live. It now goes stale 20 min after the last update
+    /// (or after rest ends, if later), and the widget hides its buttons.
+    @Test func liveActivityGoesStaleWhenNotUpdated() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let idle = WorkoutActivityAttributes.ContentState(exerciseName: "Squat", currentSet: 1, totalSets: 3, targetSummary: "",
+                                                         completedSets: 0, totalSessionSets: 9, restEndsAt: nil)
+        #expect(WorkoutLiveActivityManager.staleDate(for: idle, now: now) == now.addingTimeInterval(1200))
+        var resting = idle
+        resting.restEndsAt = now.addingTimeInterval(180)
+        #expect(WorkoutLiveActivityManager.staleDate(for: resting, now: now) == now.addingTimeInterval(1380))
+    }
+
     @Test func snapshotRoundTripsThroughUserDefaultsStore() throws {
         let suite = "monolith.tests.widget.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
