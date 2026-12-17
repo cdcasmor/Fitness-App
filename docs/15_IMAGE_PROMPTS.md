@@ -40,3 +40,22 @@ Name each file by the id before its description (e.g. `bench_bb.png`).
 
 Logo: "Minimal monogram M for MONOLITH, a single monolithic slab shape, lime #CCFF00 on black, flat, no gradients, 0px corners, geometric, works at 29 px." — make 6 variants.
 App icon: "iOS app icon, black background, lime monolith slab monogram centred, flat, no text." — 1024×1024.
+
+## Activity photos (D-54, 3:4, 1536×2048, same STYLE)
+
+One photo per activity family, reused by every workout of that kind (Library, history, summaries).
+
+| asset_name     | SHOT                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------- |
+| act_lift_upper | Athlete mid-rep on an incline dumbbell press, view from behind the shoulder           |
+| act_lift_lower | Athlete in a deep barbell back squat in a rack, low side view                          |
+| act_boxing     | Athlete in gloves throwing a hook at a heavy bag, bag swinging, side view             |
+| act_hiit       | Athlete mid-burpee jump, airborne, motion blur on the feet                             |
+| act_hyrox      | Athlete pushing a loaded sled across turf, low front-side angle                        |
+| act_run        | Runner mid-stride on a dark track, side view, both feet off the ground                 |
+| act_cycle      | Athlete on an indoor bike, out of the saddle, side view                                |
+| act_row        | Athlete on a rowing ergometer at the finish of the stroke, side view, handle at chest  |
+| act_swim       | Swimmer mid freestyle stroke in a dark pool, arm out of the water, overhead angle      |
+| act_pilates    | Athlete on a mat holding a side plank with a straight body line, side view             |
+| act_bodyweight | Athlete at the top of a pull-up on a bar, chin over the bar, from behind               |
+| act_kettlebell | Athlete at the top of a kettlebell swing, bell at chest height, side view              |

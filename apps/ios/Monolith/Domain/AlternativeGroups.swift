@@ -29,6 +29,7 @@ enum AlternativeGroups {
 
     /// Stable hero pick from the bundled photos until per-sport photography lands.
     static func heroAsset(forId id: String) -> String {
+        if let photo = ActivityPhoto.forProtocolId(id), photo.isBundled { return photo.rawValue }
         let names = MediaAssets.allHeroNames
         let sum = id.unicodeScalars.reduce(0) { $0 + Int($1.value) }
         return names[sum % names.count]

@@ -62,7 +62,8 @@ enum AlternativesCatalog {
         let minutes = max(1, blocks.reduce(0) { $0 + $1.seconds } / 60)
         return LibraryCatalog.ProtocolItem(
             id: id, title: title, subtitle: subtitle, category: category,
-            heroAsset: MediaAssets.libraryTodayHero, durationMinutes: minutes,
+            heroAsset: ActivityPhoto.forProtocolId(id)?.asset(or: MediaAssets.libraryTodayHero) ?? MediaAssets.libraryTodayHero,
+            durationMinutes: minutes,
             tagSummary: "\(category.rawValue) · \(minutes) MIN", muscleTags: tags, sessionIndex: nil,
             overview: overview, blocks: blocks.filter { !$0.isRest }.map { "\($0.name) · \(Self.clock($0.seconds))" },
             timedBlocks: blocks
