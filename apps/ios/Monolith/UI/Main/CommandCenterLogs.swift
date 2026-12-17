@@ -54,6 +54,8 @@ struct LogRow: View {
 /// Past workout detail: summary metrics, top sets, every logged set, and check-in answers.
 struct WorkoutLogDetailView: View {
     let log: WorkoutLog
+    /// Re-read on open: a Fitbit's heart rate reaches Apple Health only after Google Health syncs (D-57).
+    @State private var wearableStats = HealthService.SessionStats()
 
     private var summary: HistoryMetrics.SessionSummary {
         HistoryMetrics.summarize(HistoryMetrics.SessionRecord(log: log), topSetLimit: 3)
@@ -72,6 +74,7 @@ struct WorkoutLogDetailView: View {
                     statBox(label: "VOLUME", value: "\(Format.kg(summary.totalVolumeKg)) KG", accent: false)
                     statBox(label: "SETS", value: "\(summary.totalSets)", accent: false)
                 }
+                WatchStatsRow(stats: wearableStats)
 
                 if !summary.topSets.isEmpty {
                     VStack(alignment: .leading, spacing: MonoSpacing.s8) {
@@ -115,6 +118,7 @@ struct WorkoutLogDetailView: View {
         }
         .monoScreen()
         .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
+        .task { wearableStats = await HealthService.shared.sessionStats(start: log.startedAt, end: log.endedAt) }
     }
 
     private func statBox(label: String, value: String, accent: Bool) -> some View {

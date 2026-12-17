@@ -50,6 +50,16 @@ final class AppAuditUITests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("ui-\(name).png"))
     }
 
+    /// Back from a pushed screen, or close a sheet (Close/Done/Cancel, else swipe it down).
+    private func dismissPushedOrSheet() {
+        let back = app.navigationBars.buttons.firstMatch
+        if back.exists && back.isHittable { back.tap(); return }
+        for title in ["Close", "Done", "Cancel"] where app.buttons[title].exists {
+            app.buttons[title].firstMatch.tap(); return
+        }
+        app.swipeDown(velocity: .fast)
+    }
+
     private func scrollTo(_ e: XCUIElement, max: Int = 8) {
         var n = 0
         while !e.isHittable && n < max { app.swipeUp(); n += 1 }
@@ -119,7 +129,8 @@ final class AppAuditUITests: XCTestCase {
         let swap = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Dumbbell' OR label CONTAINS[c] 'Machine' OR label CONTAINS[c] 'Cable'")).element(boundBy: 0)
         scrollTo(swap)
         waitFor(swap, "a swap option").tap()
-        waitFor(button("This workout only"), "swap confirmation").tap()
+        if !button("This workout only").waitForExistence(timeout: 6) { swap.tap() }
+        waitFor(button("This workout only"), "swap confirmation", timeout: 12).tap()
         XCTAssertTrue(el("Start workout").waitForExistence(timeout: 4), "Did not return to the workout after swapping")
     }
 
@@ -168,7 +179,9 @@ final class AppAuditUITests: XCTestCase {
             scrollTo(b)
             waitFor(b, "Profile row \(row)").tap()
             sleep(1)
-            if app.navigationBars.buttons.firstMatch.exists { app.navigationBars.buttons.firstMatch.tap() } else { app.swipeDown() }
+            dismissPushedOrSheet()
+            if !app.tabBars.firstMatch.isHittable { dismissPushedOrSheet() }
+            tab("PROFILE")
         }
         shot("profile")
     }

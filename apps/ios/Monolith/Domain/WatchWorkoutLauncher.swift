@@ -9,12 +9,13 @@ import WatchConnectivity
 enum WatchWorkoutLauncher {
     /// True when the watch will record the workout, so the iPhone must not save a second copy.
     static var watchRecords: Bool {
-        WCSession.isSupported() && WCSession.default.activationState == .activated
+        Wearable.current == .appleWatch && WCSession.isSupported() && WCSession.default.activationState == .activated
             && WCSession.default.isPaired && WCSession.default.isWatchAppInstalled
     }
 
     static func start(_ activity: HKWorkoutActivityType) {
         WatchSessionBridge.shared.activateIfNeeded()
+        // D-57: a Fitbit can't be started from here; it records through Google Health instead.
         guard HKHealthStore.isHealthDataAvailable(), watchRecords else { return }
         let config = HKWorkoutConfiguration()
         config.activityType = activity

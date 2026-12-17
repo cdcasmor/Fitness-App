@@ -96,10 +96,9 @@ struct ProfileView: View {
                 RemindersSettingsSection(daysPerWeek: profile.daysPerWeek)
 
                 SettingsSectionBox(title: "HEALTH") {
-                    Button { infoModal = .appleHealth } label: {
-                        SettingsRowLabel(title: "Apple Health", value: "Not connected", valueColor: MonoColor.primary)
-                    }
-                    .buttonStyle(.plain)
+                    NavigationLink { WearableSettingsView() } label: {
+                        SettingsRowLabel(title: "Wearable & Apple Health", value: Wearable.current.title, valueColor: MonoColor.primary)
+                    }.buttonStyle(.plain)
                 }
 
                 SettingsSectionBox(title: "SUBSCRIPTION") {
