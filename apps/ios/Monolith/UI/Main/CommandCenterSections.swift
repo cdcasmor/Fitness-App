@@ -62,33 +62,11 @@ struct MetabolicAdherenceCard: View {
                 }
             }
             VStack(spacing: MonoSpacing.s8) {
-                ForEach(summary.bars) { bar in
-                    VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        HStack {
-                            Text(bar.label)
-                                .font(MonoFont.mono(MonoTypeSize.label3))
-                                .tracking(1)
-                                .foregroundStyle(MonoColor.secondary)
-                            Spacer()
-                            Text(bar.readout)
-                                .font(MonoFont.mono(MonoTypeSize.label2))
-                                .foregroundStyle(bar.current > 0 ? MonoColor.textPrimary : MonoColor.secondary)
-                        }
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(MonoColor.surfaceHighest)
-                                Capsule()
-                                    .fill(barColor(for: bar.id))
-                                    .frame(width: geo.size.width * bar.progress)
-                            }
-                        }
-                        .frame(height: 6)
-                    }
-                }
+                ForEach(summary.bars) { bar in MacroBarRow(bar: bar, height: 6) }
             }
             if !summary.hasTargets || !summary.hasEntries {
                 Text(!summary.hasTargets
-                     ? "Set calorie and protein targets in Nutrition to track daily adherence."
+                     ? "Set your targets in Nutrition to track daily adherence."
                      : "Log meals in Nutrition to populate today's adherence bars.")
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.secondary)
@@ -96,15 +74,6 @@ struct MetabolicAdherenceCard: View {
         }
         .padding(MonoSpacing.s16)
         .monoGlassTile()
-    }
-
-    private func barColor(for id: String) -> Color {
-        switch id {
-        case "kcal": MonoColor.primary
-        case "protein": MonoColor.tertiary
-        case "carbs": MonoColor.primaryDim
-        default: MonoColor.secondary
-        }
     }
 }
 

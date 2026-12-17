@@ -30,6 +30,8 @@ enum BackupCodec {
         var fatG: Double
         var waterMl: Int
         var loggedAt: Date
+        /// Meal breakdown (optional so older backups still decode).
+        var itemsJSON: String?
     }
 
     struct ExerciseSlot: Codable, Equatable, Sendable {
@@ -73,7 +75,8 @@ enum BackupCodec {
 
     static func food(_ entry: FoodEntry) -> Food {
         Food(name: entry.name, kcal: entry.kcal, proteinG: entry.proteinG, carbsG: entry.carbsG,
-             fatG: entry.fatG, waterMl: entry.waterMl, loggedAt: entry.loggedAt)
+             fatG: entry.fatG, waterMl: entry.waterMl, loggedAt: entry.loggedAt,
+             itemsJSON: entry.itemsJSON.isEmpty ? nil : entry.itemsJSON)
     }
 
     /// Food entries have no id of their own; time + name is stable and unique in practice.
@@ -126,6 +129,7 @@ enum BackupCodec {
         let entry = FoodEntry(name: f.name, kcal: f.kcal, proteinG: f.proteinG, carbsG: f.carbsG,
                               fatG: f.fatG, at: f.loggedAt)
         entry.waterMl = f.waterMl
+        entry.itemsJSON = f.itemsJSON ?? ""
         return entry
     }
 

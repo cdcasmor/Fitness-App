@@ -30,7 +30,9 @@ struct CommandCenterView: View {
             carbsG: todayFood.reduce(0) { $0 + $1.carbsG },
             fatG: todayFood.reduce(0) { $0 + $1.fatG },
             kcalTarget: profile.kcalTarget,
-            proteinTargetG: profile.proteinTargetG
+            proteinTargetG: profile.proteinTargetG,
+            carbsTargetG: profile.carbsTargetG,
+            fatTargetG: profile.fatTargetG
         )
     }
 

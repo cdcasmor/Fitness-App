@@ -16,6 +16,9 @@ public enum MonoColor {
     public static let tertiary = Color(red: 0.8627, green: 0.9373, blue: 1.0000) // #DCEFFF
     public static let textPrimary = Color(red: 1.0000, green: 1.0000, blue: 1.0000) // #FFFFFF
     public static let outlineGhost = Color(red: 0.2824, green: 0.2824, blue: 0.2824) // #484848
+    public static let statusGood = Color(red: 0.2039, green: 0.8275, blue: 0.6000) // #34D399
+    public static let statusLow = Color(red: 1.0000, green: 0.6902, blue: 0.1255) // #FFB020
+    public static let statusOver = Color(red: 1.0000, green: 0.3529, blue: 0.3725) // #FF5A5F
 }
 
 public enum MonoSpacing {

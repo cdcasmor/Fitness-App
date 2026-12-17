@@ -55,7 +55,9 @@ struct CommandCenterTests {
             carbsG: 210,
             fatG: 65,
             kcalTarget: 2500,
-            proteinTargetG: 150
+            proteinTargetG: 150,
+            carbsTargetG: 0,
+            fatTargetG: 0
         )
         #expect(summary.hasTargets)
         #expect(summary.hasEntries)
@@ -68,12 +70,40 @@ struct CommandCenterTests {
 
     @Test func metabolicSummaryHandlesMissingTargets() {
         let summary = CommandCenterMetrics.metabolicSummary(
-            kcal: 0, proteinG: 0, carbsG: 0, fatG: 0, kcalTarget: 0, proteinTargetG: 0
+            kcal: 0, proteinG: 0, carbsG: 0, fatG: 0, kcalTarget: 0, proteinTargetG: 0, carbsTargetG: 0, fatTargetG: 0
         )
         #expect(!summary.hasTargets)
         #expect(!summary.hasEntries)
         #expect(summary.adherencePercent == nil)
         #expect(summary.bars[0].readout == "0 / — KCAL")
+    }
+
+    /// Regression: the dashboard showed "63 / — G" for carbs while Nutrition showed "63 / 300 G".
+    @Test func dashboardBarsMatchNutritionTab() {
+        let summary = CommandCenterMetrics.metabolicSummary(
+            kcal: 1200, proteinG: 90, carbsG: 63, fatG: 40,
+            kcalTarget: 2600, proteinTargetG: 180, carbsTargetG: 300, fatTargetG: 80
+        )
+        let nutrition = NutritionDays.macroBars(
+            kcal: 1200, proteinG: 90, carbsG: 63, fatG: 40,
+            kcalTarget: 2600, proteinTargetG: 180, carbsTargetG: 300, fatTargetG: 80
+        )
+        #expect(summary.bars == nutrition)
+        #expect(summary.bars[2].readout == "63 / 300 G")
+        #expect(summary.bars[3].readout == "40 / 80 G")
+    }
+
+    @Test func macroStatusTrafficLight() {
+        #expect(MacroStatus.of(id: "carbs", current: 63, target: 300) == .low)
+        #expect(MacroStatus.of(id: "carbs", current: 280, target: 300) == .good)
+        #expect(MacroStatus.of(id: "carbs", current: 330, target: 300) == .good)
+        #expect(MacroStatus.of(id: "carbs", current: 331, target: 300) == .over)
+        #expect(MacroStatus.of(id: "kcal", current: 3000, target: 2600) == .over)
+        // Protein above target is fine for training: stays green.
+        #expect(MacroStatus.of(id: "protein", current: 250, target: 180) == .good)
+        #expect(MacroStatus.of(id: "protein", current: 120, target: 180) == .low)
+        #expect(MacroStatus.of(id: "fat", current: 50, target: 0) == .none)
+        #expect(MacroStatus.of(id: "fat", current: 0, target: 80) == .none)
     }
 
     @Test func goalAndPhaseTagsFormatCorrectly() {

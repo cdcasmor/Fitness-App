@@ -41,26 +41,8 @@ enum CommandCenterMetrics {
         let isTargetSlot: Bool
     }
 
-    struct MacroBarData: Identifiable, Equatable, Sendable {
-        let id: String
-        let label: String
-        let current: Int
-        let target: Int
-        let unit: String
-
-        var progress: Double {
-            guard target > 0 else { return current > 0 ? 1 : 0 }
-            return min(max(Double(current) / Double(target), 0), 1)
-        }
-
-        var readout: String {
-            let targetText = target > 0 ? "\(target)" : "—"
-            return "\(current) / \(targetText) \(unit)"
-        }
-    }
-
     struct MetabolicSummary: Equatable, Sendable {
-        let bars: [MacroBarData]
+        let bars: [NutritionDays.MacroBar]
         let adherencePercent: Int?
         let hasTargets: Bool
         let hasEntries: Bool
@@ -89,26 +71,28 @@ enum CommandCenterMetrics {
         }
     }
 
-    /// Builds live metabolic adherence bars from today's `FoodEntry` totals and profile targets.
+    /// Builds the dashboard's fuel bars from today's `FoodEntry` totals and profile targets.
+    /// Uses NutritionDays.macroBars so the dashboard and the Nutrition tab can never disagree.
     static func metabolicSummary(
         kcal: Int,
         proteinG: Double,
         carbsG: Double,
         fatG: Double,
         kcalTarget: Int,
-        proteinTargetG: Int
+        proteinTargetG: Int,
+        carbsTargetG: Int,
+        fatTargetG: Int
     ) -> MetabolicSummary {
         let hasEntries = kcal > 0 || proteinG > 0 || carbsG > 0 || fatG > 0
-        let hasTargets = kcalTarget > 0 || proteinTargetG > 0
-        let bars: [MacroBarData] = [
-            MacroBarData(id: "kcal", label: "CALORIES", current: kcal, target: kcalTarget, unit: "KCAL"),
-            MacroBarData(id: "protein", label: "PROTEIN", current: Int(proteinG.rounded()), target: proteinTargetG, unit: "G"),
-            MacroBarData(id: "carbs", label: "CARBS", current: Int(carbsG.rounded()), target: 0, unit: "G"),
-            MacroBarData(id: "fat", label: "FAT", current: Int(fatG.rounded()), target: 0, unit: "G"),
-        ]
-        var ratios: [Double] = []
-        if kcalTarget > 0 { ratios.append(min(Double(kcal) / Double(kcalTarget), 1.0)) }
-        if proteinTargetG > 0 { ratios.append(min(proteinG / Double(proteinTargetG), 1.0)) }
+        let bars = NutritionDays.macroBars(
+            kcal: kcal, proteinG: proteinG, carbsG: carbsG, fatG: fatG,
+            kcalTarget: kcalTarget, proteinTargetG: proteinTargetG,
+            carbsTargetG: carbsTargetG, fatTargetG: fatTargetG
+        )
+        let withTargets = bars.filter { $0.target > 0 }
+        let hasTargets = !withTargets.isEmpty
+        // Average progress toward each set target (capped at 100%), as before; now all four macros.
+        let ratios = withTargets.map { min(Double($0.current) / Double($0.target), 1.0) }
         let adherencePercent: Int? = ratios.isEmpty
             ? nil
             : Int(((ratios.reduce(0, +) / Double(ratios.count)) * 100).rounded())
