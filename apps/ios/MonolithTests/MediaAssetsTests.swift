@@ -28,7 +28,7 @@ struct MediaAssetsTests {
     }
 
     @Test func everyCatalogExerciseResolvesToItsId() {
-        #expect(ExerciseCatalog.all.count == 25)
+        #expect(ExerciseCatalog.all.count >= 25) // D-61 library grows; images fall back when missing
         for exercise in ExerciseCatalog.all {
             #expect(MediaAssets.exerciseThumbnail(forExerciseId: exercise.id) == exercise.id)
         }
