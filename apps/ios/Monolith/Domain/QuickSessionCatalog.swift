@@ -30,7 +30,8 @@ enum QuickSessionCatalog {
     ) -> LibraryCatalog.ProtocolItem {
         LibraryCatalog.ProtocolItem(
             id: id, title: title, subtitle: subtitle, category: .quick,
-            heroAsset: MediaAssets.libraryTodayHero, durationMinutes: minutes,
+            heroAsset: ActivityPhoto.forProtocolId(id)?.asset(or: MediaAssets.libraryTodayHero) ?? MediaAssets.libraryTodayHero,
+            durationMinutes: minutes,
             tagSummary: "QUICK · \(minutes) MIN", muscleTags: tags, sessionIndex: nil,
             overview: overview, blocks: blocks
         )

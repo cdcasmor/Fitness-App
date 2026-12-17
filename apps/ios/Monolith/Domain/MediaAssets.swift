@@ -29,7 +29,8 @@ enum MediaAssets {
     /// Matches case- and whitespace-insensitively and falls back to `libraryTodayHero`.
     static func workoutHero(forSessionLabel label: String) -> String {
         let normalized = label.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        return sessionHeroes[normalized] ?? libraryTodayHero
+        if let hero = sessionHeroes[normalized] { return hero }
+        return ActivityPhoto.forSessionLabel(normalized).asset(or: libraryTodayHero)
     }
 
     /// Returns the asset catalog name for an exercise ID, or `nil` when the ID is not in `ExerciseCatalog`.
