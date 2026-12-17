@@ -2,8 +2,7 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// Command Center (F-05): readiness dial, today's workout hero, week cadence, metabolic adherence,
-/// body composition tracker, and recent session logs.
+/// Command Center (F-05): readiness, coach suggestion, today's workout, cadence, fuel, body, recent logs.
 struct CommandCenterView: View {
     @Bindable var profile: Profile
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
@@ -12,7 +11,6 @@ struct CommandCenterView: View {
     @State private var activeModal: CommandCenterModal?
     @State private var showBodyCompFlow = false
     @State private var showMenu = false
-
     private var todayIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
     private var todayExerciseCount: Int {
         let count = planned.filter { $0.weekNumber == profile.week && $0.sessionIndex == todayIndex }.count
@@ -23,9 +21,7 @@ struct CommandCenterView: View {
     private var sessionLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
     private var calendar: Calendar { NutritionDays.calendar(profile.timeZone) }
 
-    private var todayFood: [FoodEntry] {
-        foodEntries.filter { calendar.isDateInToday($0.loggedAt) }
-    }
+    private var todayFood: [FoodEntry] { foodEntries.filter { calendar.isDateInToday($0.loggedAt) } }
 
     private var metabolicSummary: CommandCenterMetrics.MetabolicSummary {
         CommandCenterMetrics.metabolicSummary(
@@ -75,6 +71,7 @@ struct CommandCenterView: View {
                 .buttonStyle(.plain)
                 SecondPlanTodayCard(profile: profile)
                 ReadinessSection(logs: logs)
+                CoachSuggestionCard(profile: profile, logs: logs)
 
                 sectionLabel("Weekly cadence")
                 WeekCadenceCard(segments: weekSegments, completedCount: doneThisWeek, daysPerWeek: profile.daysPerWeek)

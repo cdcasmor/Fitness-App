@@ -103,6 +103,14 @@ enum WorkoutFinisher {
             if let target = targets[i], !swappedToday {
                 ProgramStore.apply(target: target, sets: nextSets, prevTooHard: perf.avgRpe >= 9.5,
                                    jointPain: jointPain, to: nextSlot)
+                let inc = ExerciseCatalog.exercise(ex.exerciseId)?.equipment.incrementKg ?? 2.5
+                if let bumped = CheckInRules.loadAfterTooEasy(
+                    difficulty: answers.difficulty, block: p.block, isDeload: isDeload,
+                    lastKg: perf.loadKg, targetKg: nextSlot.loadKg, incrementKg: inc) {
+                    nextSlot.loadKg = bumped
+                    nextSlot.reason = "Felt too easy — load up to \(Format.kg(bumped)) KG. " + nextSlot.reason
+                    nextSlot.syncPlannedSets()
+                }
             } else {
                 nextSlot.sets = nextSets
                 if nextSlot.loadKg == 0 && !swappedToday { nextSlot.loadKg = perf.loadKg }

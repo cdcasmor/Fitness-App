@@ -28,6 +28,7 @@ struct SummaryView: View {
                     MonoLabel(text: "Heart rate shows in History once Google Health syncs")
                 }
                 if let comparison { PlanComparisonCard(report: comparison) }
+                CoachWalkNote()
                 ShareWorkoutButton(card: WorkoutShareCard(
                     title: latestLog?.sessionLabel ?? "Workout", date: latestLog?.startedAt ?? .now,
                     stats: [("Time", stats.durationText), ("Volume", stats.tonnageText), ("Sets", stats.setsText),

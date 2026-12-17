@@ -1,6 +1,6 @@
-# 21 — Coaching rules (D-56, PROPOSED, `risk:logic`)
+# 21 — Coaching rules (D-56, LOCKED, `risk:logic`)
 
-Status: **PROPOSED**. Waiting for Cesar's approval of the rules and numbers below; no code until then.
+Status: **LOCKED** — Cesar approved C1–C9 and added C10 (17 Dec 2026). Ground truth: `MonolithTests/CoachingRulesTests.swift` (do not edit expected values).
 
 ## Principles
 
@@ -25,9 +25,20 @@ Status: **PROPOSED**. Waiting for Cesar's approval of the rules and numbers belo
 | C8  | Difficulty "too easy" in 3 sessions in a row                                          | Next week: +1 set on the first two exercises (max 5 sets)                        |
 | C9  | Fewer than half of planned sessions done, 2 weeks running                             | Switch to a program with one fewer training day per week                         |
 
-## What I need from Cesar
+## C10 — automatic, after each workout (Cesar, 17 Dec)
 
-1. Approve, change or drop each rule (C1–C9) and its numbers.
-2. Confirm "suggest only, one at a time, 7-day snooze".
+A post-workout check-in of **"too easy"** adjusts the next occurrence of that session straight away,
+like D-32 (no Apply needed):
 
-After approval: expected outcomes go into `test-fixtures/coaching_matrix.json` (ground truth), then code.
+- +1 set per exercise (D-32, unchanged; not when mildly sore).
+- Main lifts (block 1): if NSOD did not raise the load above what was lifted, the next load is
+  +2.5%, rounded to the equipment increment and at least one increment. Never in a deload week,
+  never for accessories.
+
+## Priority and details
+
+- Order when several fire: C6 (safety) → C1 → C2 → C7 → C4 → C9 → C3 → C8 → C5.
+- Early deload (C1) = next week −1 set (min 2) and −10% load on every exercise.
+- C7 applies to the sessions you were sore before; C5 shows a walk note on the next 3 summaries.
+- C9 opens Change program; C9 needs two full weeks of history before it can fire.
+- Readiness and steps come from a 21-day on-phone history recorded when Health refreshes.

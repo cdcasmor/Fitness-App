@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
     paths: ["apps/ios/**"]
+  # Full run with the UI tap-through tests: nightly (03:17 UTC) and on demand (plan W7.2).
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -25,10 +29,12 @@ jobs:
       - name: Build and test
         env:
           TEST_RUNNER_SCREEN_GALLERY_DIR: ${{ runner.temp }}/screen-gallery
+          # PRs and pushes run unit tests only; the slower, timing-sensitive UI suite runs nightly.
+          SKIP_UI: ${{ (github.event_name != 'schedule' && github.event_name != 'workflow_dispatch') && '-skip-testing:MonolithUITests' || '' }}
         run: >
           xcodebuild -project apps/ios/Monolith.xcodeproj -scheme Monolith
           -destination "platform=iOS Simulator,name=$SIM"
-          CODE_SIGNING_ALLOWED=NO test
+          $SKIP_UI CODE_SIGNING_ALLOWED=NO test
       - name: Upload screen gallery
         if: always()
         uses: actions/upload-artifact@v4

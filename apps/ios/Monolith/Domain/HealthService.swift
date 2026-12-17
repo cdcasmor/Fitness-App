@@ -87,6 +87,9 @@ final class HealthService {
         loadToday = input[.load]?.today
         calibrationDays = min(input[.hrv]?.baseline.count ?? 0, input[.sleep]?.baseline.count ?? 0)
         result = Readiness.compute(input, readinessDays: readinessDays)
+        // D-56: keep a short daily history for the coaching rules.
+        for (day, count) in steps { DailySignalStore.shared.record(day, steps: Int(count)) }
+        if let score = result?.score { DailySignalStore.shared.record(now, readiness: score) }
     }
 
     /// R4-1: a finished guided session is written to Health with the matching activity type.
