@@ -66,6 +66,8 @@ insert into ai_calls (user_id, feature, model, status) values
   ('00000000-0000-4000-8000-00000000000a', 'refine', 'test-model', 'ok');
 insert into subscriptions (user_id, product_id, status) values
   ('00000000-0000-4000-8000-00000000000a', 'test-product', 'active');
+insert into entitlement_grants (user_id, tier, reason) values
+  ('00000000-0000-4000-8000-00000000000a', 'tester', 'test-grant');
 insert into storage.objects (bucket_id, name) values
   ('user_media', '00000000-0000-4000-8000-00000000000a/goal.jpg');
 

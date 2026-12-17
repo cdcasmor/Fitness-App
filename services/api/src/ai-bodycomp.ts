@@ -12,9 +12,10 @@ import {
 } from "@monolith/schemas";
 import type { Context } from "hono";
 import type { z } from "zod";
+import { type Meter, meterOf } from "./ai-gate";
 import { smoothBodyCompEstimate } from "./bodycomp-smoothing";
 import { geminiFetch, geminiText } from "./gemini";
-import type { Env } from "./index";
+import type { AppEnv, Env } from "./index";
 
 const SCAN_PROMPT = [
   "Extract structured metrics from this InBody or DEXA scan printout.",
@@ -52,6 +53,7 @@ async function callVision<T>(
   systemPrompt: string,
   parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }>,
   schema: z.ZodType<T>,
+  meter?: Meter | undefined,
 ): Promise<
   | { ok: true; data: T; model: string }
   | { ok: false; status: 502 | 422; error: string; model: string }
@@ -60,18 +62,23 @@ async function callVision<T>(
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   let current = parts;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await geminiFetch(url, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": env.GEMINI_API_KEY ?? "",
+    const res = await geminiFetch(
+      url,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": env.GEMINI_API_KEY ?? "",
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: current }],
+          generationConfig: { responseMimeType: "application/json" },
+        }),
       },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: current }],
-        generationConfig: { responseMimeType: "application/json" },
-      }),
-    });
+      undefined,
+      meter,
+    );
     if (!res.ok) return { ok: false, status: 502, error: "ai_upstream_error", model };
     const body = (await res.json().catch(() => null)) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
@@ -91,7 +98,7 @@ async function callVision<T>(
   return { ok: false, status: 422, error: "ai_invalid_output", model };
 }
 
-export async function handleAiBodyComp(c: Context<{ Bindings: Env }>) {
+export async function handleAiBodyComp(c: Context<AppEnv>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
@@ -118,6 +125,7 @@ export async function handleAiBodyComp(c: Context<{ Bindings: Env }>) {
     systemPrompt,
     [...validParts, { text: "Estimate body-fat percentage from front, side, and back photos." }],
     BodyCompRawEstimateSchema,
+    meterOf(c),
   );
   console.log(
     JSON.stringify({
@@ -145,7 +153,7 @@ export async function handleAiBodyComp(c: Context<{ Bindings: Env }>) {
   );
 }
 
-export async function handleAiScanExtract(c: Context<{ Bindings: Env }>) {
+export async function handleAiScanExtract(c: Context<AppEnv>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
@@ -162,6 +170,7 @@ export async function handleAiScanExtract(c: Context<{ Bindings: Env }>) {
     SCAN_PROMPT,
     [imgPart, { text: `Modality hint: ${parsedReq.data.modality}` }],
     ScanExtractResponseSchema,
+    meterOf(c),
   );
   console.log(
     JSON.stringify({

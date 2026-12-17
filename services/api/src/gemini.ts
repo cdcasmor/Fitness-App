@@ -3,6 +3,7 @@
  * Key lives exclusively in Worker `env.GEMINI_API_KEY`. Logs only requestId & latency.
  */
 import type { z } from "zod";
+import type { Meter } from "./ai-gate";
 import type { Env } from "./index";
 
 export type ModelTier = "reasoning" | "fast" | "vision";
@@ -47,6 +48,7 @@ async function fetchOnce(
   parts: GeminiPart[],
   seed?: number,
   timeoutMs = GEMINI_TIMEOUT_MS,
+  meter?: Meter | undefined,
 ): Promise<{ ok: true; text: string } | { ok: false; status: number }> {
   const body: Record<string, unknown> = {
     systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -68,6 +70,7 @@ async function fetchOnce(
       body: JSON.stringify(body),
     },
     timeoutMs,
+    meter,
   );
   if (!res.ok) return { ok: false, status: res.status };
   const payload = (await res.json().catch(() => null)) as GeminiApiResponse | null;
@@ -89,6 +92,8 @@ export async function callGeminiStructured<T>(options: {
   schema: z.ZodType<T>;
   seed?: number;
   extraValidate?: (parsed: T) => string | null;
+  /** D-58: prices each Gemini call of this request (from meterOf(c)). */
+  meter?: Meter | undefined;
 }): Promise<GeminiResult<T>> {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
@@ -116,6 +121,7 @@ export async function callGeminiStructured<T>(options: {
       parts,
       options.seed,
       timeout,
+      options.meter,
     );
     if (!raw.ok) {
       const latencyMs = Date.now() - startedAt;
@@ -184,18 +190,36 @@ export function geminiText(payload: unknown): string {
 
 export const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
 
-/** fetch() for generateContent that falls back once to the stable Flash tier on 429/5xx (overload). */
+/** Model id inside a generateContent URL (".../models/<id>:generateContent"). */
+export function modelFromUrl(url: string): string {
+  return url.match(/models\/([^:]+):/)?.[1] ?? "unknown";
+}
+
+/**
+ * fetch() for generateContent that falls back once to the stable Flash tier on 429/5xx (overload).
+ * D-58: when a meter is given, every answered call is priced from its usageMetadata.
+ */
 export async function geminiFetch(
   url: string,
   init: RequestInit,
   timeoutMs = GEMINI_TIMEOUT_MS,
+  meter?: Meter | undefined,
 ): Promise<Response> {
   const once = async (u: string): Promise<Response> => {
+    let res: Response;
     try {
-      return await fetch(u, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+      res = await fetch(u, { ...init, signal: AbortSignal.timeout(timeoutMs) });
     } catch {
       return new Response(null, { status: 504 }); // timeout / network → treated like overload
     }
+    if (meter && res.ok) {
+      const payload = await res
+        .clone()
+        .json()
+        .catch(() => null);
+      meter.record(modelFromUrl(u), payload, true);
+    }
+    return res;
   };
   const res = await once(url);
   if (res.status !== 429 && res.status < 500) return res;

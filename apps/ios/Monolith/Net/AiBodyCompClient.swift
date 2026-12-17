@@ -64,7 +64,7 @@ struct AiBodyCompClient: Sendable {
         let (data, resp) = try await URLSession.shared.data(for: req)
         let status = (resp as? HTTPURLResponse)?.statusCode
         if status == 401 { throw AiAuthError.signedOut }
-        guard status == 200 else { throw AiHTTPError(status: status ?? 0) }
+        guard status == 200 else { throw AiHTTPError(status: status ?? 0, body: data) }
         return try JSONDecoder().decode(PhotoResponse.self, from: data)
     }
 
@@ -79,7 +79,7 @@ struct AiBodyCompClient: Sendable {
         let (data, resp) = try await URLSession.shared.data(for: req)
         let status = (resp as? HTTPURLResponse)?.statusCode
         if status == 401 { throw AiAuthError.signedOut }
-        guard status == 200 else { throw AiHTTPError(status: status ?? 0) }
+        guard status == 200 else { throw AiHTTPError(status: status ?? 0, body: data) }
         return try JSONDecoder().decode(ScanResponse.self, from: data)
     }
 }

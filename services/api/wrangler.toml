@@ -9,4 +9,11 @@ ENVIRONMENT = "local"
 
 [env.staging]
 name = "monolith-api-staging"
-vars = { ENVIRONMENT = "staging", SUPABASE_URL = "https://evlqcsfcyigwsamaeyng.supabase.co" }
+# D-58: everyone on staging is a tester (only test builds use it); $5 a day stops runaway spend.
+vars = { ENVIRONMENT = "staging", SUPABASE_URL = "https://evlqcsfcyigwsamaeyng.supabase.co", DEFAULT_TIER = "tester", AI_DAILY_CEILING_USD = "5" }
+
+# D-58: one per-user counter shared by every Worker copy (10 AI requests a minute).
+[[env.staging.ratelimits]]
+name = "AI_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

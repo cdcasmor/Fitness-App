@@ -5,8 +5,9 @@
 
 import { RefineIntent, type RefineRequest, RefineRequestSchema } from "@monolith/schemas";
 import type { Context } from "hono";
+import { type Meter, meterOf } from "./ai-gate";
 import { geminiFetch, geminiText } from "./gemini";
-import type { Env } from "./index";
+import type { AppEnv, Env } from "./index";
 import { applyRefineIntent } from "./refine-engine";
 
 const SYSTEM_PROMPT = [
@@ -26,6 +27,7 @@ async function classifyWithRetry(
   env: Env,
   model: string,
   req: RefineRequest,
+  meter?: Meter | undefined,
 ): Promise<
   | { ok: true; intent: RefineIntent }
   | { ok: false; status: 502 | 422 | 429; error: string; upstream?: number }
@@ -40,15 +42,20 @@ async function classifyWithRetry(
 
   let parts = [{ text: `INPUT_JSON:\n${input}` }];
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await geminiFetch(urlFor(model), {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY ?? "" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts }],
-        generationConfig: { responseMimeType: "application/json" },
-      }),
-    });
+    const res = await geminiFetch(
+      urlFor(model),
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY ?? "" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: [{ role: "user", parts }],
+          generationConfig: { responseMimeType: "application/json" },
+        }),
+      },
+      undefined,
+      meter,
+    );
     if (!res.ok)
       return res.status === 429
         ? { ok: false, status: 429, error: "ai_quota", upstream: 429 }
@@ -68,7 +75,7 @@ async function classifyWithRetry(
   return { ok: false, status: 422, error: "ai_invalid_output" };
 }
 
-export async function handleAiRefine(c: Context<{ Bindings: Env }>) {
+export async function handleAiRefine(c: Context<AppEnv>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
@@ -79,7 +86,7 @@ export async function handleAiRefine(c: Context<{ Bindings: Env }>) {
   if (!c.env?.GEMINI_API_KEY) return c.json({ error: "ai_unconfigured", requestId }, 503);
 
   const model = c.env.AI_MODEL_FAST ?? "gemini-4-hydrogen";
-  const classified = await classifyWithRetry(c.env, model, parsedReq.data);
+  const classified = await classifyWithRetry(c.env, model, parsedReq.data, meterOf(c));
   const latencyMs = Date.now() - startedAt;
   console.log(
     JSON.stringify({

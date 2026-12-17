@@ -11,7 +11,7 @@ import {
   NormalizedFoodItemSchema,
 } from "@monolith/schemas";
 import type { Context } from "hono";
-import type { Env } from "./index";
+import type { AppEnv, Env } from "./index";
 
 const OFF_HEADERS = {
   "user-agent": "MONOLITH-Fitness/1.0 (https://github.com/cdcasmor/Fitness-App)",
@@ -115,7 +115,7 @@ async function searchOpenFoodFacts(query: string): Promise<NormalizedFoodItem[] 
   return json.products.map(normalizeOffProduct).filter((x): x is NormalizedFoodItem => x !== null);
 }
 
-export async function handleFoodSearch(c: Context<{ Bindings: Env }>) {
+export async function handleFoodSearch(c: Context<AppEnv>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   const query = (c.req.query("q") ?? "").trim();
@@ -151,7 +151,7 @@ export async function handleFoodSearch(c: Context<{ Bindings: Env }>) {
   return c.json(payload, 200);
 }
 
-export async function handleFoodBarcode(c: Context<{ Bindings: Env }>) {
+export async function handleFoodBarcode(c: Context<AppEnv>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   const code = (c.req.param("code") ?? "").trim();

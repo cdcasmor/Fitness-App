@@ -50,6 +50,11 @@ struct NsodClient: NsodServicing, Sendable {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.timeoutInterval = 10
         req.httpBody = try JSONEncoder().encode(Request(context: context, items: items))
+        // W3.1: send the session token (the server will require it in a later release).
+        await AiAuthToken.refreshIfNeeded()
+        if let token = AiAuthToken.loadAccessToken() {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
         let (data, resp) = try await URLSession.shared.data(for: req)
         guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return try JSONDecoder().decode(Response.self, from: data).targets

@@ -85,7 +85,7 @@ struct AiFoodClient: Sendable {
         let status = (resp as? HTTPURLResponse)?.statusCode
         if status == 401 { throw AiAuthError.signedOut }
         guard status == 200 else {
-            throw AiHTTPError(status: status ?? 0)
+            throw AiHTTPError(status: status ?? 0, body: data)
         }
         return try JSONDecoder().decode(AnalysisResponse.self, from: data)
     }

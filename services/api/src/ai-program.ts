@@ -12,9 +12,10 @@ import {
   ProgramSchema,
 } from "@monolith/schemas";
 import type { Context } from "hono";
+import { meterOf } from "./ai-gate";
 import { EXERCISE_BY_ID, EXERCISE_CATALOG } from "./catalog";
 import { callGeminiStructured } from "./gemini";
-import type { Env } from "./index";
+import type { AppEnv, Env } from "./index";
 
 const SYSTEM_PROMPT = [
   "You are the MONOLITH strength programming architect.",
@@ -109,7 +110,7 @@ function findUnknownExerciseIds(proposal: ProgramProposal): string[] {
   return unknown;
 }
 
-export async function handleAiProgram(c: Context<{ Bindings: Env }>) {
+export async function handleAiProgram(c: Context<AppEnv>) {
   // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
 
   const body = await c.req.json().catch(() => null);
@@ -146,6 +147,7 @@ export async function handleAiProgram(c: Context<{ Bindings: Env }>) {
 
   const ai = await callGeminiStructured({
     env: c.env,
+    meter: meterOf(c),
     route: "POST /v1/ai/program",
     tier: "reasoning",
     systemPrompt: SYSTEM_PROMPT,

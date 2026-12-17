@@ -9,8 +9,9 @@ import {
   FoodAnalyzeResponseSchema,
 } from "@monolith/schemas";
 import type { Context } from "hono";
+import { meterOf } from "./ai-gate";
 import { geminiFetch, geminiText } from "./gemini";
-import type { Env } from "./index";
+import type { AppEnv, Env } from "./index";
 
 const SYSTEM_PROMPT = [
   "You are a sports nutrition meal estimator.",
@@ -48,7 +49,7 @@ function normalizeTotals(data: FoodAnalyzeResponse): FoodAnalyzeResponse {
   return { ...data, kcal, protein, carbs, fat };
 }
 
-export async function handleAiFood(c: Context<{ Bindings: Env }>) {
+export async function handleAiFood(c: Context<AppEnv>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
@@ -83,18 +84,23 @@ export async function handleAiFood(c: Context<{ Bindings: Env }>) {
 
   let currentParts = parts;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await geminiFetch(url, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": c.env.GEMINI_API_KEY,
+    const res = await geminiFetch(
+      url,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": c.env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: [{ role: "user", parts: currentParts }],
+          generationConfig: { responseMimeType: "application/json" },
+        }),
       },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: currentParts }],
-        generationConfig: { responseMimeType: "application/json" },
-      }),
-    });
+      undefined,
+      meterOf(c),
+    );
     if (!res.ok) {
       console.log(
         JSON.stringify({

@@ -4,7 +4,7 @@
  * and deletes the auth user via the service role (cascading all user rows).
  */
 import type { Context } from "hono";
-import type { Env } from "./index";
+import type { AppEnv, Env } from "./index";
 
 interface AuthUser {
   id: string;
@@ -61,7 +61,7 @@ async function deleteUserStorage(
   });
 }
 
-export async function handleDeleteAccount(c: Context<{ Bindings: Env }>) {
+export async function handleDeleteAccount(c: Context<AppEnv>) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   const supabaseUrl = c.env?.SUPABASE_URL?.replace(/\/+$/, "");
