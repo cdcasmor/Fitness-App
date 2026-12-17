@@ -1,10 +1,12 @@
-import { readFileSync } from "node:fs";
 import { FoodAnalyzeResponseSchema } from "@monolith/schemas";
 import { describe, expect, it, vi } from "vitest";
 import { geminiText } from "../src/gemini";
 import app from "../src/index";
 
 const live = process.env.LIVE_GEMINI === "1" && Boolean(process.env.GEMINI_API_KEY);
+// The API is typed for Workers (no Node types), so load fs by a computed specifier in this Node-only test.
+const fsModule = "node:fs";
+const { readFileSync } = (await import(fsModule)) as { readFileSync: (u: URL) => Uint8Array };
 const photo = readFileSync(
   new URL("../../../test-fixtures/images/fake-meal-plate.jpg", import.meta.url),
 );
@@ -20,7 +22,9 @@ describe.skipIf(!live)("live Gemini: food photo", () => {
         if (u.includes("/auth/v1/user"))
           return new Response(JSON.stringify({ id: `test-user-photo-${model}` }));
         if (u.startsWith("https://example.supabase.co/storage/"))
-          return new Response(photo, { headers: { "content-type": "image/jpeg" } });
+          return new Response(photo as unknown as ArrayBuffer, {
+            headers: { "content-type": "image/jpeg" },
+          });
         const res = await realFetch(url, init);
         const body = await res
           .clone()

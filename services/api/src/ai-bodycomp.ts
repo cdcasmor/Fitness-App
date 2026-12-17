@@ -6,22 +6,15 @@
 import {
   BodyCompPhotoRequestSchema,
   BodyCompPhotoResponseSchema,
-  BodyCompRawEstimateSchema,
   ScanExtractRequestSchema,
-  ScanExtractResponseSchema,
 } from "@monolith/schemas";
 import type { Context } from "hono";
-import type { z } from "zod";
 import { type Meter, meterOf } from "./ai-gate";
+import { geminiText, parseAiOutput, structuredConfig } from "./ai-output";
 import { smoothBodyCompEstimate } from "./bodycomp-smoothing";
-import { geminiFetch, geminiText } from "./gemini";
+import { geminiFetch } from "./gemini";
 import type { AppEnv, Env } from "./index";
-
-const SCAN_PROMPT = [
-  "Extract structured metrics from this InBody or DEXA scan printout.",
-  "Output JSON ONLY: { modality, weightKg, bodyFatPct, skeletalMuscleMassKg, leanBodyMassKg, visceralFatLevel, confidenceScore, notes }.",
-  "Convert lb to kg if needed. Use null for any unreadable field. Do not diagnose or comment on health.",
-].join("\n");
+import { PROMPTS, type PromptSpec, promptTag, renderPrompt } from "./prompts";
 
 function isAllowedSignedUrl(raw: string, supabaseUrl?: string): boolean {
   try {
@@ -50,10 +43,10 @@ async function fetchImagePart(
 
 async function callVision<T>(
   env: Env,
-  systemPrompt: string,
+  prompt: PromptSpec<T>,
   parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }>,
-  schema: z.ZodType<T>,
   meter?: Meter | undefined,
+  vars: Record<string, string | number> = {},
 ): Promise<
   | { ok: true; data: T; model: string }
   | { ok: false; status: 502 | 422; error: string; model: string }
@@ -61,6 +54,7 @@ async function callVision<T>(
   const model = env.AI_MODEL_VISION ?? "gemini-4-hydrogen";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   let current = parts;
+  let issues: string[] = [];
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await geminiFetch(
       url,
@@ -71,30 +65,28 @@ async function callVision<T>(
           "x-goog-api-key": env.GEMINI_API_KEY ?? "",
         },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
+          systemInstruction: { parts: [{ text: renderPrompt(prompt, vars) }] },
           contents: [{ role: "user", parts: current }],
-          generationConfig: { responseMimeType: "application/json" },
+          generationConfig: structuredConfig(prompt.output),
         }),
       },
       undefined,
       meter,
     );
     if (!res.ok) return { ok: false, status: 502, error: "ai_upstream_error", model };
-    const body = (await res.json().catch(() => null)) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    } | null;
-    const text = geminiText(body);
-    try {
-      const parsed = schema.safeParse(JSON.parse(text));
-      if (parsed.success) return { ok: true, data: parsed.data, model };
-    } catch {
-      // retry once
-    }
+    const parsed = parseAiOutput(prompt.output, geminiText(await res.json().catch(() => null)));
+    if (parsed.ok) return { ok: true, data: parsed.data, model };
+    issues = parsed.issues;
     current = [
       ...parts,
-      { text: "Previous output was invalid JSON. Return ONLY valid schema JSON." },
+      {
+        text: "Your previous reply did not match the response schema. Reply again with JSON that matches it exactly.",
+      },
     ];
   }
+  console.log(
+    JSON.stringify({ route: prompt.route, prompt: promptTag(prompt), model, status: 422, issues }),
+  );
   return { ok: false, status: 422, error: "ai_invalid_output", model };
 }
 
@@ -117,15 +109,14 @@ export async function handleAiBodyComp(c: Context<AppEnv>) {
     return c.json({ error: "invalid_image_url", requestId }, 400);
 
   const baselineText = req.baselineBfPct != null ? `${req.baselineBfPct}%` : "unknown";
-  const systemPrompt = `You are a body-composition analyst. Estimate body-fat percentage from the images. The user's last recorded body fat was ${baselineText} and weight changed ${req.weightChange14dKg} kg in 14 days. Your estimate must not deviate more than ±1.5 points from the baseline unless the visual evidence is unambiguous. Output JSON only: {estimated_bf, confidence_score, notes}. Do not comment on attractiveness, health status or diagnose anything.`;
 
   const validParts = imgParts.filter((p): p is NonNullable<typeof p> => p !== null);
   const ai = await callVision(
     c.env,
-    systemPrompt,
+    PROMPTS.bodyCompPhoto,
     [...validParts, { text: "Estimate body-fat percentage from front, side, and back photos." }],
-    BodyCompRawEstimateSchema,
     meterOf(c),
+    { baseline: baselineText, weightChange: req.weightChange14dKg },
   );
   console.log(
     JSON.stringify({
@@ -167,9 +158,8 @@ export async function handleAiScanExtract(c: Context<AppEnv>) {
 
   const ai = await callVision(
     c.env,
-    SCAN_PROMPT,
+    PROMPTS.scanExtract,
     [imgPart, { text: `Modality hint: ${parsedReq.data.modality}` }],
-    ScanExtractResponseSchema,
     meterOf(c),
   );
   console.log(

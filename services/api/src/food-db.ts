@@ -11,7 +11,7 @@ import {
   NormalizedFoodItemSchema,
 } from "@monolith/schemas";
 import type { Context } from "hono";
-import type { AppEnv, Env } from "./index";
+import type { AppEnv } from "./index";
 
 const OFF_HEADERS = {
   "user-agent": "MONOLITH-Fitness/1.0 (https://github.com/cdcasmor/Fitness-App)",

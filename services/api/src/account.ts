@@ -4,7 +4,7 @@
  * and deletes the auth user via the service role (cascading all user rows).
  */
 import type { Context } from "hono";
-import type { AppEnv, Env } from "./index";
+import type { AppEnv } from "./index";
 
 interface AuthUser {
   id: string;
