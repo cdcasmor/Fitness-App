@@ -47,6 +47,7 @@ enum UITestSeed {
         profile.proteinTargetG = 180
         context.insert(profile)
         ProgramStore.ensureSixWeekProgram(in: context, profile: profile)
+        ProgramSchedule.refresh(in: context)
         let set1 = LoggedSet(exerciseId: "bench_bb", setIndex: 0, loadKg: 80, reps: 8, rpe: 8)
         context.insert(WorkoutLog(sessionLabel: "Upper A", startedAt: .now.addingTimeInterval(-86_400),
                                   endedAt: .now.addingTimeInterval(-82_800), sets: [set1]))

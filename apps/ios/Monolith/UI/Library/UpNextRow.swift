@@ -8,7 +8,7 @@ struct UpNextRow: View {
     let trainedThisWeek: Int
 
     var body: some View {
-        let next = ScheduleNav.upNext(completed: profile.completedSessions, count: ProgramTemplate.sessions.count,
+        let next = ScheduleNav.upNext(completed: profile.completedSessions, count: ProgramSchedule.count,
                                       daysPerWeek: profile.daysPerWeek, doneThisWeek: trainedThisWeek)
         if !next.isEmpty {
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
@@ -28,9 +28,9 @@ struct UpNextRow: View {
     private func card(_ idx: Int, pos: Int) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(pos == 0 ? "Next" : "Then").font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.primary)
-            Text(ProgramTemplate.label(sessionIndex: idx)).font(MonoFont.display(MonoTypeSize.headline2))
+            Text(ProgramSchedule.label(idx)).font(MonoFont.display(MonoTypeSize.headline2))
                 .foregroundStyle(MonoColor.textPrimary)
-            Text("\(ProgramTemplate.sessions[idx].slots.count) exercises").font(MonoFont.body(MonoTypeSize.label2))
+            Text("\(ProgramSchedule.session(idx).exerciseIds.count) exercises").font(MonoFont.body(MonoTypeSize.label2))
                 .foregroundStyle(MonoColor.secondary)
         }
         .padding(MonoSpacing.s12)

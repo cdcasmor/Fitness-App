@@ -49,6 +49,7 @@ enum ProgramStore {
         }
         context.insert(program)
         try? context.save()
+        ProgramSchedule.save(ProgramBuilder.schedule(of: program))
     }
 
     /// Deletes all user data (profile, program hierarchy, logs, food, pending syncs).
@@ -75,6 +76,7 @@ enum ProgramStore {
         try? context.delete(model: PlannedExercise.self)
         context.insert(program)
         try? context.save()
+        ProgramSchedule.save(ProgramBuilder.schedule(of: program))
     }
 
     /// Looks up the matching exercise slot in `targetWeek` for the given `sessionIndex` and `order`.

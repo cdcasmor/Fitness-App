@@ -15,7 +15,7 @@ struct WorkoutDetailView: View {
     @State private var session: ActiveSessionModel?
     @State private var confirmSkip = false
     @Environment(\.dismiss) private var dismiss
-    private var count: Int { ProgramTemplate.sessions.count }
+    private var count: Int { ProgramSchedule.count }
     private var isToday: Bool { ScheduleNav.today(completed: profile.completedSessions, count: count) == sessionIndex }
 
     private var activeWeek: Int { selectedWeek ?? profile.week }
@@ -24,7 +24,7 @@ struct WorkoutDetailView: View {
         if !forWeek.isEmpty { return forWeek }
         return planned.filter { $0.sessionIndex == sessionIndex }
     }
-    private var label: String { ProgramTemplate.label(sessionIndex: sessionIndex) }
+    private var label: String { ProgramSchedule.label(sessionIndex) }
     private var heroAssetName: String { MediaAssets.workoutHero(forSessionLabel: label) }
 
     private var summary: WorkoutEstimates.Summary {
@@ -82,7 +82,7 @@ struct WorkoutDetailView: View {
             }
         }
         .confirmationDialog("Skip \(label)?", isPresented: $confirmSkip, titleVisibility: .visible) {
-            Button("Skip — move on to \(ProgramTemplate.label(sessionIndex: sessionIndex + 1))") {
+            Button("Skip — move on to \(ProgramSchedule.label(sessionIndex + 1))") {
                 profile.completedSessions = ScheduleNav.skipToday(completed: profile.completedSessions)
                 dismiss()
             }
