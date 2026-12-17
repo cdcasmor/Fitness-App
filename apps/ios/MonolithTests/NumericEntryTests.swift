@@ -14,7 +14,13 @@ final class NumericEntryTests: XCTestCase {
     }
 
     func testRpeAddsDecimalPoint() {
-        XCTAssertEqual(NumericEntry.sanitize("8", kind: .rpe), "8.")
+        XCTAssertEqual(NumericEntry.sanitize("8", kind: .rpe), "8") // no early point (17 Dec)
+        XCTAssertEqual(NumericEntry.sanitize("75", kind: .rpe), "7.5")
+        XCTAssertEqual(NumericEntry.sanitize("15", kind: .rpe), "1.5")
+        XCTAssertEqual(NumericEntry.rpeValue("7"), 7)
+        XCTAssertEqual(NumericEntry.rpeValue("7.8"), 8)
+        XCTAssertEqual(NumericEntry.rpeValue("7.3"), 7.5)
+        XCTAssertNil(NumericEntry.rpeValue("0"))
         XCTAssertEqual(NumericEntry.sanitize("8.5", kind: .rpe), "8.5")
         XCTAssertEqual(NumericEntry.sanitize("1", kind: .rpe), "1")
         XCTAssertEqual(NumericEntry.sanitize("10", kind: .rpe), "10")

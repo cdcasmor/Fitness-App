@@ -60,6 +60,8 @@ struct MainTabView: View {
                             isPresented: $confirmDiscardPending, titleVisibility: .visible) {
             Button("Discard workout", role: .destructive) {
                 ActiveSessionStore.shared.clear()
+                WorkoutReminders.shared.cancelRestEnd()
+                WorkoutLiveActivityManager.end()
                 pendingSnapshot = nil
             }
         }
@@ -81,8 +83,10 @@ struct MainTabView: View {
             Button("RESUME") {
                 if let model = ActiveSessionModel.restore(from: snapshot, planned: planned) {
                     resumedSession = model
+                    WatchWorkoutLauncher.start(.traditionalStrengthTraining) // a resumed workout continues on the watch
                 } else {
                     ActiveSessionStore.shared.clear()
+                    WorkoutLiveActivityManager.end()
                     pendingSnapshot = nil
                 }
             }

@@ -51,12 +51,16 @@ enum ProgramGenerator {
         } catch {
             note = "AI unavailable — built your program from the starter template."
         }
-        if let response {
-            AiProgramClient.buildPlannedExercises(from: response, owned: draft.equipment).forEach { context.insert($0) }
-            ProgramStore.ensureSixWeekProgram(in: context, profile: profile)
-        } else {
-            context.insert(ProgramTemplate.buildProgram(owned: draft.equipment, goal: draft.goal, daysPerWeek: draft.days))
+        // The AI program is stored as designed (its names, all 6 weeks); the template is only the offline fallback.
+        let built = response.flatMap {
+            ProgramBuilder.build(from: $0, owned: draft.equipment, goal: draft.goal,
+                                 daysPerWeek: draft.days, sessionLengthMin: draft.sessionLengthMin)
         }
+        if response != nil && built == nil { note = "AI program was unusable — built your program from the starter template." }
+        ProgramStore.replaceProgram(
+            with: built ?? ProgramTemplate.buildProgram(owned: draft.equipment, goal: draft.goal, daysPerWeek: draft.days),
+            in: context
+        )
         UserDefaults.standard.set(true, forKey: ProgramPreviewSheet.pendingKey) // show the program before it starts
         return note
     }

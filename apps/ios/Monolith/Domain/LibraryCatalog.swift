@@ -40,19 +40,19 @@ enum LibraryCatalog {
 
     /// Combines the user's active 4-session program with on-device endurance/conditioning protocols.
     static func allProtocols(goal: Goal, daysPerWeek: Int, bodyGoal: BodyGoal = .maintain, experience: Experience = .intermediate) -> [ProtocolItem] {
-        let programItems: [ProtocolItem] = ProgramTemplate.sessions.enumerated().map { index, session in
-            let exercises = session.slots.compactMap { ExerciseCatalog.exercise($0.exerciseId) }
+        let programItems: [ProtocolItem] = ProgramSchedule.sessions().enumerated().map { index, session in
+            let exercises = session.exerciseIds.compactMap { ExerciseCatalog.exercise($0) }
             let patterns = Array(Set(exercises.map { $0.pattern.label })).sorted()
             let muscles = muscleKeywords(for: session.label, patterns: patterns)
-            let estMin = max(30, session.slots.count * 7 + 8)
+            let estMin = max(30, session.exerciseIds.count * 7 + 8)
             return ProtocolItem(
                 id: "session_\(index)",
                 title: session.label,
-                subtitle: "\(goal.label) · \(session.slots.count) EXERCISES",
+                subtitle: "\(goal.label) · \(session.exerciseIds.count) EXERCISES",
                 category: .strength,
                 heroAsset: MediaAssets.workoutHero(forSessionLabel: session.label),
                 durationMinutes: estMin,
-                tagSummary: "STRENGTH · \(estMin) MIN · \(session.slots.count) EX",
+                tagSummary: "STRENGTH · \(estMin) MIN · \(session.exerciseIds.count) EX",
                 muscleTags: muscles,
                 sessionIndex: index,
                 overview: "Active \(daysPerWeek)-day block session driven by NSOD RPE progression.",

@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>UIAppFonts</key>
+	<array>
+		<string>SpaceGrotesk_700Bold.ttf</string>
+		<string>Inter_400Regular.ttf</string>
+		<string>Inter_600SemiBold.ttf</string>
+		<string>JetBrainsMono_500Medium.ttf</string>
+	</array>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

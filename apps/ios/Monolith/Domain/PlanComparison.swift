@@ -58,7 +58,7 @@ extension PlanComparison {
         report(model.exercises.map { d in
             let done = d.sets.filter(\.done)
             return Exercise(name: ExerciseCatalog.exercise(d.exerciseId)?.name ?? d.exerciseId,
-                            plannedSets: d.planned.sets, doneSets: done.count, targetRpe: d.planned.rpeTarget,
+                            plannedSets: d.effectiveTarget, doneSets: done.count, targetRpe: d.planned.rpeTarget,
                             avgRpe: done.isEmpty ? nil : done.map(\.rpe).reduce(0, +) / Double(done.count), skipped: d.skipped)
         })
     }

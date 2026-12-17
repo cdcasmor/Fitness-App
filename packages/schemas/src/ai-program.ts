@@ -20,6 +20,8 @@ export const ProgramRequestSchema = z.object({
   dailySteps: z.number().int().min(0).max(60000).optional(),
   ageYears: z.number().int().min(18).max(100).optional(),
   sex: z.string().max(20).optional(),
+  /** D-61: exercise catalogue version the app knows; absent = 1 (installs from before the library). */
+  catalogVersion: z.number().int().min(1).max(99).optional(),
 });
 
 /** Gemini A1 output: exercise IDs and ordering only. Never sets training numbers (D-04). */

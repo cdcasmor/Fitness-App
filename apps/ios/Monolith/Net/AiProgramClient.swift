@@ -31,6 +31,8 @@ struct AiProgramClient: AiProgramServicing, Sendable {
         var dailySteps: Int?
         var ageYears: Int?
         var sex: String?
+        /// D-61: library version this app knows, so the AI only proposes exercises it can show.
+        var catalogVersion: Int? = ExerciseCatalog.version
     }
 
     struct ExerciseSlot: Codable, Equatable, Sendable {

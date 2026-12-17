@@ -34,7 +34,7 @@ enum ExerciseEncyclopedia {
 
     @MainActor
     static func todaySessionIndex(for profile: Profile) -> Int {
-        profile.completedSessions % ProgramTemplate.sessions.count
+        profile.completedSessions % ProgramSchedule.count
     }
 
     @MainActor

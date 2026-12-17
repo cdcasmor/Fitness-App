@@ -7,6 +7,8 @@ struct MonolithApp: App {
     private let container: ModelContainer
 
     init() {
+        // Lock Screen buttons pressed with no workout open end the leftover Live Activity.
+        WorkoutCommand.onUnhandled = { WorkoutLiveActivityManager.endIfOrphaned() }
         MonoFonts.register()
         MonoSegmentedAppearance.apply()
         container = UITestSeed.isActive ? UITestSeed.makeContainer() : Self.makeContainer(inMemory: false)
@@ -47,6 +49,7 @@ enum UITestSeed {
         profile.proteinTargetG = 180
         context.insert(profile)
         ProgramStore.ensureSixWeekProgram(in: context, profile: profile)
+        ProgramSchedule.refresh(in: context)
         let set1 = LoggedSet(exerciseId: "bench_bb", setIndex: 0, loadKg: 80, reps: 8, rpe: 8)
         context.insert(WorkoutLog(sessionLabel: "Upper A", startedAt: .now.addingTimeInterval(-86_400),
                                   endedAt: .now.addingTimeInterval(-82_800), sets: [set1]))

@@ -21,6 +21,11 @@ final class ActiveSessionModel: Identifiable {
         var sets: [SetDraft]
         var swapPermanent = false
         var skipped = false
+        /// Today's target (after the readiness adjustment), fixed at the start. Deleting a set row doesn't lower
+        /// it, so the summary reports the set as not done (tester bug, 17 Dec). 0 = unknown (old saves).
+        var targetSets = 0
+
+        var effectiveTarget: Int { targetSets > 0 ? targetSets : sets.count }
     }
 
     let id = UUID()
@@ -56,7 +61,8 @@ final class ActiveSessionModel: Identifiable {
             return ExerciseDraft(
                 planned: p,
                 exerciseId: p.exerciseId,
-                sets: (0..<today.sets).map { _ in SetDraft(load: load, reps: "\(today.repsTarget)", rpe: p.rpeTarget) }
+                sets: (0..<today.sets).map { _ in SetDraft(load: load, reps: "\(today.repsTarget)", rpe: p.rpeTarget) },
+                targetSets: today.sets
             )
         }
     }
@@ -65,8 +71,9 @@ final class ActiveSessionModel: Identifiable {
         exercises.filter { !$0.skipped }.reduce(0) { $0 + $1.sets.filter(\.done).count }
     }
 
+    /// Target sets, plus any added beyond the target; a deleted row still counts toward the total.
     var totalSets: Int {
-        exercises.filter { !$0.skipped }.reduce(0) { $0 + $1.sets.count }
+        exercises.filter { !$0.skipped }.reduce(0) { $0 + max($1.effectiveTarget, $1.sets.count) }
     }
 
     func logged(for index: Int) -> [LoggedSet] {
@@ -125,7 +132,8 @@ final class ActiveSessionModel: Identifiable {
                     exerciseId: ex.exerciseId,
                     swapPermanent: ex.swapPermanent,
                     skipped: ex.skipped,
-                    sets: ex.sets.map { .init(load: $0.load, reps: $0.reps, rpe: $0.rpe, done: $0.done) }
+                    sets: ex.sets.map { .init(load: $0.load, reps: $0.reps, rpe: $0.rpe, done: $0.done) },
+                    targetSets: ex.targetSets > 0 ? ex.targetSets : nil
                 )
             }
         )
@@ -153,7 +161,8 @@ final class ActiveSessionModel: Identifiable {
                 exerciseId: exSnap.exerciseId,
                 sets: sets,
                 swapPermanent: exSnap.swapPermanent,
-                skipped: exSnap.skipped
+                skipped: exSnap.skipped,
+                targetSets: exSnap.targetSets ?? 0
             )
         }
         guard !drafts.isEmpty else { return nil }

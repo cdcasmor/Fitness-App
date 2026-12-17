@@ -36,6 +36,7 @@ struct ActiveSessionView: View {
                         completedSets: model.completedSets,
                         totalSets: model.totalSets
                     )
+                    RestAlertPermissionCard()
                     if model.mobility { MobilityCard() }
                     if let restEnds {
                         RestTimerBar(
@@ -76,8 +77,8 @@ struct ActiveSessionView: View {
                     Button("DISCARD") { confirmDiscard = true }.font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                 }
             }
-            .onAppear { restoreAndStart() }
-            .onDisappear { WatchSessionBridge.shared.push(state: .idle) } // ends the watch workout too
+            .onAppear { WorkoutCommand.liveSessionActive = true; restoreAndStart() }
+            .onDisappear { WorkoutCommand.liveSessionActive = false; WatchSessionBridge.shared.push(state: .idle) }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .inactive || phase == .background { persistSnapshot() }
             }
@@ -128,7 +129,7 @@ struct ActiveSessionView: View {
                         onToggleSkip: { model.toggleSkip(at: idx); advanceIfExerciseFinished(at: idx); persistAndSync() },
                         onAddSet: { model.addSet(at: idx); persistAndSync() },
                         onMutate: { persistAndSync() },
-                        onSetDone: { b in startRest(for: b); advanceIfExerciseFinished(at: idx); persistAndSync() },
+                        onSetDone: { b in advanceIfExerciseFinished(at: idx); startRest(for: b); persistAndSync() },
                         previousBest: SessionFeedback.bests(from: logs.flatMap(\.sets))[model.exercises[idx].exerciseId],
                         onDoNext: model.canMoveToNext(idx, after: expandedExerciseId)
                             ? { withAnimation { model.moveToNext(idx, after: expandedExerciseId) }; persistAndSync() } : nil
@@ -154,7 +155,7 @@ struct ActiveSessionView: View {
         )
     }
 
-    private var activeExerciseName: String { model.exerciseName(for: expandedExerciseId) }
+    private var activeExerciseName: String { model.nextSetText(after: expandedExerciseId) }
 
     /// Live Activity buttons and watch Skip / End (Cesar, 16 Dec).
     private func handleRemote(_ command: WorkoutCommand?) {
@@ -172,8 +173,9 @@ struct ActiveSessionView: View {
 
     private func handleWatchCompleteSet() {
         guard let block = WatchSessionBridge.completeNextSet(in: model, expandedExerciseId: expandedExerciseId) else { return }
-        startRest(for: block)
+        // Move on first, so the rest alert names the set that's actually next.
         if let idx = model.exercises.firstIndex(where: { $0.id == expandedExerciseId }) { advanceIfExerciseFinished(at: idx) }
+        startRest(for: block)
         persistAndSync()
     }
     private func startRest(for block: Int) {

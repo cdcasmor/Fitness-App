@@ -25,10 +25,10 @@ struct LibraryView: View {
     }
 
     private var todayIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
-    private var todayLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
+    private var todayLabel: String { ProgramSchedule.label(todayIndex) }
     private var todayCount: Int {
         let count = planned.filter { $0.weekNumber == profile.week && $0.sessionIndex == todayIndex }.count
-        return count > 0 ? count : ProgramTemplate.sessions[todayIndex].slots.count
+        return count > 0 ? count : ProgramSchedule.session(todayIndex).exerciseIds.count
     }
     private var isFiltering: Bool { filter != .all || !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 

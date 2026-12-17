@@ -27,7 +27,7 @@ struct ProgramPreviewSheet: View {
                 p.exercise.map { .init(sessionIndex: p.sessionIndex, order: p.order, name: $0.name, pattern: $0.pattern,
                                        sets: p.sets, repMin: p.repMin, repMax: p.repMax) }
             },
-            labels: { ProgramTemplate.label(sessionIndex: $0) }, goal: profile.goal,
+            labels: { ProgramSchedule.label($0) }, goal: profile.goal,
             experience: profile.experience, daysPerWeek: profile.daysPerWeek)
     }
 

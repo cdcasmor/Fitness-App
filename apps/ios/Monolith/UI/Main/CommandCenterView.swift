@@ -14,11 +14,11 @@ struct CommandCenterView: View {
     private var todayIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
     private var todayExerciseCount: Int {
         let count = planned.filter { $0.weekNumber == profile.week && $0.sessionIndex == todayIndex }.count
-        return count > 0 ? count : ProgramTemplate.sessions[todayIndex].slots.count
+        return count > 0 ? count : ProgramSchedule.session(todayIndex).exerciseIds.count
     }
     private var trainedThisWeek: Set<Int> { GreetingHeader.trainedDays(logs.map(\.startedAt), calendar: calendar) }
     private var doneThisWeek: Int { trainedThisWeek.count }
-    private var sessionLabel: String { ProgramTemplate.label(sessionIndex: todayIndex) }
+    private var sessionLabel: String { ProgramSchedule.label(todayIndex) }
     private var calendar: Calendar { NutritionDays.calendar(profile.timeZone) }
 
     private var todayFood: [FoodEntry] { foodEntries.filter { calendar.isDateInToday($0.loggedAt) } }

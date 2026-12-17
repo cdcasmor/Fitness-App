@@ -42,6 +42,7 @@ final class SyncService {
                 owned: profile.ownedEquipment, goal: profile.goal, daysPerWeek: profile.daysPerWeek
             )
             context.insert(program)
+            ProgramSchedule.save(ProgramBuilder.schedule(of: program))
         }
         await syncWorkoutLogs(session: session, in: context)
         try? context.save()

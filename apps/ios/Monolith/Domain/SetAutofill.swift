@@ -1,7 +1,7 @@
 import Foundation
 
-/// Fills the remaining sets of an exercise from what the user just entered (Cesar, 15 Dec):
-/// typing a weight copies it down; finishing a set re-estimates later sets from its reps + RPE.
+/// Fills the remaining sets of an exercise from what the user just entered (Cesar, 15 & 17 Dec):
+/// typing a weight copies it down; finishing a set copies its weight and reps down, with RPE nudging the weight.
 /// Sets the user already touched or finished are never overwritten. Suggestions only; NSOD is untouched.
 enum SetAutofill {
     /// Estimated 1RM from a set with reps-in-reserve (RIR = 10 − RPE): load × (1 + (reps + RIR) / 30).
@@ -31,13 +31,19 @@ enum SetAutofill {
         return out
     }
 
-    /// After row `i` was completed: later untouched rows get the load that hits their reps at their target RPE.
+    /// After row `i` was completed (tester feedback, 17 Dec): later untouched rows copy what was actually done,
+    /// weight and reps. RPE then nudges the weight only: each full point above that row's target RPE is one
+    /// increment lighter, each point below one heavier (at most 2 steps). Reps never change by themselves.
     static func afterCompletion(_ rows: [Row], completed i: Int, increment: Double) -> [Row] {
-        guard rows.indices.contains(i), let load = rows[i].load, load > 0, rows[i].reps > 0 else { return rows }
-        let max1 = e1rm(load: load, reps: rows[i].reps, rpe: rows[i].rpe)
+        guard rows.indices.contains(i), rows[i].reps > 0 else { return rows }
+        let done = rows[i]
         var out = rows
         for j in rows.indices where j > i && !out[j].done && !out[j].touched {
-            out[j].load = self.load(e1rm: max1, reps: out[j].reps, rpe: out[j].rpe, increment: increment)
+            out[j].reps = done.reps
+            guard let load = done.load, load > 0 else { continue } // bodyweight: reps only
+            let steps = min(2, max(-2, (done.rpe - out[j].rpe).rounded()))
+            let next = max(0, load - steps * increment)
+            out[j].load = increment > 0 ? Rounding.nearest(next, increment: increment) : next
         }
         return out
     }
