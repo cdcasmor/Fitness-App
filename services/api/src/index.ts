@@ -29,6 +29,8 @@ export type Env = {
   AI_MODEL_REASONING?: string;
   AI_MODEL_FAST?: string;
   AI_MODEL_VISION?: string;
+  /** W1.5: model for typed food logs (default gemini-3.5-flash-lite). */
+  AI_MODEL_FOOD?: string;
   /** D-58: tier for users with no grant or subscription ("tester" on staging). */
   DEFAULT_TIER?: string;
   /** D-58: total AI spend per UTC day after which AI pauses for everyone. */

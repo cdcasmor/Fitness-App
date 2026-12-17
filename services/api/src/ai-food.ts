@@ -77,9 +77,11 @@ export async function handleAiFood(c: Context<AppEnv>) {
     text: `MEAL_INPUT:\n${JSON.stringify({ text: req.text ?? "", units: req.units })}`,
   });
 
+  // W1.5 (D-58): typed meals go to Flash Lite, measured 17 Dec at 4.7% mean kcal error vs Hydrogen's
+  // 3.1%, 7× faster and ~15× cheaper. Photos stay on Hydrogen until a photo comparison is run.
   const model = req.signedImageUrl
     ? (c.env.AI_MODEL_VISION ?? "gemini-4-hydrogen")
-    : (c.env.AI_MODEL_FAST ?? "gemini-4-hydrogen");
+    : (c.env.AI_MODEL_FOOD ?? "gemini-3.5-flash-lite");
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   let currentParts = parts;

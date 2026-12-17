@@ -220,7 +220,7 @@ describe.skipIf(!live)("live Gemini: food model comparison", () => {
         GEMINI_API_KEY: process.env.GEMINI_API_KEY,
         SUPABASE_URL: "https://example.supabase.co",
         SUPABASE_ANON_KEY: "test-anon-key",
-        AI_MODEL_FAST: model,
+        AI_MODEL_FOOD: model,
       };
       for (const [text, ref] of meals) {
         const t = Date.now();
