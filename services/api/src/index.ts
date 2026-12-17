@@ -9,6 +9,7 @@ import { z } from "zod";
 import { handleDeleteAccount } from "./account";
 import { handleAiBodyComp, handleAiScanExtract } from "./ai-bodycomp";
 import { handleAiFood } from "./ai-food";
+import { aiGate, handleEntitlements } from "./ai-gate";
 import { handleAiProgramImport } from "./ai-import";
 import { handleAiInsights } from "./ai-insights";
 import { handleAiProgram } from "./ai-program";
@@ -28,9 +29,19 @@ export type Env = {
   AI_MODEL_REASONING?: string;
   AI_MODEL_FAST?: string;
   AI_MODEL_VISION?: string;
+  /** W1.5: model for typed food logs (default gemini-3.5-flash-lite). */
+  AI_MODEL_FOOD?: string;
+  /** D-58: tier for users with no grant or subscription ("tester" on staging). */
+  DEFAULT_TIER?: string;
+  /** D-58: total AI spend per UTC day after which AI pauses for everyone. */
+  AI_DAILY_CEILING_USD?: string;
+  /** D-58: Cloudflare rate-limiting binding shared by every Worker copy. */
+  AI_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 };
 
-const app = new Hono<{ Bindings: Env }>();
+export type AppEnv = { Bindings: Env; Variables: { userId: string } };
+
+const app = new Hono<AppEnv>();
 
 app.get("/healthz", (c) =>
   c.json({ ok: true, service: "monolith-api", env: c.env?.ENVIRONMENT ?? "local" }),
@@ -38,13 +49,22 @@ app.get("/healthz", (c) =>
 
 /**
  * POST /v1/nsod/next: next-session targets for up to 30 exercises.
- * Stateless pure compute (stores nothing, no user data). Auth/App Attest arrive with M7.
+ * Stateless pure compute (stores nothing, no user data). Requires sign-in; App Attest arrives with M7.
  */
 const NsodBatch = z.object({
   context: NsodContext,
   items: z.array(LastExercisePerformance).min(1).max(30),
 });
 
+// W3.1 step 1: a token, when sent, must be valid; requests without one are still served (and logged)
+// until installed apps send it. Step 2 swaps this for requireUser.
+app.use("/v1/nsod/*", async (c, next) => {
+  if (!c.req.header("Authorization")) {
+    console.log(JSON.stringify({ metric: "nsod_unauthenticated" }));
+    return next();
+  }
+  return requireUser(c as unknown as Parameters<typeof requireUser>[0], next);
+});
 app.post("/v1/nsod/next", async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = NsodBatch.safeParse(body);
@@ -58,6 +78,7 @@ app.post("/v1/nsod/next", async (c) => {
 app.delete("/v1/account", (c) => handleDeleteAccount(c));
 
 app.use("/v1/ai/*", requireUser);
+app.use("/v1/ai/*", aiGate);
 app.post("/v1/ai/program", (c) => handleAiProgram(c));
 app.post("/v1/ai/program-import", (c) => handleAiProgramImport(c));
 app.post("/v1/ai/refine", (c) => handleAiRefine(c));
@@ -65,6 +86,9 @@ app.post("/v1/ai/food", (c) => handleAiFood(c));
 app.post("/v1/ai/bodycomp", (c) => handleAiBodyComp(c));
 app.post("/v1/ai/scan-extract", (c) => handleAiScanExtract(c));
 app.post("/v1/ai/insights", (c) => handleAiInsights(c));
+
+app.use("/v1/me/*", requireUser);
+app.get("/v1/me/entitlements", (c) => handleEntitlements(c));
 
 app.use("/v1/food/*", requireUser);
 app.get("/v1/food/search", (c) => handleFoodSearch(c));

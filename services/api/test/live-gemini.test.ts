@@ -167,3 +167,88 @@ describe.skipIf(!live)("live Gemini: model latency probe", () => {
     }, 90_000);
   }
 });
+
+/**
+ * W1.5 (D-58): can food logging move from Hydrogen to Flash Lite without losing accuracy?
+ * Reference kcal are approximate USDA-style totals; what matters is the gap between models.
+ */
+describe.skipIf(!live)("live Gemini: food model comparison", () => {
+  const meals: Array<[string, number]> = [
+    ["8 oz grilled chicken breast with 1 cup cooked white rice", 580],
+    ["2 large eggs scrambled in 1 tsp butter, 2 slices whole wheat toast", 350],
+    ["Big Mac and medium fries", 910],
+    ["1 cup 2% Greek yogurt, 1/2 cup blueberries, 1 tbsp honey", 256],
+    ["6 oz baked salmon, 1 cup roasted broccoli, 1 medium baked potato", 565],
+  ];
+  const realFetch = globalThis.fetch;
+  const results: Record<
+    string,
+    { errPct: number[]; ms: number[]; inTok: number[]; outTok: number[] }
+  > = {};
+  for (const model of ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]) {
+    it(`food accuracy on ${model}`, async () => {
+      const r: { errPct: number[]; ms: number[]; inTok: number[]; outTok: number[] } = {
+        errPct: [],
+        ms: [],
+        inTok: [],
+        outTok: [],
+      };
+      results[model] = r;
+      vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+        if (String(url).includes("/auth/v1/user"))
+          return new Response(JSON.stringify({ id: `test-user-${model}` }));
+        const res = await realFetch(url, init);
+        const body = (await res
+          .clone()
+          .json()
+          .catch(() => null)) as {
+          usageMetadata?: {
+            promptTokenCount?: number;
+            candidatesTokenCount?: number;
+            thoughtsTokenCount?: number;
+          };
+        } | null;
+        const u = body?.usageMetadata;
+        if (u) {
+          r.inTok.push(u.promptTokenCount ?? 0);
+          r.outTok.push((u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0));
+        }
+        return res;
+      });
+      const env = {
+        ENVIRONMENT: "test",
+        GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+        SUPABASE_URL: "https://example.supabase.co",
+        SUPABASE_ANON_KEY: "test-anon-key",
+        AI_MODEL_FOOD: model,
+      };
+      for (const [text, ref] of meals) {
+        const t = Date.now();
+        const res = await app.request(
+          "/v1/ai/food",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json", Authorization: "Bearer t" },
+            body: JSON.stringify({ text, units: "imperial" }),
+          },
+          env,
+        );
+        r.ms.push(Date.now() - t);
+        const json = (await res.json().catch(() => ({}))) as { kcal?: number };
+        expect(res.status).toBe(200);
+        r.errPct.push(Math.abs((json.kcal ?? 0) - ref) / ref);
+      }
+      const avg = (a: number[]) => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length);
+      console.log(
+        JSON.stringify({
+          model,
+          meanAbsErrPct: Math.round(avg(r.errPct) * 1000) / 10,
+          meanMs: Math.round(avg(r.ms)),
+          meanInputTokens: Math.round(avg(r.inTok)),
+          meanOutputTokens: Math.round(avg(r.outTok)),
+        }),
+      );
+      vi.unstubAllGlobals();
+    }, 300_000);
+  }
+});

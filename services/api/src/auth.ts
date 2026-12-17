@@ -5,7 +5,11 @@
  */
 import type { MiddlewareHandler } from "hono";
 
-export type AuthEnv = { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string };
+export type AuthEnv = {
+  SUPABASE_URL?: string;
+  SUPABASE_ANON_KEY?: string;
+  AI_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+};
 
 const PER_MINUTE = 10;
 const PER_DAY = 200;
@@ -38,12 +42,20 @@ export async function verifyUser(
   return typeof user?.id === "string" && user.id.length > 0 ? user.id : null;
 }
 
-export const requireUser: MiddlewareHandler<{ Bindings: AuthEnv }> = async (c, next) => {
+export const requireUser: MiddlewareHandler<{
+  Bindings: AuthEnv;
+  Variables: { userId: string };
+}> = async (c, next) => {
   if (!c.env?.SUPABASE_URL || !c.env?.SUPABASE_ANON_KEY) {
     return c.json({ error: "auth_not_configured" }, 503);
   }
   const userId = await verifyUser(c.env, c.req.header("Authorization"));
   if (!userId) return c.json({ error: "unauthorized" }, 401);
-  if (!allowUser(userId)) return c.json({ error: "rate_limited" }, 429);
+  // D-58: one shared per-minute counter across Worker copies when the binding exists.
+  const allowed = c.env.AI_LIMITER
+    ? (await c.env.AI_LIMITER.limit({ key: userId }).catch(() => ({ success: true }))).success
+    : allowUser(userId);
+  if (!allowed) return c.json({ error: "rate_limited" }, 429);
+  c.set("userId", userId);
   await next();
 };

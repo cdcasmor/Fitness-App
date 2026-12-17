@@ -9,8 +9,9 @@ import {
   WeeklyInsightsResponseSchema,
 } from "@monolith/schemas";
 import type { Context } from "hono";
+import { meterOf } from "./ai-gate";
 import { callGeminiStructured } from "./gemini";
-import type { Env } from "./index";
+import type { AppEnv, Env } from "./index";
 
 const SYSTEM_PROMPT = [
   "You are the MONOLITH strength & nutrition weekly review coach.",
@@ -48,7 +49,7 @@ export function computeWeeklyMetrics(req: WeeklyInsightsRequest) {
   };
 }
 
-export async function handleAiInsights(c: Context<{ Bindings: Env }>) {
+export async function handleAiInsights(c: Context<AppEnv>) {
   // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
   const rawBody = await c.req.json().catch(() => null);
   const parsedReq = WeeklyInsightsRequestSchema.safeParse(rawBody);
@@ -69,6 +70,7 @@ export async function handleAiInsights(c: Context<{ Bindings: Env }>) {
 
   const ai = await callGeminiStructured({
     env: c.env,
+    meter: meterOf(c),
     route: "POST /v1/ai/insights",
     tier: "fast",
     systemPrompt: SYSTEM_PROMPT,

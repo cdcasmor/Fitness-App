@@ -12,9 +12,10 @@ import {
   ProgramImportResponseSchema,
 } from "@monolith/schemas";
 import type { Context } from "hono";
+import { meterOf } from "./ai-gate";
 import { type CatalogExercise, EXERCISE_BY_ID, EXERCISE_CATALOG } from "./catalog";
 import { callGeminiStructured, type GeminiPart } from "./gemini";
-import type { Env } from "./index";
+import type { AppEnv, Env } from "./index";
 
 const SYSTEM_PROMPT = [
   "You are the MONOLITH program parser.",
@@ -134,7 +135,7 @@ export function buildImportedProgram(
   });
 }
 
-export async function handleAiProgramImport(c: Context<{ Bindings: Env }>) {
+export async function handleAiProgramImport(c: Context<AppEnv>) {
   // Auth + per-user rate limit are enforced by requireUser middleware (SEC1).
   const parsedReq = ProgramImportRequestSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsedReq.success) return c.json({ error: "invalid_request" }, 400);
@@ -156,6 +157,7 @@ export async function handleAiProgramImport(c: Context<{ Bindings: Env }>) {
 
   const ai = await callGeminiStructured({
     env: c.env,
+    meter: meterOf(c),
     route: "POST /v1/ai/program-import",
     tier: req.mediaBase64 ? "vision" : "reasoning",
     systemPrompt: SYSTEM_PROMPT,

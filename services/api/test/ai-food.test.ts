@@ -35,7 +35,7 @@ describe("POST /v1/ai/food", () => {
     vi.unstubAllGlobals();
   });
 
-  it("analyzes text meal with Fast model and returns normalized totals", async () => {
+  it("analyzes a typed meal on Flash Lite (W1.5) and returns normalized totals", async () => {
     const urls: string[] = [];
     const apiKeys: (string | undefined)[] = [];
     vi.stubGlobal(
@@ -61,7 +61,7 @@ describe("POST /v1/ai/food", () => {
       env,
     );
     expect(res.status).toBe(200);
-    expect(urls[0]).toContain("gemini-4-hydrogen");
+    expect(urls[0]).toContain("gemini-3.5-flash-lite");
     expect(urls[0]).not.toContain("key=");
     expect(urls[0]).not.toContain(env.GEMINI_API_KEY);
     expect(apiKeys[0]).toBe(env.GEMINI_API_KEY);
