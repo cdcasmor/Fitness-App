@@ -144,3 +144,25 @@ struct SessionBlockHeader: View {
         }
     }
 }
+
+/// Small labelled button in an exercise card header (HOW, SWAP, SKIP, DO NEXT).
+struct SessionHeaderAction: View {
+    let icon: String
+    let label: String
+    let accent: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: MonoSpacing.s4) {
+                Image(systemName: icon).font(.system(size: MonoTypeSize.label3, weight: .semibold))
+                Text(label).font(MonoFont.mono(MonoTypeSize.label3))
+            }
+            .foregroundStyle(accent ? MonoColor.primary : MonoColor.secondary)
+            .padding(.horizontal, MonoSpacing.s8)
+            .padding(.vertical, MonoSpacing.s8)
+            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+}

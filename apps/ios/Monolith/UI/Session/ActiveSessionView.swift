@@ -116,24 +116,23 @@ struct ActiveSessionView: View {
     }
 
     private var blocksList: some View {
-        ForEach([1, 2, 3], id: \.self) { block in
-            let indices = model.exercises.indices.filter { model.exercises[$0].planned.block == block }
-            if !indices.isEmpty {
-                VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-                    SessionBlockHeader(block: block, exercises: indices.map { model.exercises[$0] })
-                    ForEach(indices, id: \.self) { idx in
-                        let id = model.exercises[idx].id
-                        ExerciseCard(
-                            draft: $model.exercises[idx], isExpanded: expandedExerciseId == id,
-                            onToggleExpand: { expandedExerciseId = (expandedExerciseId == id) ? nil : id; persistAndSync() },
-                            onSwap: { swapIndex = idx },
-                            onToggleSkip: { model.toggleSkip(at: idx); advanceIfExerciseFinished(at: idx); persistAndSync() },
-                            onAddSet: { model.addSet(at: idx); persistAndSync() },
-                            onMutate: { persistAndSync() },
-                            onSetDone: { b in startRest(for: b); advanceIfExerciseFinished(at: idx); persistAndSync() },
-                            previousBest: SessionFeedback.bests(from: logs.flatMap(\.sets))[model.exercises[idx].exerciseId]
-                        )
-                    }
+        ForEach(model.blockRuns) { run in
+            VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+                SessionBlockHeader(block: run.block, exercises: run.indices.map { model.exercises[$0] })
+                ForEach(run.indices, id: \.self) { idx in
+                    let id = model.exercises[idx].id
+                    ExerciseCard(
+                        draft: $model.exercises[idx], isExpanded: expandedExerciseId == id,
+                        onToggleExpand: { expandedExerciseId = (expandedExerciseId == id) ? nil : id; persistAndSync() },
+                        onSwap: { swapIndex = idx },
+                        onToggleSkip: { model.toggleSkip(at: idx); advanceIfExerciseFinished(at: idx); persistAndSync() },
+                        onAddSet: { model.addSet(at: idx); persistAndSync() },
+                        onMutate: { persistAndSync() },
+                        onSetDone: { b in startRest(for: b); advanceIfExerciseFinished(at: idx); persistAndSync() },
+                        previousBest: SessionFeedback.bests(from: logs.flatMap(\.sets))[model.exercises[idx].exerciseId],
+                        onDoNext: model.canMoveToNext(idx, after: expandedExerciseId)
+                            ? { withAnimation { model.moveToNext(idx, after: expandedExerciseId) }; persistAndSync() } : nil
+                    )
                 }
             }
         }
