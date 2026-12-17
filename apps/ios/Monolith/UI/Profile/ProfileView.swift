@@ -147,10 +147,10 @@ struct ProfileView: View {
                             isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Delete everything", role: .destructive) { resetAll() }
         }
-        .confirmationDialog("Sign out and clear local data on this phone?",
+        .confirmationDialog("Sign out? Your workouts and history stay on this phone.",
                             isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button("Sign out", role: .destructive) {
-                Task { await auth.signOutAndClearLocal(in: context) }
+                Task { await auth.signOutKeepingLocal() }
             }
         }
         .sheet(item: $infoModal) { modal in

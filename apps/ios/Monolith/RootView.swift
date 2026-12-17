@@ -14,7 +14,7 @@ struct RootView: View {
         Group {
             if !termsAccepted {
                 TermsView(requireAcceptance: true) { termsAccepted = true }
-            } else if auth.requiresReauthentication {
+            } else if auth.requiresReauthentication || (auth.signedOutExplicitly && !auth.isSignedIn) {
                 AuthWelcomeView()
             } else if let profile = profiles.first {
                 MainTabView(profile: profile)

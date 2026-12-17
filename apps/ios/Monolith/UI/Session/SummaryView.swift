@@ -9,6 +9,7 @@ struct SummaryView: View {
     var comparison: PlanComparison.Report?
     let onDone: () -> Void
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
+    @State private var watch = HealthService.SessionStats()
 
     private var latestLog: WorkoutLog? { logs.first }
 
@@ -22,7 +23,12 @@ struct SummaryView: View {
             VStack(alignment: .leading, spacing: MonoSpacing.s24) {
                 SummaryHeroHeader(sessionLabel: latestLog?.sessionLabel)
                 SummaryStatGrid(stats: stats)
+                WatchStatsRow(stats: watch)
                 if let comparison { PlanComparisonCard(report: comparison) }
+                ShareWorkoutButton(card: WorkoutShareCard(
+                    title: latestLog?.sessionLabel ?? "Workout", date: latestLog?.startedAt ?? .now,
+                    stats: [("Time", stats.durationText), ("Volume", stats.tonnageText), ("Sets", stats.setsText),
+                            (watch.avgHR != nil ? "Avg HR" : "Avg RPE", watch.avgHR.map { "\($0)" } ?? stats.avgRpeText)]))
                 progressionSection
             }
             .padding(MonoSpacing.s16)
@@ -33,6 +39,11 @@ struct SummaryView: View {
                 .background(MonoColor.bgBase)
         }
         .monoScreen()
+        .task {
+            guard let log = latestLog else { return }
+            try? await Task.sleep(for: .seconds(2)) // let the watch finish saving its workout
+            watch = await HealthService.shared.sessionStats(start: log.startedAt, end: log.endedAt)
+        }
     }
 
     private var progressionSection: some View {

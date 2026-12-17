@@ -140,9 +140,19 @@ struct AuthAndSyncTests {
         let manager = AuthManager(store: store, client: AuthClient(config: SupabaseConfig(url: nil, anonKey: nil, appleSignInEnabled: false)))
         #expect(manager.isSignedIn)
 
-        await manager.signOutAndClearLocal(in: context)
+        // Signing out keeps this phone's history (17 Dec) and routes back to Welcome.
+        await manager.signOutKeepingLocal()
         #expect(!manager.isSignedIn)
+        #expect(manager.signedOutExplicitly)
         #expect(store.load() == nil)
+        #expect(try context.fetch(FetchDescriptor<Profile>()).count == 1)
+
+        // A different account signing in on this phone gets a clean slate.
+        UserDefaults.standard.set("test-user-1", forKey: AuthManager.ownerKey)
+        await manager.setSignedIn(AuthSession(accessToken: "t2", refreshToken: "r2", userId: "test-user-2",
+                                              email: "other@example.com", expiresAt: nil), context: context)
         #expect(try context.fetch(FetchDescriptor<Profile>()).isEmpty)
+        #expect(!manager.signedOutExplicitly)
+        UserDefaults.standard.removeObject(forKey: AuthManager.ownerKey)
     }
 }

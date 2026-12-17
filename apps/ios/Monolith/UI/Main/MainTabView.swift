@@ -45,7 +45,10 @@ struct MainTabView: View {
                     .padding(.bottom, 64)
             }
         }
-        .onAppear { refreshPendingSnapshot() }
+        .onAppear {
+            refreshPendingSnapshot()
+            WatchSessionBridge.shared.activateIfNeeded() // ready before a workout asks the watch to start
+        }
         .sheet(isPresented: $programPreviewPending) { ProgramPreviewSheet(profile: profile) }
         .fullScreenCover(item: $resumedSession) { model in
             ActiveSessionView(model: model, profile: profile) {
