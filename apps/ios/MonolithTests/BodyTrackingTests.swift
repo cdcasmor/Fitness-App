@@ -5,12 +5,23 @@ import Testing
 private let now = Date(timeIntervalSince1970: 1_800_000_000)
 private func daysAgo(_ d: Double) -> Date { now.addingTimeInterval(-d * 86_400) }
 
+/// 21 daily weigh-ins ending today, changing by `perWeek` kg per week from `start`.
+private func series(start: Double, perWeek: Double) -> [(Date, Double)] {
+    var out: [(Date, Double)] = []
+    for i in 0...20 {
+        let day: Double = Double(20 - i)
+        let value: Double = start + Double(i) * perWeek / 7.0
+        out.append((daysAgo(day), value))
+    }
+    return out
+}
+
 @Suite("D-55 Body tracking")
 struct BodyTrackingTests {
     @Test func weeklyAveragesGroupByWeekAndDropOldData() {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "UTC")!
-        let values = [(daysAgo(200), 90.0), (daysAgo(8), 80.0), (daysAgo(9), 82.0), (daysAgo(1), 79.0)]
+        let values: [(Date, Double)] = [(daysAgo(200), 90), (daysAgo(8), 80), (daysAgo(9), 82), (daysAgo(1), 79)]
         let weeks = BodyTrend.weeklyAverages(values, now: now, calendar: cal)
         #expect(weeks.count == 2)
         #expect(weeks.last?.average == 79)
@@ -19,31 +30,31 @@ struct BodyTrackingTests {
 
     @Test func slopeNeedsThreePointsOverTenDays() {
         #expect(BodyTrend.slopePerWeek([(daysAgo(3), 80), (daysAgo(1), 79)], now: now) == nil)
-        let steady = (0...20).map { (daysAgo(Double(20 - $0)), 80.0 - Double($0) * 0.5 / 7) }
+        let steady = series(start: 80, perWeek: -0.5)
         let slope = BodyTrend.slopePerWeek(steady, now: now) ?? 0
         #expect(abs(slope + 0.5) < 0.001)
     }
 
     @Test func paceComparesMeasuredWithPlannedRate() {
         // Cut at -0.5 %/week of 80 kg = -0.4 kg/week planned.
-        let onPace = (0...20).map { (daysAgo(Double(20 - $0)), 80.0 - Double($0) * 0.4 / 7) }
-        let p = BodyTrend.pace(weights: onPace, ratePctBw: -0.5, targetKg: 75, now: now)
-        #expect(p.status == .onPace)
+        let p = BodyTrend.pace(weights: series(start: 80, perWeek: -0.4), ratePctBw: -0.5, targetKg: 75, now: now)
+        #expect(p.status == BodyTrend.PaceStatus.onPace)
         #expect(p.weeksToTarget.map { $0 > 9 && $0 < 11 } == true)
 
-        let gaining = (0...20).map { (daysAgo(Double(20 - $0)), 80.0 + Double($0) * 0.5 / 7) }
-        #expect(BodyTrend.pace(weights: gaining, ratePctBw: -0.5, targetKg: 75, now: now).status == .wrongWay)
-
-        let crash = (0...20).map { (daysAgo(Double(20 - $0)), 80.0 - Double($0) * 1.5 / 7) }
-        #expect(BodyTrend.pace(weights: crash, ratePctBw: -0.5, targetKg: nil, now: now).status == .tooFast)
-        #expect(BodyTrend.pace(weights: [], ratePctBw: -0.5, targetKg: nil, now: now).status == .notEnoughData)
+        let gaining = BodyTrend.pace(weights: series(start: 80, perWeek: 0.5), ratePctBw: -0.5, targetKg: 75, now: now)
+        #expect(gaining.status == BodyTrend.PaceStatus.wrongWay)
+        let crash = BodyTrend.pace(weights: series(start: 80, perWeek: -1.5), ratePctBw: -0.5, targetKg: nil, now: now)
+        #expect(crash.status == BodyTrend.PaceStatus.tooFast)
+        let empty = BodyTrend.pace(weights: [], ratePctBw: -0.5, targetKg: nil, now: now)
+        #expect(empty.status == BodyTrend.PaceStatus.notEnoughData)
     }
 
     @Test func photoGuardrailsOneSetPerWeekAndTwelveKept() {
         #expect(ProgressPhotoStore.decision(existing: [], now: now) == .add)
         let recent = ProgressPhotoSet(date: daysAgo(3), angles: ["FRONT"])
         #expect(ProgressPhotoStore.decision(existing: [recent], now: now) == .replaceRecent(recent.id))
-        let full = (0..<12).map { ProgressPhotoSet(date: daysAgo(Double(7 * (12 - $0) + 7)), angles: ["FRONT"]) }
+        var full: [ProgressPhotoSet] = []
+        for i in 0..<12 { full.append(ProgressPhotoSet(date: daysAgo(Double(7 * (12 - i) + 7)), angles: ["FRONT"])) }
         #expect(ProgressPhotoStore.decision(existing: full, now: now) == .needsRoom(oldest: full[0].id))
     }
 
