@@ -61,3 +61,7 @@ Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones
 
 - **M1: Logo & app icon** (B1/B2 in docs/13): wordmark, monogram, 1024 px icon + sizes; Cesar chooses from drafts.
 - **M1: Imagery** via Nano Banana with reference photos and the prompt pack in docs/15.
+
+## Future versions (not scheduled)
+
+- **Food database instead of AI for most food logs** (Cesar, 17 Dec 2026). Look up common foods, barcodes and saved meals in a nutrition database, the way MyFitnessPal and similar apps do. Keep the AI only for free-text and photo logs the database can't match. Cuts AI cost and latency further. For now, food logging stays on the AI (typed meals on Flash Lite, photos on Hydrogen, D-58). Open points when this is picked up: which database to use and its licence/cost, offline cache size, and how AI estimates and database entries are merged.
