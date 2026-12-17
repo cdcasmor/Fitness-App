@@ -86,3 +86,12 @@ Two layers: **automated** (runs on every PR) and **on-device** (Cesar, after eac
 - [ ] Summary shows Avg/Max HR and active kcal when the watch recorded the session
 - [ ] Share workout → Instagram Story shows the card
 - [ ] Dashboard shows steps today under the readiness dial
+
+## Round 7 on-device checks (17 Dec)
+
+- Sign out from the ≡ menu and from Profile: history stays. Sign back in: nothing duplicated.
+- Delete the app, reinstall, sign in: workouts with sets, food, program, body logs and settings come back.
+- History: long-press a workout → Delete workout → it stays deleted after signing out and in.
+- Dashboard → Body: log weight a few days, set a target; the trend, pace and target date update.
+- Photos: take a set, take another the same week (replaces it); photos never leave the phone.
+- Library: activity cards show the matching activity photo once the `act_*` images are bundled.
