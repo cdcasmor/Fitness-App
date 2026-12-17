@@ -19,7 +19,9 @@ final class AlternativeGroupsTests: XCTestCase {
         for item in AlternativesCatalog.items {
             let a = AlternativeGroups.heroAsset(forId: item.id)
             XCTAssertEqual(a, AlternativeGroups.heroAsset(forId: item.id))
-            XCTAssertTrue(MediaAssets.allHeroNames.contains(a))
+            // D-54: activities with their own bundled photo use it; the rest fall back to a generic hero.
+            let isActivityPhoto = ActivityPhoto(rawValue: a)?.isBundled == true
+            XCTAssertTrue(isActivityPhoto || MediaAssets.allHeroNames.contains(a), "\(item.id) → \(a)")
         }
     }
 
