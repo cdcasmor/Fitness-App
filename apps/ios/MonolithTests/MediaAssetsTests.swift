@@ -14,8 +14,9 @@ struct MediaAssetsTests {
     @Test func sessionHeroLookupIsCaseAndWhitespaceInsensitiveWithFallback() {
         #expect(MediaAssets.workoutHero(forSessionLabel: "  upper a ") == "hero_upper_a")
         #expect(MediaAssets.workoutHero(forSessionLabel: "lower b") == "hero_lower_b")
-        #expect(MediaAssets.workoutHero(forSessionLabel: "CUSTOM SESSION") == "hero_library_today")
-        #expect(MediaAssets.workoutHero(forSessionLabel: "") == "hero_library_today")
+        // Unknown labels use the activity photo when bundled (D-54), else the generic hero.
+        #expect(["hero_library_today", "act_lift_upper"].contains(MediaAssets.workoutHero(forSessionLabel: "CUSTOM SESSION")))
+        #expect(["hero_library_today", "act_lift_upper"].contains(MediaAssets.workoutHero(forSessionLabel: "")))
     }
 
     @Test func everyProgramSessionResolvesToNamedHero() {

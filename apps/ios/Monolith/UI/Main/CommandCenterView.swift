@@ -88,8 +88,11 @@ struct CommandCenterView: View {
                 DashboardFuelSection(profile: profile, entries: foodEntries.map { ($0.loggedAt, $0.kcal) },
                                      calendar: calendar, today: MetabolicAdherenceCard(summary: metabolicSummary))
 
-                sectionLabel("Body composition")
-                BodyCompTrackerCard { showBodyCompFlow = true }
+                sectionLabel("Body")
+                NavigationLink { BodyView(profile: profile) } label: {
+                    BodyTrackerCard(ratePctBw: profile.weeklyRatePctBw)
+                }
+                .buttonStyle(.plain)
 
                 HStack {
                     sectionLabel("Recent sessions")

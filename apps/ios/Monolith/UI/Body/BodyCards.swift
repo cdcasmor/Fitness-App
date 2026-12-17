@@ -1,0 +1,149 @@
+import Charts
+import DesignSystem
+import SwiftUI
+
+/// Goal + measured pace vs the goal's planned weekly rate.
+struct BodyGoalPaceCard: View {
+    let goal: BodyGoal
+    let pace: BodyTrend.Pace
+    let targets: BodyTargets
+    let latestWeight: Double?
+    let onEditGoal: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: MonoSpacing.s12) {
+            HStack {
+                MonoLabel(text: "Goal + pace", color: MonoColor.textPrimary)
+                Spacer()
+                Button("Set goal", action: onEditGoal)
+                    .font(MonoFont.label(MonoTypeSize.label1))
+                    .foregroundStyle(MonoColor.primary)
+            }
+            Text(pace.status.rawValue.uppercased())
+                .font(MonoFont.display(MonoTypeSize.title))
+                .foregroundStyle(pace.status == .onPace ? MonoColor.primary : MonoColor.textPrimary)
+            HStack(spacing: MonoSpacing.s16) {
+                cell("PLANNED", rate(pace.plannedKgPerWeek))
+                cell("ACTUAL", pace.actualKgPerWeek.map(rate) ?? "—")
+                cell("TARGET", targetText)
+            }
+            if let weeks = pace.weeksToTarget, let date = Calendar.current.date(byAdding: .day, value: Int(weeks * 7), to: .now) {
+                Text("At this pace you reach your target around \(date.formatted(.dateTime.month(.abbreviated).day())).")
+                    .font(MonoFont.body(MonoTypeSize.label1))
+                    .foregroundStyle(MonoColor.secondary)
+            }
+        }
+        .padding(MonoSpacing.s16)
+        .monoGlassTile()
+    }
+
+    private var targetText: String {
+        var parts: [String] = []
+        if let w = targets.weightKg { parts.append("\(Format.kg(w)) KG") }
+        if let bf = targets.bfPct { parts.append(String(format: "%.0f%%", bf)) }
+        return parts.isEmpty ? "—" : parts.joined(separator: " · ")
+    }
+
+    private func rate(_ kg: Double) -> String { String(format: "%+.2f KG/WK", kg) }
+
+    private func cell(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+            MonoLabel(text: label)
+            Text(value).font(MonoFont.mono(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Weekly-average trend line with the raw entries as faint points.
+struct BodyTrendCard: View {
+    let entries: [BodyLogEntry]
+    @Binding var metric: BodyMetric
+
+    private var raw: [(Date, Double)] { entries.compactMap { e in metric.value(e).map { (e.date, $0) } } }
+
+    var body: some View {
+        let weekly = BodyTrend.weeklyAverages(raw)
+        VStack(alignment: .leading, spacing: MonoSpacing.s12) {
+            Picker("Metric", selection: $metric) {
+                ForEach(BodyMetric.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            if weekly.isEmpty {
+                Text("No \(metric.rawValue.lowercased()) logged in the last 12 weeks.")
+                    .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 120)
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(String(format: "%.1f %@", weekly.last?.average ?? 0, metric.unit))
+                        .font(MonoFont.display(MonoTypeSize.headline1)).foregroundStyle(MonoColor.textPrimary)
+                    if let delta = BodyTrend.weekOverWeek(weekly) {
+                        Text(String(format: "%+.1f vs last week", delta))
+                            .font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+                    }
+                }
+                Chart {
+                    ForEach(Array(raw.enumerated()), id: \.offset) { _, p in
+                        PointMark(x: .value("Day", p.0), y: .value(metric.rawValue, p.1))
+                            .foregroundStyle(MonoColor.secondary.opacity(0.5)).symbolSize(16)
+                    }
+                    ForEach(weekly, id: \.weekStart) { w in
+                        LineMark(x: .value("Week", w.weekStart), y: .value("Weekly average", w.average))
+                            .foregroundStyle(MonoColor.primary).lineStyle(StrokeStyle(lineWidth: 2))
+                    }
+                }
+                .chartYScale(domain: .automatic(includesZero: false))
+                .chartXAxis {
+                    AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                        AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                            .font(MonoFont.mono(MonoTypeSize.label3)).foregroundStyle(MonoColor.secondary)
+                    }
+                }
+                .frame(height: 160)
+                .accessibilityLabel("\(metric.rawValue) weekly average trend")
+            }
+        }
+        .padding(MonoSpacing.s16)
+        .monoGlassTile()
+    }
+}
+
+/// Latest value of each measurement.
+struct BodyLatestGrid: View {
+    let entries: [BodyLogEntry]
+
+    private struct Item: Identifiable {
+        let label: String
+        let value: String
+        var id: String { label }
+    }
+
+    private var items: [Item] {
+        var out: [Item] = []
+        if let bf = latest(\.bfPct) { out.append(Item(label: "Body fat", value: String(format: "%.1f%%", bf))) }
+        for field in BodyLogEntry.measurementFields {
+            if let v = latest(field.path) { out.append(Item(label: field.label, value: String(format: "%.1f CM", v))) }
+        }
+        return out
+    }
+
+    var body: some View {
+        if !items.isEmpty {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())],
+                      alignment: .leading, spacing: MonoSpacing.s12) {
+                ForEach(items) { item in
+                    VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+                        MonoLabel(text: item.label.uppercased())
+                        Text(item.value).font(MonoFont.mono(MonoTypeSize.body)).foregroundStyle(MonoColor.textPrimary)
+                    }
+                }
+            }
+            .padding(MonoSpacing.s16)
+            .monoGlassTile()
+        }
+    }
+
+    private func latest(_ path: KeyPath<BodyLogEntry, Double?>) -> Double? {
+        entries.last { $0[keyPath: path] != nil }?[keyPath: path]
+    }
+}

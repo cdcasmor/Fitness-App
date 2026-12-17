@@ -32,8 +32,10 @@ struct RootView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active, auth.isSignedIn else { return }
-            Task { _ = await auth.restoreAndRefreshIfNeeded() }
+            guard auth.isSignedIn, !UITestSeed.isActive else { return }
+            if phase == .active { Task { _ = await auth.restoreAndRefreshIfNeeded() } }
+            // D-53: back up whenever the app goes to the background.
+            if phase == .background { Task { await auth.syncNow(in: context) } }
         }
     }
 }

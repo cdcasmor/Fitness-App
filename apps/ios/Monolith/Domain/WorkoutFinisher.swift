@@ -132,6 +132,7 @@ enum WorkoutFinisher {
         context?.insert(log)
         profile.completedSessions += 1
         try? context?.save()
+        if let context { Task { await AuthManager.shared.syncNow(in: context) } }
         return results
     }
 }
