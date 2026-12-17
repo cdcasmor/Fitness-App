@@ -17,7 +17,7 @@ struct BodyLogSheet: View {
                     BodyNumberField(label: "Weight", unit: "KG", value: $entry.weightKg, range: 25...350)
                     BodyNumberField(label: "Body fat", unit: "%", value: $entry.bfPct, range: 2...70)
                     MonoLabel(text: "MEASUREMENTS", color: MonoColor.primary)
-                    ForEach(BodyLogEntry.measurementFields, id: \.label) { field in
+                    ForEach(BodyLogEntry.measurementFields) { field in
                         BodyNumberField(label: field.label, unit: "CM", value: $entry[dynamicMember: field.path], range: 10...250)
                     }
                     PrimaryButton(title: "Save", enabled: !entry.isEmpty) {

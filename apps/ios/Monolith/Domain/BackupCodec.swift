@@ -32,7 +32,7 @@ enum BackupCodec {
         var loggedAt: Date
     }
 
-    struct Exercise: Codable, Equatable, Sendable {
+    struct ExerciseSlot: Codable, Equatable, Sendable {
         var order: Int, block: Int, exerciseId: String, sets: Int
         var repMin: Int, repMax: Int, repsTarget: Int
         var loadKg: Double, rpeTarget: Double, prevTooHard: Bool, reason: String
@@ -40,7 +40,7 @@ enum BackupCodec {
     }
 
     struct Day: Codable, Equatable, Sendable {
-        var sessionIndex: Int, label: String, exercises: [Exercise]
+        var sessionIndex: Int, label: String, exercises: [ExerciseSlot]
     }
 
     struct Week: Codable, Equatable, Sendable {
@@ -88,7 +88,7 @@ enum BackupCodec {
             Week(weekNumber: week.weekNumber, isDeload: week.isDeload, days: week.sortedDays.map { day in
                 Day(sessionIndex: day.sessionIndex, label: day.label, exercises: day.sortedExercises.map { ex in
                     stamp = max(stamp, ex.updatedAt)
-                    return Exercise(order: ex.order, block: ex.block, exerciseId: ex.exerciseId, sets: ex.sets,
+                    return ExerciseSlot(order: ex.order, block: ex.block, exerciseId: ex.exerciseId, sets: ex.sets,
                                     repMin: ex.repMin, repMax: ex.repMax, repsTarget: ex.repsTarget,
                                     loadKg: ex.loadKg, rpeTarget: ex.rpeTarget, prevTooHard: ex.prevTooHard,
                                     reason: ex.reason, plannedSets: ex.plannedSets)

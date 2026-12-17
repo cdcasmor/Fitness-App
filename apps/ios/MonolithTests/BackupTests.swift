@@ -5,10 +5,10 @@ import Testing
 
 private actor RecordingTransport: HTTPTransport {
     private(set) var requests: [URLRequest] = []
-    private let rows: [[String: Any]]
-    private let headers: [[String: Any]]
+    private let rows: Data
+    private let headers: Data
 
-    init(rows: [[String: Any]] = [], headers: [[String: Any]] = []) {
+    init(rows: Data = Data("[]".utf8), headers: Data = Data("[]".utf8)) {
         self.rows = rows
         self.headers = headers
     }
@@ -16,8 +16,7 @@ private actor RecordingTransport: HTTPTransport {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         requests.append(request)
         let path = request.url?.absoluteString ?? ""
-        let body: Any = request.httpMethod == "GET" ? (path.contains("backup_items") ? rows : headers) : [Any]()
-        let data = try JSONSerialization.data(withJSONObject: body)
+        let data = request.httpMethod == "GET" ? (path.contains("backup_items") ? rows : headers) : Data("[]".utf8)
         return (data, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
     }
 }
@@ -132,9 +131,9 @@ struct BackupTests {
         let context = try makeContext()
         context.insert(FoodEntry(name: "Rice", kcal: 200, proteinG: 4, carbsG: 44, fatG: 0, at: t0))
         try context.save()
-        let transport = RecordingTransport(headers: [["client_id": UUID().uuidString, "notes": "Lower A",
-                                                      "started_at": "2027-01-15T08:00:00.000+00:00",
-                                                      "ended_at": "2027-01-15T08:27:00+00:00"]])
+        let headerJSON = "[{\"client_id\":\"\(UUID().uuidString)\",\"notes\":\"Lower A\","
+            + "\"started_at\":\"2027-01-15T08:00:00.000+00:00\",\"ended_at\":\"2027-01-15T08:27:00+00:00\"}]"
+        let transport = RecordingTransport(headers: Data(headerJSON.utf8))
         let config = SupabaseConfig(url: URL(string: "https://example.supabase.co"), anonKey: "anon",
                                     appleSignInEnabled: false)
         let service = BackupService(config: config, transport: transport)

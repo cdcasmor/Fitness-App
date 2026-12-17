@@ -112,11 +112,17 @@ struct BodyTrendCard: View {
 struct BodyLatestGrid: View {
     let entries: [BodyLogEntry]
 
-    private var items: [(String, String)] {
-        var out: [(String, String)] = []
-        if let bf = latest(\.bfPct) { out.append(("Body fat", String(format: "%.1f%%", bf))) }
+    private struct Item: Identifiable {
+        let label: String
+        let value: String
+        var id: String { label }
+    }
+
+    private var items: [Item] {
+        var out: [Item] = []
+        if let bf = latest(\.bfPct) { out.append(Item(label: "Body fat", value: String(format: "%.1f%%", bf))) }
         for field in BodyLogEntry.measurementFields {
-            if let v = latest(field.path) { out.append((field.label, String(format: "%.1f CM", v))) }
+            if let v = latest(field.path) { out.append(Item(label: field.label, value: String(format: "%.1f CM", v))) }
         }
         return out
     }
@@ -125,10 +131,10 @@ struct BodyLatestGrid: View {
         if !items.isEmpty {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())],
                       alignment: .leading, spacing: MonoSpacing.s12) {
-                ForEach(items, id: \.0) { item in
+                ForEach(items) { item in
                     VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        MonoLabel(text: item.0.uppercased())
-                        Text(item.1).font(MonoFont.mono(MonoTypeSize.body)).foregroundStyle(MonoColor.textPrimary)
+                        MonoLabel(text: item.label.uppercased())
+                        Text(item.value).font(MonoFont.mono(MonoTypeSize.body)).foregroundStyle(MonoColor.textPrimary)
                     }
                 }
             }

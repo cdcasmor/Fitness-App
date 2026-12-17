@@ -17,9 +17,17 @@ struct BodyLogEntry: Codable, Equatable, Identifiable, Sendable {
     }
 
     /// Measurements in display order, for the log sheet and the latest-values grid.
-    static let measurementFields: [(label: String, path: WritableKeyPath<BodyLogEntry, Double?>)] = [
-        ("Waist", \.waistCm), ("Chest", \.chestCm), ("Hips", \.hipsCm), ("Arm", \.armCm), ("Thigh", \.thighCm),
-    ]
+    static var measurementFields: [MeasurementField] {
+        [.init(label: "Waist", path: \.waistCm), .init(label: "Chest", path: \.chestCm),
+         .init(label: "Hips", path: \.hipsCm), .init(label: "Arm", path: \.armCm),
+         .init(label: "Thigh", path: \.thighCm)]
+    }
+}
+
+struct MeasurementField: Identifiable {
+    let label: String
+    let path: WritableKeyPath<BodyLogEntry, Double?>
+    var id: String { label }
 }
 
 /// Body goal targets set by the user (weight and/or body fat).
