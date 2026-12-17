@@ -128,29 +128,9 @@ struct NutritionView: View {
                     .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             } else {
                 ForEach(today) { entry in
-                    foodRow(entry)
+                    FoodLogRow(entry: entry) { context.delete(entry) }
                 }
             }
-        }
-    }
-
-    private func foodRow(_ entry: FoodEntry) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                Text(entry.name.uppercased())
-                    .font(MonoFont.mono(MonoTypeSize.label1))
-                    .foregroundStyle(MonoColor.textPrimary)
-                Text("P \(Int(entry.proteinG))G · C \(Int(entry.carbsG))G · F \(Int(entry.fatG))G")
-                    .font(MonoFont.mono(MonoTypeSize.label3))
-                    .foregroundStyle(MonoColor.secondary)
-            }
-            Spacer()
-            MonoLabel(text: "\(entry.kcal) KCAL", color: MonoColor.primary)
-        }
-        .padding(MonoSpacing.s12)
-        .monoGlassTile()
-        .contextMenu {
-            Button("Delete", role: .destructive) { context.delete(entry) }
         }
     }
 }

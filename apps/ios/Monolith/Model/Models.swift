@@ -176,6 +176,8 @@ final class FoodEntry {
     var fatG: Double = 0
     /// Water logged with this entry (water-only entries have kcal 0 and name "Water").
     var waterMl: Int = 0
+    /// What the meal was made of (AI estimate or edited), as JSON `[FoodItemLine]`. Empty = totals only.
+    var itemsJSON: String = ""
 
     init(name: String, kcal: Int, proteinG: Double, carbsG: Double, fatG: Double, at: Date = .now) {
         self.name = name

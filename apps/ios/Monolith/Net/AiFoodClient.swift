@@ -58,9 +58,21 @@ struct AiFoodClient: Sendable {
         var totalCarbs: Double { items.reduce(0) { $0 + max(0, $1.carbs) } }
         var totalFat: Double { items.reduce(0) { $0 + max(0, $1.fat) } }
 
+        /// −25% / +25% on one item: grams and macros scale together.
+        mutating func scale(item index: Int, by factor: Double) {
+            guard items.indices.contains(index) else { return }
+            var it = items[index]
+            it.grams = max(5, (it.grams * factor).rounded())
+            it.kcal = max(1, Int((Double(it.kcal) * factor).rounded()))
+            it.protein = (it.protein * factor * 10).rounded() / 10
+            it.carbs = (it.carbs * factor * 10).rounded() / 10
+            it.fat = (it.fat * factor * 10).rounded() / 10
+            items[index] = it
+        }
+
         func makeConfirmedEntry(at date: Date = .now) -> FoodEntry {
             let label = title.trimmingCharacters(in: .whitespacesAndNewlines)
-            return FoodEntry(
+            let entry = FoodEntry(
                 name: label.isEmpty ? "AI Meal" : label,
                 kcal: totalKcal,
                 proteinG: totalProtein,
@@ -68,6 +80,10 @@ struct AiFoodClient: Sendable {
                 fatG: totalFat,
                 at: date
             )
+            entry.items = items.map {
+                FoodItemLine(name: $0.name, grams: $0.grams, kcal: $0.kcal, protein: $0.protein, carbs: $0.carbs, fat: $0.fat)
+            }
+            return entry
         }
     }
 

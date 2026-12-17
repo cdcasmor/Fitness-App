@@ -94,42 +94,11 @@ struct TodaysFuelCard: View {
             }
 
             VStack(spacing: MonoSpacing.s12) {
-                ForEach(bars) { bar in
-                    VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        HStack {
-                            Text(bar.label)
-                                .font(MonoFont.mono(MonoTypeSize.label2))
-                                .tracking(1)
-                                .foregroundStyle(MonoColor.textPrimary)
-                            Spacer()
-                            Text(bar.readout)
-                                .font(MonoFont.mono(MonoTypeSize.label2))
-                                .foregroundStyle(bar.current > 0 ? MonoColor.primary : MonoColor.secondary)
-                        }
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(MonoColor.surfaceHighest)
-                                Capsule()
-                                    .fill(barTint(for: bar.id))
-                                    .frame(width: geo.size.width * bar.progress)
-                            }
-                        }
-                        .frame(height: 8)
-                    }
-                }
+                ForEach(bars) { bar in MacroBarRow(bar: bar) }
             }
         }
         .padding(MonoSpacing.s12)
         .monoGlassTile()
-    }
-
-    private func barTint(for id: String) -> Color {
-        switch id {
-        case "kcal": MonoColor.primary
-        case "protein": MonoColor.tertiary
-        case "carbs": MonoColor.primaryDim
-        default: MonoColor.secondary
-        }
     }
 }
 
