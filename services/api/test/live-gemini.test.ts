@@ -196,7 +196,7 @@ describe.skipIf(!live)("live Gemini: food model comparison", () => {
       results[model] = r;
       vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
         if (String(url).includes("/auth/v1/user"))
-          return new Response(JSON.stringify({ id: "test-user-1" }));
+          return new Response(JSON.stringify({ id: `test-user-${model}` }));
         const res = await realFetch(url, init);
         const body = (await res
           .clone()
