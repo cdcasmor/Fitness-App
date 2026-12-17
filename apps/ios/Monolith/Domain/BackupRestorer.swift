@@ -15,7 +15,8 @@ enum BackupSnapshot {
     }
 
     static func collect(in context: ModelContext,
-                        bodyComp: [BodyCompSmoothing.Reading] = BodyCompStore.shared.loadAll()) -> [String: Item] {
+                        bodyComp: [BodyCompSmoothing.Reading] = BodyCompStore.shared.loadAll(),
+                        bodyLog: BodyLogStore = .shared) -> [String: Item] {
         var out: [String: Item] = [:]
         let enc = encoder()
         func add<T: Encodable>(_ kind: BackupCodec.Kind, _ id: String, _ value: T) {
@@ -39,6 +40,11 @@ enum BackupSnapshot {
         for reading in bodyComp {
             add(.bodycomp, reading.id.uuidString.lowercased(), reading)
         }
+        for entry in bodyLog.entries() {
+            add(.bodycomp, "log-" + entry.id.uuidString.lowercased(), entry)
+        }
+        let targets = bodyLog.targets()
+        if targets != BodyTargets() { add(.bodycomp, "targets", targets) }
         return out
     }
 }
@@ -83,7 +89,7 @@ enum BackupRestorer {
     }
 
     static func apply(rows allRows: [Row], legacy: [BackupMerge.LegacyHeader], in context: ModelContext,
-                      bodyCompStore: BodyCompStore = .shared) {
+                      bodyCompStore: BodyCompStore = .shared, bodyLog: BodyLogStore = .shared) {
         let rows = allRows.filter { !$0.deleted }
         // Workouts deleted on any phone must not come back from old summaries.
         let deletedWorkouts = Set(allRows.filter { $0.deleted && $0.kind == "workout" }.map { $0.clientId.lowercased() })
@@ -139,8 +145,20 @@ enum BackupRestorer {
             BackupCodec.apply(s, to: profile)
         }
 
+        // Body logs: union by id; targets only when none are set on the phone.
+        let bodyRows = decode(BodyLogEntry.self, .bodycomp).filter { $0.0.clientId.hasPrefix("log-") }.map(\.1)
+        if !bodyRows.isEmpty {
+            let known = Set(bodyLog.entries().map(\.id))
+            bodyLog.replaceAll(bodyLog.entries() + bodyRows.filter { !known.contains($0.id) })
+        }
+        if bodyLog.targets() == BodyTargets(),
+           let (_, t) = decode(BodyTargets.self, .bodycomp).first(where: { $0.0.clientId == "targets" }) {
+            bodyLog.setTargets(t)
+        }
+
         // Body comp: union by reading id.
-        let remoteReadings = decode(BodyCompSmoothing.Reading.self, .bodycomp).map(\.1)
+        let remoteReadings = decode(BodyCompSmoothing.Reading.self, .bodycomp)
+            .filter { !$0.0.clientId.hasPrefix("log-") && $0.0.clientId != "targets" }.map(\.1)
         if !remoteReadings.isEmpty {
             var merged = bodyCompStore.loadAll()
             let known = Set(merged.map(\.id))

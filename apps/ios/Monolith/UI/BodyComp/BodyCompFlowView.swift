@@ -8,6 +8,8 @@ struct BodyCompFlowView: View {
     let onClose: () -> Void
     @State private var path: [Route] = []
     @State private var readings: [BodyCompSmoothing.Reading] = BodyCompStore.shared.loadAll()
+    @State private var pendingPhotos: [String: Data]?
+    @State private var oldestToDelete: UUID?
 
     enum Route: Hashable {
         case capture
@@ -25,10 +27,7 @@ struct BodyCompFlowView: View {
                 switch route {
                 case .capture:
                     BodyCompCaptureView(
-                        onFinishCapture: { _ in
-                            readings = BodyCompStore.shared.loadAll()
-                            path.append(.result)
-                        },
+                        onFinishCapture: { photos in savePhotos(photos) },
                         onSavedScanAnchor: { _ in
                             readings = BodyCompStore.shared.loadAll()
                             path.append(.result)
@@ -44,5 +43,46 @@ struct BodyCompFlowView: View {
             }
         }
         .tint(MonoColor.primary)
+        .confirmationDialog(
+            "You have \(ProgressPhotoStore.maxSets) photo sets on this phone. Delete the oldest set to save this one?",
+            isPresented: Binding(get: { oldestToDelete != nil }, set: { if !$0 { oldestToDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete oldest and save", role: .destructive) {
+                if let id = oldestToDelete { ProgressPhotoStore.shared.delete(id: id) }
+                oldestToDelete = nil
+                if let photos = pendingPhotos { store(photos) }
+            }
+            Button("Don't save photos", role: .cancel) {
+                oldestToDelete = nil
+                pendingPhotos = nil
+                finish()
+            }
+        }
+    }
+
+    /// D-55 guardrails: compressed, on this phone only, one set per week (a second set that week
+    /// replaces the first), at most 12 sets (asks before deleting the oldest).
+    private func savePhotos(_ captured: [BodyCompModels.CaptureAngle: Data]) {
+        let photos = Dictionary(uniqueKeysWithValues: captured.filter { $0.value.count > 16 }
+            .map { ($0.key.title, ProgressPhotoCompressor.compress($0.value)) })
+        guard !photos.isEmpty else { return finish() }
+        if case let .needsRoom(oldest) = ProgressPhotoStore.shared.decision() {
+            pendingPhotos = photos
+            oldestToDelete = oldest
+        } else {
+            store(photos)
+        }
+    }
+
+    private func store(_ photos: [String: Data]) {
+        ProgressPhotoStore.shared.save(photos: photos)
+        pendingPhotos = nil
+        finish()
+    }
+
+    private func finish() {
+        readings = BodyCompStore.shared.loadAll()
+        path.append(.result)
     }
 }

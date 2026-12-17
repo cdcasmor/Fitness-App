@@ -50,7 +50,7 @@ final class AuthManager {
         if let owner, owner != newSession.userId {
             ProgramStore.deleteAllData(in: context)
             ActiveSessionStore.shared.clear()
-            BodyCompStore.shared.replaceAll([])
+            Self.clearBodyData()
             BackupSentStore(userId: newSession.userId).clear()
         }
         // D-53: every sign-in merges the cloud backup in before anything is uploaded.
@@ -135,11 +135,19 @@ final class AuthManager {
         store.clear()
         ProgramStore.deleteAllData(in: context)
         ActiveSessionStore.shared.clear()
-        BodyCompStore.shared.replaceAll([])
+        Self.clearBodyData()
         if let owner = UserDefaults.standard.string(forKey: Self.ownerKey) {
             BackupSentStore(userId: owner).clear()
             UserDefaults.standard.removeObject(forKey: BackupService.restoredKey(owner))
         }
         UserDefaults.standard.removeObject(forKey: Self.ownerKey)
+    }
+
+    /// Body readings, logs, targets and on-phone progress photos.
+    private static func clearBodyData() {
+        BodyCompStore.shared.replaceAll([])
+        BodyLogStore.shared.replaceAll([])
+        BodyLogStore.shared.setTargets(BodyTargets())
+        ProgressPhotoStore.shared.deleteAll()
     }
 }
