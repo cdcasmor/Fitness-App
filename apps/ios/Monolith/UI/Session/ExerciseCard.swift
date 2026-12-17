@@ -13,7 +13,10 @@ struct ExerciseCard: View {
     let onMutate: () -> Void
     let onSetDone: (Int) -> Void
     var previousBest: Double? = nil
+    /// Set when this exercise can be moved up to run next.
+    var onDoNext: (() -> Void)? = nil
     @State private var prFlash = false
+    @State private var showHowTo = false
 
     private var exercise: Exercise? { ExerciseCatalog.exercise(draft.exerciseId) }
     private var completedCount: Int { draft.sets.filter(\.done).count }
@@ -37,6 +40,15 @@ struct ExerciseCard: View {
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         .opacity(draft.skipped ? 0.65 : 1)
+        .sheet(isPresented: $showHowTo) {
+            if let exercise {
+                NavigationStack {
+                    ExerciseDetailView(exercise: exercise)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showHowTo = false } } }
+                }
+                .presentationDetents([.medium, .large])
+            }
+        }
     }
 
     private var headerRow: some View {
@@ -61,9 +73,10 @@ struct ExerciseCard: View {
             if isExpanded {
                 HStack(spacing: MonoSpacing.s4) {
                     if !draft.skipped {
-                        headerAction(icon: "arrow.triangle.2.circlepath", label: "SWAP", accent: true, action: onSwap)
+                        SessionHeaderAction(icon: "info.circle", label: "HOW", accent: false) { showHowTo = true }
+                        SessionHeaderAction(icon: "arrow.triangle.2.circlepath", label: "SWAP", accent: true, action: onSwap)
                     }
-                    headerAction(
+                    SessionHeaderAction(
                         icon: draft.skipped ? "arrow.uturn.backward" : "forward.end",
                         label: draft.skipped ? "RESTORE" : "SKIP",
                         accent: false,
@@ -71,6 +84,10 @@ struct ExerciseCard: View {
                     )
                 }
             } else {
+                if let onDoNext {
+                    SessionHeaderAction(icon: "arrow.up.to.line", label: "DO NEXT", accent: true, action: onDoNext)
+                        .accessibilityHint("Moves this exercise to right after the current one")
+                }
                 Button(action: onToggleExpand) {
                     if draft.skipped {
                         MonoLabel(text: "SKIPPED", color: MonoColor.secondary)
@@ -83,20 +100,6 @@ struct ExerciseCard: View {
                 .buttonStyle(.plain)
             }
         }
-    }
-
-    private func headerAction(icon: String, label: String, accent: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: MonoSpacing.s4) {
-                Image(systemName: icon).font(.system(size: MonoTypeSize.label3, weight: .semibold))
-                Text(label).font(MonoFont.mono(MonoTypeSize.label3))
-            }
-            .foregroundStyle(accent ? MonoColor.primary : MonoColor.secondary)
-            .padding(.horizontal, MonoSpacing.s8)
-            .padding(.vertical, MonoSpacing.s8)
-            .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-        }
-        .buttonStyle(.plain)
     }
 
     /// Weight typed → copy down; set finished → re-estimate later sets from its reps + RPE.

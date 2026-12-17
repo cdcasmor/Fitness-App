@@ -15,6 +15,7 @@ import { meterOf } from "./ai-gate";
 import { EXERCISE_BY_ID, EXERCISE_CATALOG } from "./catalog";
 import { callGeminiStructured } from "./gemini";
 import type { AppEnv } from "./index";
+import { guardSession } from "./program-guards";
 import { PROMPTS } from "./prompts";
 
 /** Deterministic 32-bit FNV-1a seed so identical inputs yield identical structure. */
@@ -50,7 +51,7 @@ export function applyNsodStartingRules(
   const shortSession = req.sessionLengthMin <= 40;
   const sessions = proposal.sessions.slice(0, req.daysPerWeek).map((session, sessionIndex) => {
     let order = 0;
-    const exercises = session.blocks.flatMap((blk) =>
+    const exercises = guardSession(session.blocks, req.sessionLengthMin).flatMap((blk) =>
       blk.exerciseIds.map((exerciseId) => {
         const repRange =
           blk.block === 1

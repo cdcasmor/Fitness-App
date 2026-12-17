@@ -10,7 +10,7 @@ const PINNED: Record<string, [version: string, fingerprint: string]> = {
   "bodycomp.photo": ["2.0.0", "31e4f82b1d76"],
   "bodycomp.scan": ["2.0.0", "90bc7febd356"],
   "program.import": ["2.0.0", "23d80f080c10"],
-  "program.design": ["2.0.0", "6c4b7afb962b"],
+  "program.design": ["2.1.0", "5e5e2c3c52cc"],
   "insights.weekly": ["2.0.0", "344d4a925104"],
   "refine.classify": ["2.0.0", "785d116afd84"],
 };

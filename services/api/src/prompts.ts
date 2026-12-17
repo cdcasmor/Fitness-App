@@ -94,7 +94,7 @@ export const PROMPTS = {
   }),
   programDesign: define({
     id: "program.design",
-    version: "2.0.0",
+    version: "2.1.0",
     route: "POST /v1/ai/program",
     purpose: "Propose a weekly split and exercise selection; NSOD sets every number.",
     system: [
@@ -103,6 +103,8 @@ export const PROMPTS = {
       "NEVER invent exercise IDs. NEVER set sets, reps, loads, or RPE.",
       "Beginners MUST use linear or double_progression periodization, NEVER undulating.",
       "Use customGoal, bodyGoal, activity and steps to choose split, exercise selection and conditioning emphasis.",
+      "Within a session, use one exercise per movement pattern (e.g. never pull-ups and lat pulldowns together); flat and incline presses, or a squat and a leg press, may pair.",
+      "Fit the session length: about 4 exercises for 30 minutes, 6 for 60, never more than 8.",
       SCHEMA_RULE,
       DATA_RULE,
     ].join("\n"),
