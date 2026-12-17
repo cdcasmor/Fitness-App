@@ -187,7 +187,13 @@ describe.skipIf(!live)("live Gemini: food model comparison", () => {
   > = {};
   for (const model of ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]) {
     it(`food accuracy on ${model}`, async () => {
-      const r = (results[model] = { errPct: [], ms: [], inTok: [], outTok: [] });
+      const r: { errPct: number[]; ms: number[]; inTok: number[]; outTok: number[] } = {
+        errPct: [],
+        ms: [],
+        inTok: [],
+        outTok: [],
+      };
+      results[model] = r;
       vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
         if (String(url).includes("/auth/v1/user"))
           return new Response(JSON.stringify({ id: "test-user-1" }));
