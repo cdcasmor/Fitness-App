@@ -82,4 +82,10 @@ enum BodyTrend {
         guard points.count >= 2 else { return nil }
         return points[points.count - 1].average - points[points.count - 2].average
     }
+
+    /// When the target weight is reached at the measured pace; nil when not heading there or over 2 years out.
+    static func goalDate(weeksToTarget: Double?, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        guard let weeks = weeksToTarget, weeks > 0, weeks <= 104 else { return nil }
+        return calendar.date(byAdding: .day, value: Int((weeks * 7).rounded()), to: now)
+    }
 }
