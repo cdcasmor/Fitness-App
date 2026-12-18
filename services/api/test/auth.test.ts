@@ -34,6 +34,19 @@ describe("SEC1 /v1/ai/* auth", () => {
     expect((await post({ Authorization: "Bearer t" }, { ENVIRONMENT: "test" })).status).toBe(503);
   });
 
+  it("falls back to the local counter when the shared limiter errors (never fails open)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ id: "limiter-user" }), { status: 200 })),
+    );
+    const broken = { ...env, AI_LIMITER: { limit: async () => Promise.reject(new Error("down")) } };
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i++)
+      statuses.push((await post({ Authorization: "Bearer good" }, broken)).status);
+    expect(statuses.slice(0, 10).every((s) => s === 400)).toBe(true);
+    expect(statuses[10]).toBe(429);
+  });
+
   it("passes a verified user through to the route", async () => {
     vi.stubGlobal(
       "fetch",

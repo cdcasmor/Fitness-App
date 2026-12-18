@@ -56,8 +56,9 @@ const NsodBatch = z.object({
   items: z.array(LastExercisePerformance).min(1).max(30),
 });
 
-// W3.1 step 1: a token, when sent, must be valid; requests without one are still served (and logged)
-// until installed apps send it. Step 2 swaps this for requireUser.
+// A token, when sent, must be valid. Requests without one stay served on purpose (audit 18 Dec):
+// "Continue locally" users have no account and their progression runs here. Pure maths, no storage,
+// at most 30 exercises a call.
 app.use("/v1/nsod/*", async (c, next) => {
   if (!c.req.header("Authorization")) {
     console.log(JSON.stringify({ metric: "nsod_unauthenticated" }));
