@@ -10,7 +10,7 @@ extension NutritionView {
     }
 
     func copyYesterday() {
-        MealTools.copies(of: yesterday, at: .now).forEach(context.insert)
+        MealTools.copies(of: yesterday, at: .now).forEach { context.insert($0) }
         try? context.save()
     }
 

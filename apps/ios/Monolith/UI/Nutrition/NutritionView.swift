@@ -138,7 +138,7 @@ struct NutritionView: View {
             } else {
                 ForEach(today) { entry in
                     FoodLogRow(entry: entry, onDelete: { context.delete(entry) },
-                               onLogAgain: { MealTools.copies(of: [entry], at: .now).forEach(context.insert) },
+                               onLogAgain: { MealTools.copies(of: [entry], at: .now).forEach { context.insert($0) } },
                                onSaveMeal: { saveMeal(entry) })
                 }
             }
