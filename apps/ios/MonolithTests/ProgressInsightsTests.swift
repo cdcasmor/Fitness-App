@@ -39,7 +39,7 @@ struct ProgressInsightsTests {
         #expect(all.first { $0.id == "lift-bench-100" }?.achievedAt == day(3))
         let (recent, next) = Milestones.recentAndNext(all)
         #expect(recent.first?.id == "workouts-10")
-        #expect(next?.id == "lift-bench-140") // 100/140 is the closest unreached
+        #expect(next?.id == "streak-4") // 2 of 4 weeks; 140 kg stays hidden until within 75 %
     }
 
     @Test func proteinStreakCountsBackFromYesterdayIfTodayIsShort() {
