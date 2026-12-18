@@ -4,4 +4,6 @@
 SUPABASE_URL =
 SUPABASE_ANON_KEY =
 APPLE_SIGN_IN_ENABLED = NO
+// Meta app ID for Instagram "Share to Stories" (not a secret; empty = share sheet only).
+META_APP_ID =
 #include? "Secrets.xcconfig"
