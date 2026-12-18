@@ -6,16 +6,17 @@ import SwiftUI
 /// dashed AI camera tile, and today's food log. Keeps the native iOS glass tab bar.
 struct NutritionView: View {
     @Bindable var profile: Profile
-    @Environment(\.modelContext) private var context
-    @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var entries: [FoodEntry]
+    @Environment(\.modelContext) var context
+    @Query(sort: \FoodEntry.loggedAt, order: .reverse) var entries: [FoodEntry]
+    @Query(sort: \CustomFood.updatedAt, order: .reverse) var customFoods: [CustomFood]
     @State private var adding = false
     @State private var editingTargets = false
     @State private var showingCameraPreview = false
     @State private var showMenu = false
     @State private var weekly = false
 
-    private var cal: Calendar { NutritionDays.calendar(profile.timeZone) }
-    private var today: [FoodEntry] { entries.filter { cal.isDateInToday($0.loggedAt) && $0.waterMl == 0 } }
+    var cal: Calendar { NutritionDays.calendar(profile.timeZone) }
+    var today: [FoodEntry] { entries.filter { cal.isDateInToday($0.loggedAt) && $0.waterMl == 0 } }
     private var entryPairs: [(Date, Int)] { entries.map { ($0.loggedAt, $0.kcal) } }
 
     private var macroBars: [NutritionDays.MacroBar] {
@@ -70,6 +71,7 @@ struct NutritionView: View {
                                  dailyTarget: profile.kcalTarget)
                 } else {
                     TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
+                    if let closer { closer }
                 }
                 WaterCard(goalMl: NutritionWeek.waterGoalMl(weightKg: profile.weightKg))
 
@@ -114,6 +116,13 @@ struct NutritionView: View {
             HStack {
                 MonoLabel(text: "Today's log", color: MonoColor.secondary)
                 Spacer()
+                Menu {
+                    Button("Copy yesterday's meals", systemImage: "doc.on.doc") { copyYesterday() }
+                        .disabled(yesterday.isEmpty)
+                } label: {
+                    Image(systemName: "ellipsis").frame(width: 32, height: 32).foregroundStyle(MonoColor.secondary)
+                }
+                .accessibilityLabel("More food log actions")
                 Button("+ ADD FOOD") { adding = true }
                     .font(MonoFont.mono(MonoTypeSize.label2))
                     .tracking(1)
@@ -128,7 +137,9 @@ struct NutritionView: View {
                     .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
             } else {
                 ForEach(today) { entry in
-                    FoodLogRow(entry: entry) { context.delete(entry) }
+                    FoodLogRow(entry: entry, onDelete: { context.delete(entry) },
+                               onLogAgain: { MealTools.copies(of: [entry], at: .now).forEach(context.insert) },
+                               onSaveMeal: { saveMeal(entry) })
                 }
             }
         }
