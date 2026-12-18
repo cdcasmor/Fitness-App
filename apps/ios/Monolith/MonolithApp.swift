@@ -14,14 +14,10 @@ struct MonolithApp: App {
         container = UITestSeed.isActive ? UITestSeed.makeContainer() : Self.makeContainer(inMemory: false)
     }
 
-    static let modelTypes: [any PersistentModel.Type] = [
-        Profile.self, TrainingProgram.self, ProgramWeek.self, ProgramDay.self, PlannedExercise.self,
-        PendingNsodSync.self, WorkoutLog.self, FoodEntry.self, CustomFood.self, QuickSessionLog.self,
-    ]
+    static var modelTypes: [any PersistentModel.Type] { MonolithSchemaV1.models }
 
     static func makeContainer(inMemory: Bool) -> ModelContainer {
-        // swiftlint:disable:next force_try
-        try! ModelContainer(for: Schema(modelTypes), configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory))
+        LocalStore.open(inMemory: inMemory)
     }
 
     var body: some Scene {
