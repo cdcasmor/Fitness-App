@@ -4,10 +4,11 @@ import Testing
 
 @Suite("Strength progress, milestones, goal date")
 struct ProgressInsightsTests {
-    private let lookup: StrengthProgress.Lookup = { id in
-        ["bench": ("Bench press", .horizontalPush), "incline": ("Incline press", .horizontalPush),
-         "squat": ("Back squat", .squat)][id]
-    }
+    private static let catalog: [String: (name: String, pattern: Pattern)] = [
+        "bench": ("Bench press", Pattern.horizontalPush), "incline": ("Incline press", Pattern.horizontalPush),
+        "squat": ("Back squat", Pattern.squat),
+    ]
+    private let lookup: StrengthProgress.Lookup = { id in ProgressInsightsTests.catalog[id] }
     private func day(_ n: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(n) * 86_400) }
     private func session(_ n: Int, _ sets: [(String, Double, Int)]) -> HistoryMetrics.SessionRecord {
         .init(label: "S\(n)", startedAt: day(n), endedAt: day(n),
