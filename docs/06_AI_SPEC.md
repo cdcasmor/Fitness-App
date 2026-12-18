@@ -2,6 +2,13 @@
 
 All calls go **Worker → Cloudflare AI Gateway → Gemini API**. Never from the client. Every response uses structured JSON output, validated by Zod; invalid → one retry → graceful fallback. Every call is logged in `ai_calls` with tokens and cost. Graphs: `graphs/06_refine_sequence.mmd`, `07_bodycomp_pipeline.mmd`, `08_food_pipeline.mmd`.
 
+## Update 18 Dec 2026
+
+- **Prompts:** all prompts live in the registry (`22_AI_PROMPTS.md`, D-59). Each request carries its output schema; replies are repaired once or rejected; logs carry `prompt@version`.
+- **Food routing (W1.5):** typed meals use `gemini-3.5-flash-lite` (`AI_MODEL_FOOD`); photos use Hydrogen (`AI_MODEL_VISION`). Measured on 5 meals: Flash Lite 1.9–4.7 % calorie error and about 1 s, Hydrogen 3.1–3.7 % and about 6.6 s.
+- **Programs:** the catalogue sent to the model is filtered by the app's `catalogVersion` and equipment, with each exercise's level and compound/isolation. D-60 guards apply after the model. Planned next (D-61 phase 3): the model chooses only among allowed candidates per slot.
+- **Metering:** every call is priced and budgeted (D-58); see `10_COST_MODEL.md`.
+
 ## Model tiers (updated 15 Dec 2026 after a live probe, D-36)
 
 | Tier      | Model               | When                                                        | Notes                                                                                            |

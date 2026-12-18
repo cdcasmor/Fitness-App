@@ -40,3 +40,23 @@ create policy "own rows" on <t> for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 ```
 CI runs an RLS test that a second user cannot read or write the first user's rows on **every** table (Gate 3).
+
+## Update 18 Dec 2026
+
+**Server (Supabase)**
+
+| Object                    | Purpose                                                                                                                                                                   | Decision |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `backup_items`            | One row per backed-up record (kind, client id, payload, tombstone); RLS own rows                                                                                          | D-53     |
+| `entitlement_grants`      | Free Premium or tester access: `user_id`, `tier ('premium'\|'tester')`, `reason`, optional `expires_at`; users can read their own; written with `pnpm --filter api grant` | D-58     |
+| `ai_calls` (now written)  | Every priced AI call: feature, model, tokens, `cost_usd`                                                                                                                  | D-58     |
+| `ai_budget_state(p_user)` | Security-definer function (service role only): grant tier, subscription state, month/day spend, global day spend, free allowances used                                    | D-58     |
+
+**On device (SwiftData / UserDefaults)**
+
+| Field                                                  | Purpose                                                                                              |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `FoodEntry.itemsJSON`                                  | The meal's breakdown (`[FoodItemLine]`); empty for quick adds and older entries; included in backups |
+| `ActiveSessionSnapshot.ExerciseSnapshot.targetSets`    | Today's target sets, fixed at start; optional so older saves still load                              |
+| `monolith.programSchedule.v1`                          | Active program's sessions (name, exercise ids, blocks), saved on every program change                |
+| `monolith.dailySignals.v1`, `monolith.coachSnoozed.v1` | Coaching inputs (21 days) and snoozes (D-56)                                                         |

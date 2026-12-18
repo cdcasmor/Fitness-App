@@ -108,3 +108,13 @@ Secrets: Gemini key, Supabase service role, AI Gateway token live in Cloudflare/
 Workers Logs + AI Gateway logs (cost per call); Supabase logs; Sentry (or Xcode Organizer + MetricKit) for crashes. Weekly cost digest to Notion (scheduled task).
 
 Sources checked 12 Dec 2026: Cloudflare pricing/rates pages, Supabase pricing, Gemini 4 Neon launch posts, Apple developer forums on HealthKit background delivery.
+
+## Update 18 Dec 2026
+
+- **AI gate (D-58).** `/v1/ai/*` runs `aiGate`: one `ai_budget_state` RPC, then `decide()` (tier, monthly and daily budget, free allowances, global daily ceiling), then each Gemini call is priced from its real token usage and written to `ai_calls`. Production fails closed if metering can't be read. A shared Cloudflare rate limiter (`AI_LIMITER`) caps per-user calls.
+- **Prompt registry (D-59).** `services/api/src/prompts.ts` holds every prompt (id, version, Zod output schema). Every call sends the schema as `responseJsonSchema`; `parseAiOutput` repairs harmless drift once, then rejects; logs name `prompt@version` and failing fields only.
+- **Program guards (D-60).** `program-guards.ts` (server) and `ProgramGuards` (app) limit sessions to one exercise per movement pattern and a count that fits the session length.
+- **Exercise library (D-61).** `packages/exercises/src/library.json` generates the app catalogue (`ExerciseLibrary.generated.swift`) and the server's (`catalog.generated.ts`). Apps send `catalogVersion`; the server only offers exercises the app knows.
+- **Programs on device.** AI programs are stored as built (`ProgramBuilder`), never merged into the template. `ProgramSchedule` (UserDefaults) holds the active program's sessions and is the one source for session names, counts and the "today" rotation on every screen and widget.
+- **Live Activity lifecycle.** Ended on finish, discard (including the resume banner) and at launch when no workout is saved; stale after 20 minutes without updates; Lock Screen buttons with no workout open end the activity. Widget fonts ship inside the extension.
+- **Watch link.** WatchConnectivity is activated at launch; `startWatchApp` no longer waits for it.

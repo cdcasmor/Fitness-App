@@ -2,6 +2,23 @@
 
 Estimates as of 12 Dec 2026. Re-run after M6 with real `ai_calls` data. Answers Ideas V2: "How to deploy? What's the running cost? How many users at what price to break even?"
 
+## Update 18 Dec 2026 (D-58)
+
+The live model is the **MONOLITH unit economics** sheet and the launch build plan (both private artifacts). Key numbers, with typed food logs on Flash Lite:
+
+|                                                                               | Per month                  |
+| ----------------------------------------------------------------------------- | -------------------------- |
+| Fixed costs at launch (Supabase Pro, Cloudflare, Apple, domain)               | ≈ $40                      |
+| Net revenue per Premium user ($7.99 placeholder, 15 % Apple fee, 60 % annual) | ≈ $4.84                    |
+| AI cost, typical Premium user                                                 | ≈ $0.29                    |
+| AI cost, heavy Premium user (well under the $2 cap)                           | ≈ $0.90                    |
+| AI cost, free user                                                            | ≈ $0.02                    |
+| Break-even                                                                    | ≈ 260 monthly active users |
+
+**Guardrails in code:** free $0.20/month and $0.05/day (program once, 3 food logs a week); Premium $2/month and $0.25/day; testers $5/month and $1/day; a global daily ceiling pauses AI (staging $5). A heavy Premium user can't cost more than their subscription brings in.
+
+The tables below are the original v6.1 estimates, kept for history.
+
 ## 1. Fixed monthly cost (beta → launch)
 
 | Item                                    | Beta                                | Launch    | Note                           |

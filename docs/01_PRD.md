@@ -213,3 +213,26 @@ _(Cards for the remaining features are filled in during M0 from the Stitch scree
 ## 7. Open product questions
 
 See `12_OPEN_QUESTIONS.md` (5 remaining, none blocking M0).
+
+## Update 18 Dec 2026 — shipped since v6.1
+
+Acceptance criteria for these live in the PRs and tests named; the app map (`24_APP_MAP.md`) shows where each one sits.
+
+| Feature                | What the user gets                                                                                                                                 | Decision / PRs   |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Cloud backup + restore | Everything (workouts, food, program, body logs, settings) backed up; sign-out keeps data; reinstall restores                                       | D-53, #113       |
+| Body tracking          | Weight trend, BF % and measurements, progress photos (on device), target and pace                                                                  | D-55, #113       |
+| Coaching rules         | Suggest-only cards (C1–C9) with Apply / Not now; "too easy" check-in raises the next session (C10)                                                 | D-56, #115       |
+| Fitbit support         | Fitbit owners pick Fitbit; heart rate and calories arrive through Google Health → Apple Health                                                     | D-57, #116       |
+| Cost control and tiers | Every AI call priced and budgeted per tier: free (program once, 3 food logs a week), Premium, tester (full access free); clear messages at a limit | D-58, #117       |
+| Prompt registry        | Every AI prompt versioned with a fixed reply format; fewer "unusable reply" errors                                                                 | D-59, #119       |
+| AI meals               | Meal photos really sent to the AI; itemised breakdown kept with each meal (tap to expand)                                                          | #120             |
+| Macro bars             | Dashboard and Nutrition show the same targets; green on target, amber under, red over (protein never red)                                          | #120             |
+| In workout             | HOW (instructions) and DO NEXT (reorder) on exercise cards                                                                                         | #121             |
+| Programs as designed   | AI programs keep their own session names and exercises for all 6 weeks; one movement per pattern; exercise count fits session length               | D-60, #121, #125 |
+| Lock-screen widget     | Closes when the workout ends, greys out if forgotten, buttons never dead, brand fonts                                                              | #125             |
+| Rest alerts and watch  | Alert names the real next set; permission asked at the top of the workout; Apple Watch starts reliably and on resume                               | #125             |
+| Set entry              | RPE typed naturally (7, 7.5); tap clears a box (old value as hint); next sets copy the weight and reps actually done                               | #125             |
+| Accurate summaries     | Deleted sets count as not done; a finished workout can't be logged twice                                                                           | #125, #126       |
+| Rebuild keeps progress | Change my program keeps today's workout as the new program's first session                                                                         | #126             |
+| Exercise library v2    | 87 exercises in 17 movement types with muscles, level, injury tags and cues                                                                        | D-61, #125       |
