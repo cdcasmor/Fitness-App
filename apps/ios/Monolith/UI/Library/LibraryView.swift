@@ -11,7 +11,6 @@ struct LibraryView: View {
     @State private var query = ""
     @State private var showQuickSheet = false
     @State private var showImportSheet = false
-    @State private var showMenu = false
     @State private var playing: LibraryCatalog.ProtocolItem?
     @State private var pendingAlt: LibraryCatalog.ProtocolItem?
     @State private var showChangeProgram = false
@@ -37,20 +36,13 @@ struct LibraryView: View {
         return LibraryCatalog.filterProtocols(all, category: filter, query: query).filter { $0.sessionIndex == nil }
     }
 
-    private var initials: String {
-        let trimmed = profile.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.first.map { String($0).uppercased() } ?? "M"
-    }
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
+                    TabHeader(label: profile.goal.label, title: "Train", profile: profile)
                     HStack(alignment: .bottom) {
-                        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                            MonoLabel(text: profile.goal.label, color: MonoColor.primary)
-                            MonoHeading(text: "Library", size: MonoTypeSize.display2)
-                        }
                         Spacer()
                         HStack(spacing: MonoSpacing.s8) {
                             Button { showQuickSheet = true } label: {
@@ -110,9 +102,6 @@ struct LibraryView: View {
             pendingAlt = nil
             playing = item
         })
-        .sheet(isPresented: $showMenu) {
-            AppMenuSheet(profile: profile).presentationDetents([.medium, .large])
-        }
     }
 
     private var todayHeroSection: some View {

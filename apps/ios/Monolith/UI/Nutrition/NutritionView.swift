@@ -2,8 +2,8 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// Nutrition Hub (F-12, N0–N4): 28-day consistency heatmap, 4-macro Today's Fuel bars,
-/// dashed AI camera tile, and today's food log. Keeps the native iOS glass tab bar.
+/// Fuel tab (F-12): today's macros (or the week), close-your-macros in the evening, water, and today's log.
+/// One + opens every way of logging food. The 28-day consistency heatmap lives in Progress (18 Dec).
 struct NutritionView: View {
     @Bindable var profile: Profile
     @Environment(\.modelContext) var context
@@ -12,7 +12,6 @@ struct NutritionView: View {
     @State private var adding = false
     @State private var editingTargets = false
     @State private var showingCameraPreview = false
-    @State private var showMenu = false
     @State private var weekly = false
 
     var cal: Calendar { NutritionDays.calendar(profile.timeZone) }
@@ -32,34 +31,17 @@ struct NutritionView: View {
         )
     }
 
-    private var heatmapIntensities: [NutritionDays.CellIntensity] {
-        let days = (0..<28).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: .now) }
-        return days.map { day in
-            let dayKcal = NutritionDays.kcal(on: day, entries: entryPairs, tz: profile.timeZone)
-            return NutritionDays.intensity(kcal: dayKcal, target: profile.kcalTarget)
-        }
-    }
 
-    private var streakDays: Int {
-        NutritionDays.currentStreak(entries: entryPairs, target: profile.kcalTarget, tz: profile.timeZone)
-    }
 
     private var hasAnyTarget: Bool {
         profile.kcalTarget > 0 || profile.proteinTargetG > 0 || profile.carbsTargetG > 0 || profile.fatTargetG > 0
     }
 
-    private var initials: String {
-        let trimmed = profile.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.first.map { String($0).uppercased() } ?? "M"
-    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                    MonoLabel(text: profile.timezoneId, color: MonoColor.primary)
-                    MonoHeading(text: "Nutrition", size: MonoTypeSize.display2)
-                }
+                TabHeader(label: profile.bodyGoal.label, title: "Fuel", profile: profile)
 
                 HStack {
                     MonoLabel(text: weekly ? "This week's fuel" : "Today's fuel", color: MonoColor.secondary)
@@ -77,22 +59,11 @@ struct NutritionView: View {
 
                 todayLogSection
 
-                    MonoLabel(text: "28-day consistency", color: MonoColor.secondary)
-                    ConsistencyHeatmapCard(
-                        intensities: heatmapIntensities,
-                        streakDays: streakDays,
-                        hasEntries: !entries.isEmpty,
-                        hasTarget: profile.kcalTarget > 0
-                    )
             }
             .padding(MonoSpacing.s16)
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showMenu) {
-            AppMenuSheet(profile: profile)
-                .presentationDetents([.medium, .large])
-        }
         .sheet(isPresented: $adding) {
             AddFoodSheet(profile: profile, entries: entries, onAdd: {
                 context.insert($0)

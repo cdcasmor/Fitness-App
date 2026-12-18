@@ -8,5 +8,11 @@
 	<string>$(SUPABASE_ANON_KEY)</string>
 	<key>APPLE_SIGN_IN_ENABLED</key>
 	<string>$(APPLE_SIGN_IN_ENABLED)</string>
+	<key>META_APP_ID</key>
+	<string>$(META_APP_ID)</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>instagram-stories</string>
+	</array>
 </dict>
 </plist>

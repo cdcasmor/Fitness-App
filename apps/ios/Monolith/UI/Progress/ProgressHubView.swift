@@ -1,0 +1,87 @@
+import DesignSystem
+import SwiftData
+import SwiftUI
+
+/// Progress tab (approved 18 Dec): "am I improving?" Home for body, weekly insights, nutrition consistency
+/// and history, which used to be spread over Today and Nutrition. Strength, milestones and the monthly recap
+/// slot in at the top as they ship. Sections only appear once they have something to show.
+struct ProgressHubView: View {
+    @Bindable var profile: Profile
+    @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
+    @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var foodEntries: [FoodEntry]
+
+    private var weeklySnapshot: WeeklyInsightsMetrics.Snapshot {
+        WeeklyInsightsMetrics.compute(profile: profile, logs: logs, foodEntries: foodEntries)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: MonoSpacing.s16) {
+                TabHeader(label: "Week \(profile.week) of 6", title: "Progress", profile: profile)
+
+                section("Body")
+                NavigationLink { BodyView(profile: profile) } label: {
+                    BodyTrackerCard(ratePctBw: profile.weeklyRatePctBw)
+                }
+                .buttonStyle(.plain)
+
+                if !logs.isEmpty {
+                    section("This week")
+                    NavigationLink { WeeklyInsightsView(snapshot: weeklySnapshot) } label: {
+                        WeeklyInsightsCard(snapshot: weeklySnapshot)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if !foodEntries.isEmpty {
+                    section("Nutrition consistency")
+                    NutritionConsistencySection(profile: profile, entries: foodEntries)
+                }
+
+                HStack {
+                    section("Workouts")
+                    Spacer()
+                    if !logs.isEmpty {
+                        NavigationLink { HistoryView() } label: { MonoLabel(text: "All history →", color: MonoColor.primary) }
+                            .buttonStyle(.plain)
+                    }
+                }
+                if logs.isEmpty {
+                    Text("Your finished workouts appear here.")
+                        .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+                } else {
+                    ForEach(logs.prefix(5)) { log in
+                        NavigationLink { WorkoutLogDetailView(log: log) } label: { LogRow(log: log) }
+                            .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(MonoSpacing.s16)
+        }
+        .monoScreen()
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func section(_ title: String) -> some View { MonoLabel(text: title, color: MonoColor.secondary) }
+}
+
+/// The 28-day calorie heatmap and streak (moved from Nutrition).
+struct NutritionConsistencySection: View {
+    @Bindable var profile: Profile
+    let entries: [FoodEntry]
+
+    var body: some View {
+        let cal = NutritionDays.calendar(profile.timeZone)
+        let pairs = entries.map { ($0.loggedAt, $0.kcal) }
+        let days = (0..<28).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: .now) }
+        ConsistencyHeatmapCard(
+            intensities: days.map {
+                NutritionDays.intensity(kcal: NutritionDays.kcal(on: $0, entries: pairs, tz: profile.timeZone),
+                                        target: profile.kcalTarget)
+            },
+            streakDays: NutritionDays.currentStreak(entries: pairs, target: profile.kcalTarget, tz: profile.timeZone),
+            hasEntries: !entries.isEmpty,
+            hasTarget: profile.kcalTarget > 0
+        )
+    }
+}

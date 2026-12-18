@@ -29,26 +29,39 @@ struct WorkoutShareCard: View {
     }
 }
 
-/// "Share workout" button: renders the card at Story size (1080 × 1920) and opens the share sheet.
+/// Share buttons for a finished workout: Instagram Story (when Instagram is installed and the Meta app ID is
+/// set) and the system share sheet with a real 1080 × 1920 PNG (Messages, WhatsApp, Save to Photos…).
 struct ShareWorkoutButton: View {
     let card: WorkoutShareCard
 
     var body: some View {
         if let image = rendered {
-            ShareLink(item: image, preview: SharePreview(card.title, image: image)) {
-                Label("Share workout", systemImage: "square.and.arrow.up")
-                    .font(MonoFont.body(MonoTypeSize.label1).weight(.semibold))
-                    .foregroundStyle(MonoColor.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(MonoColor.surfaceContainer, in: Capsule())
+            HStack(spacing: MonoSpacing.s8) {
+                if InstagramStories.isAvailable {
+                    Button { InstagramStories.share(image) } label: {
+                        Label("Instagram Story", systemImage: "camera.circle")
+                            .font(MonoFont.body(MonoTypeSize.label1).weight(.semibold))
+                            .foregroundStyle(MonoColor.onPrimary)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(MonoColor.primary, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                ShareLink(item: Image(uiImage: image), preview: SharePreview(card.title, image: Image(uiImage: image))) {
+                    Label(InstagramStories.isAvailable ? "More" : "Share workout", systemImage: "square.and.arrow.up")
+                        .font(MonoFont.body(MonoTypeSize.label1).weight(.semibold))
+                        .foregroundStyle(MonoColor.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(MonoColor.surfaceContainer, in: Capsule())
+                }
             }
         }
     }
 
-    @MainActor private var rendered: Image? {
+    @MainActor private var rendered: UIImage? {
         let r = ImageRenderer(content: card)
         r.scale = 2
-        return r.uiImage.map { Image(uiImage: $0) }
+        return r.uiImage
     }
 }
 

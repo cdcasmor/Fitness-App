@@ -2,7 +2,8 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// Tab bar per design system: DASHBOARD · LIBRARY · NUTRITION · PROFILE.
+/// Four tabs (approved 18 Dec): TODAY · TRAIN · FUEL · PROGRESS. Profile and settings sit behind the avatar
+/// on every tab (`AvatarMenuButton`).
 /// Restores an in-progress workout snapshot across app kill & relaunch (C3).
 struct MainTabView: View {
     @Bindable var profile: Profile
@@ -24,17 +25,17 @@ struct MainTabView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             TabView {
-                Tab("DASHBOARD", systemImage: "square.grid.2x2") {
+                Tab("TODAY", systemImage: "sun.max") {
                     NavigationStack { CommandCenterView(profile: profile) }
                 }
-                Tab("LIBRARY", systemImage: "books.vertical") {
+                Tab("TRAIN", systemImage: "dumbbell") {
                     NavigationStack { LibraryView(profile: profile) }
                 }
-                Tab("NUTRITION", systemImage: "fork.knife") {
+                Tab("FUEL", systemImage: "fork.knife") {
                     NavigationStack { NutritionView(profile: profile) }
                 }
-                Tab("PROFILE", systemImage: "person.crop.square") {
-                    NavigationStack { ProfileView(profile: profile) }
+                Tab("PROGRESS", systemImage: "chart.line.uptrend.xyaxis") {
+                    NavigationStack { ProgressHubView(profile: profile) }
                 }
             }
             .tint(MonoColor.primary)
