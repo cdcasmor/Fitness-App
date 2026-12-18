@@ -6,6 +6,8 @@ import SwiftUI
 /// Fitness estimate only — never medical advice (AC9).
 struct ReadinessSection: View {
     let logs: [WorkoutLog]
+    /// Today: one line under the workout instead of the dial (design rule: five blocks, 18 Dec).
+    var compact = false
     private let health = HealthService.shared
     @State private var showDetail = false
     @State private var stepsToday: Int?
@@ -20,8 +22,12 @@ struct ReadinessSection: View {
                 ConnectHealthRow { Task { await health.connect(); await refresh() } }
             } else {
                 Button { showDetail = true } label: {
-                    ReadinessDialCard(state: state, caption: caption, detail: detail) { Task { await refresh() } }
-                        .contentShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+                    if compact {
+                        ReadinessLine(score: health.result?.score, caption: caption, state: state)
+                    } else {
+                        ReadinessDialCard(state: state, caption: caption, detail: detail) { Task { await refresh() } }
+                            .contentShape(RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Shows how readiness is calculated")
@@ -65,6 +71,28 @@ struct ReadinessSection: View {
             log.sets.isEmpty ? nil : log.sets.map(\.rpe).reduce(0, +) / Double(log.sets.count)
         }
         await health.refresh(sessionRpe: rpe, logged: ordered.map { DateInterval(start: $0.startedAt, end: max($0.startedAt, $0.endedAt)) })
+    }
+}
+
+/// "Readiness 82 % · Ready · sleep 7.2h · HRV 54 ›" — one tappable line.
+private struct ReadinessLine: View {
+    let score: Int?
+    let caption: String
+    let state: CommandCenterMetrics.ReadinessState
+
+    var body: some View {
+        HStack(spacing: MonoSpacing.s8) {
+            Image(systemName: "heart.text.square").foregroundStyle(MonoColor.primary)
+            Text(score.map { "Readiness \($0)%" } ?? "Readiness").font(MonoFont.label(MonoTypeSize.label1))
+                .foregroundStyle(MonoColor.textPrimary)
+            Text("· \(caption) · sleep \(state.sleepArc) · HRV \(state.hrv)")
+                .font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary).lineLimit(1)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(MonoColor.secondary)
+        }
+        .padding(.horizontal, MonoSpacing.s12).frame(minHeight: 44)
+        .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+        .contentShape(Rectangle())
     }
 }
 

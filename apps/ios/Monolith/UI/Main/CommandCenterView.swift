@@ -8,9 +8,8 @@ struct CommandCenterView: View {
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var foodEntries: [FoodEntry]
     @Query(sort: [SortDescriptor(\PlannedExercise.order)]) private var planned: [PlannedExercise]
-    @State private var activeModal: CommandCenterModal?
     @State private var showBodyCompFlow = false
-    @State private var showMenu = false
+    @State private var stepsToday: Int?
     private var todayIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
     private var todayExerciseCount: Int {
         let count = planned.filter { $0.weekNumber == profile.week && $0.sessionIndex == todayIndex }.count
@@ -36,33 +35,19 @@ struct CommandCenterView: View {
         )
     }
 
-    private var weekSegments: [CommandCenterMetrics.DaySegment] {
-        CommandCenterMetrics.weekSegments(
-            trainedDays: trainedThisWeek,
-            daysPerWeek: profile.daysPerWeek,
-            todayWeekday: calendar.component(.weekday, from: .now)
-        )
-    }
-
-    private var weeklySnapshot: WeeklyInsightsMetrics.Snapshot {
-        WeeklyInsightsMetrics.compute(profile: profile, logs: logs, foodEntries: foodEntries)
-    }
-
-    private var initials: String {
-        let trimmed = profile.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let first = trimmed.first else { return "M" }
-        return String(first).uppercased()
-    }
-
     var body: some View {
+        // Design rule (CONVENTIONS, 18 Dec): Today is five blocks: rings, workout, coach, fuel, body.
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                headerBanner
+                TabHeader(label: "Week \(profile.week) of 6" + (profile.week == 6 ? " · Deload" : ""),
+                          title: greeting, profile: profile)
+                TodayRingsCard(rings: rings, trainedDays: trainedThisWeek, streakWeeks: streakWeeks)
+
                 HStack {
                     sectionLabel("Today's workout")
                     Spacer()
                     NavigationLink { ProgramOverviewView(profile: profile) } label: {
-                        MonoLabel(text: "YOUR PROGRAM →", color: MonoColor.primary)
+                        MonoLabel(text: "Your program →", color: MonoColor.primary)
                     }
                     .buttonStyle(.plain)
                 }
@@ -78,18 +63,10 @@ struct CommandCenterView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                ReadinessSection(logs: logs, compact: true)
                 SecondPlanTodayCard(profile: profile)
-                ReadinessSection(logs: logs)
+
                 CoachSuggestionCard(profile: profile, logs: logs)
-
-                sectionLabel("Weekly cadence")
-                WeekCadenceCard(segments: weekSegments, completedCount: doneThisWeek, daysPerWeek: profile.daysPerWeek)
-
-                sectionLabel("Weekly insights")
-                NavigationLink { WeeklyInsightsView(snapshot: weeklySnapshot) } label: {
-                    WeeklyInsightsCard(snapshot: weeklySnapshot)
-                }
-                .buttonStyle(.plain)
 
                 DashboardFuelSection(profile: profile, entries: foodEntries.map { ($0.loggedAt, $0.kcal) },
                                      calendar: calendar, today: MetabolicAdherenceCard(summary: metabolicSummary))
@@ -102,68 +79,39 @@ struct CommandCenterView: View {
                 .overlay(alignment: .topTrailing) {
                     ProgressPhotoButton { showBodyCompFlow = true }.padding(MonoSpacing.s8).id(showBodyCompFlow)
                 }
-
-                HStack {
-                    sectionLabel("Recent sessions")
-                    Spacer()
-                    NavigationLink { HistoryView() } label: {
-                        MonoLabel(text: "ALL HISTORY →", color: MonoColor.primary)
-                    }
-                    .buttonStyle(.plain)
-                }
-                recentSessions
             }
             .padding(MonoSpacing.s16)
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
+        .task { if HealthService.shared.isConnected { stepsToday = await HealthService.shared.stepsToday() } }
         .onAppear {
             WorkoutLiveActivityManager.syncHomeWidget(profile: profile, logDates: logs.map(\.startedAt),
                                                      readiness: HealthService.shared.result?.score)
-        }
-        .sheet(item: $activeModal) { modal in
-            CommandCenterInfoSheet(
-                tag: modal.tag,
-                title: modal.title,
-                detail: modal.detail(for: profile),
-                footer: modal.footer
-            )
-            .presentationDetents([.medium])
         }
         .fullScreenCover(isPresented: $showBodyCompFlow) {
             BodyCompFlowView(week: profile.week, weightKg: profile.weightKg) {
                 showBodyCompFlow = false
             }
         }
-        .sheet(isPresented: $showMenu) {
-            AppMenuSheet(profile: profile)
-                .presentationDetents([.medium, .large])
-        }
     }
 
-    private var headerBanner: some View {
-        GreetingHeader(
-            firstName: profile.displayName.split(separator: " ").first.map(String.init) ?? "",
-            week: profile.week, todayLabel: sessionLabel.capitalized,
-            trainedDays: trainedThisWeek
-        )
+    private var greeting: String {
+        let first = profile.displayName.split(separator: " ").first.map(String.init) ?? ""
+        return first.isEmpty ? "Today" : "Hi \(first)"
     }
 
-    @ViewBuilder
-    private var recentSessions: some View {
-        if logs.isEmpty {
-            Text("No sessions yet. Launch today's workout above to record your first log.")
-                .font(MonoFont.body(MonoTypeSize.label1))
-                .foregroundStyle(MonoColor.secondary)
-                .padding(MonoSpacing.s16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-        } else {
-            ForEach(logs.prefix(5)) { log in
-                NavigationLink { WorkoutLogDetailView(log: log) } label: { LogRow(log: log) }
-                    .buttonStyle(.plain)
-            }
-        }
+    private var rings: [TodayRings.Ring] {
+        TodayRings.rings(
+            trainedToday: logs.contains { calendar.isDateInToday($0.startedAt) },
+            sessionsThisWeek: doneThisWeek, daysPerWeek: profile.daysPerWeek,
+            proteinG: todayFood.reduce(0) { $0 + $1.proteinG }, proteinTargetG: profile.proteinTargetG,
+            steps: stepsToday, stepsGoal: profile.dailySteps,
+            sleepMinutes: HealthService.shared.isConnected ? HealthService.shared.sleepMinutesToday : nil)
+    }
+
+    private var streakWeeks: Int {
+        TodayRings.weekStreak(sessionDates: logs.map(\.startedAt), daysPerWeek: profile.daysPerWeek)
     }
 
     private func sectionLabel(_ title: String) -> some View {

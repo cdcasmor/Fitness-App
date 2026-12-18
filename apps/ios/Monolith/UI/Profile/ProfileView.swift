@@ -146,7 +146,9 @@ struct ProfileView: View {
         }
         .safeAreaInset(edge: .top, spacing: 0) { SettingsTopBar() }
         .monoScreen()
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
         .confirmationDialog("Delete your account, cloud data, and local history? This can't be undone.",
                             isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Delete everything", role: .destructive) { resetAll() }

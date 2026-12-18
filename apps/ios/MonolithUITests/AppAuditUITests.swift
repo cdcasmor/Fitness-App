@@ -68,14 +68,14 @@ final class AppAuditUITests: XCTestCase {
     // MARK: audit
 
     func testTabsAllLoad() {
-        waitFor(el("Hello"), "dashboard greeting")
+        waitFor(el("of 6"), "today header")
         shot("dashboard")
-        for name in ["LIBRARY", "NUTRITION", "PROFILE", "DASHBOARD"] { tab(name) }
-        waitFor(el("Hello"), "dashboard after round trip")
+        for name in ["TRAIN", "FUEL", "PROGRESS", "TODAY"] { tab(name) }
+        waitFor(el("of 6"), "today after round trip")
     }
 
     func testLibraryFiltersChangeTheList() {
-        tab("LIBRARY")
+        tab("TRAIN")
         waitFor(el("shown"), "alternatives count")
         let before = el("shown").label
         waitFor(exactButton("ENDURANCE"), "Endurance chip").tap()
@@ -89,7 +89,7 @@ final class AppAuditUITests: XCTestCase {
     }
 
     func testLibrarySearchFiltersAndKeyboardHides() {
-        tab("LIBRARY")
+        tab("TRAIN")
         let field = waitFor(app.textFields.firstMatch, "search field")
         field.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3), "Keyboard did not open")
@@ -101,7 +101,7 @@ final class AppAuditUITests: XCTestCase {
     }
 
     func testExercisesTabEncyclopedia() {
-        tab("LIBRARY")
+        tab("TRAIN")
         waitFor(exactButton("EXERCISES"), "Exercises tab").tap()
         waitFor(el("exercises"), "exercise count in Exercises tab")
         shot("exercises")
@@ -118,7 +118,7 @@ final class AppAuditUITests: XCTestCase {
     }
 
     func testWorkoutDetailWeeksAndSwap() {
-        tab("LIBRARY")
+        tab("TRAIN")
         waitFor(el("ACTIVE BLOCK"), "today's workout card").tap()
         waitFor(button("Week 2"), "week pills").tap()
         button("Week 1").tap()
@@ -135,7 +135,7 @@ final class AppAuditUITests: XCTestCase {
     }
 
     func testStartWorkoutLogSetAndAutofill() {
-        tab("LIBRARY")
+        tab("TRAIN")
         waitFor(el("ACTIVE BLOCK"), "today's workout card").tap()
         let start = button("Start workout")
         scrollTo(start)
@@ -156,7 +156,7 @@ final class AppAuditUITests: XCTestCase {
     }
 
     func testNutritionScreens() {
-        tab("NUTRITION")
+        tab("FUEL")
         waitFor(el("Today"), "nutrition today")
         shot("nutrition")
         let add = button("ADD FOOD")
@@ -173,16 +173,21 @@ final class AppAuditUITests: XCTestCase {
         }
     }
 
+    private func openSettings() {
+        tab("TODAY")
+        waitFor(app.buttons["Profile and settings"].firstMatch, "avatar menu").tap()
+        waitFor(button("Settings"), "Settings row").tap()
+    }
+
     func testProfileRowsOpen() {
-        tab("PROFILE")
+        openSettings()
         for row in ["Athlete", "Lifestyle", "Equipment", "Workout history"] {
             let b = button(row)
             scrollTo(b)
             waitFor(b, "Profile row \(row)").tap()
             sleep(1)
             dismissPushedOrSheet()
-            if !app.tabBars.firstMatch.isHittable { dismissPushedOrSheet() }
-            tab("PROFILE")
+            if !button(row).exists { app.swipeDown(); openSettings() }
         }
         shot("profile")
     }
