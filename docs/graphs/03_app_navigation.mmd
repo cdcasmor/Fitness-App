@@ -1,30 +1,109 @@
-%% G3 App navigation, mapped to Stitch frames S00-S13
-flowchart TD
-  S00["S00 Splash"] --> S02["S02 Start Your Profile"]
-  S02 --> S03["S03 Biometric Sync"]
-  S03 --> S04["S04 Define Your Objective"]
-  S04 --> S09["S09 Athlete Config: Your Starting Point"]
-  S09 --> HKP["NEW HealthKit permission primer"]
-  HKP --> GEN{{"Generate program<br/>A1 + NSOD"}}
-  GEN --> TAB
-  subgraph TAB["Tab bar"]
-    CC["S05 Command Center"]
-    LIB["S07 Library"]
-    NUT["S10 Nutrition Hub"]
-    PRO["NEW Profile / Settings"]
+%% G3 App navigation — every screen (see 24_APP_MAP.md for each tap). Updated 18 Dec 2026.
+flowchart LR
+  subgraph START_S["1 · Getting started"]
+    TERMS["Terms (first launch)"]
+    WELCOME["Welcome / sign in"]
+    OTP["Email code"]
+    OB1["Onboarding 1 · About you"]
+    OB2["Onboarding 2 · Your goals"]
+    OB3["Onboarding 3 · Activity & training"]
+    OB4["Onboarding 4 · Plan & targets"]
+    PREVIEW(["Program preview (sheet)"])
   end
-  CC -->|Start today's workout| GATE{"Check-in required?"}
-  GATE -->|no or submitted| SES["S12 Active Session (redesign)"]
-  GATE -->|due| CHK["NEW Check-in capture"]
-  CHK --> SES
-  SES --> SUM["S13 Workout Complete"]
-  SUM --> CC
-  LIB --> DET["S11 Workout Details"]
-  DET --> OVR["S08 Override Current Program"]
-  OVR --> GEN
-  CC -->|Refine| REF["NEW Refine sheet"]
-  REF --> CC
-  NUT --> CAM["NEW Food camera + confirm"]
-  CC --> BC["NEW Body comp capture + result"]
-  PRO --> AUTH["NEW Sign in with Apple (M7)"]
-  PRO --> DEL["NEW Export / Delete account"]
+  subgraph TODAY_S["2 · Today"]
+    TODAY["Today (Dashboard tab)"]
+    READINESS(["Readiness detail (sheet)"])
+    INSIGHTS["Weekly insights"]
+    MENU(["App menu (sheet)"])
+    BODY["Body"]
+    HISTORY["History"]
+  end
+  subgraph WORKOUT_S["3 · Workout"]
+    WDETAIL["Workout detail"]
+    SKIP{{"Skip? (confirm)"}}
+    PRE(["Pre check-in (sheet)"])
+    EXDETAIL["Exercise detail"]
+    SESSION["Active session"]
+    DISCARD{{"Discard workout? (confirm)"}}
+    SWAP(["Swap (sheet)"])
+    POST(["Post check-in (sheet)"])
+    SUMMARY["Summary"]
+  end
+  subgraph LIBRARY_S["4 · Library"]
+    LIBRARY["Library tab"]
+    REFINE(["Refine (sheet)"])
+    CHANGE(["Change my program (sheet)"])
+    REPLACE{{"Replace program? (confirm)"}}
+    IMPORT(["Import a program (sheet)"])
+    SECOND(["Second plan (sheet, Premium)"])
+    ACTIVITY["Activity detail"]
+    QUICK["Quick session"]
+  end
+  subgraph NUTRITION_S["5 · Nutrition"]
+    NUTRITION["Nutrition tab"]
+    ADDFOOD(["Add food (sheet)"])
+    TARGETS(["Targets (sheet)"])
+    AIMEAL(["AI meal log (sheet)"])
+    BARCODE(["Barcode scanner (sheet)"])
+  end
+  subgraph PROFILE_S["6 · Profile & settings"]
+    PROFILE["Profile tab"]
+    EDITPROFILE["Edit profile + equipment"]
+    WEARABLE["Wearable"]
+    SIGNOUT{{"Sign out? (confirm)"}}
+    DELETE{{"Delete account? (confirm)"}}
+  end
+  subgraph OUTSIDE_S["7 · Outside the app"]
+    LIVE[/"Lock Screen / Dynamic Island"/]
+    ALERT[/"Rest-over notification"/]
+    WATCH[/"Apple Watch"/]
+    WIDGET[/"Home Screen widget"/]
+  end
+  TERMS --> WELCOME
+  WELCOME --> OTP
+  OTP --> OB1
+  OB1 --> OB2
+  OB2 --> OB3
+  OB3 --> OB4
+  OB4 --> PREVIEW
+  TODAY --> READINESS
+  TODAY --> INSIGHTS
+  TODAY --> MENU
+  TODAY --> BODY
+  TODAY --> HISTORY
+  WDETAIL --> PRE
+  WDETAIL --> SKIP
+  WDETAIL --> EXDETAIL
+  PRE --> SESSION
+  SESSION --> DISCARD
+  SESSION --> SWAP
+  SESSION --> POST
+  POST --> SUMMARY
+  LIBRARY --> REFINE
+  LIBRARY --> CHANGE
+  CHANGE --> REPLACE
+  LIBRARY --> IMPORT
+  LIBRARY --> SECOND
+  LIBRARY --> ACTIVITY
+  ACTIVITY --> QUICK
+  NUTRITION --> ADDFOOD
+  NUTRITION --> TARGETS
+  ADDFOOD --> BARCODE
+  NUTRITION --> AIMEAL
+  PROFILE --> EDITPROFILE
+  PROFILE --> WEARABLE
+  PROFILE --> SIGNOUT
+  PROFILE --> DELETE
+  LIVE --> ALERT
+  ALERT --> WATCH
+  WATCH --> WIDGET
+  PREVIEW -.->|"Start this program"| TODAY
+  TODAY -.->|"Today's workout"| WDETAIL
+  SUMMARY -.->|"Finish workout"| TODAY
+  LIBRARY -.->|"Today / Up next"| WDETAIL
+  classDef sheet fill:#FFF4C2,stroke:#B8A100;
+  classDef confirm fill:#FFD9DE,stroke:#C2185B;
+  classDef outside fill:#E6E6E6,stroke:#777;
+  class PREVIEW,READINESS,MENU,PRE,SWAP,POST,REFINE,CHANGE,IMPORT,SECOND,ADDFOOD,TARGETS,AIMEAL,BARCODE sheet;
+  class SKIP,DISCARD,REPLACE,SIGNOUT,DELETE confirm;
+  class LIVE,ALERT,WATCH,WIDGET outside;
