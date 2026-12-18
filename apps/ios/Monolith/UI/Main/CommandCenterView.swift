@@ -66,7 +66,7 @@ struct CommandCenterView: View {
                 ReadinessSection(logs: logs, compact: true)
                 SecondPlanTodayCard(profile: profile)
 
-                CoachSuggestionCard(profile: profile, logs: logs)
+                CoachSlot(profile: profile, logs: logs)
 
                 DashboardFuelSection(profile: profile, entries: foodEntries.map { ($0.loggedAt, $0.kcal) },
                                      calendar: calendar, today: MetabolicAdherenceCard(summary: metabolicSummary))
