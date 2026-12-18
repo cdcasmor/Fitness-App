@@ -3,7 +3,7 @@ import HealthKit
 import WatchConnectivity
 
 /// Starts the same kind of workout on Apple Watch when a session starts on iPhone
-/// (Cesar, 15–16 Dec). watchOS opens MONOLITH on the watch, which runs an HKWorkoutSession
+/// (owner, 15–16 Dec). watchOS opens MONOLITH on the watch, which runs an HKWorkoutSession
 /// (rings, heart rate, saved to Fitness). No-op without a paired watch that has the app.
 @MainActor
 enum WatchWorkoutLauncher {

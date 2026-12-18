@@ -123,3 +123,29 @@ struct SettingsRowDivider: View {
         Rectangle().fill(MonoColor.outlineGhost.opacity(0.6)).frame(height: 1)
     }
 }
+
+enum SettingsInfoModal: String, Identifiable {
+    case appleHealth, subscription, exportData
+    var id: String { rawValue }
+    var tag: String {
+        switch self {
+        case .appleHealth: "Apple Health"
+        case .subscription: "Subscription"
+        case .exportData: "Data export"
+        }
+    }
+    var title: String {
+        switch self {
+        case .appleHealth: "Apple Health"
+        case .subscription: "MONOLITH PRO"
+        case .exportData: "Export My Data"
+        }
+    }
+    var detail: String {
+        switch self {
+        case .appleHealth: "HRV, sleep, resting heart rate, and workout history will connect via Apple Health in an upcoming update."
+        case .subscription: "Sign in with Apple, cloud backup, and subscription management are coming soon."
+        case .exportData: "Full JSON and CSV export of your workouts, targets, and food logs is coming soon."
+        }
+    }
+}

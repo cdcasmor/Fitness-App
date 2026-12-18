@@ -1,7 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// Dashboard tile for body tracking: latest weekly weight, change vs last week, pace status.
+/// Dashboard tile for body tracking: latest weekly weight, change vs last week, pace status. The dashboard lays
+/// `ProgressPhotoButton` over its top-right corner so a weekly photo is one tap.
 struct BodyTrackerCard: View {
     let ratePctBw: Double
     @State private var entries = BodyLogStore.shared.entries()
@@ -14,9 +15,7 @@ struct BodyTrackerCard: View {
             HStack {
                 MonoLabel(text: "Body", color: MonoColor.textPrimary)
                 Spacer()
-                Image(systemName: "arrow.right")
-                    .font(.system(size: MonoTypeSize.label1, weight: .semibold))
-                    .foregroundStyle(MonoColor.primary)
+                Color.clear.frame(width: 44, height: 28) // room for the camera button laid over this corner
             }
             if let last = weekly.last {
                 HStack(alignment: .firstTextBaseline, spacing: MonoSpacing.s8) {
@@ -41,5 +40,33 @@ struct BodyTrackerCard: View {
         .onReceive(NotificationCenter.default.publisher(for: BodyLogStore.didChange)) { _ in
             entries = BodyLogStore.shared.entries()
         }
+    }
+}
+
+/// One tap to the progress-photo capture from the dashboard, with a dot when this week's photos are due.
+struct ProgressPhotoButton: View {
+    let action: () -> Void
+    @State private var due = ProgressPhotoStore.shared.isDue()
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "camera.fill")
+                .font(.system(size: MonoTypeSize.body, weight: .semibold))
+                .foregroundStyle(MonoColor.onPrimary)
+                .frame(width: 44, height: 44)
+                .background(MonoColor.primary, in: Circle())
+                .overlay(alignment: .topTrailing) {
+                    if due {
+                        Circle().fill(MonoColor.statusLow).frame(width: 12, height: 12)
+                            .overlay(Circle().stroke(MonoColor.bgBase, lineWidth: 2))
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Take progress photos")
+        .accessibilityValue(due ? "Due this week" : "")
+        .onAppear { due = ProgressPhotoStore.shared.isDue() }
+        .onChange(of: scenePhase) { _, _ in due = ProgressPhotoStore.shared.isDue() }
     }
 }

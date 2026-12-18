@@ -16,7 +16,7 @@ struct GreetingHeader: View {
             Text(firstName.isEmpty ? "Hello," : "Hello \(firstName),")
                 .font(MonoFont.display(MonoTypeSize.display2)).foregroundStyle(MonoColor.textPrimary)
             Text("Today: \(todayLabel)").font(MonoFont.body()).foregroundStyle(MonoColor.secondary)
-            // Mon–Sun dots removed: the Weekly target card below shows the week (Cesar, 16 Dec).
+            // Mon–Sun dots removed: the Weekly target card below shows the week (owner, 16 Dec).
         }
     }
 

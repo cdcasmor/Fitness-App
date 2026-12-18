@@ -29,6 +29,11 @@ struct ProfileView: View {
                     }
                     .buttonStyle(.plain)
                     SettingsRowDivider()
+                    NavigationLink { BodyGoalSettingsView(profile: profile) } label: {
+                        SettingsRowLabel(title: "Body goal", value: profile.bodyGoal.label.uppercased())
+                    }
+                    .buttonStyle(.plain)
+                    SettingsRowDivider()
                     NavigationLink { TrainingSettingsView(profile: profile) } label: {
                         SettingsRowLabel(title: "Experience", value: ProfileFormatting.experienceShort(profile.experience))
                     }
@@ -169,32 +174,6 @@ struct ProfileView: View {
     private func resetAll() {
         Task {
             try? await auth.deleteAccountAndClearLocal(in: context)
-        }
-    }
-}
-
-private enum SettingsInfoModal: String, Identifiable {
-    case appleHealth, subscription, exportData
-    var id: String { rawValue }
-    var tag: String {
-        switch self {
-        case .appleHealth: "Apple Health"
-        case .subscription: "Subscription"
-        case .exportData: "Data export"
-        }
-    }
-    var title: String {
-        switch self {
-        case .appleHealth: "Apple Health"
-        case .subscription: "MONOLITH PRO"
-        case .exportData: "Export My Data"
-        }
-    }
-    var detail: String {
-        switch self {
-        case .appleHealth: "HRV, sleep, resting heart rate, and workout history will connect via Apple Health in an upcoming update."
-        case .subscription: "Sign in with Apple, cloud backup, and subscription management are coming soon."
-        case .exportData: "Full JSON and CSV export of your workouts, targets, and food logs is coming soon."
         }
     }
 }

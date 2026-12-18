@@ -20,7 +20,11 @@ struct BodyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                    MonoLabel(text: profile.bodyGoal.label, color: MonoColor.primary)
+                    NavigationLink { BodyGoalSettingsView(profile: profile) } label: {
+                        MonoLabel(text: profile.bodyGoal.label + " · CHANGE", color: MonoColor.primary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Change your body goal and nutrition targets")
                     MonoHeading(text: "Body", size: MonoTypeSize.display2)
                 }
                 BodyGoalPaceCard(goal: profile.bodyGoal, pace: pace, targets: targets,

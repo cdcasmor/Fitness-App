@@ -50,7 +50,7 @@ struct ReadinessSection: View {
         }
     }
 
-    /// Short line under the dial (Cesar, 17 Dec: the long explanation moved to the detail sheet).
+    /// Short line under the dial (owner, 17 Dec: the long explanation moved to the detail sheet).
     private var detail: String {
         let goal = profile?.dailySteps ?? 7500
         let steps = stepsToday.map { "Steps today \($0.formatted()) / \(goal.formatted())" } ?? "Steps today —"

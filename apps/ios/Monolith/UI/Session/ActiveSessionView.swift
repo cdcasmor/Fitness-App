@@ -61,7 +61,7 @@ struct ActiveSessionView: View {
                 SessionTelemetryStrip(startedAt: model.startedAt, restSecondsAccumulated: accumulatedRestSeconds)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                // Hidden while typing so it never floats above the keyboard with a gap (Cesar, 16 Dec).
+                // Hidden while typing so it never floats above the keyboard with a gap (owner, 16 Dec).
                 if !keyboardUp {
                     PrimaryButton(title: "End workout →", enabled: model.completedSets > 0) { showPost = true }
                         .padding(MonoSpacing.s16)
@@ -162,7 +162,7 @@ struct ActiveSessionView: View {
 
     private var activeExerciseName: String { model.nextSetText(after: expandedExerciseId) }
 
-    /// Live Activity buttons and watch Skip / End (Cesar, 16 Dec).
+    /// Live Activity buttons and watch Skip / End (owner, 16 Dec).
     private func handleRemote(_ command: WorkoutCommand?) {
         switch command {
         case .completeSet: handleWatchCompleteSet()

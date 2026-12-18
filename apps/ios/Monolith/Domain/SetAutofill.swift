@@ -1,6 +1,6 @@
 import Foundation
 
-/// Fills the remaining sets of an exercise from what the user just entered (Cesar, 15 & 17 Dec):
+/// Fills the remaining sets of an exercise from what the user just entered (owner, 15 & 17 Dec):
 /// typing a weight copies it down; finishing a set copies its weight and reps down, with RPE nudging the weight.
 /// Sets the user already touched or finished are never overwritten. Suggestions only; NSOD is untouched.
 enum SetAutofill {

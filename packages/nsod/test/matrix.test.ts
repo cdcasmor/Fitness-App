@@ -47,7 +47,7 @@ describe("NSOD constants match locked decisions", () => {
   });
 });
 
-describe("Cesar's matrix (T0.10, D-30/D-31)", () => {
+describe("the owner's matrix (T0.10, D-30/D-31)", () => {
   it.each(matrix.rows)("$id", (row) => {
     const i = row.input;
     const out = nextTarget(

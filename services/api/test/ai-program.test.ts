@@ -38,9 +38,13 @@ function geminiResponse(text: string) {
 }
 
 const validProposal = {
+  splitType: "upper_lower",
   split: "Upper / Lower",
   periodization: "undulating",
-  rationale: "Balanced 4-day hypertrophy block.",
+  whyItFits: [
+    "You train four days a week, so upper / lower hits every muscle twice.",
+    "Sixty-minute sessions leave room for two compound lifts and three accessories.",
+  ],
   sessions: [
     {
       label: "UPPER A",
@@ -116,6 +120,74 @@ describe("POST /v1/ai/program", () => {
       rpeTarget: 8.5,
       loadKg: 0,
     });
+  });
+
+  it("passes the split type and why-it-fits sentences through to the app (program.design 3.0.0)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      withAuth(async () => geminiResponse(JSON.stringify(validProposal))),
+    );
+    const res = await app.request(
+      "/v1/ai/program",
+      { method: "POST", headers: authHeaders, body: JSON.stringify(validRequest) },
+      env,
+    );
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as {
+      splitType: string;
+      whyItFits: string[];
+      rationale: string;
+    };
+    expect(json.splitType).toBe("upper_lower");
+    expect(json.whyItFits).toEqual(validProposal.whyItFits);
+    expect(json.rationale).toBe(validProposal.whyItFits.join(" "));
+  });
+
+  it("the response schema sent to Gemini enforces split type and 2–4 sentences", async () => {
+    let sent: { generationConfig?: { responseJsonSchema?: Record<string, unknown> } } = {};
+    vi.stubGlobal(
+      "fetch",
+      withAuth(async (_url, init) => {
+        sent = JSON.parse(String(init?.body));
+        return geminiResponse(JSON.stringify(validProposal));
+      }),
+    );
+    await app.request(
+      "/v1/ai/program",
+      { method: "POST", headers: authHeaders, body: JSON.stringify(validRequest) },
+      env,
+    );
+    const schema = sent.generationConfig?.responseJsonSchema as {
+      required: string[];
+      properties: Record<string, { enum?: string[]; minItems?: number; maxItems?: number }>;
+    };
+    expect(schema.required).toEqual(
+      expect.arrayContaining(["splitType", "split", "whyItFits", "sessions"]),
+    );
+    expect(schema.properties.splitType?.enum).toContain("upper_lower");
+    expect(schema.properties.whyItFits).toMatchObject({ minItems: 2, maxItems: 4 });
+  });
+
+  it("trims a fifth why-it-fits sentence instead of failing", async () => {
+    const five = {
+      ...validProposal,
+      whyItFits: [
+        ...validProposal.whyItFits,
+        ...validProposal.whyItFits,
+        "One more sentence that is long enough.",
+      ],
+    };
+    vi.stubGlobal(
+      "fetch",
+      withAuth(async () => geminiResponse(JSON.stringify(five))),
+    );
+    const res = await app.request(
+      "/v1/ai/program",
+      { method: "POST", headers: authHeaders, body: JSON.stringify(validRequest) },
+      env,
+    );
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { whyItFits: string[] }).whyItFits).toHaveLength(4);
   });
 
   it("never gives beginners undulating periodization", async () => {

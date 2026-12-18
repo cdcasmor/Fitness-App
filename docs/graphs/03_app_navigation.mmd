@@ -37,6 +37,7 @@ flowchart LR
     IMPORT(["Import a program (sheet)"])
     SECOND(["Second plan (sheet, Premium)"])
     ACTIVITY["Activity detail"]
+    OVERVIEW["Program overview"]
     QUICK["Quick session"]
   end
   subgraph NUTRITION_S["5 · Nutrition"]
@@ -49,6 +50,7 @@ flowchart LR
   subgraph PROFILE_S["6 · Profile & settings"]
     PROFILE["Profile tab"]
     EDITPROFILE["Edit profile + equipment"]
+    BODYGOAL["Body goal"]
     WEARABLE["Wearable"]
     SIGNOUT{{"Sign out? (confirm)"}}
     DELETE{{"Delete account? (confirm)"}}
@@ -91,6 +93,8 @@ flowchart LR
   ADDFOOD --> BARCODE
   NUTRITION --> AIMEAL
   PROFILE --> EDITPROFILE
+  PROFILE --> BODYGOAL
+  LIBRARY --> OVERVIEW
   PROFILE --> WEARABLE
   PROFILE --> SIGNOUT
   PROFILE --> DELETE

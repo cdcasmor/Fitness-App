@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Library: the rest of this week's sessions after today's (Cesar, 16 Dec). Tap to preview;
+/// Library: the rest of this week's sessions after today's (owner, 16 Dec). Tap to preview;
 /// the preview's ••• menu can make it today's workout.
 struct UpNextRow: View {
     @Bindable var profile: Profile

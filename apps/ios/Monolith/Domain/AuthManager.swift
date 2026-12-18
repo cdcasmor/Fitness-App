@@ -106,7 +106,7 @@ final class AuthManager {
     }
 
     /// Signs out and clears local SwiftData records after confirmation (C4).
-    /// Signs out but keeps this phone's history (Cesar, 17 Dec: signing out had wiped his workouts).
+    /// Signs out but keeps this phone's history (owner, 17 Dec: signing out had wiped his workouts).
     /// Data is removed only if a different account signs in, or via Delete account.
     func signOutKeepingLocal() async {
         if let token = session?.accessToken {

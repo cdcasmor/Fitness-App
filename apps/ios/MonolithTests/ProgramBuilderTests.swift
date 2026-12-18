@@ -55,6 +55,24 @@ struct ProgramBuilderTests {
         #expect(!ids.contains("ohp_bb") && !ids.contains("squat_bb"))
     }
 
+    @Test func storesTheAiSplitAndWhyItFits() throws {
+        var r = response
+        r.splitType = "upper_lower"
+        r.whyItFits = ["One.", "Two.", "Three.", "Four.", "Five."]
+        let program = try #require(ProgramBuilder.build(from: r, owned: gym, goal: .hypertrophy, daysPerWeek: 2, sessionLengthMin: 60))
+        #expect(program.splitType == "upper_lower")
+        #expect(program.whyItFits.count == 4)
+        r.splitType = "made_up"
+        let other = try #require(ProgramBuilder.build(from: r, owned: gym, goal: .hypertrophy, daysPerWeek: 2, sessionLengthMin: 60))
+        #expect(other.splitType == nil, "unknown split types are dropped, the overview infers instead")
+    }
+
+    @Test func oldWorkerResponsesStillDecode() throws {
+        let json = #"{"seed":1,"split":"X","periodization":"linear","weeks":6,"rationale":"x","sessions":[]}"#
+        let decoded = try JSONDecoder().decode(AiProgramClient.ProgramResponse.self, from: Data(json.utf8))
+        #expect(decoded.splitType == nil && decoded.whyItFits == nil)
+    }
+
     @Test func emptyOrUnusableProgramsReturnNil() {
         let bad = AiProgramClient.ProgramResponse(seed: 1, split: "X", periodization: "linear", weeks: 6, rationale: "x",
                                                   sessions: [.init(sessionIndex: 0, label: "A", exercises: [slot(0, 1, "nope")])])

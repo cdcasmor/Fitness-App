@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 
 /// Commands sent from the Live Activity / Dynamic Island buttons (and the watch) to the running
-/// workout on iPhone (Cesar, 16 Dec). LiveActivityIntent runs in the app's process, so the app
+/// workout on iPhone (owner, 16 Dec). LiveActivityIntent runs in the app's process, so the app
 /// observes `WorkoutCommand.notification` and acts on its live session.
 public enum WorkoutCommand: String, Sendable, CaseIterable {
     case completeSet, skipExercise, endWorkout

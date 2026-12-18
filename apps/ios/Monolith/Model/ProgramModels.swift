@@ -18,6 +18,10 @@ final class TrainingProgram {
     var daysPerWeek: Int = 4
     var createdAt: Date = Date.now
     var updatedAt: Date = Date.now
+    /// program.design 3.0.0+: the AI's split type and its "why this fits you" sentences. Empty for older
+    /// programs, imports and the starter template; the overview then infers the split and explains it from answers.
+    var splitType: String?
+    var whyItFits: [String] = []
     @Relationship(deleteRule: .cascade, inverse: \ProgramWeek.program)
     var weeks: [ProgramWeek] = []
 

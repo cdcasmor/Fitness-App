@@ -79,6 +79,7 @@ struct LibraryView: View {
                     )
                     modeChips
                     if !isFiltering && mode == .program {
+                        YourProgramCard(profile: profile)
                         todayHeroSection
                         UpNextRow(profile: profile, trainedThisWeek: GreetingHeader.trainedDays(logs.map(\.startedAt)).count)
                     }

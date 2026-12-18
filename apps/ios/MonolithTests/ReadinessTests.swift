@@ -1,7 +1,7 @@
 import XCTest
 @testable import Monolith
 
-/// Mirrors test-fixtures/nsod/readiness.v1.json (D-35); expected values are Cesar's, never edit.
+/// Mirrors test-fixtures/nsod/readiness.v1.json (D-35); expected values are the owner's, never edit.
 final class ReadinessTests: XCTestCase {
     private typealias Z = [Readiness.Signal: Double]
 

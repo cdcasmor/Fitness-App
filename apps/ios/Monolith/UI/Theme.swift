@@ -102,7 +102,7 @@ extension View {
     }
 
     /// Card surface: solid, rounded, no outline. (The earlier Liquid Glass version drew a light rim on
-    /// square corners, which read as a grey border — Cesar, 16 Dec.) Contrast with the black background
+    /// square corners, which read as a grey border — owner, 16 Dec.) Contrast with the black background
     /// carries the card edge.
     func monoGlassTile(cornerRadius: CGFloat = MonoRadius.card) -> some View {
         background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

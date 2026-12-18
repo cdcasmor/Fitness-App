@@ -18,6 +18,7 @@
 | Launch plan Milestone A (cost control)                                                                                       | ✅ Done — D-58 metering, tier budgets, tester access, Flash Lite for typed food, storage clean-up (#117); ⏳ `SUPABASE_SERVICE_ROLE_KEY` GitHub secret so staging records costs                                                                 |
 | Round 8 (tester feedback, 17 Dec)                                                                                            | ✅ Done — prompt registry D-59 (#119), photo meals + breakdown + traffic lights (#120), HOW / DO NEXT + D-60 guards (#121), programs as designed, widget, rest alerts, watch, set entry (#125), duplicate workouts + rebuild keeps today (#126) |
 | Exercise + split library (D-61)                                                                                              | 🟡 Phase 1 done (87 exercises, #125); phases 2–4 next (`23_EXERCISE_LIBRARY.md`)                                                                                                                                                                |
+| Round 9 (18 Dec: program overview, split + why it fits, one-tap photos, body goal changes)                                   | ✅ Built — D-62 overview + `program.design` 3.0.0, D-63 body goal with tier limits; Body card camera; this PR                                                                                                                                   |
 | Round 4 (alternatives, change program, custom goal, settings, design)                                                        | ✅ Done — R4-1 to R4-7 merged (#89–#98); see `18_ROUND_4.md`                                                                                                                                                                                    |
 
 Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones (right column). Task graph: `graphs/11_task_dag.mmd`. Every task node = one GitHub issue = one branch = one PR, with acceptance criteria and a test.
@@ -42,7 +43,7 @@ Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones
 
 1. Library phase 2: split templates (`splits.json`) and checks.
 2. Library phase 3: rules-first generator; AI picks within allowed candidates.
-3. Launch plan Milestone B: feature gates + cached tier in the app, paywall screens (Antigravity), StoreKit 2, receipt verification.
+3. Launch plan Milestone B: feature gates (the cached tier now exists: `Entitlements`, D-63), paywall screens (Antigravity), StoreKit 2, receipt verification.
 4. Clear-on-tap for food amounts and body logs (same field as sets).
 5. Paid Apple account → TestFlight for testers; real email service for sign-in codes (needs a domain).
 

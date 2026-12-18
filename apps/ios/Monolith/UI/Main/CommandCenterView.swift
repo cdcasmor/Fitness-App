@@ -58,7 +58,14 @@ struct CommandCenterView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 headerBanner
-                sectionLabel("Today's workout")
+                HStack {
+                    sectionLabel("Today's workout")
+                    Spacer()
+                    NavigationLink { ProgramOverviewView(profile: profile) } label: {
+                        MonoLabel(text: "YOUR PROGRAM →", color: MonoColor.primary)
+                    }
+                    .buttonStyle(.plain)
+                }
                 NavigationLink {
                     WorkoutDetailView(profile: profile, sessionIndex: todayIndex)
                 } label: {
@@ -92,6 +99,9 @@ struct CommandCenterView: View {
                     BodyTrackerCard(ratePctBw: profile.weeklyRatePctBw)
                 }
                 .buttonStyle(.plain)
+                .overlay(alignment: .topTrailing) {
+                    ProgressPhotoButton { showBodyCompFlow = true }.padding(MonoSpacing.s8).id(showBodyCompFlow)
+                }
 
                 HStack {
                     sectionLabel("Recent sessions")
@@ -158,45 +168,5 @@ struct CommandCenterView: View {
 
     private func sectionLabel(_ title: String) -> some View {
         MonoLabel(text: title, color: MonoColor.secondary)
-    }
-}
-
-private enum CommandCenterModal: String, Identifiable {
-    case healthKit, bodyComp, systemStatus
-    var id: String { rawValue }
-
-    var tag: String {
-        switch self {
-        case .healthKit: "Apple Health"
-        case .bodyComp: "Body composition"
-        case .systemStatus: "Active block"
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .healthKit: "Connect Apple Health"
-        case .bodyComp: "Body Composition"
-        case .systemStatus: "Your Training Block"
-        }
-    }
-
-    func detail(for profile: Profile) -> String {
-        switch self {
-        case .healthKit:
-            "Apple Health connects HRV, sleep, resting heart rate, and strain to calculate your daily readiness score. Until then, your training loads progress from your logged RPE."
-        case .bodyComp:
-            "Progress photo tracking and smoothed body-fat trends with optional DEXA or InBody scan anchors are coming soon. Photos stay private."
-        case .systemStatus:
-            "Goal: \(profile.goal.label)\nBlock: Week \(profile.week) of 6 (\(profile.daysPerWeek) days/wk)\nCompleted sessions: \(profile.completedSessions)"
-        }
-    }
-
-    var footer: String {
-        switch self {
-        case .healthKit: "Progression currently runs from your logged RPE."
-        case .bodyComp: "Coming soon"
-        case .systemStatus: "Stored privately on this device"
-        }
     }
 }

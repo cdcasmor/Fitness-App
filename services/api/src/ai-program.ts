@@ -84,7 +84,9 @@ export function applyNsodStartingRules(
     split: proposal.split,
     periodization,
     weeks: 6,
-    rationale: proposal.rationale,
+    rationale: proposal.whyItFits.join(" "),
+    splitType: proposal.splitType,
+    whyItFits: proposal.whyItFits,
     sessions,
   });
 }

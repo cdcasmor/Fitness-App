@@ -94,6 +94,8 @@ function repair(json: unknown, issues: Issue[]): boolean {
     if (issue.expected === "string") next = firstString(v);
     else if (issue.code === "too_big" && issue.origin === "string" && typeof v === "string")
       next = v.slice(0, Number(issue.maximum)).trim();
+    else if (issue.code === "too_big" && issue.origin === "array" && Array.isArray(v))
+      next = v.slice(0, Number(issue.maximum));
     else if (issue.expected === "number" || issue.expected === "int") {
       const n =
         typeof v === "string"

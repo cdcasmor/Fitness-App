@@ -1,6 +1,6 @@
 import Foundation
 
-/// "How you did vs the plan" for the workout summary (Cesar, 16 Dec): sets done vs planned,
+/// "How you did vs the plan" for the workout summary (owner, 16 Dec): sets done vs planned,
 /// extra sets, skipped exercises, effort vs target RPE, and one plain-language verdict.
 enum PlanComparison {
     struct Exercise: Equatable { let name: String; let plannedSets: Int; let doneSets: Int; let targetRpe: Double; let avgRpe: Double?; let skipped: Bool }

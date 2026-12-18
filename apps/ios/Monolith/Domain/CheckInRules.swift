@@ -28,7 +28,7 @@ enum CheckInRules {
         return min(maxSets, max(minSets, raw))
     }
 
-    /// C10 (D-56, Cesar 17 Dec): a "too easy" check-in also moves the load. If NSOD did not raise a
+    /// C10 (D-56, owner 17 Dec): a "too easy" check-in also moves the load. If NSOD did not raise a
     /// main lift (block 1) above what was lifted, the next load is +2.5%, at least one increment.
     /// Never in a deload week and never for accessories. Returns nil when nothing changes.
     static func loadAfterTooEasy(difficulty: Difficulty?, block: Int, isDeload: Bool,

@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// Share a finished workout as an image to Instagram (Stories / feed), Messages, etc.
-/// (Cesar, 17 Dec) — like the Fitness app's share. The card is drawn in the app's design.
+/// (owner, 17 Dec) — like the Fitness app's share. The card is drawn in the app's design.
 struct WorkoutShareCard: View {
     let title: String
     let date: Date

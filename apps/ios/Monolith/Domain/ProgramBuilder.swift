@@ -18,6 +18,8 @@ enum ProgramBuilder {
         guard !sessions.isEmpty else { return nil }
 
         let program = TrainingProgram(goal: goal, daysPerWeek: daysPerWeek)
+        program.splitType = response.splitType.flatMap { SplitKind(rawValue: $0) }?.rawValue
+        program.whyItFits = Array((response.whyItFits ?? []).prefix(4))
         for weekNumber in 1...weeks {
             let week = ProgramWeek(weekNumber: weekNumber, isDeload: weekNumber == weeks)
             week.program = program

@@ -10,7 +10,7 @@ Every Gemini call MONOLITH makes uses one prompt from `services/api/src/prompts.
 | `bodycomp.photo`  | 2.0.0   | POST /v1/ai/bodycomp       | Hydrogen                             | Body-fat % from progress photos, anchored to the last measured value | `BodyCompRawEstimateSchema`        |
 | `bodycomp.scan`   | 2.0.0   | POST /v1/ai/scan-extract   | Hydrogen                             | Metrics read off an InBody or DEXA printout                          | `ScanExtractResponseSchema`        |
 | `program.import`  | 2.0.0   | POST /v1/ai/program-import | Hydrogen                             | A program from text, PDF or image, mapped to catalogue exercises     | `ImportedProgramProposalSchema`    |
-| `program.design`  | 2.1.0   | POST /v1/ai/program        | Hydrogen                             | Weekly split and exercise choice; NSOD sets every number             | `ProgramProposalSchema`            |
+| `program.design`  | 3.0.0   | POST /v1/ai/program        | Hydrogen                             | Weekly split and exercise choice; NSOD sets every number             | `ProgramProposalSchema`            |
 | `insights.weekly` | 2.0.0   | POST /v1/ai/insights       | Hydrogen                             | Weekly review copy from pre-computed stats                           | `WeeklyInsightsNarrativeSchema`    |
 | `refine.classify` | 2.0.0   | POST /v1/ai/refine         | Hydrogen                             | Lifter feedback → typed intent; NSOD applies the change              | `RefineIntent`                     |
 
@@ -24,6 +24,8 @@ Every Gemini call MONOLITH makes uses one prompt from `services/api/src/prompts.
 6. **User text never goes in a system prompt.** Only numbers and fixed labels may fill `{placeholders}`; meal text, program text and feedback go in the user turn, marked as data.
 
 ## History
+
+- **program.design 3.0.0 (18 Dec 2026)** — schema change: the model now returns `splitType` (a fixed list: full body, upper/lower, push/pull/legs, …) and `whyItFits` (2–4 sentences, 20–220 characters each, each tying one choice to one of the lifter's answers) instead of a free-text `rationale`. The Worker still sends `rationale` (the sentences joined) so older app builds keep working. New guidance line asks for that link to the lifter's answers. Repair added: a list longer than its maximum is trimmed, not rejected. Why: testers couldn't tell which split they were on or why it suited them.
 
 - **program.design 2.1.0 (17 Dec 2026)** — one exercise per movement pattern and a count that fits the session length, after tester feedback (pull-ups and lat pulldowns in one session, too many exercises). Enforced in code by `program-guards.ts` (D-60) whatever the model returns.
 

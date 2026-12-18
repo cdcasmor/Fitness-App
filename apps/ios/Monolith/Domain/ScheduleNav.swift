@@ -1,6 +1,6 @@
 import Foundation
 
-/// Skipping and reordering sessions (Cesar, 16 Dec). The program runs by session, not by calendar
+/// Skipping and reordering sessions (owner, 16 Dec). The program runs by session, not by calendar
 /// day: a missed day simply waits ("continue where you left off"). These are the explicit moves.
 enum ScheduleNav {
     /// Today's session index for a number of completed sessions.
