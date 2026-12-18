@@ -72,7 +72,7 @@ final class WatchWorkoutStore: NSObject {
         }
     }
 
-    /// Skip the current exercise or end the workout on iPhone from the watch (Cesar, 16 Dec).
+    /// Skip the current exercise or end the workout on iPhone from the watch (owner, 16 Dec).
     func send(command: String) {
         guard isActive, WCSession.isSupported() else { return }
         let payload: [String: Any] = ["command": command, "timestamp": Date().timeIntervalSince1970]

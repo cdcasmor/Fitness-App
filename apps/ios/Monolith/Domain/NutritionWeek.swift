@@ -1,6 +1,6 @@
 import Foundation
 
-/// Weekly fuel view + water (Cesar, 16 Dec): calories per day Mon–Sun, consumed vs target so far,
+/// Weekly fuel view + water (owner, 16 Dec): calories per day Mon–Sun, consumed vs target so far,
 /// ahead/behind pace, and a daily water goal. Pure.
 enum NutritionWeek {
     struct Summary: Equatable {

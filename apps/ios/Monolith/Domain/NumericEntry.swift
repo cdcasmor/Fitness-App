@@ -1,6 +1,6 @@
 import Foundation
 
-/// Cleans what the user types into set fields (Cesar, 16 Dec):
+/// Cleans what the user types into set fields (owner, 16 Dec):
 /// weight ≤ 3 whole digits + one decimal part (e.g. 102.5); reps ≤ 2 digits;
 /// RPE puts the point in once a second digit comes ("7" → 7, "75" → 7.5), "1" waits for "10", max 10;
 /// the saved value snaps to the nearest half (`rpeValue`).

@@ -4,6 +4,31 @@ import { Block, Equipment, Experience } from "./primitives";
 export const Goal = z.enum(["strength", "hypertrophy", "hybrid", "performance"]);
 export const Periodization = z.enum(["linear", "double_progression", "undulating"]);
 
+/** The kind of weekly split, so the app can name and explain it without guessing from labels. */
+export const SplitType = z.enum([
+  "full_body",
+  "upper_lower",
+  "push_pull_legs",
+  "upper_lower_ppl",
+  "body_part",
+  "hybrid",
+  "other",
+]);
+
+/** 2–4 short sentences that tie the program to this lifter's own answers (shown on the program overview). */
+export const WhyItFits = z
+  .array(
+    z
+      .string()
+      .min(20)
+      .max(220)
+      .describe(
+        "One sentence to the lifter ('you'), linking a choice in this program to one of their answers. No sets, reps, loads or medical claims.",
+      ),
+  )
+  .min(2)
+  .max(4);
+
 export const ProgramRequestSchema = z.object({
   goal: Goal,
   experience: Experience,
@@ -26,9 +51,14 @@ export const ProgramRequestSchema = z.object({
 
 /** Gemini A1 output: exercise IDs and ordering only. Never sets training numbers (D-04). */
 export const ProgramProposalSchema = z.object({
-  split: z.string().min(1).max(80),
+  splitType: SplitType,
+  split: z
+    .string()
+    .min(1)
+    .max(40)
+    .describe("Short display name of the split, e.g. 'Upper / Lower'."),
   periodization: Periodization.optional(),
-  rationale: z.string().min(1).max(600),
+  whyItFits: WhyItFits,
   sessions: z
     .array(
       z.object({
@@ -74,11 +104,15 @@ export const ProgramSchema = z.object({
   periodization: Periodization,
   weeks: z.literal(6),
   rationale: z.string().min(1),
+  /** program.design 3.0.0+. Absent for imported programs and older Workers. */
+  splitType: SplitType.optional(),
+  whyItFits: z.array(z.string()).max(4).optional(),
   sessions: z.array(ProgramSessionSchema).min(1).max(6),
 });
 
 export type Goal = z.infer<typeof Goal>;
 export type Periodization = z.infer<typeof Periodization>;
+export type SplitType = z.infer<typeof SplitType>;
 export type ProgramRequest = z.infer<typeof ProgramRequestSchema>;
 export type ProgramProposal = z.infer<typeof ProgramProposalSchema>;
 export type ProgramResponse = z.infer<typeof ProgramSchema>;

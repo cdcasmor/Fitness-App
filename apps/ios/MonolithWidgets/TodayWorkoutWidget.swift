@@ -22,7 +22,7 @@ struct TodayWorkoutProvider: TimelineProvider {
 }
 
 /// F8: Home + Lock Screen widget in the app's design language (black, lime, italic display
-/// heading, mono labels, rounded surfaces, no outlines — Cesar, 16 Dec).
+/// heading, mono labels, rounded surfaces, no outlines — owner, 16 Dec).
 struct TodayWorkoutWidget: Widget {
     let kind = "TodayWorkoutWidget"
 

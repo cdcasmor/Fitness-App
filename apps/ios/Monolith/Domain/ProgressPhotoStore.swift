@@ -55,6 +55,14 @@ final class ProgressPhotoStore: @unchecked Sendable {
 
     func decision(now: Date = .now) -> AddDecision { Self.decision(existing: sets(), now: now) }
 
+    /// A weekly photo set is due when none was taken in the last 7 days (the dashboard camera shows a dot).
+    static func isDue(existing: [ProgressPhotoSet], now: Date) -> Bool {
+        guard let last = existing.map(\.date).max() else { return true }
+        return now.timeIntervalSince(last) >= 7 * 86_400
+    }
+
+    func isDue(now: Date = .now) -> Bool { Self.isDue(existing: sets(), now: now) }
+
     /// Saves photos as a new set (or over the recent one). Call only after `.needsRoom` was confirmed and resolved.
     @discardableResult
     func save(photos: [String: Data], now: Date = .now) -> ProgressPhotoSet? {

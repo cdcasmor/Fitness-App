@@ -73,7 +73,7 @@ struct SummaryView: View {
     }
 }
 
-/// How the session went against the plan (Cesar, 16 Dec).
+/// How the session went against the plan (owner, 16 Dec).
 struct PlanComparisonCard: View {
     let report: PlanComparison.Report
 

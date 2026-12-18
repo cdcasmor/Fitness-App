@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Exercise encyclopedia (Cesar, 15 Dec): every catalog exercise, filterable by equipment and
+/// Exercise encyclopedia (owner, 15 Dec): every catalog exercise, filterable by equipment and
 /// movement, with the user's best lift. Pure helpers + SwiftData add-to-today action.
 enum ExerciseEncyclopedia {
     static func filter(_ all: [Exercise], equipment: Equipment?, pattern: Pattern?, query: String) -> [Exercise] {

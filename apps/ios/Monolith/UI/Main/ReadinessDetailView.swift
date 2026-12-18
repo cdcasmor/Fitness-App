@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Tap-through from the readiness dial (Cesar, 16 Dec): what the score is, how it's computed,
+/// Tap-through from the readiness dial (owner, 16 Dec): what the score is, how it's computed,
 /// each signal today vs your own baseline, and what Strain, Sleep and HRV mean.
 struct ReadinessDetailView: View {
     private let health = HealthService.shared

@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// "Today | This week" pill toggle used on Nutrition and the dashboard (Cesar, 16 Dec).
+/// "Today | This week" pill toggle used on Nutrition and the dashboard (owner, 16 Dec).
 struct DayWeekToggle: View {
     @Binding var weekly: Bool
 

@@ -120,7 +120,7 @@ struct WorkoutLiveActivity: Widget {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Interactive controls (Cesar, 16 Dec): complete the set, skip the exercise, end the workout.
+    /// Interactive controls (owner, 16 Dec): complete the set, skip the exercise, end the workout.
     private func controls() -> some View {
         HStack(spacing: 8) {
             Button(intent: WorkoutCommandIntent(.completeSet)) {

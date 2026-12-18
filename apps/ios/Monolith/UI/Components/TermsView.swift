@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Placeholder Terms & Conditions (Cesar, 16 Dec): accepted once before using the app; the medical
+/// Placeholder Terms & Conditions (owner, 16 Dec): accepted once before using the app; the medical
 /// disclaimer lives here. PLACEHOLDER — to be reviewed by a lawyer before any public release.
 enum Terms {
     static let version = "2026-12-placeholder"

@@ -61,6 +61,9 @@ struct AiProgramClient: AiProgramServicing, Sendable {
         let weeks: Int
         let rationale: String
         let sessions: [Session]
+        /// program.design 3.0.0+; nil from older Workers.
+        var splitType: String? = nil
+        var whyItFits: [String]? = nil
     }
 
     func generate(request: Request) async throws -> ProgramResponse {

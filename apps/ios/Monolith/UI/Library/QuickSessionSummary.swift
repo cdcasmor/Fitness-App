@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Summary after a guided / extra session (Cesar, 17 Dec: boxing "extra" gave no summary).
+/// Summary after a guided / extra session (owner, 17 Dec: boxing "extra" gave no summary).
 struct QuickSessionSummary: View {
     let item: LibraryCatalog.ProtocolItem
     let startedAt: Date

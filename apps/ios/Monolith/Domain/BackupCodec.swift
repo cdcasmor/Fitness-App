@@ -54,6 +54,9 @@ enum BackupCodec {
         /// Newest edit anywhere in the program; decides which copy wins.
         var stamp: Date
         var weeks: [Week]
+        /// program.design 3.0.0+; absent in older backups.
+        var splitType: String? = nil
+        var whyItFits: [String]? = nil
     }
 
     struct Settings: Codable, Equatable, Sendable {
@@ -99,7 +102,8 @@ enum BackupCodec {
             })
         }
         return Program(name: program.name, goalRaw: program.goalRaw, daysPerWeek: program.daysPerWeek,
-                       createdAt: program.createdAt, stamp: stamp, weeks: weeks)
+                       createdAt: program.createdAt, stamp: stamp, weeks: weeks, splitType: program.splitType,
+                       whyItFits: program.whyItFits.isEmpty ? nil : program.whyItFits)
     }
 
     static func settings(_ p: Profile) -> Settings {
@@ -138,6 +142,8 @@ enum BackupCodec {
                                       daysPerWeek: p.daysPerWeek)
         program.createdAt = p.createdAt
         program.updatedAt = p.stamp
+        program.splitType = p.splitType
+        program.whyItFits = p.whyItFits ?? []
         program.weeks = p.weeks.map { w in
             let week = ProgramWeek(weekNumber: w.weekNumber, isDeload: w.isDeload)
             week.days = w.days.map { d in

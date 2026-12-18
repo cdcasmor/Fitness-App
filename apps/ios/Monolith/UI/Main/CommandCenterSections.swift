@@ -77,45 +77,6 @@ struct MetabolicAdherenceCard: View {
     }
 }
 
-/// C4 / F3: Body Composition Tracker with borderless surface-layered upload tile.
-struct BodyCompTrackerCard: View {
-    let onUploadTap: () -> Void
-
-    var body: some View {
-        Button(action: onUploadTap) {
-            VStack(spacing: MonoSpacing.s12) {
-                HStack {
-                    MonoLabel(text: "Body composition tracker", color: MonoColor.textPrimary)
-                    Spacer()
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: MonoTypeSize.label1, weight: .semibold))
-                        .foregroundStyle(MonoColor.primary)
-                }
-                VStack(spacing: MonoSpacing.s8) {
-                    Image(systemName: "camera.viewfinder")
-                        .font(.system(size: MonoTypeSize.headline1, weight: .regular))
-                        .foregroundStyle(MonoColor.primary)
-                    Text("UPLOAD PROGRESS PICTURE")
-                        .font(MonoFont.mono(MonoTypeSize.label1))
-                        .tracking(1)
-                        .foregroundStyle(MonoColor.textPrimary)
-                    Text("Photo-based body-fat trend with DEXA / scan anchors.")
-                        .font(MonoFont.body(MonoTypeSize.label1))
-                        .foregroundStyle(MonoColor.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, MonoSpacing.s24)
-                .padding(.horizontal, MonoSpacing.s12)
-                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            }
-            .padding(MonoSpacing.s16)
-            .monoGlassTile()
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 /// Info sheet for upcoming M5/M6 modules or quick system status so no button is a dead end.
 struct CommandCenterInfoSheet: View {
     let tag: String
@@ -148,5 +109,40 @@ struct CommandCenterInfoSheet: View {
         }
         .padding(MonoSpacing.s24)
         .monoScreen()
+    }
+}
+
+enum CommandCenterModal: String, Identifiable {
+    case healthKit, systemStatus
+    var id: String { rawValue }
+
+    var tag: String {
+        switch self {
+        case .healthKit: "Apple Health"
+        case .systemStatus: "Active block"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .healthKit: "Connect Apple Health"
+        case .systemStatus: "Your Training Block"
+        }
+    }
+
+    func detail(for profile: Profile) -> String {
+        switch self {
+        case .healthKit:
+            "Apple Health connects HRV, sleep, resting heart rate, and strain to calculate your daily readiness score. Until then, your training loads progress from your logged RPE."
+        case .systemStatus:
+            "Goal: \(profile.goal.label)\nBlock: Week \(profile.week) of 6 (\(profile.daysPerWeek) days/wk)\nCompleted sessions: \(profile.completedSessions)"
+        }
+    }
+
+    var footer: String {
+        switch self {
+        case .healthKit: "Progression currently runs from your logged RPE."
+        case .systemStatus: "Stored privately on this device"
+        }
     }
 }

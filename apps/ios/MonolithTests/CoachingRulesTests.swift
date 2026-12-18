@@ -3,7 +3,7 @@ import SwiftData
 import Testing
 @testable import Monolith
 
-/// D-56 ground-truth matrix (Cesar approved C1–C9 + C10 on 17 Dec 2026). Do not edit expected values.
+/// D-56 ground-truth matrix (owner approved C1–C9 + C10 on 17 Dec 2026). Do not edit expected values.
 private let now = Date(timeIntervalSince1970: 1_800_000_000) // Fri 15 Jan 2027
 
 private func session(_ daysAgo: Double, rpe: Double? = 8, target: Double? = 8, diff: Difficulty? = .aboutRight,
