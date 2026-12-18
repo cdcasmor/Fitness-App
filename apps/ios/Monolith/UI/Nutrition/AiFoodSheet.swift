@@ -173,11 +173,14 @@ struct AiFoodSheet: View {
         let trimmed = mealText.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             // The photo goes to private storage; the AI gets a 2-minute signed link to it, never a public URL.
+            // It is deleted as soon as the estimate is back (or fails): only the breakdown is kept.
             var imageURL: URL?
+            var uploadedPath: String?
             if let data = selectedImageData {
-                let jpeg = ProgressPhotoCompressor.compress(data)
-                imageURL = try await PrivateMediaClient().uploadPrivatePhoto(jpegData: jpeg, kind: .food).signedURL
+                let receipt = try await PrivateMediaClient().uploadPrivatePhoto(jpegData: ProgressPhotoCompressor.compress(data), kind: .food)
+                (imageURL, uploadedPath) = (receipt.signedURL, receipt.storagePath)
             }
+            defer { if let path = uploadedPath { Task { try? await PrivateMediaClient().deletePrivatePhoto(at: path) } } }
             let response = try await AiFoodClient().analyze(
                 text: trimmed.isEmpty ? nil : trimmed,
                 signedImageUrl: imageURL,

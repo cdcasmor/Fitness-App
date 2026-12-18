@@ -182,7 +182,7 @@ struct PrivateMediaClient: Sendable {
         return full
     }
 
-    private func restRequest(creds: Credentials, path: String, query: String? = nil, method: String) -> URLRequest {
+    func restRequest(creds: Credentials, path: String, query: String? = nil, method: String) -> URLRequest {
         var comps = URLComponents(url: creds.supabaseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
         comps?.percentEncodedQuery = query
         var req = URLRequest(url: comps?.url ?? creds.supabaseURL.appendingPathComponent(path))
