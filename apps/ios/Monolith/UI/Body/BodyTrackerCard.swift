@@ -29,6 +29,10 @@ struct BodyTrackerCard: View {
                 Text(pace.status.rawValue.uppercased())
                     .font(MonoFont.mono(MonoTypeSize.label2))
                     .foregroundStyle(pace.status == .onPace ? MonoColor.primary : MonoColor.secondary)
+                if let date = BodyTrend.goalDate(weeksToTarget: pace.weeksToTarget) {
+                    Text("Goal weight around \(date.formatted(.dateTime.month(.abbreviated).day()))")
+                        .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+                }
             } else {
                 Text("Log your weight, measurements and weekly photos to track your goal.")
                     .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)

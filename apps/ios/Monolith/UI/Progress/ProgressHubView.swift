@@ -7,8 +7,8 @@ import SwiftUI
 /// slot in at the top as they ship. Sections only appear once they have something to show.
 struct ProgressHubView: View {
     @Bindable var profile: Profile
-    @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
-    @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var foodEntries: [FoodEntry]
+    @Query(sort: \WorkoutLog.endedAt, order: .reverse) var logs: [WorkoutLog]
+    @Query(sort: \FoodEntry.loggedAt, order: .reverse) var foodEntries: [FoodEntry]
 
     private var weeklySnapshot: WeeklyInsightsMetrics.Snapshot {
         WeeklyInsightsMetrics.compute(profile: profile, logs: logs, foodEntries: foodEntries)
@@ -18,6 +18,31 @@ struct ProgressHubView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 TabHeader(label: "Week \(profile.week) of 6", title: "Progress", profile: profile)
+
+                let lifts = StrengthProgress.lifts(records: records, lookup: StrengthProgress.catalogLookup)
+                if !lifts.isEmpty {
+                    HStack {
+                        section("Strength")
+                        Spacer()
+                        NavigationLink {
+                            StrengthProgressView(lifts: lifts, prs: StrengthProgress.recentPRs(records: records, lookup: StrengthProgress.catalogLookup))
+                        } label: { MonoLabel(text: "All lifts & PRs →", color: MonoColor.primary) }
+                        .buttonStyle(.plain)
+                    }
+                    ForEach(lifts.prefix(3)) { lift in
+                        NavigationLink {
+                            ScrollView { ExerciseHistoryCard(exerciseName: lift.name, history: lift.history).padding(MonoSpacing.s16) }
+                                .monoScreen().navigationTitle(lift.name).navigationBarTitleDisplayMode(.inline)
+                        } label: { StrengthLiftRow(lift: lift) }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                let ms = Milestones.recentAndNext(milestones)
+                if !ms.recent.isEmpty || ms.next != nil {
+                    section("Milestones")
+                    MilestonesSection(recent: ms.recent, next: ms.next)
+                }
 
                 section("Body")
                 NavigationLink { BodyView(profile: profile) } label: {
