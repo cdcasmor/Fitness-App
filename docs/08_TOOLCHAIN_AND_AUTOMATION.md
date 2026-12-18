@@ -4,21 +4,21 @@ Graphs: `graphs/12_tool_routing.mmd`, `13_automation_pipeline.mmd`.
 
 ## 1. Where each kind of work is best done
 
-| Work                                                                  | Best tool                                                                           | Why                                                                                                                   | Not here                     |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Planning, docs, decisions, graphs, orchestration, scheduled check-ins | **Claude (this app)** + Notion                                                      | Reads Drive, Notion, GitHub, your Mac; runs scheduled tasks                                                           | Long code sessions           |
-| Visual design of new screens, design-system edits                     | **Stitch** (design agent)                                                           | MONOLITH 1.0 lives there; DESIGN.md + MCP export                                                                      | Production code              |
-| Design → code handoff                                                 | **Stitch MCP** connected to Antigravity (builder) and Claude Code (reviewer)        | Agents read live screens and tokens instead of stale exports                                                          | Copy-pasting HTML            |
-| **Primary builder** (all tasks, tests, branches, PRs)                 | **Antigravity 2.0** (Gemini 4 Neon) desktop app / Antigravity CLI on the Mac (D-15) | Uses Cesar's larger Gemini quota; agent manager, simulator + browser verification, `xcodebuild`, Stitch export target | Reviewing its own PRs        |
-| **Independent reviewer** (Gate 2) and logic-risk adversary (stage 7c) | **Claude** via the Claude Code GitHub Action on every PR                            | Different model family than the builder; reviewing diffs uses little Claude quota                                     | Building                     |
-| Fallback builder                                                      | Claude Code on the Mac                                                              | When Gemini quota runs out or a task stalls after 3 loops                                                             | Default building             |
-| Prompt prototyping for in-app AI (A1–A6)                              | **Google AI Studio** (prompt playground only)                                       | Fast iteration on Gemini prompts with images                                                                          | App code (see §3)            |
-| Research corpus (exercise science, NSOD rationale)                    | **Gemini Notebook** "MONOLITH 2.0 – Business Notebook" + Gemini app (Deep Research) | Source-grounded answers, already holds your PRDs and prep protocols                                                   | Specs (they live in `docs/`) |
-| Second opinion on plans                                               | Gemini app (Neon)                                                                   | Cheap cross-check                                                                                                     | —                            |
-| Status, stages, decisions, open questions, content pipeline           | **Notion**                                                                          | Your planning home; scheduled tasks write here                                                                        | Specs and code               |
-| Canonical docs and code                                               | **GitHub** `cdcasmor/Fitness-App`                                                   | Agents read `docs/`; every change is a PR                                                                             | —                            |
+| Work                                                                  | Best tool                                                                           | Why                                                                                                                       | Not here                     |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Planning, docs, decisions, graphs, orchestration, scheduled check-ins | **Claude (this app)** + Notion                                                      | Reads Drive, Notion, GitHub, your Mac; runs scheduled tasks                                                               | Long code sessions           |
+| Visual design of new screens, design-system edits                     | **Stitch** (design agent)                                                           | MONOLITH 1.0 lives there; DESIGN.md + MCP export                                                                          | Production code              |
+| Design → code handoff                                                 | **Stitch MCP** connected to Antigravity (builder) and Claude Code (reviewer)        | Agents read live screens and tokens instead of stale exports                                                              | Copy-pasting HTML            |
+| **Primary builder** (all tasks, tests, branches, PRs)                 | **Antigravity 2.0** (Gemini 4 Neon) desktop app / Antigravity CLI on the Mac (D-15) | Uses the owner's larger Gemini quota; agent manager, simulator + browser verification, `xcodebuild`, Stitch export target | Reviewing its own PRs        |
+| **Independent reviewer** (Gate 2) and logic-risk adversary (stage 7c) | **Claude** via the Claude Code GitHub Action on every PR                            | Different model family than the builder; reviewing diffs uses little Claude quota                                         | Building                     |
+| Fallback builder                                                      | Claude Code on the Mac                                                              | When Gemini quota runs out or a task stalls after 3 loops                                                                 | Default building             |
+| Prompt prototyping for in-app AI (A1–A6)                              | **Google AI Studio** (prompt playground only)                                       | Fast iteration on Gemini prompts with images                                                                              | App code (see §3)            |
+| Research corpus (exercise science, NSOD rationale)                    | **Gemini Notebook** "MONOLITH 2.0 – Business Notebook" + Gemini app (Deep Research) | Source-grounded answers, already holds your PRDs and prep protocols                                                       | Specs (they live in `docs/`) |
+| Second opinion on plans                                               | Gemini app (Neon)                                                                   | Cheap cross-check                                                                                                         | —                            |
+| Status, stages, decisions, open questions, content pipeline           | **Notion**                                                                          | Your planning home; scheduled tasks write here                                                                            | Specs and code               |
+| Canonical docs and code                                               | **GitHub** `cdcasmor/Fitness-App`                                                   | Agents read `docs/`; every change is a PR                                                                                 | —                            |
 
-**Rule:** one model builds, a different model reviews (Build Playbook). **Locked pairing (D-15): Antigravity (Gemini) builds, Claude reviews.** Builds run on the Mac: Claude can drive Antigravity through computer use, or Cesar can watch it; reviews run automatically on GitHub. Check quota use after M2.
+**Rule:** one model builds, a different model reviews (Build Playbook). **Locked pairing (D-15): Antigravity (Gemini) builds, Claude reviews.** Builds run on the Mac: Claude can drive Antigravity through computer use, or the owner can watch it; reviews run automatically on GitHub. Check quota use after M2.
 
 **Playbook correction (done 12 Dec):** Google retired consumer access to the Gemini CLI on 18 Jun 2026 in favour of the **Antigravity CLI**; the Notion Build Playbook now says so.
 
@@ -37,19 +37,19 @@ Notion Stage → GitHub Issue (from task DAG, labelled agent:claude / agent:anti
   → Antigravity (Gemini) on the Mac creates branch feat/<task-id> → writes tests first → code → opens PR
   → Gate 1 Self-check (CI): lint, typecheck, unit + NSOD matrix, RLS test, xcodebuild test, snapshot tests
   → Gate 2 Independent review: Claude (GitHub Action) reviews diff vs spec card + AC; posts findings
-  → Builder fixes until Gate 1+2 pass (max 3 loops, then escalate to Cesar)
+  → Builder fixes until Gate 1+2 pass (max 3 loops, then escalate to the owner)
   → Gate 3 Security: gitleaks, npm/SwiftPM audit, permission diff (Info.plist, entitlements, RLS)
   → Gate 4 Cost/perf: bundle size, AI calls per feature vs budget (10_COST_MODEL), API p95
-  → Gate 5 Cesar approves (summary comment with every gate's result + screenshots)
+  → Gate 5 the owner approves (summary comment with every gate's result + screenshots)
   → merge → deploy: wrangler deploy (staging), supabase db push (staging), Xcode Cloud → TestFlight
   → post-merge: Journey Log entry + content cascade draft (scheduled)
 ```
 
-Nothing merges or deploys to prod without Cesar's OK in chat (Build Playbook rule, kept).
+Nothing merges or deploys to prod without the owner's OK in chat (Build Playbook rule, kept).
 
-### What runs automatically vs what needs Cesar
+### What runs automatically vs what needs the owner
 
-| Automatic                                                       | Needs Cesar                                  |
+| Automatic                                                       | Needs the owner                              |
 | --------------------------------------------------------------- | -------------------------------------------- |
 | Issue creation from the task DAG                                | Accepting decisions, writing the NSOD matrix |
 | Builds in Antigravity (Claude can drive it on the Mac)          | Antigravity sign-in and any quota top-ups    |
@@ -70,4 +70,4 @@ Nothing merges or deploys to prod without Cesar's OK in chat (Build Playbook rul
 
 ## 5. Build-in-public automation (kept from the content cascade)
 
-GitHub is the continuous signal. A weekly scheduled task reads merged PRs + the Journey Log, drafts a Substack stage note, and adapts it for LinkedIn/X/IG; Cesar adds the lived insight (~10 min) and posts. Paid artifacts accumulate: test matrices, CLAUDE.md, prompt templates, the docs set itself.
+GitHub is the continuous signal. A weekly scheduled task reads merged PRs + the Journey Log, drafts a Substack stage note, and adapts it for LinkedIn/X/IG; the owner adds the lived insight (~10 min) and posts. Paid artifacts accumulate: test matrices, CLAUDE.md, prompt templates, the docs set itself.

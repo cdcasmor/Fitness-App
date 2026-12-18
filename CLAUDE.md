@@ -15,7 +15,7 @@ Your default role on MONOLITH is **reviewer (Gate 2) and logic-risk adversary**;
 - Every AI response is validated with Zod (`packages/schemas`) before use.
 - Import design tokens; never hard-code colours, fonts, spacing, radius.
 - Files ≤ 200 lines. Pure functions for math. Tests first.
-- One task = one branch (`feat/<task-id>`) = one PR. Never push to `main`. Never merge, except Claude (Gate 2 reviewer) may squash-merge once every check is green, with Cesar's standing OK (13 Dec 2026); risky changes (deleting data, payments, real user data) still need his OK.
+- One task = one branch (`feat/<task-id>`) = one PR. Never push to `main`. Never merge, except Claude (Gate 2 reviewer) may squash-merge once every check is green, with the owner's standing OK (13 Dec 2026); risky changes (deleting data, payments, real user data) still need his OK.
 - No secrets in code, logs, tests, PR text. Read keys from env/Keychain.
 - Logic-risk tasks (label `risk:logic`): the hand-written matrix in `test-fixtures/` is ground truth; never edit expected values.
 
@@ -30,9 +30,9 @@ Your default role on MONOLITH is **reviewer (Gate 2) and logic-risk adversary**;
 - DB: `supabase start`, `supabase db reset`, `pnpm test:rls`
 - iOS: `xcodebuild -scheme Monolith -destination 'platform=iOS Simulator,name=iPhone 17' test`
 
-## Privacy rule (Cesar, 12 Dec 2026, non-negotiable)
+## Privacy rule (the owner, 12 Dec 2026, non-negotiable)
 
 - Never put API keys, tokens, passwords, personal names, emails, addresses, locations, health or user data in code, commits, PR/issue text, logs, test fixtures, screenshots or any public place.
 - Test data uses obviously fake values (`test-user-1`, `athlete@example.com`).
 - Commits use the GitHub noreply email, never a personal address.
-- If anything sensitive is ever committed: stop, tell Cesar, rotate the secret, and scrub history.
+- If anything sensitive is ever committed: stop, tell the owner, rotate the secret, and scrub history.

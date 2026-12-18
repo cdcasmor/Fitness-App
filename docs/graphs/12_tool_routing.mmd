@@ -1,6 +1,6 @@
 %% G12 Which tool does what
 flowchart TB
-  cesar(["Cesar"])
+  owner(["the owner"])
   claude["Claude app<br/>plan, docs, graphs, orchestration,<br/>scheduled tasks"]
   notion["Notion<br/>stages, decisions, questions, content"]
   stitch["Stitch + design agent<br/>screens, DESIGN.md"]
@@ -12,10 +12,10 @@ flowchart TB
   nb["Gemini Notebook<br/>research corpus"]
   gh[("GitHub Fitness-App<br/>docs/ + code")]
   ci["GitHub Actions<br/>Gates 1-4"]
-  cesar --> claude
+  owner --> claude
   claude <--> notion
   claude --> gh
-  cesar --> stitch
+  owner --> stitch
   stitch --> smcp
   smcp --> cc
   smcp --> ag
@@ -27,4 +27,4 @@ flowchart TB
   rev -->|findings| ag
   ais -->|prompts committed| gh
   nb -->|sources| claude
-  ci -->|Gate 5 summary| cesar
+  ci -->|Gate 5 summary| owner

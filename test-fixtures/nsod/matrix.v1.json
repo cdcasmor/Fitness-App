@@ -1,5 +1,5 @@
 {
-  "_readme": "NSOD v1 answer key (T0.10). Rules decided by Cesar in a Q&A on 13 Dec 2026 (D-31); Claude computed the numbers from his answers. Only Cesar changes 'expected'; the builder never edits it. Recalibrate after real sessions. Units kg. expected = {sets, repsTarget, loadKg, rule, why}. Input 'prevTooHard' defaults to false.",
+  "_readme": "NSOD v1 answer key (T0.10). Rules decided by the owner in a Q&A on 13 Dec 2026 (D-31); Claude computed the numbers from his answers. Only the owner changes 'expected'; the builder never edits it. Recalibrate after real sessions. Units kg. expected = {sets, repsTarget, loadKg, rule, why}. Input 'prevTooHard' defaults to false.",
   "rows": [
     {
       "id": "T01",
@@ -537,7 +537,7 @@
     "A2 Rounding = nearest equipment increment, halves round up. Use integer/epsilon maths: 100 x 1.025 is 102.4999... in floating point.",
     "A3 Going up: if rounding gives no change, move one increment up.",
     "A4 Going down (too hard): if rounding gives no change, cut 2 reps (not below repMin); if already at repMin, move one increment down.",
-    "A5 Deload weight cut is 15% (Cesar: 'depends on increments, safe to assume').",
+    "A5 Deload weight cut is 15% (the owner: 'depends on increments, safe to assume').",
     "A6 NSOD never changes sets; only the post-workout check-in does (2-5 sets per exercise).",
     "A7 Bodyweight (D-34): past the range up to 15 reps, then add 2.5 kg; weighted bodyweight then progresses like other loads."
   ]

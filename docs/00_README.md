@@ -6,33 +6,33 @@ This folder is the **single source of truth** for building MONOLITH. It replaces
 >
 > **Update 15 Dec 2026 (v6.2):** see the status table in `07_ROADMAP.md` and decisions D-36–D-41 (AI models + fallback, substitution flow, change-program flow, rounded-corner design, temporarily public repo, builder fallback). D-39 supersedes the 0 px corner rule below.
 >
-> **Status:** v6.1. Platform decisions **LOCKED** by Cesar on 12 Dec 2026: native SwiftUI, Supabase, Cloudflare Workers, AI Studio archived, #CCFF00 with 0 px corners, Stitch experience bands, read-only Watch first, pricing at M9. All 28 decisions are now LOCKED, including: Antigravity (Gemini) builds and Claude reviews; min age 18; bundle ID `com.cdcasmor.monolith`. Five small questions remain open (`12_OPEN_QUESTIONS.md`), none blocking M0. Building starts at M0.
+> **Status:** v6.1. Platform decisions **LOCKED** by the owner on 12 Dec 2026: native SwiftUI, Supabase, Cloudflare Workers, AI Studio archived, #CCFF00 with 0 px corners, Stitch experience bands, read-only Watch first, pricing at M9. All 28 decisions are now LOCKED, including: Antigravity (Gemini) builds and Claude reviews; min age 18; bundle ID `com.cdcasmor.monolith`. Five small questions remain open (`12_OPEN_QUESTIONS.md`), none blocking M0. Building starts at M0.
 
 ## How to read this set
 
-| #     | Document                                                                                    | What it answers                                                        | Audience            |
-| ----- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------- |
-| 00    | README (this file)                                                                          | What's here, what's authoritative                                      | Everyone            |
-| 01    | `01_PRD.md`                                                                                 | What we're building and why; every feature with acceptance criteria    | Cesar, all agents   |
-| 02    | `02_DESIGN_SYSTEM.md`                                                                       | Look and feel: tokens, type, components, screen inventory              | UI agents, Stitch   |
-| 03    | `03_ARCHITECTURE.md`                                                                        | Client, backend, hosting (Cloudflare reassessed), environments         | Builder agents      |
-| 04    | `04_DATA_MODEL.md`                                                                          | Tables, fields, ownership, RLS                                         | Backend agents      |
-| 05    | `05_NSOD_ENGINE_SPEC.md`                                                                    | Progression + readiness math, test matrix protocol                     | Logic agents, Cesar |
-| 06    | `06_AI_SPEC.md`                                                                             | Every Gemini call: model, prompt contract, guardrails, cost            | AI agents           |
-| 07    | `07_ROADMAP.md`                                                                             | Milestones M0–M10, task graph, checkpoints                             | Cesar, orchestrator |
-| 08    | `08_TOOLCHAIN_AND_AUTOMATION.md`                                                            | Which tool builds what; the automated PR pipeline                      | Cesar, orchestrator |
-| 09    | `09_COMPLIANCE_SECURITY.md`                                                                 | HealthKit/App Store rules, UK GDPR, safety guardrails                  | Everyone            |
-| 10    | `10_COST_MODEL.md`                                                                          | Running cost, cost per user, break-even                                | Cesar               |
-| 11    | `11_DECISION_LOG.md`                                                                        | Every architectural decision (ADR style), locked / proposed / reopened | Everyone            |
-| 12    | `12_OPEN_QUESTIONS.md`                                                                      | What Cesar still has to decide or provide                              | Cesar               |
-| 13–20 | Design QA, image prompts, Antigravity queue, email OTP, UX rounds, test plan, release guide | Working docs per round                                                 | As named            |
-| 21    | `21_COACHING_RULES.md`                                                                      | Suggest-only coaching rules C1–C10 (D-56)                              | Logic agents        |
-| 22    | `22_AI_PROMPTS.md`                                                                          | The prompt registry: every prompt, version and output schema (D-59)    | AI agents           |
-| 23    | `23_EXERCISE_LIBRARY.md`                                                                    | Exercise + split library and rules-first generator (D-61)              | Builder agents      |
-| 24    | `24_APP_MAP.md`                                                                             | Every screen, tap and choice in the app, with the flow chart           | Everyone, testers   |
-| —     | `graphs/`                                                                                   | 16 Mermaid graphs (source) — rendered in the Graph Atlas page          | Everyone            |
-| —     | `agent-context/`                                                                            | `CLAUDE.md`, `AGENTS.md`, `CONVENTIONS.md` to drop into the repo root  | Agents              |
-| —     | `reference/`                                                                                | Source inventory, Stitch DESIGN.md capture, conflict register          | Audit trail         |
+| #     | Document                                                                                    | What it answers                                                        | Audience                |
+| ----- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------- |
+| 00    | README (this file)                                                                          | What's here, what's authoritative                                      | Everyone                |
+| 01    | `01_PRD.md`                                                                                 | What we're building and why; every feature with acceptance criteria    | The owner, all agents   |
+| 02    | `02_DESIGN_SYSTEM.md`                                                                       | Look and feel: tokens, type, components, screen inventory              | UI agents, Stitch       |
+| 03    | `03_ARCHITECTURE.md`                                                                        | Client, backend, hosting (Cloudflare reassessed), environments         | Builder agents          |
+| 04    | `04_DATA_MODEL.md`                                                                          | Tables, fields, ownership, RLS                                         | Backend agents          |
+| 05    | `05_NSOD_ENGINE_SPEC.md`                                                                    | Progression + readiness math, test matrix protocol                     | Logic agents, the owner |
+| 06    | `06_AI_SPEC.md`                                                                             | Every Gemini call: model, prompt contract, guardrails, cost            | AI agents               |
+| 07    | `07_ROADMAP.md`                                                                             | Milestones M0–M10, task graph, checkpoints                             | The owner, orchestrator |
+| 08    | `08_TOOLCHAIN_AND_AUTOMATION.md`                                                            | Which tool builds what; the automated PR pipeline                      | The owner, orchestrator |
+| 09    | `09_COMPLIANCE_SECURITY.md`                                                                 | HealthKit/App Store rules, UK GDPR, safety guardrails                  | Everyone                |
+| 10    | `10_COST_MODEL.md`                                                                          | Running cost, cost per user, break-even                                | The owner               |
+| 11    | `11_DECISION_LOG.md`                                                                        | Every architectural decision (ADR style), locked / proposed / reopened | Everyone                |
+| 12    | `12_OPEN_QUESTIONS.md`                                                                      | What the owner still has to decide or provide                          | The owner               |
+| 13–20 | Design QA, image prompts, Antigravity queue, email OTP, UX rounds, test plan, release guide | Working docs per round                                                 | As named                |
+| 21    | `21_COACHING_RULES.md`                                                                      | Suggest-only coaching rules C1–C10 (D-56)                              | Logic agents            |
+| 22    | `22_AI_PROMPTS.md`                                                                          | The prompt registry: every prompt, version and output schema (D-59)    | AI agents               |
+| 23    | `23_EXERCISE_LIBRARY.md`                                                                    | Exercise + split library and rules-first generator (D-61)              | Builder agents          |
+| 24    | `24_APP_MAP.md`                                                                             | Every screen, tap and choice in the app, with the flow chart           | Everyone, testers       |
+| —     | `graphs/`                                                                                   | 16 Mermaid graphs (source) — rendered in the Graph Atlas page          | Everyone                |
+| —     | `agent-context/`                                                                            | `CLAUDE.md`, `AGENTS.md`, `CONVENTIONS.md` to drop into the repo root  | Agents                  |
+| —     | `reference/`                                                                                | Source inventory, Stitch DESIGN.md capture, conflict register          | Audit trail             |
 
 ## Source-of-truth hierarchy (when two things disagree)
 
@@ -51,7 +51,7 @@ See `graphs/14_source_of_truth.mmd`.
 | Canonical      | GitHub `cdcasmor/Fitness-App` → `docs/`                              | PRs only                    |
 | Working copy   | Mac `~/Documents/06 Projects/MONOLITH/docs`                          | Synced from repo            |
 | Read-only copy | Google Drive folder "MONOLITH docs v6.1" (Google Docs)               | Re-uploaded on each version |
-| Planning layer | Notion → Projects → MONOLITH, plus a "Docs v6.1" mirror page per doc | Cesar + Claude              |
+| Planning layer | Notion → Projects → MONOLITH, plus a "Docs v6.1" mirror page per doc | The owner + Claude          |
 | Visual         | Stitch project "MONOLITH 1.0" (+ Stitch MCP)                         | Stitch, then tokens         |
 | Graph Atlas    | Claude artifact page (renders `graphs/`)                             | Regenerated from `graphs/`  |
 

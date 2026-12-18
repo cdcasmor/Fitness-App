@@ -17,4 +17,4 @@
 | C13 | Experience bands           | 0–6 mo / 6–12 mo / 1+ yr (PRDs)              | 0–1 / 1–3 / 5+ yrs (Stitch S09)                          | Stitch bands, 3+ for advanced (D-20)                |
 | C14 | Prep Mode timing           | MVP stage 13 (roadmap)                       | Not MVP, premium (Additional Features)                   | Premium, post-launch, safety review (D-17)          |
 | C15 | Units                      | lbs in BF prompt (V5)                        | kg + metric/imperial toggle (Stitch)                     | Store SI, convert at UI (01 §5)                     |
-| C16 | "Ladder app" vs MONOLITH   | Separate Notion entry                        | MONOLITH project                                         | Same product (D-01, Cesar)                          |
+| C16 | "Ladder app" vs MONOLITH   | Separate Notion entry                        | MONOLITH project                                         | Same product (D-01, the owner)                      |

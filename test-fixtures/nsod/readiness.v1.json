@@ -1,5 +1,5 @@
 {
-  "_readme": "Readiness answer key (F-03/F-10). Expected W, Rf_z, score, state and NSOD effect copied from the test matrix in docs/01_PRD.md \u00a7F-03, approved by Cesar 13 Dec 2026 (D-35). Only Cesar changes 'expected'. Rows assume a user past the 30-day down-only lock (readinessDays 60) unless opts says otherwise. R13 (sleep merge, app workouts excluded) is iOS aggregation and is tested in Swift.",
+  "_readme": "Readiness answer key (F-03/F-10). Expected W, Rf_z, score, state and NSOD effect copied from the test matrix in docs/01_PRD.md \u00a7F-03, approved by the owner 13 Dec 2026 (D-35). Only the owner changes 'expected'. Rows assume a user past the 30-day down-only lock (readinessDays 60) unless opts says otherwise. R13 (sleep merge, app workouts excluded) is iOS aggregation and is tested in Swift.",
   "rows": [
     {
       "id": "R01",

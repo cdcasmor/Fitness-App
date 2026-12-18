@@ -62,7 +62,7 @@ Model IDs are config (`AI_MODEL_*` env vars), never hard-coded, so upgrades are 
 
 ## Evaluation set (built in M6)
 
-- 50 labelled food photos (Cesar's own meals + weighed portions) → MAE kcal target ≤ 20%.
+- 50 labelled food photos (the owner's own meals + weighed portions) → MAE kcal target ≤ 20%.
 - 20 Refine phrases with expected intents → ≥ 90% exact action match.
 - Body-comp: 6 photo sets with InBody readings (Q-11) → MAE ≤ 3 points.
 - Runs in CI nightly against the configured model; a model swap must not regress.

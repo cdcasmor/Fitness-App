@@ -1,6 +1,6 @@
 # MONOLITH — Full test plan (v1, 15 Dec 2026)
 
-Two layers: **automated** (runs on every PR) and **on-device** (Cesar, after each milestone install). Tick each box on device; anything that fails becomes an issue with a screenshot.
+Two layers: **automated** (runs on every PR) and **on-device** (the owner, after each milestone install). Tick each box on device; anything that fails becomes an issue with a screenshot.
 
 ## Automated (CI, every PR)
 

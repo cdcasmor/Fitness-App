@@ -1,12 +1,12 @@
 # 21 — Coaching rules (D-56, LOCKED, `risk:logic`)
 
-Status: **LOCKED** — Cesar approved C1–C9 and added C10 (17 Dec 2026). Ground truth: `MonolithTests/CoachingRulesTests.swift` (do not edit expected values).
+Status: **LOCKED** — the owner approved C1–C9 and added C10 (17 Dec 2026). Ground truth: `MonolithTests/CoachingRulesTests.swift` (do not edit expected values).
 
 ## Principles
 
 - Rules live in the engine (NSOD side, pure functions). No AI call, no running cost.
 - **Suggest only.** A suggestion shows the reason and two buttons: Apply / Not now. Nothing changes until Apply.
-- Signals: readiness (sleep/HRV), steps, check-ins (soreness, difficulty, pump, joint pain), session effort (RPE vs target). Nutrition is not a trigger (Cesar, 17 Dec).
+- Signals: readiness (sleep/HRV), steps, check-ins (soreness, difficulty, pump, joint pain), session effort (RPE vs target). Nutrition is not a trigger (the owner, 17 Dec).
 - Existing automatic rules stay as they are: D-35 readiness adjusts **today's** session; D-32 check-ins move ±1 set per exercise. Coaching rules look at **multi-day patterns** and change the **coming week**.
 - Limits per suggestion: at most ±1 set per exercise, ±5% load, one week ahead. Never during a session, never in a deload week.
 - At most one open suggestion at a time. "Not now" silences that rule for 7 days.
@@ -25,7 +25,7 @@ Status: **LOCKED** — Cesar approved C1–C9 and added C10 (17 Dec 2026). Groun
 | C8  | Difficulty "too easy" in 3 sessions in a row                                          | Next week: +1 set on the first two exercises (max 5 sets)                        |
 | C9  | Fewer than half of planned sessions done, 2 weeks running                             | Switch to a program with one fewer training day per week                         |
 
-## C10 — automatic, after each workout (Cesar, 17 Dec)
+## C10 — automatic, after each workout (the owner, 17 Dec)
 
 A post-workout check-in of **"too easy"** adjusts the next occurrence of that session straight away,
 like D-32 (no Apply needed):
