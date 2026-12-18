@@ -1,15 +1,17 @@
 import Foundation
 import SwiftData
 
-/// Daily readiness score and step count, recorded whenever Health refreshes (D-56 input history).
+/// Daily readiness score, step count and sleep, recorded whenever Health refreshes (D-56 input history;
+/// sleep and 120 days added 18 Dec for personal patterns).
 final class DailySignalStore: @unchecked Sendable {
     static let shared = DailySignalStore()
     static let storageName = "monolith.dailySignals.v1"
-    static let keepDays = 21
+    static let keepDays = 120
 
     struct Day: Codable, Equatable, Sendable {
         var readiness: Int?
         var steps: Int?
+        var sleepMinutes: Double?
     }
 
     private let defaults: UserDefaults
@@ -28,16 +30,20 @@ final class DailySignalStore: @unchecked Sendable {
         return (try? JSONDecoder().decode([String: Day].self, from: data)) ?? [:]
     }
 
-    func record(_ date: Date, readiness: Int? = nil, steps: Int? = nil, now: Date = .now) {
+    func record(_ date: Date, readiness: Int? = nil, steps: Int? = nil, sleepMinutes: Double? = nil, now: Date = .now) {
         var map = all()
         var day = map[Self.dayKey(date)] ?? Day()
         if let readiness { day.readiness = readiness }
         if let steps { day.steps = steps }
+        if let sleepMinutes { day.sleepMinutes = sleepMinutes }
         map[Self.dayKey(date)] = day
         let cutoff = Self.dayKey(now.addingTimeInterval(-Double(Self.keepDays) * 86_400))
         map = map.filter { $0.key >= cutoff }
         if let data = try? JSONEncoder().encode(map) { defaults.set(data, forKey: Self.storageName) }
     }
+
+    /// The recorded day for a date, if any.
+    func day(_ date: Date) -> Day? { all()[Self.dayKey(date)] }
 
     /// The last `days` days ending today, oldest first.
     func last(_ days: Int, now: Date = .now) -> [Day] {

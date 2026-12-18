@@ -27,7 +27,7 @@ struct BodyGoalPaceCard: View {
                 cell("ACTUAL", pace.actualKgPerWeek.map(rate) ?? "—")
                 cell("TARGET", targetText)
             }
-            if let weeks = pace.weeksToTarget, let date = Calendar.current.date(byAdding: .day, value: Int(weeks * 7), to: .now) {
+            if let date = BodyTrend.goalDate(weeksToTarget: pace.weeksToTarget) {
                 Text("At this pace you reach your target around \(date.formatted(.dateTime.month(.abbreviated).day())).")
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.secondary)

@@ -66,7 +66,7 @@ struct CommandCenterView: View {
                 ReadinessSection(logs: logs, compact: true)
                 SecondPlanTodayCard(profile: profile)
 
-                CoachSuggestionCard(profile: profile, logs: logs)
+                CoachSlot(profile: profile, logs: logs)
 
                 DashboardFuelSection(profile: profile, entries: foodEntries.map { ($0.loggedAt, $0.kcal) },
                                      calendar: calendar, today: MetabolicAdherenceCard(summary: metabolicSummary))
@@ -88,6 +88,7 @@ struct CommandCenterView: View {
         .onAppear {
             WorkoutLiveActivityManager.syncHomeWidget(profile: profile, logDates: logs.map(\.startedAt),
                                                      readiness: HealthService.shared.result?.score)
+            WidgetSync.daily(profile: profile, food: foodEntries, logDates: logs.map(\.startedAt))
         }
         .fullScreenCover(isPresented: $showBodyCompFlow) {
             BodyCompFlowView(week: profile.week, weightKg: profile.weightKg) {

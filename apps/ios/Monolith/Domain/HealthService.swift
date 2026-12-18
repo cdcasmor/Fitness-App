@@ -89,6 +89,7 @@ final class HealthService {
         result = Readiness.compute(input, readinessDays: readinessDays)
         // D-56: keep a short daily history for the coaching rules.
         for (day, count) in steps { DailySignalStore.shared.record(day, steps: Int(count)) }
+        for (day, minutes) in sleepByDay { DailySignalStore.shared.record(day, sleepMinutes: minutes) }
         if let score = result?.score { DailySignalStore.shared.record(now, readiness: score) }
     }
 

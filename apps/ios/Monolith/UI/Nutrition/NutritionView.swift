@@ -64,6 +64,7 @@ struct NutritionView: View {
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
+        .onChange(of: entries.count, initial: true) { _, _ in WidgetSync.daily(profile: profile, food: entries, logDates: nil) }
         .sheet(isPresented: $adding) {
             AddFoodSheet(profile: profile, entries: entries, onAdd: {
                 context.insert($0)
