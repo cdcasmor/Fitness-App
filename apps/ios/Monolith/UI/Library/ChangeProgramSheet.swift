@@ -37,7 +37,9 @@ struct ChangeProgramSheet: View {
         .confirmationDialog("Replace your current program?", isPresented: $confirmReplace, titleVisibility: .visible) {
             Button("Replace program", role: .destructive) { Task { await replace() } }
         } message: {
-            Text("Your week counter restarts at week 1. History and personal bests are kept.")
+            Text(ProgramGenerator.trainedToday(profile: profile, in: context)
+                 ? "Your new program starts at week 1, with today's workout counted as its first session. History and personal bests are kept."
+                 : "Your week counter restarts at week 1. History and personal bests are kept.")
         }
         .overlay {
             if working {

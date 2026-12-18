@@ -100,8 +100,17 @@ struct MainTabView: View {
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
+    /// A saved "in progress" workout that's already in history is a leftover from the 17 Dec bug: clear it.
     private func refreshPendingSnapshot() {
-        pendingSnapshot = ActiveSessionStore.shared.load()
+        let snapshot = ActiveSessionStore.shared.load()
+        if let snapshot, let context = profile.modelContext,
+           WorkoutFinisher.isAlreadyLogged(startedAt: snapshot.startedAt, in: context) {
+            ActiveSessionStore.shared.clear()
+            WorkoutLiveActivityManager.end()
+            pendingSnapshot = nil
+            return
+        }
+        pendingSnapshot = snapshot
     }
 }
 
