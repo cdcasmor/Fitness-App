@@ -24,6 +24,8 @@ enum WorkoutFinisher {
     static func finish(model: ActiveSessionModel, profile: Profile, answers: PostCheckInAnswers,
                        client: any NsodServicing = NsodClient()) async -> [Result] {
         let context = profile.modelContext
+        // Finishing the same workout twice must not log a second copy or progress the program twice (17 Dec).
+        if let context, WorkoutFinisher.isAlreadyLogged(startedAt: model.startedAt, in: context) { return [] }
         let currentWeek = model.weekNumber
         let targetWeek = ProgramStore.nextWeek(after: currentWeek)
         let isDeload = targetWeek == ProgramTemplate.totalWeeks
@@ -142,5 +144,12 @@ enum WorkoutFinisher {
         try? context?.save()
         if let context { Task { await AuthManager.shared.syncNow(in: context) } }
         return results
+    }
+
+    /// True when a workout that started at this moment (to the second) is already in history.
+    static func isAlreadyLogged(startedAt: Date, in context: ModelContext) -> Bool {
+        let from = startedAt.addingTimeInterval(-1), to = startedAt.addingTimeInterval(1)
+        let match = FetchDescriptor<WorkoutLog>(predicate: #Predicate { $0.startedAt >= from && $0.startedAt <= to })
+        return ((try? context.fetchCount(match)) ?? 0) > 0
     }
 }

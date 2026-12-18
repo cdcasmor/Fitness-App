@@ -19,6 +19,9 @@ struct ActiveSessionView: View {
     @State private var keyboardUp = false
 
     @State private var confirmDiscard = false
+    /// Set once the workout is finished or discarded: the screen can stay alive under the summary, and
+    /// re-saving it then left a phantom "in progress" workout that logged a second, hours-long copy (17 Dec).
+    @State private var finished = false
     @Query private var logs: [WorkoutLog]
 
     private var dayNumber: Int {
@@ -85,6 +88,7 @@ struct ActiveSessionView: View {
             .confirmationDialog("Discard this workout? Logged sets won't be saved.", isPresented: $confirmDiscard,
                                 titleVisibility: .visible) {
                 Button("Discard workout", role: .destructive) {
+                    finished = true
                     ActiveSessionStore.shared.clear()
                     WorkoutReminders.shared.cancelRestEnd()
                     WorkoutLiveActivityManager.end()
@@ -101,6 +105,7 @@ struct ActiveSessionView: View {
                 let activeIds = model.exercises.filter { !$0.skipped }.map(\.exerciseId)
                 PostCheckInView(exercises: activeIds, soreness: model.soreness) { answers in
                     showPost = false
+                    finished = true
                     ActiveSessionStore.shared.clear()
                     WorkoutReminders.shared.cancelRestEnd()
                     WorkoutLiveActivityManager.end()
@@ -196,6 +201,7 @@ struct ActiveSessionView: View {
     }
 
     private func persistSnapshot() {
+        guard !finished else { return }
         ActiveSessionStore.shared.save(
             model.makeSnapshot(accumulatedRestSeconds: accumulatedRestSeconds, restEnds: restEnds, expandedExerciseId: expandedExerciseId)
         )
@@ -205,6 +211,7 @@ struct ActiveSessionView: View {
     }
 
     private func persistAndSync() {
+        guard !finished else { return }
         persistSnapshot()
         WorkoutLiveActivityManager.update(
             state: WorkoutLiveActivityManager.makeState(from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds)

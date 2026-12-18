@@ -65,6 +65,12 @@ enum ProgramGenerator {
         return note
     }
 
+    static func trainedToday(profile: Profile, in context: ModelContext, now: Date = .now) -> Bool {
+        let start = NutritionDays.calendar(profile.timeZone).startOfDay(for: now)
+        let today = FetchDescriptor<WorkoutLog>(predicate: #Predicate { $0.startedAt >= start })
+        return ((try? context.fetchCount(today)) ?? 0) > 0
+    }
+
     /// Replaces the active program. Workout history, PRs and food logs are kept; only planned sessions are removed.
     static func replaceProgram(with draft: OnboardingDraft, profile: Profile, in context: ModelContext) async -> String? {
         try? context.delete(model: TrainingProgram.self)
@@ -78,7 +84,9 @@ enum ProgramGenerator {
         profile.limitations = draft.limitations
         profile.customGoalText = String(draft.customGoalText.prefix(300))
         profile.equipmentRaw = draft.equipment.map(\.rawValue).sorted()
-        profile.completedSessions = 0
+        // A workout already done today counts as the new program's first session, so the lifter picks up
+        // where they left off instead of repeating day 1 (tester request, 17 Dec).
+        profile.completedSessions = trainedToday(profile: profile, in: context) ? 1 : 0
         let tdee = draft.computedTdee()
         profile.kcalTarget = tdee.targetKcal
         profile.proteinTargetG = tdee.proteinG
