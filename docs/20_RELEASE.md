@@ -7,6 +7,13 @@
 - Plug her iPhone into the Mac (or same Wi‑Fi after first pairing), enable Developer Mode on her phone (Settings → Privacy & Security → Developer Mode), select her phone in Xcode, press Run.
 - Limits of the free team: the app stops opening after **7 days** (re-install from Xcode), max **3 devices**, some capabilities limited.
 
+**What testers need today (18 Dec)**
+
+- Sign-in codes: staging uses Supabase's built-in email sender, which only delivers to members of the Supabase organisation. Invite each tester (Organization → Team → Invite, role Developer) and have them accept. The proper fix is a real email service (e.g. Resend) on a domain we own.
+- After install: Settings → General → VPN & Device Management → trust the developer app. If "Verify App" does nothing, switch network (Wi-Fi ↔ mobile data), turn off VPN/Private Relay, check Date & Time is automatic, then retry.
+- Installing over Wi-Fi can fail ("Failed to install the app on the device"): plug the phone in with a cable, unlock it, keep the screen on, run again.
+- Testers get full access free: staging gives everyone the tester tier; in production use `pnpm --filter api grant tester <email>`.
+
 **Recommended — TestFlight (needs the paid Apple Developer Program, $99/yr)**
 
 1. Finish the Developer Program enrolment (Apple support call pending).

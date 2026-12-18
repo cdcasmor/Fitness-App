@@ -1,4 +1,4 @@
-> **Superseded:** sections A–C are done. Current work: `17_UX_ROUND_2.md` (done) and `18_ROUND_4.md` (open).
+> **Superseded:** sections A–C below are done (history). Current queue for Antigravity (18 Dec): see "D. Next for Antigravity".
 
 # Antigravity queue — core functionality first (13 Dec 2026, 18:10)
 
@@ -33,3 +33,13 @@ Each endpoint: Hono route in `services/api`, request/response Zod schemas in `pa
 - LG1 Liquid Glass pass; F6 lock-screen Live Activity glass; BR1 logo + app icon drafts.
 
 Not now: M5 readiness/HealthKit logic (`risk:logic`, needs a spec card).
+
+## D. Next for Antigravity (18 Dec 2026)
+
+Claude builds the logic, server and tests for each; Antigravity builds the screens. One task per branch and PR; design tokens only.
+
+- **AG-1 Paywall screens** (launch plan W2.3): plan picker, trial, restore purchases, terms + privacy links; reads the tier from `/v1/me/entitlements`. Testers and grants never see it.
+- **AG-2 Allowance screen** (W1.7): what's left this week/month on free and Premium, using the messages already in `AiErrorText`.
+- **AG-3 Exercise browser** (D-61 phase 4): filters by movement type, equipment and muscle, using `ExerciseCatalog.info`.
+- **AG-4 Split picker** (D-61 phase 4): choose a split in onboarding and Change my program, once `splits.json` lands.
+- **AG-5 Exercise photos** (W8.2): thumbnails for the 62 new exercises (Gemini Mac app, prompts in `15_IMAGE_PROMPTS.md` style).

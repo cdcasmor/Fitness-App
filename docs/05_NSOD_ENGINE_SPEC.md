@@ -81,3 +81,10 @@ Per user, 28-day rolling baseline (min 7 days of data, else Rf = neutral):
 | T05 | int | 2     | cable    | 3×10 @40      | 9.8    | 8–12       | 3    | ?                      | REP (cap 10)         |
 | T06 | any | any   | any      | —             | —      | —          | 6    | ?                      | DELOAD_WEEK          |
 | …   |     |       |          |               |        |            |      |                        |                      |
+
+## Update 18 Dec 2026 — in-session suggestions (not NSOD)
+
+These are suggestions inside a workout; NSOD still sets next session's targets from what was logged.
+
+- **After a set is finished,** later untouched sets copy that set's weight and reps. RPE then nudges the weight only: each full point above that set's target RPE is one increment lighter, each point below one heavier, at most two increments. Reps never change by themselves; bodyweight sets copy reps only; sets the lifter has typed into are never changed (`SetAutofill.afterCompletion`).
+- **Readiness deload days** set today's target sets at the start; the summary counts against that target, so a deliberate light day isn't "missed sets".

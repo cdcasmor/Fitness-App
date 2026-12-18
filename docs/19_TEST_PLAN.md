@@ -95,3 +95,14 @@ Two layers: **automated** (runs on every PR) and **on-device** (Cesar, after eac
 - Dashboard → Body: log weight a few days, set a target; the trend, pace and target date update.
 - Photos: take a set, take another the same week (replaces it); photos never leave the phone.
 - Library: activity cards show the matching activity photo once the `act_*` images are bundled.
+
+## Round 8 on-device checks (18 Dec)
+
+- **Programs:** Library → Change my program (answers prefilled). After a workout today: the new program starts at session 2. Program preview shows the program's own session names; no exercise twice; no pull-up + lat pulldown together; count fits the session length.
+- **Lock screen:** start a workout → Live Activity shows brand fonts. End it → the activity disappears. Discard from the "in progress" banner → it disappears. Leave one idle 20 min → it greys out with no buttons.
+- **Rest alert:** finish the last set of an exercise, lock the phone → the alert names the _next_ exercise and set. First workout shows the "Get a buzz when rest is over" card.
+- **Watch:** Profile → Wearable shows the watch status line; starting a workout starts it on the watch, also after Resume.
+- **Sets:** tap a weight → it clears with the old value faint; type or tap away. RPE: 7 stays 7, 7 then 5 → 7.5. Finish a set with 10 reps → the next sets show 10 reps and the same weight. Delete a set → summary says 1 planned set not done.
+- **Workouts:** finish a workout, lock the phone on the summary, reopen later → no "in progress" banner and no second copy in History.
+- **In workout:** HOW opens instructions; DO NEXT moves an exercise up and the alert, widget and watch follow it.
+- **Food:** photo-only meal returns items; logged meal expands to show them; dashboard and Nutrition macro bars match, with green/amber/red.
