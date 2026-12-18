@@ -19,6 +19,11 @@ struct ProgressHubView: View {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 TabHeader(label: "Week \(profile.week) of 6", title: "Progress", profile: profile)
 
+                if let recap = monthlyRecap {
+                    section("Your month")
+                    MonthlyRecapCard(recap: recap)
+                }
+
                 let lifts = StrengthProgress.lifts(records: records, lookup: StrengthProgress.catalogLookup)
                 if !lifts.isEmpty {
                     HStack {

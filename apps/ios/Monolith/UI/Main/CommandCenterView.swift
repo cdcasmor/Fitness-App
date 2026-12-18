@@ -88,6 +88,7 @@ struct CommandCenterView: View {
         .onAppear {
             WorkoutLiveActivityManager.syncHomeWidget(profile: profile, logDates: logs.map(\.startedAt),
                                                      readiness: HealthService.shared.result?.score)
+            WidgetSync.daily(profile: profile, food: foodEntries, logDates: logs.map(\.startedAt))
         }
         .fullScreenCover(isPresented: $showBodyCompFlow) {
             BodyCompFlowView(week: profile.week, weightKg: profile.weightKg) {
