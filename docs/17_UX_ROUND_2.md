@@ -1,4 +1,4 @@
-# UX round 2 — approved by Cesar (13 Dec 2026, 22:00)
+# UX round 2 — approved by the owner (13 Dec 2026, 22:00)
 
 Priority order. One task = one branch from fresh origin/main = one PR. Tokens only, native SwiftUI, files ≤ 200 lines, tests first. NSOD / deterministic formulas own every number; Gemini never sets numbers.
 
@@ -47,7 +47,7 @@ Priority order. One task = one branch from fresh origin/main = one PR. Tokens on
 
 - Hide "coming soon"/milestone tiles (no M5/M6 labels anywhere); show streak, weekly sets/volume and sessions done; helpful empty states with one clear action instead of blank areas.
 
-## Round 2b — from Cesar's 21:52 screen recording (approved 22:15)
+## Round 2b — from the owner's 21:52 screen recording (approved 22:15)
 
 Do **U0 first** (before U1), then continue U1 → U8, then U9–U10.
 
@@ -69,7 +69,7 @@ Do **U0 first** (before U1), then continue U1 → U8, then U9–U10.
 
 - Close (X) top-right like other sheets; suggestion chips wrap instead of truncating; tapping a chip fills the text box and enables Preview.
 
-## Round 3 — Cesar's notes (14 Dec 2026, 23:26)
+## Round 3 — the owner's notes (14 Dec 2026, 23:26)
 
 Order after the current task: U0 → U2/U3 (finish) → L1 → L2 → C1 → rest of the U list → H1 readiness (D-35).
 

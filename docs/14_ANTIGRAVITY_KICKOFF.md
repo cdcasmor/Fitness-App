@@ -1,7 +1,7 @@
 # 14 — Antigravity kickoff: M1 fidelity pass (paste into Antigravity)
 
 You are the MONOLITH builder (D-15). Read AGENTS.md, CONVENTIONS.md, docs/11_DECISION_LOG.md and
-docs/13_DESIGN_QA.md first. Claude reviews every PR; Cesar approves.
+docs/13_DESIGN_QA.md first. Claude reviews every PR; the owner approves.
 
 Task: make the iOS app match the Stitch project "MONOLITH 1.0" 1:1, one screen per PR.
 Order: G2 tab bar + G3 back button + G4 top bar → Command Center → Library → Workout Details →

@@ -11,8 +11,8 @@ flowchart LR
   g3 -->|fail| br
   g3 -->|pass| g4{"Gate 4 Cost / perf<br/>AI budget, bundle, p95"}
   g4 -->|fail| br
-  g4 -->|pass| g5{"Gate 5 Cesar approves"}
+  g4 -->|pass| g5{"Gate 5 the owner approves"}
   g5 -->|changes| br
   g5 -->|merge| dep["Deploy staging<br/>wrangler, supabase push,<br/>Xcode Cloud -> TestFlight"]
   dep --> log["Journey Log + content draft"]
-  dep --> prod{"Prod release?<br/>Cesar only"}
+  dep --> prod{"Prod release?<br/>the owner only"}

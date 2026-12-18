@@ -31,7 +31,7 @@ The Oct-2026 "Firebase" lock only resolved a PRD contradiction; it wasn't a full
 | iOS SDK maturity / offline                      | Good (supabase-swift); offline is our own sync queue                      | ✅ Best-in-class offline cache                    |
 | Portability / lock-in                           | ✅ Plain Postgres                                                         | ⚠️ Proprietary                                    |
 | Free tier caveat                                | Free projects pause after 7 idle days → use Pro ($25/mo) once beta starts | Generous Spark tier                               |
-| Already in Cesar's world                        | Used in V5 + AI Studio scaffold                                           | Locked in Oct; AI Studio has Firebase integration |
+| Already in the owner's world                    | Used in V5 + AI Studio scaffold                                           | Locked in Oct; AI Studio has Firebase integration |
 
 **Chosen: Supabase** for data, auth and storage (D-03).
 
@@ -39,14 +39,14 @@ The Oct-2026 "Firebase" lock only resolved a PRD contradiction; it wasn't a full
 
 Cloudflare is a good fit for the **API and web edge**, not as the database:
 
-| Layer                                                                          | Choice                                           | Why                                                                                                                       |
-| ------------------------------------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| API (NSOD, program generation, Refine, food/body-comp orchestration, webhooks) | **Cloudflare Workers** (TypeScript, Hono router) | Cheap, fast cold starts, global; NSOD is pure TS so it runs here unchanged; Cesar already runs a site on Cloudflare Pages |
-| AI egress                                                                      | **Cloudflare AI Gateway** in front of Gemini     | Per-call logs, caching, rate limits, spend visibility, provider fallback                                                  |
-| Scheduled jobs                                                                 | Workers Cron Triggers + Queues                   | Nightly readiness recompute, weekly insights, cleanup of deleted accounts                                                 |
-| Marketing site, privacy policy, support page, App Store links                  | **Cloudflare Pages**                             | Free static hosting                                                                                                       |
-| Database, auth, photo storage                                                  | **Supabase** (not D1)                            | D1 is SQLite with no built-in auth; Postgres + RLS fits better                                                            |
-| Optional later                                                                 | R2 for large media (no egress fees)              | If photo volume grows                                                                                                     |
+| Layer                                                                          | Choice                                           | Why                                                                                                                           |
+| ------------------------------------------------------------------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| API (NSOD, program generation, Refine, food/body-comp orchestration, webhooks) | **Cloudflare Workers** (TypeScript, Hono router) | Cheap, fast cold starts, global; NSOD is pure TS so it runs here unchanged; the owner already runs a site on Cloudflare Pages |
+| AI egress                                                                      | **Cloudflare AI Gateway** in front of Gemini     | Per-call logs, caching, rate limits, spend visibility, provider fallback                                                      |
+| Scheduled jobs                                                                 | Workers Cron Triggers + Queues                   | Nightly readiness recompute, weekly insights, cleanup of deleted accounts                                                     |
+| Marketing site, privacy policy, support page, App Store links                  | **Cloudflare Pages**                             | Free static hosting                                                                                                           |
+| Database, auth, photo storage                                                  | **Supabase** (not D1)                            | D1 is SQLite with no built-in auth; Postgres + RLS fits better                                                                |
+| Optional later                                                                 | R2 for large media (no egress fees)              | If photo volume grows                                                                                                         |
 
 Rejected: Vercel (no Next.js app anymore), Heroku/docker (original PRD; no longer needed), all-Firebase (see 1.2).
 
@@ -80,7 +80,7 @@ Cloudflare Pages ── monolith landing, /privacy, /terms, /support
 /packages/schemas         ← Zod schemas → generated JSON Schema → Swift Codable models
 /packages/tokens          ← tokens.json (from Stitch DESIGN.md)
 /supabase                 ← migrations, RLS policies, seed, RLS tests
-/test-fixtures/nsod       ← hand-written matrix (Cesar) as JSON
+/test-fixtures/nsod       ← hand-written matrix (the owner) as JSON
 /.github/workflows        ← CI gates (see 08)
 CLAUDE.md · AGENTS.md · CONVENTIONS.md
 ```

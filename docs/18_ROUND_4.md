@@ -1,4 +1,4 @@
-# Round 4 — approved by Cesar (15 Dec 2026, 02:20)
+# Round 4 — approved by the owner (15 Dec 2026, 02:20)
 
 Build in this order. One task = one branch from fresh origin/main = one PR. Follow CLAUDE.md (NSOD/TDEE own numbers, Zod on every AI response, files ≤ 200 lines, tests first, tokens only, no secrets/personal data). U0–U10, L1, C1, U7b are merged — do not redo them.
 
@@ -31,11 +31,11 @@ Build in this order. One task = one branch from fresh origin/main = one PR. Foll
 
 - Replace the cramped IMPORT/REFINE blocks: a single **✦ Refine** capsule button; Import moves into a "•••" menu next to it (also holds "Change my program"). No text wrapping at any Dynamic Type size up to XL.
 
-## R4-6 Design polish inspired by Cesar's reference recording (`feat/R4-6-design-polish`)
+## R4-6 Design polish inspired by the owner's reference recording (`feat/R4-6-design-polish`)
 
 - Rounded corners 12–16 pt on cards, tiles, inputs; capsule shape for buttons (keep lime accent, black background, existing fonts).
 - Photo-led cards: full-bleed image, bottom gradient, title + meta overlaid bottom-left; horizontal carousels with section label + "View all".
-- Dashboard: replace "READY" with a personal greeting ("Hello Cesar," + one short line, e.g. streak or today's session) and a Mon–Sun activity dot row (done / today / planned).
+- Dashboard: replace "READY" with a personal greeting ("Hello the owner," + one short line, e.g. streak or today's session) and a Mon–Sun activity dot row (done / today / planned).
 - Quieter tabs: underline-style segmented tabs (e.g. MY PROGRAM / EXERCISES) instead of filled blocks.
 - Workout detail: big hero image, icon rows (duration, equipment, intensity, muscles), one pinned full-width capsule **Start workout** button; fewer ALL-CAPS (keep small mono labels uppercase only).
 

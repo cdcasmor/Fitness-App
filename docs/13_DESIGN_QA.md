@@ -1,6 +1,6 @@
 # 13 — Design QA: app vs Stitch (13 Dec 2026)
 
-Source: Cesar's screen recording of build v0.1.0 vs the Stitch project "MONOLITH 1.0" (Voltage Kinetic).
+Source: the owner's screen recording of build v0.1.0 vs the Stitch project "MONOLITH 1.0" (Voltage Kinetic).
 Goal: 1:1 with Stitch, including fonts and imagery. Each item: what's wrong → what Stitch does.
 
 ## Global
@@ -57,7 +57,7 @@ Goal: 1:1 with Stitch, including fonts and imagery. Each item: what's wrong → 
 
 - P1 Match the new Stitch Settings screen: `SYSTEM // SETTINGS` header, grouped sections, square toggles, red-muted delete.
 - P2 Edit Profile: date of birth as a Stitch-styled field, not the iOS pill.
-- P3 Remove the version label (Cesar, 13 Dec).
+- P3 Remove the version label (the owner, 13 Dec).
 
 ## Onboarding
 
@@ -67,9 +67,9 @@ Goal: 1:1 with Stitch, including fonts and imagery. Each item: what's wrong → 
 ## Brand (new, 13 Dec)
 
 - B1 Logo: wordmark + monogram; then the top app bar (G4) uses it.
-- B2 App icon: 1024 px master + all iOS/watchOS sizes; Stitch/Nano Banana drafts → Cesar picks.
+- B2 App icon: 1024 px master + all iOS/watchOS sizes; Stitch/Nano Banana drafts → the owner picks.
 
-## Priorities today (Cesar, 13 Dec)
+## Priorities today (the owner, 13 Dec)
 
 1. Readiness dial (Command Center) — UI now; real data needs HealthKit (M5 logic, Rf engine).
 2. Library — functional with on-device protocol data (no new backend needed for v1).
@@ -82,7 +82,7 @@ Goal: 1:1 with Stitch, including fonts and imagery. Each item: what's wrong → 
 1. Builder (Antigravity + Stitch MCP) pulls each screen's code from Stitch and implements it 1:1, one screen per PR, with a side-by-side screenshot in the PR.
 2. Reviewer (Claude) checks against this list and the Stitch PNG; snapshot tests lock the result.
 
-## Cesar feedback — 13 Dec, 15:51 (next pass, highest priority)
+## The owner feedback — 13 Dec, 15:51 (next pass, highest priority)
 
 - F1 Tone: remove "SYSTEM", "ONLINE", "OFFLINE", "SYNC", telemetry-speak and "M2"-style milestone labels everywhere; plain human copy. Remove section numbering ("03. WEEKLY CADENCE" → "Weekly cadence").
 - F2 Type: keep Space Grotesk slanted only for titles (e.g. READY, UPPER A); body, labels and numbers use a rounder face (Inter; SF Rounded acceptable for numbers). JetBrains Mono only for tiny data labels, if at all.

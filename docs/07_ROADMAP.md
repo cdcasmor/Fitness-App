@@ -25,10 +25,10 @@ Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones
 
 | Milestone                               | Goal                                                                                               | Checkpoint (binary)                                                | Old stage |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --------- |
-| **M0 Foundations**                      | Docs frozen (v6.1), decisions accepted, repo scaffolded, CI gates live, agents configured          | CI green on an empty PR; Cesar signs off decisions                 | 1, 2      |
+| **M0 Foundations**                      | Docs frozen (v6.1), decisions accepted, repo scaffolded, CI gates live, agents configured          | CI green on an empty PR; the owner signs off decisions             | 1, 2      |
 | **M1 Design completion**                | Missing screens designed in Stitch; `tokens.json` → `DesignTokens.swift`; component gallery app    | Snapshot tests of 12 components match Stitch (Gemini visual check) | 3         |
 | **M2 App shell + onboarding**           | iOS shell, tab bar, onboarding S00–S04 + S09, local dev user (`userId` field from day 1)           | Onboarding matches Stitch; profile saved to Supabase staging       | 4, 5      |
-| **M3 NSOD v1 + programs** ⚠️ logic-risk | `packages/nsod`, program generation (A1 + NSOD), Library (S07, S11)                                | **Cesar's test matrix 100% green** + adversarial review done       | 7         |
+| **M3 NSOD v1 + programs** ⚠️ logic-risk | `packages/nsod`, program generation (A1 + NSOD), Library (S07, S11)                                | **The owner's test matrix 100% green** + adversarial review done   | 7         |
 | **M4 Training loop**                    | Active Session (offline-first), Summary, Command Center wired to real data                         | Log 3 sessions offline → sync → next targets correct               | 6, 8      |
 | **M5 HealthKit + readiness** ⚠️         | HealthKit read/write, background delivery, Rf v2, auto-deload, watch read-only                     | v1 regression suite still green + new Rf rows green                | 10        |
 | **M6 Nutrition + body comp**            | Nutrition Hub, food photo (A3), body comp (A4) + smoothing, check-in lock, goal photos             | Eval set thresholds met; lock state machine tests green            | 9 + new   |
@@ -49,31 +49,31 @@ Replaces the 14-stage MONOLITH_Master_Roadmap_v3. Old stages map onto milestones
 
 ## M0 task list (historical)
 
-| ID    | Task                                                                                                                      | Depends on  | AC / test                                                                        |
-| ----- | ------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------- |
-| T0.1  | ✅ Decisions locked 12 Dec 2026                                                                                           | —           | Done                                                                             |
-| T0.2  | Create monorepo skeleton (apps/ios, services/api, packages/*, supabase) in `Fitness-App`                                  | T0.1        | `pnpm i && pnpm test` passes                                                     |
-| T0.3  | Commit `docs/` + `CLAUDE.md` + `AGENTS.md` + `CONVENTIONS.md` (PR #1 open)                                                | —           | Files present; agents load them                                                  |
-| T0.4  | GitHub Actions: lint, typecheck, unit, RLS test, gitleaks, dependency audit                                               | T0.2        | Red on a planted secret, green otherwise                                         |
-| T0.5  | Claude review Action (Gate 2) on every PR; Antigravity workspace on the Mac wired to the repo + Stitch MCP (builder)      | T0.4        | Claude review comment appears on a test PR; Antigravity opens a PR from an issue |
-| T0.6  | Supabase projects (staging, prod later), Cloudflare Worker + AI Gateway skeleton, secrets set                             | T0.1        | `/healthz` returns 200 on staging                                                |
-| T0.7  | Stitch MCP connected to Antigravity (builder) and Claude Code (reviewer)                                                  | —           | Agent can list Stitch screens                                                    |
-| T0.8  | Notion: Stages DB + Decision log + Open questions linked to repo                                                          | —           | Board shows M0–M10                                                               |
-| T0.9a | Enrol in Apple Developer Program + install Xcode (Claude drives the Mac; Cesar handles payment, Apple ID sign-in and 2FA) | —           | Xcode opens; team ID visible                                                     |
-| T0.9  | Xcode project + Xcode Cloud (or fastlane) to TestFlight internal                                                          | T0.2, T0.9a | Empty app on Cesar's phone                                                       |
-| T0.10 | Cesar hand-writes NSOD matrix v1 (can run in parallel)                                                                    | —           | 10–16 rows in fixture JSON                                                       |
+| ID    | Task                                                                                                                          | Depends on  | AC / test                                                                        |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------- |
+| T0.1  | ✅ Decisions locked 12 Dec 2026                                                                                               | —           | Done                                                                             |
+| T0.2  | Create monorepo skeleton (apps/ios, services/api, packages/*, supabase) in `Fitness-App`                                      | T0.1        | `pnpm i && pnpm test` passes                                                     |
+| T0.3  | Commit `docs/` + `CLAUDE.md` + `AGENTS.md` + `CONVENTIONS.md` (PR #1 open)                                                    | —           | Files present; agents load them                                                  |
+| T0.4  | GitHub Actions: lint, typecheck, unit, RLS test, gitleaks, dependency audit                                                   | T0.2        | Red on a planted secret, green otherwise                                         |
+| T0.5  | Claude review Action (Gate 2) on every PR; Antigravity workspace on the Mac wired to the repo + Stitch MCP (builder)          | T0.4        | Claude review comment appears on a test PR; Antigravity opens a PR from an issue |
+| T0.6  | Supabase projects (staging, prod later), Cloudflare Worker + AI Gateway skeleton, secrets set                                 | T0.1        | `/healthz` returns 200 on staging                                                |
+| T0.7  | Stitch MCP connected to Antigravity (builder) and Claude Code (reviewer)                                                      | —           | Agent can list Stitch screens                                                    |
+| T0.8  | Notion: Stages DB + Decision log + Open questions linked to repo                                                              | —           | Board shows M0–M10                                                               |
+| T0.9a | Enrol in Apple Developer Program + install Xcode (Claude drives the Mac; the owner handles payment, Apple ID sign-in and 2FA) | —           | Xcode opens; team ID visible                                                     |
+| T0.9  | Xcode project + Xcode Cloud (or fastlane) to TestFlight internal                                                              | T0.2, T0.9a | Empty app on the owner's phone                                                   |
+| T0.10 | The owner hand-writes NSOD matrix v1 (can run in parallel)                                                                    | —           | 10–16 rows in fixture JSON                                                       |
 
 ## Parallel lanes
 
-- **Design lane** (Stitch, Cesar + Stitch agent): M1 can start the day decisions lock, in parallel with M0 infra.
+- **Design lane** (Stitch, the owner + Stitch agent): M1 can start the day decisions lock, in parallel with M0 infra.
 - **Logic lane** (NSOD): T0.10 → M3 can start before M2 finishes; it's pure TS with no UI dependency.
 - **Content lane** (build-in-public): every merged PR on `main` feeds the content cascade (see 08 §5).
 
 ## Added 13 Dec 2026
 
-- **M1: Logo & app icon** (B1/B2 in docs/13): wordmark, monogram, 1024 px icon + sizes; Cesar chooses from drafts.
+- **M1: Logo & app icon** (B1/B2 in docs/13): wordmark, monogram, 1024 px icon + sizes; the owner chooses from drafts.
 - **M1: Imagery** via Nano Banana with reference photos and the prompt pack in docs/15.
 
 ## Future versions (not scheduled)
 
-- **Food database instead of AI for most food logs** (Cesar, 17 Dec 2026). Look up common foods, barcodes and saved meals in a nutrition database, the way MyFitnessPal and similar apps do. Keep the AI only for free-text and photo logs the database can't match. Cuts AI cost and latency further. For now, food logging stays on the AI (typed meals on Flash Lite, photos on Hydrogen, D-58). Open points when this is picked up: which database to use and its licence/cost, offline cache size, and how AI estimates and database entries are merged.
+- **Food database instead of AI for most food logs** (the owner, 17 Dec 2026). Look up common foods, barcodes and saved meals in a nutrition database, the way MyFitnessPal and similar apps do. Keep the AI only for free-text and photo logs the database can't match. Cuts AI cost and latency further. For now, food logging stays on the AI (typed meals on Flash Lite, photos on Hydrogen, D-58). Open points when this is picked up: which database to use and its licence/cost, offline cache size, and how AI estimates and database entries are merged.

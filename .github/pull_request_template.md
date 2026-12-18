@@ -14,7 +14,7 @@ Closes #<issue> · Spec card: docs/01_PRD.md#<feature>
 | 2 Claude review                                          |        | comment link |
 | 3 Security (secrets, deps, permissions)                  |        | CI link      |
 | 4 Cost / performance vs docs/10                          |        | numbers      |
-| 5 Cesar approves                                         |        |              |
+| 5 The owner approves                                     |        |              |
 
 ## Screenshots (UI tasks)
 

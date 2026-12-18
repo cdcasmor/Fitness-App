@@ -1,6 +1,6 @@
 # MONOLITH — Release guide: testers and App Store (17 Dec 2026)
 
-## 1. A tester on another iPhone (e.g. McKenna's)
+## 1. A tester on another iPhone (another tester's)
 
 **Today (free Personal Team) — works now, with limits**
 
@@ -21,7 +21,7 @@
 3. Set `DEVELOPMENT_TEAM` to the paid team in Xcode (replaces the free team id) and enable Sign in with Apple, HealthKit, App Groups, Push for the paid team.
 4. Xcode → Product → Archive → Distribute → App Store Connect → Upload.
 5. App Store Connect → TestFlight:
-   - **Internal testing** (fastest, no review): add McKenna as a user on your team (App Store Connect → Users and Access, role "Customer Support" or "Developer"), then add her to the internal group. She installs the **TestFlight** app and accepts the invite. Builds last 90 days.
+   - **Internal testing** (fastest, no review): add the tester as a user on your team (App Store Connect → Users and Access, role "Customer Support" or "Developer"), then add her to the internal group. She installs the **TestFlight** app and accepts the invite. Builds last 90 days.
    - **External testing** (anyone by email or public link, up to 10,000): first build needs a short Beta App Review (~1 day). Needs a test account note and contact info.
 6. Each new merge → archive + upload → testers get the update automatically.
 

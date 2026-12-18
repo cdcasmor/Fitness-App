@@ -2,7 +2,7 @@
 
 # Antigravity queue — core functionality first (13 Dec 2026, 18:10)
 
-Cesar's priority: **core app functionality first, AI features next, nice-to-haves (widgets, glass polish, logo) last.**
+The owner's priority: **core app functionality first, AI features next, nice-to-haves (widgets, glass polish, logo) last.**
 Work top to bottom. One task = one branch `feat/<id>` = one PR against `main`. Before each task: `git checkout main && git pull`.
 Follow CLAUDE.md, CONVENTIONS.md, docs/06_AI_SPEC.md, docs/05_NSOD_ENGINE_SPEC.md, docs/04_DATA_MODEL.md. Files ≤ 200 lines, tests first, design tokens only.
 Claude reviews (Gate 2) and squash-merges when CI is green. Open the PR as soon as a task is done, then start the next one — don't wait for review.
