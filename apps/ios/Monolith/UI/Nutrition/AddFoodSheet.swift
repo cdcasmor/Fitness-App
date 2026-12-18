@@ -3,11 +3,13 @@ import SwiftData
 import SwiftUI
 
 /// F7 + N1: Food logger with live USDA/Open Food Facts search, local fallback, barcode scanner,
-/// custom foods (SwiftData + sync), Recents, Favourites, and Quick Add.
+/// custom foods (SwiftData + sync), Recents, Favourites, Quick Add, and the AI photo log: the one place to log food.
 struct AddFoodSheet: View {
     @Bindable var profile: Profile
     let entries: [FoodEntry]
     let onAdd: (FoodEntry) -> Void
+    /// Opens the AI photo log (one + for every way of logging food, approved 18 Dec).
+    var onPhoto: (() -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \CustomFood.updatedAt, order: .reverse) private var customFoods: [CustomFood]
@@ -131,8 +133,9 @@ struct AddFoodSheet: View {
             .padding(MonoSpacing.s12).background(MonoColor.surfaceHigh, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
 
             HStack(spacing: MonoSpacing.s8) {
-                SecondaryButton(title: "Scan barcode") { showBarcodeScanner = true }
-                SecondaryButton(title: "+ Create custom food") { showCreateCustom = true }
+                if let onPhoto { SecondaryButton(title: "Photo") { onPhoto() } }
+                SecondaryButton(title: "Barcode") { showBarcodeScanner = true }
+                SecondaryButton(title: "+ Custom") { showCreateCustom = true }
             }
 
             if searchingRemote {

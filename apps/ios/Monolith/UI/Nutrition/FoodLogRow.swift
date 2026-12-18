@@ -1,10 +1,13 @@
 import DesignSystem
 import SwiftUI
 
-/// A logged meal. Tap to show what it was made of (when a breakdown was kept); long-press to delete.
+/// A logged meal. Tap to show what it was made of (when a breakdown was kept); long-press to log it again,
+/// save it as a meal, or delete it.
 struct FoodLogRow: View {
     let entry: FoodEntry
     let onDelete: () -> Void
+    var onLogAgain: (() -> Void)? = nil
+    var onSaveMeal: (() -> Void)? = nil
     @State private var expanded = false
 
     var body: some View {
@@ -36,7 +39,9 @@ struct FoodLogRow: View {
         .contentShape(Rectangle())
         .onTapGesture { if !items.isEmpty { withAnimation(.easeOut(duration: 0.2)) { expanded.toggle() } } }
         .contextMenu {
-            Button("Delete", role: .destructive, action: onDelete)
+            if let onLogAgain { Button("Log again", systemImage: "arrow.counterclockwise", action: onLogAgain) }
+            if let onSaveMeal { Button("Save as meal", systemImage: "bookmark", action: onSaveMeal) }
+            Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
         }
         .accessibilityHint(items.isEmpty ? "" : "Shows what this meal was made of")
     }
