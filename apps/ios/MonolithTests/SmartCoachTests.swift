@@ -27,7 +27,7 @@ struct SmartCoachTests {
         func rec(_ n: Int, _ load: Double) -> HistoryMetrics.SessionRecord {
             .init(label: "A", startedAt: day(n), endedAt: day(n), sets: [LoggedSet(exerciseId: "bench", setIndex: 0, loadKg: load, reps: 5, rpe: 8)])
         }
-        let lookup: StrengthProgress.Lookup = { _ in ("Bench press", .horizontalPush) }
+        let lookup: StrengthProgress.Lookup = { _ in (name: "Bench press", pattern: Pattern.horizontalPush) }
         let stalled = [rec(0, 80), rec(3, 90), rec(6, 88), rec(9, 90), rec(12, 89)]
         #expect(Plateau.stalls(records: stalled, programIds: ["bench"], lookup: lookup).map(\.name) == ["Bench press"])
         let moving = stalled + [rec(15, 92.5)]
