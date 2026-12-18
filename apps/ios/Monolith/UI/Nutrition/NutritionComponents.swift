@@ -101,39 +101,3 @@ struct TodaysFuelCard: View {
         .monoGlassTile()
     }
 }
-
-/// N3: Dashed camera button tile matching Stitch Nutrition Hub (AI vision ships in M6).
-struct VisionCameraTile: View {
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: MonoSpacing.s12) {
-                Image(systemName: "camera.viewfinder")
-                    .font(.system(size: MonoTypeSize.headline1, weight: .regular))
-                    .foregroundStyle(MonoColor.primary)
-                    .frame(width: 44, height: 44)
-                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-                VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                    HStack {
-                        AISparkle()
-                        Text("SCAN OR DESCRIBE MEAL")
-                            .font(MonoFont.mono(MonoTypeSize.label1))
-                            .tracking(1)
-                            .foregroundStyle(MonoColor.textPrimary)
-                        Spacer()
-                        MonoLabel(text: "→", color: MonoColor.primary)
-                    }
-                    Text("Snap a photo, confirm AI portions, log macros in one tap.")
-                        .font(MonoFont.body(MonoTypeSize.label1))
-                        .foregroundStyle(MonoColor.secondary)
-                        .multilineTextAlignment(.leading)
-                }
-            }
-            .padding(MonoSpacing.s12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .monoGlassTile()
-        }
-        .buttonStyle(.plain)
-    }
-}

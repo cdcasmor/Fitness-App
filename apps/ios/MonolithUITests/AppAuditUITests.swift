@@ -159,17 +159,18 @@ final class AppAuditUITests: XCTestCase {
         tab("NUTRITION")
         waitFor(el("Today"), "nutrition today")
         shot("nutrition")
-        let ai = button("SCAN OR DESCRIBE")
-        if ai.waitForExistence(timeout: 3) {
-            ai.tap()
-            waitFor(el("DESCRIBE OR PHOTOGRAPH"), "AI meal log sheet")
-            waitFor(button("Close"), "close AI sheet").tap()
-        }
         let add = button("ADD FOOD")
         scrollTo(add)
         waitFor(add, "Add food").tap()
         sleep(1)
         shot("nutrition-add")
+        // One + for every way of logging food: the AI photo log opens from the add sheet.
+        let photo = button("Photo")
+        if photo.waitForExistence(timeout: 3) {
+            photo.tap()
+            waitFor(el("DESCRIBE OR PHOTOGRAPH"), "AI meal log sheet")
+            waitFor(button("Close"), "close AI sheet").tap()
+        }
     }
 
     func testProfileRowsOpen() {

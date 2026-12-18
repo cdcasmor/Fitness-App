@@ -75,9 +75,6 @@ struct NutritionView: View {
                 }
                 WaterCard(goalMl: NutritionWeek.waterGoalMl(weightKg: profile.weightKg))
 
-                MonoLabel(text: "Photo meal log", color: MonoColor.secondary)
-                VisionCameraTile { showingCameraPreview = true }
-
                 todayLogSection
 
                     MonoLabel(text: "28-day consistency", color: MonoColor.secondary)
@@ -97,10 +94,13 @@ struct NutritionView: View {
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $adding) {
-            AddFoodSheet(profile: profile, entries: entries) {
+            AddFoodSheet(profile: profile, entries: entries, onAdd: {
                 context.insert($0)
                 adding = false
-            }
+            }, onPhoto: {
+                adding = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showingCameraPreview = true }
+            })
         }
         .sheet(isPresented: $editingTargets) { TargetsSheet(profile: profile) }
         .sheet(isPresented: $showingCameraPreview) {
