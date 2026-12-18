@@ -1,6 +1,6 @@
 /**
  * POST /v1/ai/bodycomp and POST /v1/ai/scan-extract (A4/F-14).
- * Images are fetched strictly via private Supabase Storage signed URLs (validated against SUPABASE_URL).
+ * Images are fetched only from the caller's own folder in private Supabase Storage (private-image.ts).
  */
 
 import {
@@ -14,32 +14,8 @@ import { geminiText, parseAiOutput, structuredConfig } from "./ai-output";
 import { smoothBodyCompEstimate } from "./bodycomp-smoothing";
 import { geminiFetch } from "./gemini";
 import type { AppEnv, Env } from "./index";
+import { fetchPrivateImage } from "./private-image";
 import { PROMPTS, type PromptSpec, promptTag, renderPrompt } from "./prompts";
-
-function isAllowedSignedUrl(raw: string, supabaseUrl?: string): boolean {
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol !== "https:") return false;
-    if (supabaseUrl && parsed.host !== new URL(supabaseUrl).host) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function fetchImagePart(
-  url: string,
-  supabaseUrl?: string,
-): Promise<{ inlineData: { mimeType: string; data: string } } | null> {
-  if (!isAllowedSignedUrl(url, supabaseUrl)) return null;
-  const res = await fetch(url);
-  if (!res.ok) return null;
-  const mimeType = res.headers.get("content-type")?.split(";")[0] ?? "image/jpeg";
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  let binary = "";
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return { inlineData: { mimeType, data: btoa(binary) } };
-}
 
 async function callVision<T>(
   env: Env,
@@ -100,21 +76,22 @@ export async function handleAiBodyComp(c: Context<AppEnv>) {
   if (!c.env?.GEMINI_API_KEY) return c.json({ error: "ai_unconfigured", requestId }, 503);
 
   const req = parsedReq.data;
-  const imgParts = await Promise.all([
-    fetchImagePart(req.frontSignedUrl, c.env.SUPABASE_URL),
-    fetchImagePart(req.sideSignedUrl, c.env.SUPABASE_URL),
-    fetchImagePart(req.backSignedUrl, c.env.SUPABASE_URL),
-  ]);
-  if (imgParts.some((p) => p === null))
-    return c.json({ error: "invalid_image_url", requestId }, 400);
+  const userId = c.get("userId");
+  const images = await Promise.all(
+    [req.frontSignedUrl, req.sideSignedUrl, req.backSignedUrl].map((u) =>
+      fetchPrivateImage(u, c.env.SUPABASE_URL, userId),
+    ),
+  );
+  const failed = images.find((i) => !i.ok);
+  if (failed && !failed.ok) return c.json({ error: failed.error, requestId }, 400);
+  const imgParts = images.flatMap((i) => (i.ok ? [i.part] : []));
 
   const baselineText = req.baselineBfPct != null ? `${req.baselineBfPct}%` : "unknown";
 
-  const validParts = imgParts.filter((p): p is NonNullable<typeof p> => p !== null);
   const ai = await callVision(
     c.env,
     PROMPTS.bodyCompPhoto,
-    [...validParts, { text: "Estimate body-fat percentage from front, side, and back photos." }],
+    [...imgParts, { text: "Estimate body-fat percentage from front, side, and back photos." }],
     meterOf(c),
     { baseline: baselineText, weightChange: req.weightChange14dKg },
   );
@@ -153,8 +130,13 @@ export async function handleAiScanExtract(c: Context<AppEnv>) {
   if (!parsedReq.success) return c.json({ error: "invalid_request", requestId }, 400);
   if (!c.env?.GEMINI_API_KEY) return c.json({ error: "ai_unconfigured", requestId }, 503);
 
-  const imgPart = await fetchImagePart(parsedReq.data.signedImageUrl, c.env.SUPABASE_URL);
-  if (!imgPart) return c.json({ error: "invalid_image_url", requestId }, 400);
+  const img = await fetchPrivateImage(
+    parsedReq.data.signedImageUrl,
+    c.env.SUPABASE_URL,
+    c.get("userId"),
+  );
+  if (!img.ok) return c.json({ error: img.error, requestId }, 400);
+  const imgPart = img.part;
 
   const ai = await callVision(
     c.env,

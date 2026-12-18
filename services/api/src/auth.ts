@@ -1,9 +1,11 @@
 /**
  * SEC1: every /v1/ai/* route requires a Supabase access token (Bearer).
- * The token is verified with Supabase (GET /auth/v1/user); the verified user id is
+ * The token's signature is checked locally against the project's signing keys (jwt.ts); tokens that
+ * can't be decided locally are checked with Supabase (GET /auth/v1/user). The verified user id is
  * the only rate-limit key. Fails closed (503) when the Worker is not configured.
  */
 import type { MiddlewareHandler } from "hono";
+import { verifyLocally } from "./jwt";
 
 export type AuthEnv = {
   SUPABASE_URL?: string;
@@ -34,6 +36,8 @@ export async function verifyUser(
 ): Promise<string | null> {
   const token = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
+  const local = await verifyLocally(env.SUPABASE_URL, token);
+  if (local !== undefined) return local;
   const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
     headers: { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_ANON_KEY },
   }).catch(() => null);
@@ -51,10 +55,12 @@ export const requireUser: MiddlewareHandler<{
   }
   const userId = await verifyUser(c.env, c.req.header("Authorization"));
   if (!userId) return c.json({ error: "unauthorized" }, 401);
-  // D-58: one shared per-minute counter across Worker copies when the binding exists.
-  const allowed = c.env.AI_LIMITER
-    ? (await c.env.AI_LIMITER.limit({ key: userId }).catch(() => ({ success: true }))).success
-    : allowUser(userId);
+  // D-58: one shared per-minute counter across Worker copies when the binding exists; if the binding
+  // errors, this copy's own counter decides instead of letting the request through.
+  const shared = c.env.AI_LIMITER
+    ? await c.env.AI_LIMITER.limit({ key: userId }).catch(() => null)
+    : null;
+  const allowed = shared ? shared.success : allowUser(userId);
   if (!allowed) return c.json({ error: "rate_limited" }, 429);
   c.set("userId", userId);
   await next();

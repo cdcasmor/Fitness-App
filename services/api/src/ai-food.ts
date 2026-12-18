@@ -9,28 +9,8 @@ import { meterOf } from "./ai-gate";
 import { geminiText, parseAiOutput, structuredConfig } from "./ai-output";
 import { geminiFetch } from "./gemini";
 import type { AppEnv } from "./index";
+import { fetchPrivateImage } from "./private-image";
 import { PROMPTS, promptTag } from "./prompts";
-
-function isAllowedImageUrl(rawUrl: string, supabaseUrl?: string): boolean {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "https:") return false;
-    if (supabaseUrl) {
-      const allowedHost = new URL(supabaseUrl).host;
-      if (parsed.host !== allowedHost) return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary);
-}
 
 function normalizeTotals(data: FoodAnalyzeResponse): FoodAnalyzeResponse {
   const kcal = data.items.reduce((sum, i) => sum + i.kcal, 0);
@@ -54,14 +34,9 @@ export async function handleAiFood(c: Context<AppEnv>) {
   const parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> = [];
 
   if (req.signedImageUrl) {
-    if (!isAllowedImageUrl(req.signedImageUrl, c.env.SUPABASE_URL)) {
-      return c.json({ error: "invalid_image_url", requestId }, 400);
-    }
-    const imgRes = await fetch(req.signedImageUrl);
-    if (!imgRes.ok) return c.json({ error: "image_fetch_failed", requestId }, 400);
-    const mimeType = imgRes.headers.get("content-type")?.split(";")[0] ?? "image/jpeg";
-    const base64 = arrayBufferToBase64(await imgRes.arrayBuffer());
-    parts.push({ inlineData: { mimeType, data: base64 } });
+    const img = await fetchPrivateImage(req.signedImageUrl, c.env.SUPABASE_URL, c.get("userId"));
+    if (!img.ok) return c.json({ error: img.error, requestId }, 400);
+    parts.push(img.part);
   }
 
   parts.push({
