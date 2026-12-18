@@ -11,12 +11,12 @@ flowchart LR
     PREVIEW(["Program preview (sheet)"])
   end
   subgraph TODAY_S["2 · Today"]
-    TODAY["Today (Dashboard tab)"]
+    TODAY["Today tab"]
     READINESS(["Readiness detail (sheet)"])
-    INSIGHTS["Weekly insights"]
-    MENU(["App menu (sheet)"])
+    COACH["Coach slot (on Today)"]
+    MENU(["App menu (avatar, every tab)"])
     BODY["Body"]
-    HISTORY["History"]
+    BODYGOAL2["Body goal"]
   end
   subgraph WORKOUT_S["3 · Workout"]
     WDETAIL["Workout detail"]
@@ -29,8 +29,8 @@ flowchart LR
     POST(["Post check-in (sheet)"])
     SUMMARY["Summary"]
   end
-  subgraph LIBRARY_S["4 · Library"]
-    LIBRARY["Library tab"]
+  subgraph LIBRARY_S["4 · Train"]
+    LIBRARY["Train tab"]
     REFINE(["Refine (sheet)"])
     CHANGE(["Change my program (sheet)"])
     REPLACE{{"Replace program? (confirm)"}}
@@ -40,15 +40,15 @@ flowchart LR
     OVERVIEW["Program overview"]
     QUICK["Quick session"]
   end
-  subgraph NUTRITION_S["5 · Nutrition"]
-    NUTRITION["Nutrition tab"]
+  subgraph NUTRITION_S["5 · Fuel"]
+    NUTRITION["Fuel tab"]
     ADDFOOD(["Add food (sheet)"])
     TARGETS(["Targets (sheet)"])
     AIMEAL(["AI meal log (sheet)"])
     BARCODE(["Barcode scanner (sheet)"])
   end
-  subgraph PROFILE_S["6 · Profile & settings"]
-    PROFILE["Profile tab"]
+  subgraph PROFILE_S["6 · Settings (avatar menu)"]
+    PROFILE["Settings (from avatar menu)"]
     EDITPROFILE["Edit profile + equipment"]
     BODYGOAL["Body goal"]
     WEARABLE["Wearable"]
@@ -59,7 +59,14 @@ flowchart LR
     LIVE[/"Lock Screen / Dynamic Island"/]
     ALERT[/"Rest-over notification"/]
     WATCH[/"Apple Watch"/]
-    WIDGET[/"Home Screen widget"/]
+    WIDGET[/"Home Screen widgets"/]
+  end
+  subgraph PROGRESSROW_S["8 · Progress"]
+    PROGRESS["Progress tab"]
+    STRENGTH["Strength"]
+    INSIGHTS["Weekly insights"]
+    HISTORY["History"]
+    SHARE(["Share card (sheet)"])
   end
   TERMS --> WELCOME
   WELCOME --> OTP
@@ -69,10 +76,14 @@ flowchart LR
   OB3 --> OB4
   OB4 --> PREVIEW
   TODAY --> READINESS
-  TODAY --> INSIGHTS
+  TODAY --> COACH
   TODAY --> MENU
   TODAY --> BODY
-  TODAY --> HISTORY
+  BODY --> BODYGOAL2
+  PROGRESS --> STRENGTH
+  STRENGTH --> INSIGHTS
+  INSIGHTS --> HISTORY
+  HISTORY --> SHARE
   WDETAIL --> PRE
   WDETAIL --> SKIP
   WDETAIL --> EXDETAIL
@@ -108,6 +119,6 @@ flowchart LR
   classDef sheet fill:#FFF4C2,stroke:#B8A100;
   classDef confirm fill:#FFD9DE,stroke:#C2185B;
   classDef outside fill:#E6E6E6,stroke:#777;
-  class PREVIEW,READINESS,MENU,PRE,SWAP,POST,REFINE,CHANGE,IMPORT,SECOND,ADDFOOD,TARGETS,AIMEAL,BARCODE sheet;
+  class PREVIEW,READINESS,MENU,PRE,SWAP,POST,REFINE,CHANGE,IMPORT,SECOND,ADDFOOD,TARGETS,AIMEAL,BARCODE,SHARE sheet;
   class SKIP,DISCARD,REPLACE,SIGNOUT,DELETE confirm;
   class LIVE,ALERT,WATCH,WIDGET outside;

@@ -106,3 +106,15 @@ Two layers: **automated** (runs on every PR) and **on-device** (the owner, after
 - **Workouts:** finish a workout, lock the phone on the summary, reopen later → no "in progress" banner and no second copy in History.
 - **In workout:** HOW opens instructions; DO NEXT moves an exercise up and the alert, widget and watch follow it.
 - **Food:** photo-only meal returns items; logged meal expands to show them; dashboard and Nutrition macro bars match, with green/amber/red.
+
+## Round 10 on-device checks (18 Dec)
+
+- Tabs read Today · Train · Fuel · Progress; the avatar opens the menu on every tab, Settings has a back button.
+- Today shows five blocks: rings + week, workout (readiness as one line), Coach, Fuel, Body. Rings show "No data" without Health.
+- Coach: step through items with ‹ ›; "Not now" hides an item; calorie Apply respects the monthly allowance.
+- Fuel: + ADD FOOD → Photo opens the AI meal log; after 3 pm with protein short, Close your macros suggests your own foods and + logs one; long-press a meal → Log again / Save as meal; ••• → Copy yesterday's meals.
+- Meal photo: after the estimate, the photo is gone from storage (Supabase › Storage › user_media/<you>/food).
+- Progress: month recap (share), strength rows → chart, PR list, milestones (tap → share), body, weekly insights, heatmap, workouts.
+- Summary: Instagram Story opens Instagram's story editor with the card; More opens the share sheet.
+- Widgets: add "Fuel left today" and "Streak & next workout"; log food and check the numbers update; at midnight eaten resets.
+- Update over an existing install: the app opens with all data (versioned local store).
