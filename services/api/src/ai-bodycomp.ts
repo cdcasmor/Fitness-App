@@ -12,7 +12,7 @@ import type { Context } from "hono";
 import { type Meter, meterOf } from "./ai-gate";
 import { geminiText, parseAiOutput, structuredConfig } from "./ai-output";
 import { smoothBodyCompEstimate } from "./bodycomp-smoothing";
-import { geminiFetch } from "./gemini";
+import { computeDeadlineMs, geminiFetch, MIN_REPAIR_MS, remainingMs } from "./gemini";
 import type { AppEnv, Env } from "./index";
 import { fetchPrivateImage } from "./private-image";
 import { PROMPTS, type PromptSpec, promptTag, renderPrompt } from "./prompts";
@@ -23,15 +23,17 @@ async function callVision<T>(
   parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }>,
   meter?: Meter | undefined,
   vars: Record<string, string | number> = {},
+  deadlineMs?: number,
 ): Promise<
   | { ok: true; data: T; model: string }
-  | { ok: false; status: 502 | 422; error: string; model: string }
+  | { ok: false; status: 502 | 503 | 504 | 422; error: string; retryAfterS?: number; model: string }
 > {
   const model = env.AI_MODEL_VISION ?? "gemini-4-hydrogen";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   let current = parts;
   let issues: string[] = [];
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0 && deadlineMs !== undefined && remainingMs(deadlineMs) < MIN_REPAIR_MS) break;
     const res = await geminiFetch(
       url,
       {
@@ -48,8 +50,16 @@ async function callVision<T>(
       },
       undefined,
       meter,
+      deadlineMs,
     );
-    if (!res.ok) return { ok: false, status: 502, error: "ai_upstream_error", model };
+    if (!res.ok) {
+      const status =
+        res.status === 504 ? 504 : res.status === 429 || res.status === 503 ? 503 : 502;
+      const error =
+        status === 504 ? "ai_timeout" : status === 503 ? "ai_overloaded" : "ai_upstream_error";
+      const retryAfterS = status === 504 ? 5 : status === 503 ? 15 : undefined;
+      return { ok: false, status, error, ...(retryAfterS ? { retryAfterS } : {}), model };
+    }
     const parsed = parseAiOutput(prompt.output, geminiText(await res.json().catch(() => null)));
     if (parsed.ok) return { ok: true, data: parsed.data, model };
     issues = parsed.issues;
@@ -88,12 +98,14 @@ export async function handleAiBodyComp(c: Context<AppEnv>) {
 
   const baselineText = req.baselineBfPct != null ? `${req.baselineBfPct}%` : "unknown";
 
+  const deadlineMs = computeDeadlineMs(c.req.header("X-Client-Timeout"), 60_000, startedAt);
   const ai = await callVision(
     c.env,
     PROMPTS.bodyCompPhoto,
     [...imgParts, { text: "Estimate body-fat percentage from front, side, and back photos." }],
     meterOf(c),
     { baseline: baselineText, weightChange: req.weightChange14dKg },
+    deadlineMs,
   );
   console.log(
     JSON.stringify({
@@ -104,7 +116,11 @@ export async function handleAiBodyComp(c: Context<AppEnv>) {
       latencyMs: Date.now() - startedAt,
     }),
   );
-  if (!ai.ok) return c.json({ error: ai.error, requestId }, ai.status);
+  if (!ai.ok)
+    return c.json(
+      { error: ai.error, ...(ai.retryAfterS ? { retryAfterS: ai.retryAfterS } : {}), requestId },
+      ai.status,
+    );
 
   const smoothed = smoothBodyCompEstimate({
     rawBfPct: ai.data.estimated_bf,
@@ -138,11 +154,14 @@ export async function handleAiScanExtract(c: Context<AppEnv>) {
   if (!img.ok) return c.json({ error: img.error, requestId }, 400);
   const imgPart = img.part;
 
+  const deadlineMs = computeDeadlineMs(c.req.header("X-Client-Timeout"), 60_000, startedAt);
   const ai = await callVision(
     c.env,
     PROMPTS.scanExtract,
     [imgPart, { text: `Modality hint: ${parsedReq.data.modality}` }],
     meterOf(c),
+    {},
+    deadlineMs,
   );
   console.log(
     JSON.stringify({
@@ -153,6 +172,10 @@ export async function handleAiScanExtract(c: Context<AppEnv>) {
       latencyMs: Date.now() - startedAt,
     }),
   );
-  if (!ai.ok) return c.json({ error: ai.error, requestId }, ai.status);
+  if (!ai.ok)
+    return c.json(
+      { error: ai.error, ...(ai.retryAfterS ? { retryAfterS: ai.retryAfterS } : {}), requestId },
+      ai.status,
+    );
   return c.json(ai.data, 200);
 }

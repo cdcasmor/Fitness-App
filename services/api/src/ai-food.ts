@@ -7,7 +7,7 @@ import { FoodAnalyzeRequestSchema, type FoodAnalyzeResponse } from "@monolith/sc
 import type { Context } from "hono";
 import { meterOf } from "./ai-gate";
 import { geminiText, parseAiOutput, structuredConfig } from "./ai-output";
-import { geminiFetch } from "./gemini";
+import { computeDeadlineMs, geminiFetch, MIN_REPAIR_MS, remainingMs } from "./gemini";
 import type { AppEnv } from "./index";
 import { fetchPrivateImage } from "./private-image";
 import { PROMPTS, promptTag } from "./prompts";
@@ -50,10 +50,12 @@ export async function handleAiFood(c: Context<AppEnv>) {
     : (c.env.AI_MODEL_FOOD ?? "gemini-3.5-flash-lite");
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
+  const deadlineMs = computeDeadlineMs(c.req.header("X-Client-Timeout"), 60_000, startedAt);
   const prompt = PROMPTS.foodEstimate;
   let issues: string[] = [];
   let currentParts = parts;
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0 && remainingMs(deadlineMs) < MIN_REPAIR_MS) break;
     const res = await geminiFetch(
       url,
       {
@@ -70,6 +72,7 @@ export async function handleAiFood(c: Context<AppEnv>) {
       },
       undefined,
       meterOf(c),
+      deadlineMs,
     );
     const log = (status: number, extra: Record<string, unknown> = {}) =>
       console.log(
@@ -86,10 +89,13 @@ export async function handleAiFood(c: Context<AppEnv>) {
         }),
       );
     if (!res.ok) {
-      log(502, { upstream: res.status });
-      return res.status === 429
-        ? c.json({ error: "ai_quota", requestId }, 429)
-        : c.json({ error: "ai_upstream_error", upstream: res.status, requestId }, 502);
+      const status =
+        res.status === 504 ? 504 : res.status === 429 || res.status === 503 ? 503 : 502;
+      const error =
+        status === 504 ? "ai_timeout" : status === 503 ? "ai_overloaded" : "ai_upstream_error";
+      const retryAfterS = status === 504 ? 5 : status === 503 ? 15 : undefined;
+      log(status, { upstream: res.status, outcome: error });
+      return c.json({ error, ...(retryAfterS ? { retryAfterS } : {}), requestId }, status);
     }
     const parsed = parseAiOutput(prompt.output, geminiText(await res.json().catch(() => null)));
     if (parsed.ok) {

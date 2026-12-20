@@ -150,6 +150,8 @@ export async function handleAiProgram(c: Context<AppEnv>) {
     prompt: PROMPTS.programDesign,
     parts: [{ text: `INPUT_JSON:\n${userPayload}` }],
     seed,
+    clientTimeoutHeader: c.req.header("X-Client-Timeout"),
+    defaultBudgetMs: 100_000,
     extraValidate: (proposal) => {
       const unknown = findUnknownExerciseIds(proposal, knownIds);
       return unknown.length > 0 ? `unknown exerciseIds: ${unknown.join(", ")}` : null;
@@ -157,7 +159,14 @@ export async function handleAiProgram(c: Context<AppEnv>) {
   });
 
   if (!ai.ok) {
-    return c.json({ error: ai.error, requestId: ai.requestId }, ai.status);
+    return c.json(
+      {
+        error: ai.error,
+        ...(ai.retryAfterS ? { retryAfterS: ai.retryAfterS } : {}),
+        requestId: ai.requestId,
+      },
+      ai.status,
+    );
   }
 
   const program = applyNsodStartingRules(req, ai.data, seed);

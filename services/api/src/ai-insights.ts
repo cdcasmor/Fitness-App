@@ -67,10 +67,19 @@ export async function handleAiInsights(c: Context<AppEnv>) {
     tier: "fast",
     prompt: PROMPTS.weeklyInsights,
     parts: [{ text: `WEEKLY_STATS_JSON:\n${promptData}` }],
+    clientTimeoutHeader: c.req.header("X-Client-Timeout"),
+    defaultBudgetMs: 60_000,
   });
 
   if (!ai.ok) {
-    return c.json({ error: ai.error, requestId: ai.requestId }, ai.status);
+    return c.json(
+      {
+        error: ai.error,
+        ...(ai.retryAfterS ? { retryAfterS: ai.retryAfterS } : {}),
+        requestId: ai.requestId,
+      },
+      ai.status,
+    );
   }
 
   const payload = WeeklyInsightsResponseSchema.parse({
