@@ -43,7 +43,7 @@ struct AiFoodSheet: View {
     private var inputView: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
             MonoHeading(text: "Describe or photograph your meal", size: MonoTypeSize.display3)
-            Text("MONOLITH estimates items and macros for you to review and edit. Nothing is logged until you confirm.")
+            Text("Monolith estimates items and macros for you to review and edit. Nothing is logged until you confirm.")
                 .font(MonoFont.body(MonoTypeSize.label1))
                 .foregroundStyle(MonoColor.secondary)
 

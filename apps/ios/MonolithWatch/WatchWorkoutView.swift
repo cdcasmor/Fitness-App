@@ -73,7 +73,7 @@ struct WatchWorkoutView: View {
                     }
                     .buttonStyle(.plain)
                 } else {
-                    Text("Open MONOLITH on iPhone to start today's session.")
+                    Text("Open Monolith on iPhone to start today's session.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .padding(8)
