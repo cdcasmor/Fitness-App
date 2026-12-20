@@ -27,6 +27,8 @@ struct DailyProvider: TimelineProvider {
 
 /// Calories and protein left today.
 struct FuelWidget: Widget {
+    init() { MonoFonts.register() }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "FuelWidget", provider: DailyProvider()) { entry in
             FuelWidgetView(entry: entry).containerBackground(MonoColor.bgBase, for: .widget)
@@ -39,6 +41,8 @@ struct FuelWidget: Widget {
 
 /// Weekly streak, the week so far, and the next workout with readiness.
 struct StreakWidget: Widget {
+    init() { MonoFonts.register() }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "StreakWidget", provider: DailyProvider()) { entry in
             StreakWidgetView(entry: entry).containerBackground(MonoColor.bgBase, for: .widget)
@@ -62,9 +66,9 @@ struct FuelWidgetView: View {
             Text("\(kcalLeft) kcal · \(proteinLeft) g protein left")
         case .accessoryRectangular:
             VStack(alignment: .leading) {
-                Text("FUEL LEFT").font(.caption2.bold())
-                Text("\(kcalLeft) kcal").font(.headline)
-                Text("\(proteinLeft) g protein").font(.caption)
+                Text("FUEL LEFT").font(.custom(MonoFontFamily.mono, size: 10))
+                Text("\(kcalLeft) kcal").font(MonoFonts.displayFont(size: 16))
+                Text("\(proteinLeft) g protein").font(.custom(MonoFontFamily.body, size: 11))
             }
         default:
             VStack(alignment: .leading, spacing: 6) {
@@ -93,9 +97,9 @@ struct StreakWidgetView: View {
         switch family {
         case .accessoryRectangular:
             VStack(alignment: .leading) {
-                Text(streak > 0 ? "\(streak)-WEEK STREAK" : "THIS WEEK").font(.caption2.bold())
-                Text("\(t.completedThisWeek)/\(t.daysPerWeek) sessions").font(.headline)
-                Text("Next: \(t.sessionLabel)").font(.caption)
+                Text(streak > 0 ? "\(streak)-WEEK STREAK" : "THIS WEEK").font(.custom(MonoFontFamily.mono, size: 10))
+                Text("\(t.completedThisWeek)/\(t.daysPerWeek) sessions").font(MonoFonts.displayFont(size: 16))
+                Text("Next: \(t.sessionLabel)").font(.custom(MonoFontFamily.body, size: 11))
             }
         default:
             VStack(alignment: .leading, spacing: 6) {

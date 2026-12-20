@@ -5,6 +5,8 @@ import WidgetKit
 
 /// F6 / F8: Lock Screen & Dynamic Island Live Activity with glass surface and monospaced set/rep/rest numerals.
 struct WorkoutLiveActivity: Widget {
+    init() { MonoFonts.register() }
+
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
             lockScreenBanner(context: context)
@@ -34,6 +36,12 @@ struct WorkoutLiveActivity: Widget {
                                 .foregroundStyle(MonoColor.secondary)
                                 .monospacedDigit()
                             Spacer()
+                            if let hr = context.state.heartRate {
+                                Label("\(hr)", systemImage: "heart.fill")
+                                    .font(.custom(MonoFontFamily.mono, size: 11))
+                                    .foregroundStyle(MonoColor.statusOver)
+                                    .monospacedDigit()
+                            }
                             Text("\(context.state.completedSets)/\(context.state.totalSessionSets)")
                                 .font(.custom(MonoFontFamily.mono, size: 12))
                                 .foregroundStyle(MonoColor.primary)
@@ -96,6 +104,12 @@ struct WorkoutLiveActivity: Widget {
                     .foregroundStyle(MonoColor.secondary)
                     .monospacedDigit()
                 Spacer()
+                if let hr = context.state.heartRate {
+                    Label("\(hr) BPM", systemImage: "heart.fill")
+                        .font(.custom(MonoFontFamily.mono, size: 11))
+                        .foregroundStyle(MonoColor.statusOver)
+                        .monospacedDigit()
+                }
                 Text("\(context.state.completedSets)/\(context.state.totalSessionSets)")
                     .font(.custom(MonoFontFamily.mono, size: 12))
                     .foregroundStyle(MonoColor.textPrimary)
@@ -114,7 +128,7 @@ struct WorkoutLiveActivity: Widget {
 
     /// Shown once nobody has updated the activity for a while (see WorkoutLiveActivityManager.staleDate).
     private func staleNote() -> some View {
-        Text("Paused — open MONOLITH to continue")
+        Text("Paused — open Monolith to continue")
             .font(.custom(MonoFontFamily.mono, size: 12))
             .foregroundStyle(MonoColor.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)

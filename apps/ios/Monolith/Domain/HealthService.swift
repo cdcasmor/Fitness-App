@@ -16,6 +16,9 @@ final class HealthService {
     private(set) var sleepMinutesToday: Double?
     private(set) var loadToday: Double?
     private(set) var calibrationDays = 0
+    /// M3: HealthKit anchored-query HR fallback during an active workout (nil when no fresh sample).
+    private(set) var liveHeartRate: Double?
+    @ObservationIgnored private var liveHrQuery: HKAnchoredObjectQuery?
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
     private(set) var connectedAt = UserDefaults.standard.object(forKey: "health.connectedAt") as? Date
@@ -125,6 +128,29 @@ final class HealthService {
             avgHR: hr?.averageQuantity().map { Int($0.doubleValue(for: bpm)) },
             maxHR: hr?.maximumQuantity().map { Int($0.doubleValue(for: bpm)) },
             activeKcal: kcal?.sumQuantity().map { Int($0.doubleValue(for: .kilocalorie())) })
+    }
+
+    /// M3: streams recent HealthKit heart-rate samples as a fallback when WatchConnectivity HR is absent.
+    func startLiveHeartRate(since start: Date) {
+        stopLiveHeartRate()
+        guard isAvailable, isConnected else { return }
+        let type = HKQuantityType(.heartRate)
+        let predicate = HKQuery.predicateForSamples(withStart: start.addingTimeInterval(-300), end: nil)
+        let handler: @Sendable (HKAnchoredObjectQuery, [HKSample]?, [HKDeletedObject]?, HKQueryAnchor?, (any Error)?) -> Void = { [weak self] _, samples, _, _, _ in
+            guard let latest = (samples as? [HKQuantitySample])?.max(by: { $0.endDate < $1.endDate }) else { return }
+            let bpm = latest.quantity.doubleValue(for: .count().unitDivided(by: .minute()))
+            Task { @MainActor in self?.liveHeartRate = bpm }
+        }
+        let q = HKAnchoredObjectQuery(type: type, predicate: predicate, anchor: nil, limit: HKObjectQueryNoLimit, resultsHandler: handler)
+        q.updateHandler = handler
+        liveHrQuery = q
+        store.execute(q)
+    }
+
+    func stopLiveHeartRate() {
+        if let q = liveHrQuery { store.stop(q) }
+        liveHrQuery = nil
+        liveHeartRate = nil
     }
 
     /// Today's step count (shown on the dashboard).

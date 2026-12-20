@@ -21,7 +21,9 @@ struct SessionTelemetryStrip: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("Elapsed \(ActiveSessionMetrics.formatClock(elapsed))")
-                    Text("Heart rate \(WatchSessionBridge.shared.heartRate.map { "\(Int($0))" } ?? "--")")
+                    if let hr = WatchSessionBridge.shared.heartRate ?? HealthService.shared.liveHeartRate {
+                        Text("Heart rate \(Int(hr.rounded())) BPM")
+                    }
                 }
                 .font(MonoFont.mono(MonoTypeSize.label1))
                 .monospacedDigit()

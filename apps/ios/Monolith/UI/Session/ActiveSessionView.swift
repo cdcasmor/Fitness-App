@@ -80,8 +80,16 @@ struct ActiveSessionView: View {
                     Button("DISCARD") { confirmDiscard = true }.font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                 }
             }
-            .onAppear { WorkoutCommand.liveSessionActive = true; restoreAndStart() }
-            .onDisappear { WorkoutCommand.liveSessionActive = false; WatchSessionBridge.shared.push(state: .idle) }
+            .onAppear {
+                WorkoutCommand.liveSessionActive = true
+                HealthService.shared.startLiveHeartRate(since: model.startedAt)
+                restoreAndStart()
+            }
+            .onDisappear {
+                WorkoutCommand.liveSessionActive = false
+                HealthService.shared.stopLiveHeartRate()
+                WatchSessionBridge.shared.push(state: .idle)
+            }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .inactive || phase == .background { persistSnapshot() }
             }
