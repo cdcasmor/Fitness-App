@@ -62,7 +62,7 @@ struct BodyTargetsSheet: View {
     }
 }
 
-/// Optional decimal field; out-of-range values are ignored rather than saved.
+/// Optional decimal field; validates only when filled in (M6).
 struct BodyNumberField: View {
     let label: String
     let unit: String
@@ -70,20 +70,34 @@ struct BodyNumberField: View {
     let range: ClosedRange<Double>
     @State private var text = ""
 
+    private var isInvalid: Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        guard let parsed = Double(trimmed.replacingOccurrences(of: ",", with: ".")) else { return true }
+        return !range.contains(parsed)
+    }
+
     var body: some View {
-        HStack {
-            Text(label).font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
-            Spacer()
-            TextField("—", text: $text)
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
-                .font(MonoFont.mono(MonoTypeSize.body))
-                .frame(width: 90)
-                .onChange(of: text) { _, new in
-                    let parsed = Double(new.replacingOccurrences(of: ",", with: "."))
-                    value = parsed.flatMap { range.contains($0) ? $0 : nil }
-                }
-            Text(unit).font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+            HStack {
+                Text(label).font(MonoFont.body()).foregroundStyle(MonoColor.textPrimary)
+                Spacer()
+                TextField("Optional", text: $text)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .font(MonoFont.mono(MonoTypeSize.body))
+                    .frame(width: 90)
+                    .onChange(of: text) { _, new in
+                        let parsed = Double(new.replacingOccurrences(of: ",", with: "."))
+                        value = parsed.flatMap { range.contains($0) ? $0 : nil }
+                    }
+                Text(unit).font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+            }
+            if isInvalid {
+                Text("Enter \(Int(range.lowerBound))–\(Int(range.upperBound)) \(unit) or leave blank.")
+                    .font(MonoFont.mono(MonoTypeSize.label3))
+                    .foregroundStyle(MonoColor.statusOver)
+            }
         }
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))

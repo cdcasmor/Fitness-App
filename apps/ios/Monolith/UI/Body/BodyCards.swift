@@ -55,6 +55,63 @@ struct BodyGoalPaceCard: View {
     }
 }
 
+/// Shared interactive Swift Charts trend view used by both BodyTrendCard and BodyTrackerCard (M6).
+struct BodyTrendChartView: View {
+    let entries: [BodyLogEntry]
+    let metric: BodyMetric
+    var height: CGFloat = 160
+    @State private var selectedDate: Date?
+
+    private var raw: [(Date, Double)] { entries.compactMap { e in metric.value(e).map { (e.date, $0) } } }
+
+    private var selectedPoint: (Date, Double)? {
+        guard let target = selectedDate, !raw.isEmpty else { return nil }
+        return raw.min { abs($0.0.timeIntervalSince(target)) < abs($1.0.timeIntervalSince(target)) }
+    }
+
+    var body: some View {
+        let weekly = BodyTrend.weeklyAverages(raw)
+        if weekly.isEmpty {
+            Text("No \(metric.rawValue.lowercased()) logged in the last 12 weeks.")
+                .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+                .frame(maxWidth: .infinity, minHeight: min(height, 90))
+        } else {
+            VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+                if let sel = selectedPoint {
+                    Text("\(sel.0.formatted(.dateTime.month(.abbreviated).day())): \(String(format: "%.1f %@", sel.1, metric.unit))")
+                        .font(MonoFont.mono(MonoTypeSize.label3))
+                        .foregroundStyle(MonoColor.primary)
+                }
+                Chart {
+                    ForEach(Array(raw.enumerated()), id: \.offset) { _, p in
+                        PointMark(x: .value("Day", p.0), y: .value(metric.rawValue, p.1))
+                            .foregroundStyle(MonoColor.secondary.opacity(0.5)).symbolSize(16)
+                    }
+                    ForEach(weekly, id: \.weekStart) { w in
+                        LineMark(x: .value("Week", w.weekStart), y: .value("Weekly average", w.average))
+                            .foregroundStyle(MonoColor.primary).lineStyle(StrokeStyle(lineWidth: 2))
+                    }
+                    if let sel = selectedPoint {
+                        RuleMark(x: .value("Selected", sel.0))
+                            .foregroundStyle(MonoColor.primary.opacity(0.4))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    }
+                }
+                .chartXSelection(value: $selectedDate)
+                .chartYScale(domain: .automatic(includesZero: false))
+                .chartXAxis {
+                    AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                        AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                            .font(MonoFont.mono(MonoTypeSize.label3)).foregroundStyle(MonoColor.secondary)
+                    }
+                }
+                .frame(height: height)
+                .accessibilityLabel("\(metric.rawValue) weekly average trend")
+            }
+        }
+    }
+}
+
 /// Weekly-average trend line with the raw entries as faint points.
 struct BodyTrendCard: View {
     let entries: [BodyLogEntry]
@@ -69,39 +126,17 @@ struct BodyTrendCard: View {
                 ForEach(BodyMetric.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
-            if weekly.isEmpty {
-                Text("No \(metric.rawValue.lowercased()) logged in the last 12 weeks.")
-                    .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 120)
-            } else {
+            if let last = weekly.last {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(String(format: "%.1f %@", weekly.last?.average ?? 0, metric.unit))
+                    Text(String(format: "%.1f %@", last.average, metric.unit))
                         .font(MonoFont.display(MonoTypeSize.headline1)).foregroundStyle(MonoColor.textPrimary)
                     if let delta = BodyTrend.weekOverWeek(weekly) {
                         Text(String(format: "%+.1f vs last week", delta))
                             .font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                     }
                 }
-                Chart {
-                    ForEach(Array(raw.enumerated()), id: \.offset) { _, p in
-                        PointMark(x: .value("Day", p.0), y: .value(metric.rawValue, p.1))
-                            .foregroundStyle(MonoColor.secondary.opacity(0.5)).symbolSize(16)
-                    }
-                    ForEach(weekly, id: \.weekStart) { w in
-                        LineMark(x: .value("Week", w.weekStart), y: .value("Weekly average", w.average))
-                            .foregroundStyle(MonoColor.primary).lineStyle(StrokeStyle(lineWidth: 2))
-                    }
-                }
-                .chartYScale(domain: .automatic(includesZero: false))
-                .chartXAxis {
-                    AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                        AxisValueLabel(format: .dateTime.month(.abbreviated).day())
-                            .font(MonoFont.mono(MonoTypeSize.label3)).foregroundStyle(MonoColor.secondary)
-                    }
-                }
-                .frame(height: 160)
-                .accessibilityLabel("\(metric.rawValue) weekly average trend")
             }
+            BodyTrendChartView(entries: entries, metric: metric, height: 160)
         }
         .padding(MonoSpacing.s16)
         .monoGlassTile()

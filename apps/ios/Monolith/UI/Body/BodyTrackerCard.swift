@@ -6,6 +6,7 @@ import SwiftUI
 struct BodyTrackerCard: View {
     let ratePctBw: Double
     @State private var entries = BodyLogStore.shared.entries()
+    @State private var metric: BodyMetric = .weight
 
     var body: some View {
         let weights = entries.compactMap { e in e.weightKg.map { (e.date, $0) } }
@@ -26,9 +27,19 @@ struct BodyTrackerCard: View {
                             .font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                     }
                 }
-                Text(pace.status.rawValue.uppercased())
-                    .font(MonoFont.mono(MonoTypeSize.label2))
-                    .foregroundStyle(pace.status == .onPace ? MonoColor.primary : MonoColor.secondary)
+                HStack(spacing: MonoSpacing.s8) {
+                    Text(pace.status.rawValue.uppercased())
+                        .font(MonoFont.mono(MonoTypeSize.label2))
+                        .foregroundStyle(pace.status == .onPace ? MonoColor.primary : MonoColor.secondary)
+                    Spacer()
+                    Picker("Metric", selection: $metric) {
+                        Text("Weight").tag(BodyMetric.weight)
+                        Text("Body fat").tag(BodyMetric.bodyFat)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 150)
+                }
+                BodyTrendChartView(entries: entries, metric: metric, height: 110)
                 if let date = BodyTrend.goalDate(weeksToTarget: pace.weeksToTarget) {
                     Text("Goal weight around \(date.formatted(.dateTime.month(.abbreviated).day()))")
                         .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
