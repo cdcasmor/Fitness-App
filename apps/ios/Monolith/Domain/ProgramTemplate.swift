@@ -20,9 +20,14 @@ enum ProgramTemplate {
                      .init(block: 2, exerciseId: "rdl_db"), .init(block: 3, exerciseId: "calf_m")]),
     ]
 
-    static func repRange(block: Int) -> ClosedRange<Int> {
+    static func repRange(block: Int, goal: Goal = .hypertrophy) -> ClosedRange<Int> {
         switch block {
-        case 1: 3...6
+        case 1:
+            switch goal {
+            case .strength: 3...5
+            case .hypertrophy: 6...10
+            case .hybrid, .performance: 3...6
+            }
         case 2: 8...12
         default: 12...15
         }
@@ -35,7 +40,7 @@ enum ProgramTemplate {
     static func label(sessionIndex: Int) -> String { sessions[sessionIndex % sessions.count].label }
 
     /// Builds planned exercises for a single week, swapping anything the user can't do with their equipment.
-    static func build(owned: Set<Equipment>, week: Int = 1) -> [PlannedExercise] {
+    static func build(owned: Set<Equipment>, week: Int = 1, goal: Goal = .hypertrophy) -> [PlannedExercise] {
         var out: [PlannedExercise] = []
         for (s, session) in sessions.enumerated() {
             for (o, slot) in session.slots.enumerated() {
@@ -44,7 +49,7 @@ enum ProgramTemplate {
                    let alt = SwapEstimator.alternatives(for: ex, owned: owned).first {
                     id = alt.id
                 }
-                let r = repRange(block: slot.block)
+                let r = repRange(block: slot.block, goal: goal)
                 out.append(PlannedExercise(weekNumber: week, sessionIndex: s, order: o, block: slot.block,
                                            exerciseId: id, sets: sets(block: slot.block), repMin: r.lowerBound,
                                            repMax: r.upperBound, rpeTarget: 8.5))
@@ -57,10 +62,11 @@ enum ProgramTemplate {
     static func buildProgram(owned: Set<Equipment>, goal: Goal = .hypertrophy,
                              daysPerWeek: Int = 4) -> TrainingProgram {
         let program = TrainingProgram(goal: goal, daysPerWeek: daysPerWeek)
+        program.periodizationRaw = "double_progression"
         for weekNumber in 1...totalWeeks {
             let week = ProgramWeek(weekNumber: weekNumber, isDeload: weekNumber == totalWeeks)
             week.program = program
-            let weekExercises = build(owned: owned, week: weekNumber)
+            let weekExercises = build(owned: owned, week: weekNumber, goal: goal)
             for (s, session) in sessions.enumerated() {
                 let day = ProgramDay(sessionIndex: s, label: session.label)
                 day.week = week

@@ -6,16 +6,20 @@ extension ProgramRationale {
     static func summary(planned: [PlannedExercise], profile: Profile, program: TrainingProgram?) -> Summary {
         summary(
             rows: planned.filter { $0.weekNumber == profile.week }.compactMap { p in
-                p.exercise.map { .init(sessionIndex: p.sessionIndex, order: p.order, name: $0.name, pattern: $0.pattern,
-                                       sets: p.sets, repMin: p.repMin, repMax: p.repMax) }
+                p.exercise.map {
+                    .init(sessionIndex: p.sessionIndex, order: p.order, exerciseId: p.exerciseId,
+                          name: $0.name, pattern: $0.pattern, block: p.block,
+                          sets: p.sets, repMin: p.repMin, repMax: p.repMax)
+                }
             },
             labels: { ProgramSchedule.label($0) }, goal: profile.goal, experience: profile.experience,
             daysPerWeek: profile.daysPerWeek, sessionLengthMin: profile.sessionLengthMin,
-            storedKind: program?.splitType, storedWhy: program?.whyItFits ?? [])
+            storedKind: program?.splitType, storedWhy: program?.whyItFits ?? [],
+            storedPeriodization: program?.periodizationRaw)
     }
 }
 
-/// Split headline, "why" and weekly sets: shared by the onboarding preview and the program overview.
+/// Split headline, "why" and weekly hard sets: shared by the onboarding preview and the program overview.
 struct ProgramSummaryCards: View {
     let summary: ProgramRationale.Summary
     let goal: Goal
@@ -23,7 +27,12 @@ struct ProgramSummaryCards: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
             VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                MonoLabel(text: goal.label, color: MonoColor.primary)
+                HStack(spacing: MonoSpacing.s8) {
+                    MonoLabel(text: goal.label, color: MonoColor.primary)
+                    if let period = summary.periodizationLabel {
+                        MonoLabel(text: period.uppercased(), color: MonoColor.secondary)
+                    }
+                }
                 Text(summary.kind.label).font(MonoFont.display(MonoTypeSize.headline1)).foregroundStyle(MonoColor.textPrimary)
                 Text(summary.split).font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
             }
@@ -33,12 +42,42 @@ struct ProgramSummaryCards: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            ProgramCard(title: "Hard sets per week") {
-                ForEach(summary.weeklySets, id: \.0) { name, sets in
-                    HStack { Text(name); Spacer(); Text("\(sets)").foregroundStyle(MonoColor.primary) }
-                        .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+            if !summary.weeklyMuscleSets.isEmpty {
+                muscleVolumeCard
+            } else {
+                ProgramCard(title: "Hard sets per week") {
+                    ForEach(summary.weeklySets, id: \.0) { name, sets in
+                        HStack { Text(name); Spacer(); Text("\(sets)").foregroundStyle(MonoColor.primary) }
+                            .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+                    }
                 }
             }
+        }
+    }
+
+    private var muscleVolumeCard: some View {
+        let range = ProgramRationale.targetVolumeRange(for: goal)
+        return ProgramCard(title: "Weekly sets per muscle", tag: "\(Int(range.lowerBound))–\(Int(range.upperBound)) TARGET") {
+            ForEach(summary.weeklyMuscleSets, id: \.muscle) { item in
+                HStack(spacing: MonoSpacing.s8) {
+                    Text(item.muscle)
+                    Spacer()
+                    if item.status != .optimal {
+                        Text(item.status == .low ? "LOW" : "HIGH")
+                            .font(MonoFont.mono(MonoTypeSize.label3))
+                            .foregroundStyle(MonoColor.warning)
+                    }
+                    Text(item.formattedSets)
+                        .font(MonoFont.mono(MonoTypeSize.label1))
+                        .foregroundStyle(item.status == .optimal ? MonoColor.primary : MonoColor.warning)
+                }
+                .font(MonoFont.body(MonoTypeSize.label1))
+                .foregroundStyle(MonoColor.textPrimary)
+            }
+            Text("Primary muscles count 1.0 set; secondary muscles count 0.5 set.")
+                .font(MonoFont.body(MonoTypeSize.label3))
+                .foregroundStyle(MonoColor.secondary)
+                .padding(.top, MonoSpacing.s4)
         }
     }
 }

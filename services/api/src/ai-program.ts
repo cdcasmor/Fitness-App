@@ -57,7 +57,9 @@ export function applyNsodStartingRules(
           blk.block === 1
             ? req.goal === "strength"
               ? { min: 3, max: 5 }
-              : { min: 3, max: 6 }
+              : req.goal === "hypertrophy"
+                ? { min: 6, max: 10 }
+                : { min: 3, max: 6 }
             : blk.block === 2
               ? { min: 8, max: 12 }
               : { min: 12, max: 15 };

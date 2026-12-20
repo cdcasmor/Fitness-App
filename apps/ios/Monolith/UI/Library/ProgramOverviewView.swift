@@ -56,6 +56,25 @@ struct ProgramOverviewView: View {
                 .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
             ProgressView(value: progress.fraction).tint(MonoColor.primary)
                 .accessibilityLabel("\(progress.done) of \(progress.total) sessions done")
+            VStack(alignment: .leading, spacing: MonoSpacing.s6) {
+                ForEach(summary.weekPlan, id: \.week) { item in
+                    let isCurrent = item.week == progress.week
+                    HStack(alignment: .firstTextBaseline, spacing: MonoSpacing.s8) {
+                        Text("W\(item.week)")
+                            .font(MonoFont.mono(MonoTypeSize.label2))
+                            .foregroundStyle(isCurrent ? MonoColor.primary : MonoColor.secondary)
+                            .frame(width: 24, alignment: .leading)
+                        Text(item.phase)
+                            .font(MonoFont.body(MonoTypeSize.label2))
+                            .foregroundStyle(isCurrent ? MonoColor.textPrimary : MonoColor.secondary)
+                        Spacer()
+                        Text(item.rpeRange)
+                            .font(MonoFont.mono(MonoTypeSize.label3))
+                            .foregroundStyle(item.isDeload ? MonoColor.primary : MonoColor.secondary)
+                    }
+                }
+            }
+            .padding(.top, MonoSpacing.s6)
         }
     }
 }

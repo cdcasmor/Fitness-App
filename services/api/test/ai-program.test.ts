@@ -115,11 +115,33 @@ describe("POST /v1/ai/program", () => {
     expect(json1.sessions[0]?.exercises[0]).toMatchObject({
       exerciseId: "bench_bb",
       sets: 3,
-      repMin: 3,
-      repMax: 6,
+      repMin: 6,
+      repMax: 10,
       rpeTarget: 8.5,
       loadKg: 0,
     });
+  });
+
+  it("assigns goal-specific Block 1 rep ranges (strength 3-5, hypertrophy 6-10, hybrid 3-6)", async () => {
+    const { applyNsodStartingRules } = await import("../src/ai-program");
+    for (const [goal, repMin, repMax] of [
+      ["strength", 3, 5],
+      ["hypertrophy", 6, 10],
+      ["hybrid", 3, 6],
+    ] as const) {
+      const program = applyNsodStartingRules(
+        {
+          goal,
+          experience: "intermediate",
+          daysPerWeek: 4,
+          equipment: ["barbell", "dumbbell", "cable", "machine"],
+          sessionLengthMin: 60,
+        },
+        validProposal as Parameters<typeof applyNsodStartingRules>[1],
+        1,
+      );
+      expect(program.sessions[0]?.exercises[0]).toMatchObject({ repMin, repMax });
+    }
   });
 
   it("passes the split type and why-it-fits sentences through to the app (program.design 3.0.0)", async () => {
