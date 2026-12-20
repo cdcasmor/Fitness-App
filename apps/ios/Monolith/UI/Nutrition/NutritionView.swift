@@ -116,7 +116,7 @@ struct NutritionView: View {
                     .foregroundStyle(MonoColor.primary)
             }
             if today.isEmpty {
-                Text("Nothing logged today. Tap + ADD FOOD to record a meal.")
+                Text("Nothing logged today. Tap + to record a meal.")
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

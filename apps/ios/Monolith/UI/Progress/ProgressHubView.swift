@@ -82,7 +82,7 @@ struct ProgressHubView: View {
                     }
                 }
                 if logs.isEmpty {
-                    Text("Your finished workouts appear here.")
+                    Text("Your finished workouts appear here. Start today's session from Today or Train.")
                         .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
                 } else {
                     ForEach(logs.prefix(5)) { log in
