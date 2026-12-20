@@ -118,3 +118,16 @@ Two layers: **automated** (runs on every PR) and **on-device** (the owner, after
 - Summary: Instagram Story opens Instagram's story editor with the card; More opens the share sheet.
 - Widgets: add "Fuel left today" and "Streak & next workout"; log food and check the numbers update; at midnight eaten resets.
 - Update over an existing install: the app opens with all data (versioned local store).
+
+## Round 11 on-device checks (20 Dec, Handoff M1–M12)
+
+- **M1 Autoregulation:** On a strength lift (`3–5` or `3–6` reps), beat `repMax` → next untouched set returns to prescribed range with e1RM-adjusted load (capped at `+15%` / `+3` increments) and shows a 1-line note; on a hypertrophy lift (`8–12` reps), beat reps → next untouched set keeps actual reps. Complete a set from Watch or Live Activity → same autofill runs. Kill & resume mid-workout → user-touched sets stay untouched by autofill.
+- **M2 AI Reliability:** Meal photo/text estimate shows elapsed seconds, "Taking longer than usual" after 20 s, cancels cleanly when dismissed, and retries once on transient 502/503/504 with Retry button.
+- **M3 Live HR & Widget Fonts:** Active session shows live HR via Watch or HealthKit fallback (hidden when unavailable); Lock Screen / Dynamic Island shows HR badge and custom brand fonts across all widgets.
+- **M4 Branding:** Home screen icon, widgets, Watch app, and HealthKit/Camera permission prompts read **Monolith** (title case).
+- **M5 Today Rings:** Today shows **Readiness** (`#CCFF00`), **Protein** (`#34D399`), **Steps** (`#38BDF8`), **Sleep** (`#A78BFA`) rings; redundant compact Readiness card is gone.
+- **M6 Body Chart & Log:** Body card shows inline interactive Weight / Body fat chart with tap/scrub readout; Body Log sheet allows saving any single field and flags only out-of-range non-empty entries.
+- **M7 Program Overview:** New hypertrophy programs use `6–10` reps for Block 1; Program Overview shows periodization badge, fractional weekly sets per muscle (`1.0` primary / `0.5` secondary) with `LOW`/`HIGH` flags, derived rep-range copy, and 6-week phase/RPE breakdown.
+- **M8 Train Carousel:** Train › Today's workout swipes horizontally: Completed (left) · Today (center, default) · Upcoming (right); tapping opens the matching log or workout detail; VoiceOver adjustable action works.
+- **M9 Session Ergonomics:** Header actions (`HOW`, `SWAP`, `SKIP`, `DO NEXT`) stay single-line; swipe-left or long-press an exercise removes it with confirmation + Undo banner; set fields have 44pt targets and a keyboard toolbar (`−/+` load by equipment increment, `Next`, half-step RPE chips, `Done`).
+- **M10 Fuel & Progress FABs:** Fuel has a floating `+` opening Add Food; Progress has a floating `+` opening Manual log / Photo AI (`±3–5%` range & lighting caveats) / InBody–DEXA scan; body check-ins sync to cloud backup (`backup_items`).
