@@ -105,13 +105,7 @@ struct LibraryView: View {
     }
 
     private var todayHeroSection: some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-            MonoLabel(text: "Today's workout", color: MonoColor.secondary)
-            NavigationLink { WorkoutDetailView(profile: profile, sessionIndex: todayIndex) } label: {
-                LibraryTodayHeroCard(sessionLabel: todayLabel, week: profile.week, exerciseCount: todayCount)
-            }
-            .buttonStyle(.plain)
-        }
+        TrainWorkoutCarousel(profile: profile, logs: logs, planned: planned)
     }
 
     private var modeChips: some View {

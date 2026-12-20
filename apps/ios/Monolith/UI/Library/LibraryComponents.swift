@@ -41,13 +41,19 @@ struct LibraryTopBar: View {
     }
 }
 
-/// L2: "TODAY'S WORKOUT" hero card pinned at the top of Library.
+/// L2: Workout hero card in Library (Completed / Today / Upcoming).
 struct LibraryTodayHeroCard: View {
     let sessionLabel: String
     let week: Int
     let exerciseCount: Int
+    var badgeText: String = "TODAY'S WORKOUT"
+    var secondaryBadge: String? = nil
+    var subtitle: String? = nil
+    var highlighted: Bool = true
 
     private var heroAsset: String { MediaAssets.workoutHero(forSessionLabel: sessionLabel) }
+    private var resolvedSecondary: String { secondaryBadge ?? String(format: "WEEK %02d", week) }
+    private var resolvedSubtitle: String { subtitle ?? "\(exerciseCount) EXERCISES · ACTIVE BLOCK" }
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -69,18 +75,18 @@ struct LibraryTodayHeroCard: View {
             )
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
                 HStack(spacing: MonoSpacing.s8) {
-                    badge("TODAY'S WORKOUT", highlighted: true)
-                    badge(String(format: "WEEK %02d", week), highlighted: false)
+                    badge(badgeText, highlighted: highlighted)
+                    badge(resolvedSecondary, highlighted: false)
                 }
                 Text(sessionLabel.uppercased())
                     .font(MonoFont.display(MonoTypeSize.display2))
                     .foregroundStyle(MonoColor.textPrimary)
                 HStack {
-                    MonoLabel(text: "\(exerciseCount) EXERCISES · ACTIVE BLOCK", color: MonoColor.primary)
+                    MonoLabel(text: resolvedSubtitle, color: highlighted ? MonoColor.primary : MonoColor.secondary)
                     Spacer()
                     Image(systemName: "arrow.right")
                         .font(.system(size: MonoTypeSize.label1, weight: .bold))
-                        .foregroundStyle(MonoColor.primary)
+                        .foregroundStyle(highlighted ? MonoColor.primary : MonoColor.secondary)
                 }
             }
             .padding(MonoSpacing.s12)
