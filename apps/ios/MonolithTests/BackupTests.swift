@@ -153,4 +153,17 @@ struct BackupTests {
         BackupSentStore(userId: session.userId).clear()
         UserDefaults.standard.removeObject(forKey: BackupService.restoredKey(session.userId))
     }
+
+    @Test func bodyLogProvenanceFieldsRoundTripAndLegacyJsonDecodes() throws {
+        let entry = BodyLogEntry(date: t0, weightKg: 81.2, bfPct: 16.5, source: .photoAI,
+                                 confidence: 0.78, bfLowPct: 13.0, bfHighPct: 20.0)
+        let data = try BackupSnapshot.encoder().encode(entry)
+        let decoded = try JSONDecoder().decode(BodyLogEntry.self, from: data)
+        #expect(decoded == entry)
+        #expect(decoded.source == .photoAI && decoded.bfLowPct == 13.0 && decoded.bfHighPct == 20.0)
+
+        let legacy = #"{"id":"00000000-0000-0000-0000-000000000001","date":1800000000,"weightKg":80.0}"#
+        let fromLegacy = try JSONDecoder().decode(BodyLogEntry.self, from: Data(legacy.utf8))
+        #expect(fromLegacy.weightKg == 80.0 && fromLegacy.source == nil && fromLegacy.confidence == nil)
+    }
 }

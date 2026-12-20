@@ -7,15 +7,20 @@ import SwiftUI
 /// slot in at the top as they ship. Sections only appear once they have something to show.
 struct ProgressHubView: View {
     @Bindable var profile: Profile
+    @Environment(\.modelContext) private var context
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) var logs: [WorkoutLog]
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) var foodEntries: [FoodEntry]
+    @State private var showManualLog = false
+    @State private var showPhotoCheckIn = false
+    @State private var showScanSheet = false
 
     private var weeklySnapshot: WeeklyInsightsMetrics.Snapshot {
         WeeklyInsightsMetrics.compute(profile: profile, logs: logs, foodEntries: foodEntries)
     }
 
     var body: some View {
-        ScrollView {
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 TabHeader(label: "Week \(profile.week) of 6", title: "Progress", profile: profile)
 
@@ -87,9 +92,51 @@ struct ProgressHubView: View {
                 }
             }
             .padding(MonoSpacing.s16)
+            .padding(.bottom, MonoSpacing.s48)
+            }
+            checkInFab
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showManualLog) {
+            BodyLogSheet(entry: BodyLogEntry(date: .now, source: .manual)) { entry in
+                BodyLogStore.shared.upsert(entry)
+                Task { await AuthManager.shared.syncNow(in: context) }
+            }
+        }
+        .fullScreenCover(isPresented: $showPhotoCheckIn) {
+            BodyCompFlowView(week: profile.week, weightKg: profile.weightKg) { showPhotoCheckIn = false }
+        }
+        .sheet(isPresented: $showScanSheet) {
+            ScanAnchorSheet { reading in
+                let entry = BodyLogEntry(
+                    date: reading.recordedAt,
+                    weightKg: reading.weightKg,
+                    bfPct: reading.rawBfPct,
+                    source: .scan,
+                    confidence: reading.confidence
+                )
+                BodyLogStore.shared.upsert(entry)
+                Task { await AuthManager.shared.syncNow(in: context) }
+            }
+        }
+    }
+
+    private var checkInFab: some View {
+        Menu {
+            Button { showManualLog = true } label: { Label("Log weight & measurements", systemImage: "scalemass") }
+            Button { showPhotoCheckIn = true } label: { Label("Photo AI estimate (±3–5%)", systemImage: "camera") }
+            Button { showScanSheet = true } label: { Label("InBody / DEXA scan", systemImage: "doc.text.viewfinder") }
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: MonoTypeSize.headline1, weight: .bold))
+                .foregroundStyle(MonoColor.onPrimary)
+                .frame(width: 56, height: 56)
+                .background(MonoColor.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
+        }
+        .padding(MonoSpacing.s16)
+        .accessibilityLabel("Add body check-in")
     }
 
     private func section(_ title: String) -> some View { MonoLabel(text: title, color: MonoColor.secondary) }

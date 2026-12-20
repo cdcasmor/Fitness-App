@@ -56,6 +56,7 @@ enum BackupCodec {
         var weeks: [Week]
         /// program.design 3.0.0+; absent in older backups.
         var splitType: String? = nil
+        var periodizationRaw: String? = nil
         var whyItFits: [String]? = nil
     }
 
@@ -103,6 +104,7 @@ enum BackupCodec {
         }
         return Program(name: program.name, goalRaw: program.goalRaw, daysPerWeek: program.daysPerWeek,
                        createdAt: program.createdAt, stamp: stamp, weeks: weeks, splitType: program.splitType,
+                       periodizationRaw: program.periodizationRaw,
                        whyItFits: program.whyItFits.isEmpty ? nil : program.whyItFits)
     }
 
@@ -143,6 +145,7 @@ enum BackupCodec {
         program.createdAt = p.createdAt
         program.updatedAt = p.stamp
         program.splitType = p.splitType
+        program.periodizationRaw = p.periodizationRaw
         program.whyItFits = p.whyItFits ?? []
         program.weeks = p.weeks.map { w in
             let week = ProgramWeek(weekNumber: w.weekNumber, isDeload: w.isDeload)

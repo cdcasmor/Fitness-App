@@ -39,28 +39,43 @@ struct NutritionView: View {
 
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                TabHeader(label: profile.bodyGoal.label, title: "Fuel", profile: profile)
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: MonoSpacing.s16) {
+                    TabHeader(label: profile.bodyGoal.label, title: "Fuel", profile: profile)
 
-                HStack {
-                    MonoLabel(text: weekly ? "This week's fuel" : "Today's fuel", color: MonoColor.secondary)
-                    Spacer()
-                    DayWeekToggle(weekly: $weekly)
+                    HStack {
+                        MonoLabel(text: weekly ? "This week's fuel" : "Today's fuel", color: MonoColor.secondary)
+                        Spacer()
+                        DayWeekToggle(weekly: $weekly)
+                    }
+                    if weekly {
+                        FuelWeekCard(summary: NutritionWeek.summary(entries: entryPairs, dailyTarget: profile.kcalTarget, calendar: cal),
+                                     dailyTarget: profile.kcalTarget)
+                    } else {
+                        TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
+                        if let closer { closer }
+                    }
+                    WaterCard(goalMl: NutritionWeek.waterGoalMl(weightKg: profile.weightKg))
+
+                    todayLogSection
+
                 }
-                if weekly {
-                    FuelWeekCard(summary: NutritionWeek.summary(entries: entryPairs, dailyTarget: profile.kcalTarget, calendar: cal),
-                                 dailyTarget: profile.kcalTarget)
-                } else {
-                    TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
-                    if let closer { closer }
-                }
-                WaterCard(goalMl: NutritionWeek.waterGoalMl(weightKg: profile.weightKg))
-
-                todayLogSection
-
+                .padding(MonoSpacing.s16)
+                .padding(.bottom, MonoSpacing.s48)
             }
+
+            Button { adding = true } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: MonoTypeSize.headline1, weight: .bold))
+                    .foregroundStyle(MonoColor.onPrimary)
+                    .frame(width: 56, height: 56)
+                    .background(MonoColor.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
+            }
+            .buttonStyle(.plain)
             .padding(MonoSpacing.s16)
+            .accessibilityLabel("Add food")
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
