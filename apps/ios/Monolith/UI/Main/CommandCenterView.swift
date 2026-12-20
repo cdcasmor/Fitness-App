@@ -63,7 +63,6 @@ struct CommandCenterView: View {
                     )
                 }
                 .buttonStyle(.plain)
-                ReadinessSection(logs: logs, compact: true)
                 SecondPlanTodayCard(profile: profile)
 
                 CoachSlot(profile: profile, logs: logs)
@@ -104,8 +103,7 @@ struct CommandCenterView: View {
 
     private var rings: [TodayRings.Ring] {
         TodayRings.rings(
-            trainedToday: logs.contains { calendar.isDateInToday($0.startedAt) },
-            sessionsThisWeek: doneThisWeek, daysPerWeek: profile.daysPerWeek,
+            readinessScore: HealthService.shared.isConnected ? HealthService.shared.result?.score : nil,
             proteinG: todayFood.reduce(0) { $0 + $1.proteinG }, proteinTargetG: profile.proteinTargetG,
             steps: stepsToday, stepsGoal: profile.dailySteps,
             sleepMinutes: HealthService.shared.isConnected ? HealthService.shared.sleepMinutesToday : nil)

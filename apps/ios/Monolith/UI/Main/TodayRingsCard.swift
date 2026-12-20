@@ -40,18 +40,26 @@ struct TodayRingsCard: View {
 private struct RingView: View {
     let ring: TodayRings.Ring
 
+    private var tint: Color {
+        switch ring.kind {
+        case .readiness: MonoColor.ringReadiness
+        case .protein: MonoColor.ringProtein
+        case .steps: MonoColor.ringSteps
+        case .sleep: MonoColor.ringSleep
+        }
+    }
+
     var body: some View {
         VStack(spacing: MonoSpacing.s4) {
             ZStack {
-                Circle().stroke(MonoColor.surfaceLow, lineWidth: 6)
+                Circle().stroke(tint.opacity(0.22), lineWidth: 6)
                 if let p = ring.progress {
                     Circle().trim(from: 0, to: max(0.001, p))
-                        .stroke(ring.closed ? MonoColor.primary : MonoColor.textPrimary.opacity(0.8),
-                                style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .stroke(tint, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 }
                 if ring.closed {
-                    Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(MonoColor.primary)
+                    Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(tint)
                 }
             }
             .frame(width: 52, height: 52)

@@ -4,19 +4,28 @@ import Testing
 
 @Suite("Today rings")
 struct TodayRingsTests {
-    @Test func ringsCloseAndShowNoDataHonestly() {
-        let r = TodayRings.rings(trainedToday: false, sessionsThisWeek: 4, daysPerWeek: 4, proteinG: 150, proteinTargetG: 160,
-                                 steps: nil, stepsGoal: 8000, sleepMinutes: 390)
-        #expect(r[0].closed && r[0].detail == "Rest day")          // week done → rest day counts
+    @Test func ringsShowReadinessProteinStepsSleepAndNoDataHonestly() {
+        let r = TodayRings.rings(
+            readinessScore: 84,
+            proteinG: 150, proteinTargetG: 160,
+            steps: nil, stepsGoal: 8000,
+            sleepMinutes: 390
+        )
+        #expect(r.map(\.kind) == [.readiness, .protein, .steps, .sleep])
+        #expect(r[0].progress == 0.84 && r[0].detail == "84/100" && !r[0].closed)
         #expect(r[1].closed)                                       // 150 ≥ 90 % of 160
         #expect(r[2].progress == nil && r[2].detail == "No data")  // no Health data: no fake zero
         #expect(!r[3].closed && r[3].detail == "6.5 h")
     }
 
-    @Test func trainRingOpenMidWeekWithoutASession() {
-        let r = TodayRings.rings(trainedToday: false, sessionsThisWeek: 1, daysPerWeek: 4, proteinG: 0, proteinTargetG: 0,
-                                 steps: 4000, stepsGoal: 8000, sleepMinutes: nil)
-        #expect(r[0].progress == 0 && r[0].detail == "1/4 this week")
+    @Test func readinessShowsNoDataWhenHealthDisconnected() {
+        let r = TodayRings.rings(
+            readinessScore: nil,
+            proteinG: 0, proteinTargetG: 0,
+            steps: 4000, stepsGoal: 8000,
+            sleepMinutes: nil
+        )
+        #expect(r[0].progress == nil && r[0].detail == "No data")
         #expect(r[1].progress == nil)
         #expect(r[2].progress == 0.5)
     }
@@ -24,7 +33,7 @@ struct TodayRingsTests {
     @Test func weekStreakCountsFullWeeksAndTodaysWeekOnceHit() {
         var cal = Calendar(identifier: .iso8601)
         cal.timeZone = TimeZone(identifier: "UTC")!
-        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 12))! // a Friday
+        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 12))!
         func days(weeksAgo: Int, count: Int) -> [Date] {
             (0..<count).map { cal.date(byAdding: .day, value: -7 * weeksAgo - $0, to: now)! }
         }
