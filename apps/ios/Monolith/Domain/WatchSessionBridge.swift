@@ -152,6 +152,7 @@ final class WatchSessionBridge: NSObject {
             return nil
         }
         model.exercises[exIndex].sets[setIndex].done = true
+        model.exercises[exIndex].autofill(after: setIndex, completed: true)
         return model.exercises[exIndex].planned.block
     }
 }

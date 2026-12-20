@@ -7,6 +7,7 @@ struct ActiveSessionSnapshot: Codable, Equatable, Sendable {
         var reps: String
         var rpe: Double
         var done: Bool
+        var touched: Bool? = nil
     }
 
     struct ExerciseSnapshot: Codable, Equatable, Sendable {

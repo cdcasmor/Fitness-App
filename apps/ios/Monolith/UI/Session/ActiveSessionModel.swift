@@ -24,6 +24,8 @@ final class ActiveSessionModel: Identifiable {
         /// Today's target (after the readiness adjustment), fixed at the start. Deleting a set row doesn't lower
         /// it, so the summary reports the set as not done (tester bug, 17 Dec). 0 = unknown (old saves).
         var targetSets = 0
+        /// One-line autoregulation explanation shown when the next untouched set changed (M1).
+        var autofillNote: String? = nil
 
         var effectiveTarget: Int { targetSets > 0 ? targetSets : sets.count }
     }
@@ -132,7 +134,7 @@ final class ActiveSessionModel: Identifiable {
                     exerciseId: ex.exerciseId,
                     swapPermanent: ex.swapPermanent,
                     skipped: ex.skipped,
-                    sets: ex.sets.map { .init(load: $0.load, reps: $0.reps, rpe: $0.rpe, done: $0.done) },
+                    sets: ex.sets.map { .init(load: $0.load, reps: $0.reps, rpe: $0.rpe, done: $0.done, touched: $0.touched) },
                     targetSets: ex.targetSets > 0 ? ex.targetSets : nil
                 )
             }
@@ -154,7 +156,7 @@ final class ActiveSessionModel: Identifiable {
                 return nil
             }
             let sets = exSnap.sets.map {
-                SetDraft(load: $0.load, reps: $0.reps, rpe: $0.rpe, done: $0.done)
+                SetDraft(load: $0.load, reps: $0.reps, rpe: $0.rpe, done: $0.done, touched: $0.touched ?? false)
             }
             return ExerciseDraft(
                 planned: slot,

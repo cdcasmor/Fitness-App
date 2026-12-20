@@ -30,6 +30,12 @@ struct ExerciseCard: View {
                 if exercise?.equipment == .barbell, let plates = PlateCalculator.describe(totalKg: draft.planned.loadKg) {
                     Label(plates, systemImage: "scalemass").font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                 }
+                if let note = draft.autofillNote {
+                    Text(note)
+                        .font(MonoFont.mono(MonoTypeSize.label3))
+                        .foregroundStyle(MonoColor.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 setTable
             } else if isExpanded && draft.skipped {
                 Text("Skipped for this session. Tap RESTORE above to include it again.")
@@ -102,18 +108,9 @@ struct ExerciseCard: View {
         }
     }
 
-    /// Weight typed → copy down; set finished → copy its weight and reps down, RPE nudging the weight.
+    /// Delegates to ExerciseDraft so checkbox, swipe, Watch, and Live Activity stay identical (M1).
     private func autofill(after i: Int, completed: Bool) {
-        let rows = draft.sets.map {
-            SetAutofill.Row(load: Double($0.load.replacingOccurrences(of: ",", with: ".")), reps: Int($0.reps) ?? 0,
-                            rpe: $0.rpe, done: $0.done, touched: $0.touched)
-        }
-        let inc = ExerciseCatalog.exercise(draft.exerciseId)?.equipment.incrementKg ?? 0
-        let out = completed ? SetAutofill.afterCompletion(rows, completed: i, increment: inc) : SetAutofill.copyLoadDown(rows, from: i)
-        for j in out.indices where out[j] != rows[j] {
-            draft.sets[j].load = out[j].load.map(Format.kg) ?? draft.sets[j].load
-            if out[j].reps != rows[j].reps, out[j].reps > 0 { draft.sets[j].reps = "\(out[j].reps)" }
-        }
+        draft.autofill(after: i, completed: completed)
     }
 
     private func celebrate(_ i: Int) {
