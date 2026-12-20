@@ -158,11 +158,14 @@ struct SessionHeaderAction: View {
         Button(action: action) {
             HStack(spacing: MonoSpacing.s4) {
                 Image(systemName: icon).font(.system(size: MonoTypeSize.label3, weight: .semibold))
-                Text(label).font(MonoFont.mono(MonoTypeSize.label3))
+                Text(label)
+                    .font(MonoFont.mono(MonoTypeSize.label3))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
             .foregroundStyle(accent ? MonoColor.primary : MonoColor.secondary)
             .padding(.horizontal, MonoSpacing.s8)
-            .padding(.vertical, MonoSpacing.s8)
+            .frame(minHeight: 36)
             .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         }
         .buttonStyle(.plain)

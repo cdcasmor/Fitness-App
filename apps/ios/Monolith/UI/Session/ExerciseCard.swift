@@ -15,14 +15,68 @@ struct ExerciseCard: View {
     var previousBest: Double? = nil
     /// Set when this exercise can be moved up to run next.
     var onDoNext: (() -> Void)? = nil
+    /// Set when this exercise can be removed from today's session.
+    var onRemoveExercise: (() -> Void)? = nil
     @State private var prFlash = false
     @State private var showHowTo = false
+    @State private var cardDragX: CGFloat = 0
 
     private var exercise: Exercise? { ExerciseCatalog.exercise(draft.exerciseId) }
     private var completedCount: Int { draft.sets.filter(\.done).count }
     private var activeSetIndex: Int? { draft.sets.firstIndex { !$0.done } }
 
     var body: some View {
+        ZStack(alignment: .trailing) {
+            if !isExpanded, onRemoveExercise != nil, cardDragX < 0 {
+                Label("REMOVE", systemImage: "trash")
+                    .font(MonoFont.mono(MonoTypeSize.label2))
+                    .foregroundStyle(MonoColor.onPrimary)
+                    .padding(.horizontal, MonoSpacing.s16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                    .background(Color.red.opacity(0.85), in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+            }
+            cardContent
+                .offset(x: isExpanded ? 0 : cardDragX)
+                .simultaneousGesture(cardSwipe)
+        }
+        .clipped()
+        .contextMenu {
+            if let onDoNext {
+                Button("Do next", systemImage: "arrow.up.to.line", action: onDoNext)
+            }
+            if let onRemoveExercise {
+                Button("Remove from session", systemImage: "trash", role: .destructive, action: onRemoveExercise)
+            }
+        }
+        .sheet(isPresented: $showHowTo) {
+            if let exercise {
+                NavigationStack {
+                    ExerciseDetailView(exercise: exercise)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showHowTo = false } } }
+                }
+                .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    private var cardSwipe: some Gesture {
+        DragGesture(minimumDistance: 28)
+            .onChanged { v in
+                guard !isExpanded, onRemoveExercise != nil,
+                      abs(v.translation.width) > abs(v.translation.height),
+                      v.translation.width < 0 else { return }
+                cardDragX = max(-110, v.translation.width)
+            }
+            .onEnded { v in
+                if !isExpanded, v.translation.width < -SwipeRules.threshold, let onRemoveExercise {
+                    UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+                    onRemoveExercise()
+                }
+                withAnimation(.spring(duration: 0.25)) { cardDragX = 0 }
+            }
+    }
+
+    private var cardContent: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s12) {
             headerRow
             if prFlash { Label("NEW PERSONAL BEST", systemImage: "trophy.fill").font(MonoFont.mono(MonoTypeSize.label1)).foregroundStyle(MonoColor.primary) }
@@ -46,15 +100,6 @@ struct ExerciseCard: View {
         .padding(MonoSpacing.s12)
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         .opacity(draft.skipped ? 0.65 : 1)
-        .sheet(isPresented: $showHowTo) {
-            if let exercise {
-                NavigationStack {
-                    ExerciseDetailView(exercise: exercise)
-                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showHowTo = false } } }
-                }
-                .presentationDetents([.medium, .large])
-            }
-        }
     }
 
     private var headerRow: some View {
@@ -147,6 +192,7 @@ struct ExerciseCard: View {
                     index: i,
                     set: $draft.sets[i],
                     isActive: activeSetIndex == i,
+                    incrementKg: exercise?.equipment.incrementKg ?? 2.5,
                     onDone: { autofill(after: i, completed: true); celebrate(i); onSetDone(draft.planned.block) },
                     onMutate: onMutate,
                     onRemove: draft.sets.count > 1 && !draft.sets[i].done ? {
