@@ -8,6 +8,7 @@ struct ActiveSessionSnapshot: Codable, Equatable, Sendable {
         var rpe: Double
         var done: Bool
         var touched: Bool? = nil
+        var repsTouched: Bool? = nil
     }
 
     struct ExerciseSnapshot: Codable, Equatable, Sendable {
@@ -30,6 +31,7 @@ struct ActiveSessionSnapshot: Codable, Equatable, Sendable {
     var restEnds: Date?
     var expandedOrder: Int?
     var exercises: [ExerciseSnapshot]
+    var unitsRaw: String? = nil
 }
 
 /// Persists and restores the active workout snapshot across app termination.

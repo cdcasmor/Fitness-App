@@ -192,7 +192,7 @@ struct WorkoutDetailView: View {
     private func begin(soreness: Soreness, mobility: Bool) {
         session = ActiveSessionModel(label: label, planned: items, soreness: soreness,
                                      mobility: mobility, weekNumber: activeWeek, sessionIndex: sessionIndex,
-                                     readiness: readinessRule)
+                                     readiness: readinessRule, units: profile.units)
         WatchWorkoutLauncher.start(.traditionalStrengthTraining)
     }
 }

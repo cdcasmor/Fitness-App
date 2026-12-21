@@ -128,7 +128,8 @@ final class WatchSessionBridge: NSObject {
         let name = ExerciseCatalog.exercise(active.exerciseId)?.name ?? active.exerciseId
         let nextIndex = active.sets.firstIndex(where: { !$0.done }) ?? max(0, active.sets.count - 1)
         let set = active.sets.indices.contains(nextIndex) ? active.sets[nextIndex] : nil
-        let loadPart = (set?.load.isEmpty == false) ? "\(set!.load) kg × " : ""
+        let unitShort = WeightDisplay.shortLabel(model.units)
+        let loadPart = (set?.load.isEmpty == false) ? "\(set!.load) \(unitShort) × " : ""
         let target = "\(loadPart)\(set?.reps ?? "\(active.planned.repsTarget)") reps"
 
         return WatchWorkoutState(
@@ -152,7 +153,7 @@ final class WatchSessionBridge: NSObject {
             return nil
         }
         model.exercises[exIndex].sets[setIndex].done = true
-        model.exercises[exIndex].autofill(after: setIndex, completed: true)
+        model.exercises[exIndex].autofill(after: setIndex, completed: true, units: model.units)
         return model.exercises[exIndex].planned.block
     }
 }

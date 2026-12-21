@@ -4,12 +4,12 @@ import SwiftUI
 /// U7b: swipe distance (pt) needed to trigger complete / remove.
 enum SwipeRules { static let threshold: CGFloat = 80 }
 
-/// Single set logging row matching Stitch `active_session` (M9 ergonomics: 44pt targets, keypad toolbar).
+/// Single set logging row matching Stitch `active_session` (M9 ergonomics + #16 live weight→rep & units).
 struct SetRow: View {
     let index: Int
     @Binding var set: ActiveSessionModel.SetDraft
     let isActive: Bool
-    var incrementKg: Double = 2.5
+    var loadStep: Double = 2.5
     let onDone: () -> Void
     let onMutate: () -> Void
     var onRemove: (() -> Void)? = nil
@@ -77,16 +77,12 @@ struct SetRow: View {
                 .font(MonoFont.mono(MonoTypeSize.label1))
                 .foregroundStyle(set.done ? MonoColor.onPrimary : (isActive ? MonoColor.primary : MonoColor.secondary))
                 .frame(maxWidth: .infinity)
-
             numericField($set.load, pad: .decimalPad, field: .load)
             numericField($set.reps, pad: .numberPad, field: .reps)
             numericField($rpeText, pad: .decimalPad, field: .rpe)
                 .onAppear { rpeText = Format.kg(set.rpe) }
                 .onChange(of: set.rpe) { _, v in if focus != .rpe { rpeText = Format.kg(v) } }
-                .onChange(of: rpeText) { _, t in
-                    if let v = NumericEntry.rpeValue(t) { set.rpe = v }
-                }
-
+                .onChange(of: rpeText) { _, t in if let v = NumericEntry.rpeValue(t) { set.rpe = v } }
             Button {
                 restoreClearedField()
                 set.done.toggle()
@@ -102,23 +98,20 @@ struct SetRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel(set.done ? "Set complete" : "Complete set")
         }
-        .padding(.vertical, MonoSpacing.s4)
-        .padding(.horizontal, MonoSpacing.s4)
+        .padding(MonoSpacing.s4)
         .background(set.done ? MonoColor.primary : (isActive ? MonoColor.surfaceHigh : MonoColor.surfaceLow),
                     in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous)
             .stroke(isActive && !set.done ? MonoColor.primary : Color.clear, lineWidth: 1.5))
         .toolbar {
-            if focus != nil {
-                ToolbarItemGroup(placement: .keyboard) { keyboardAccessory }
-            }
+            if focus != nil { ToolbarItemGroup(placement: .keyboard) { keyboardAccessory } }
         }
     }
 
     @ViewBuilder
     private var keyboardAccessory: some View {
         if focus == .load {
-            let step = incrementKg > 0 ? incrementKg : 2.5
+            let step = loadStep > 0 ? loadStep : 2.5
             Button("−\(Format.kg(step))") { stepLoad(by: -step) }.font(MonoFont.mono(MonoTypeSize.label2))
             Button("+\(Format.kg(step))") { stepLoad(by: step) }.font(MonoFont.mono(MonoTypeSize.label2))
         } else if focus == .rpe {
@@ -129,11 +122,8 @@ struct SetRow: View {
             Button("+0.5") { stepRpe(by: 0.5) }.font(MonoFont.mono(MonoTypeSize.label2))
         }
         Spacer()
-        if focus == .load {
-            Button("Next") { focus = .reps }.font(MonoFont.mono(MonoTypeSize.label2))
-        } else if focus == .reps {
-            Button("Next") { focus = .rpe }.font(MonoFont.mono(MonoTypeSize.label2))
-        }
+        if focus == .load { Button("Next") { focus = .reps }.font(MonoFont.mono(MonoTypeSize.label2)) }
+        else if focus == .reps { Button("Next") { focus = .rpe }.font(MonoFont.mono(MonoTypeSize.label2)) }
         Button("Done") { restoreClearedField() }.font(MonoFont.mono(MonoTypeSize.label2)).bold()
     }
 
@@ -190,6 +180,7 @@ struct SetRow: View {
                 if clean != new { text.wrappedValue = clean; return }
                 guard !clean.isEmpty else { return }
                 set.touched = true
+                if field == .reps { set.repsTouched = true }
                 if set.done { onDoneSetEdited?() } else if field == .load { onLoadEdited?() }
                 onMutate()
             }

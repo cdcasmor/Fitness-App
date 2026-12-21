@@ -14,6 +14,7 @@ struct ExerciseCard: View {
     let onSetDone: (Int) -> Void
     var previousBest: Double? = nil
     var previousSessionE1rm: Double? = nil
+    var units: Units = .metric
     /// Set when this exercise can be moved up to run next.
     var onDoNext: (() -> Void)? = nil
     /// Set when this exercise can be removed from today's session.
@@ -175,21 +176,23 @@ struct ExerciseCard: View {
         }
     }
 
-    /// Delegates to ExerciseDraft so checkbox, swipe, Watch, and Live Activity stay identical (M1).
+    /// Delegates to ExerciseDraft so checkbox, swipe, Watch, and Live Activity stay identical (M1/#15/#16).
     private func autofill(after i: Int, completed: Bool) {
-        draft.autofill(after: i, completed: completed, previousSessionE1rm: previousSessionE1rm)
+        draft.autofill(after: i, completed: completed, previousSessionE1rm: previousSessionE1rm, units: units)
     }
 
     private func celebrate(_ i: Int) {
         let set = draft.sets[i]
-        let pr = SessionFeedback.isPR(loadKg: Double(set.load) ?? 0, reps: Int(set.reps) ?? 0, previousBest: previousBest)
+        let loadKg = WeightDisplay.toKg(Double(set.load.replacingOccurrences(of: ",", with: ".")) ?? 0, units: units)
+        let pr = SessionFeedback.isPR(loadKg: loadKg, reps: Int(set.reps) ?? 0, previousBest: previousBest)
         SessionFeedback.setCompleted(isPR: pr)
         if pr { withAnimation { prFlash = true } }
     }
 
     private var subtitleText: String {
         if draft.skipped { return "SKIPPED TODAY" }
-        let loadPart = draft.planned.loadKg > 0 ? " @ \(Format.kg(draft.planned.loadKg)) KG" : ""
+        let unitHdr = WeightDisplay.headerLabel(units)
+        let loadPart = draft.planned.loadKg > 0 ? " @ \(WeightDisplay.formatFromKg(draft.planned.loadKg, units: units)) \(unitHdr)" : ""
         if isExpanded {
             return "\(draft.sets.count) × \(draft.planned.repMin)–\(draft.planned.repMax)\(loadPart) · RPE \(Format.kg(draft.planned.rpeTarget))"
         }
@@ -197,9 +200,10 @@ struct ExerciseCard: View {
     }
 
     private var setTable: some View {
-        VStack(spacing: MonoSpacing.s4) {
+        let step = WeightDisplay.step(incrementKg: exercise?.equipment.incrementKg ?? 2.5, units: units)
+        return VStack(spacing: MonoSpacing.s4) {
             HStack(spacing: MonoSpacing.s4) {
-                ForEach(["SET", "KG", "REPS", "RPE", "CHK"], id: \.self) { col in
+                ForEach(["SET", WeightDisplay.headerLabel(units), "REPS", "RPE", "CHK"], id: \.self) { col in
                     Text(col)
                         .font(MonoFont.mono(MonoTypeSize.label3))
                         .tracking(1)
@@ -214,7 +218,7 @@ struct ExerciseCard: View {
                     index: i,
                     set: $draft.sets[i],
                     isActive: activeSetIndex == i,
-                    incrementKg: exercise?.equipment.incrementKg ?? 2.5,
+                    loadStep: step,
                     onDone: { autofill(after: i, completed: true); celebrate(i); onSetDone(draft.planned.block) },
                     onMutate: onMutate,
                     onRemove: draft.sets.count > 1 && !draft.sets[i].done ? {
