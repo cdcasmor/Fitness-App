@@ -6,6 +6,8 @@ struct TodayRingsCard: View {
     let rings: [TodayRings.Ring]
     let trainedDays: Set<Int>   // Mon = 0 … Sun = 6, this week
     let streakWeeks: Int
+    /// Opens the readiness breakdown; nil until Apple Health is connected.
+    var onReadinessTap: (() -> Void)? = nil
 
     private let days = ["M", "T", "W", "T", "F", "S", "S"]
     private var todayIndex: Int { (Calendar(identifier: .iso8601).component(.weekday, from: .now) + 5) % 7 }
@@ -13,7 +15,16 @@ struct TodayRingsCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
             HStack(alignment: .top, spacing: MonoSpacing.s8) {
-                ForEach(rings) { ring in RingView(ring: ring).frame(maxWidth: .infinity) }
+                ForEach(rings) { ring in
+                    if ring.kind == .readiness, let onReadinessTap {
+                        Button(action: onReadinessTap) { RingView(ring: ring) }
+                            .buttonStyle(.plain)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityHint("Shows how readiness is calculated")
+                    } else {
+                        RingView(ring: ring).frame(maxWidth: .infinity)
+                    }
+                }
             }
             HStack(spacing: MonoSpacing.s8) {
                 ForEach(0..<7, id: \.self) { i in

@@ -10,6 +10,8 @@ struct CommandCenterView: View {
     @Query(sort: [SortDescriptor(\PlannedExercise.order)]) private var planned: [PlannedExercise]
     @State private var showBodyCompFlow = false
     @State private var stepsToday: Int?
+    @State private var showReadiness = false
+    private let health = HealthService.shared
     private var todayIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
     private var todayExerciseCount: Int {
         let count = planned.filter { $0.weekNumber == profile.week && $0.sessionIndex == todayIndex }.count
@@ -41,7 +43,11 @@ struct CommandCenterView: View {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 TabHeader(label: "Week \(profile.week) of 6" + (profile.week == 6 ? " · Deload" : ""),
                           title: greeting, profile: profile)
-                TodayRingsCard(rings: rings, trainedDays: trainedThisWeek, streakWeeks: streakWeeks)
+                TodayRingsCard(rings: rings, trainedDays: trainedThisWeek, streakWeeks: streakWeeks,
+                               onReadinessTap: health.isConnected ? { showReadiness = true } : nil)
+                if health.isAvailable && !health.isConnected {
+                    ConnectHealthRow { Task { await health.connect(); await refreshHealth() } }
+                }
 
                 HStack {
                     sectionLabel("Today's workout")
@@ -83,7 +89,8 @@ struct CommandCenterView: View {
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
-        .task { if HealthService.shared.isConnected { stepsToday = await HealthService.shared.stepsToday() } }
+        .task { await refreshHealth() }
+        .sheet(isPresented: $showReadiness) { ReadinessDetailView() }
         .onAppear {
             WorkoutLiveActivityManager.syncHomeWidget(profile: profile, logDates: logs.map(\.startedAt),
                                                      readiness: HealthService.shared.result?.score)
@@ -96,6 +103,15 @@ struct CommandCenterView: View {
         }
     }
 
+    /// Readiness and sleep feed the rings, so Today refreshes them itself (the readiness card is gone, M5).
+    private func refreshHealth() async {
+        guard health.isConnected else { return }
+        await health.refreshReadiness(logs: logs)
+        stepsToday = await health.stepsToday()
+        WorkoutLiveActivityManager.syncHomeWidget(profile: profile, logDates: logs.map(\.startedAt),
+                                                 readiness: health.result?.score)
+    }
+
     private var greeting: String {
         let first = profile.displayName.split(separator: " ").first.map(String.init) ?? ""
         return first.isEmpty ? "Today" : "Hi \(first)"
@@ -103,10 +119,10 @@ struct CommandCenterView: View {
 
     private var rings: [TodayRings.Ring] {
         TodayRings.rings(
-            readinessScore: HealthService.shared.isConnected ? HealthService.shared.result?.score : nil,
+            readinessScore: health.isConnected ? health.result?.score : nil,
             proteinG: todayFood.reduce(0) { $0 + $1.proteinG }, proteinTargetG: profile.proteinTargetG,
             steps: stepsToday, stepsGoal: profile.dailySteps,
-            sleepMinutes: HealthService.shared.isConnected ? HealthService.shared.sleepMinutesToday : nil)
+            sleepMinutes: health.isConnected ? health.sleepMinutesToday : nil)
     }
 
     private var streakWeeks: Int {
