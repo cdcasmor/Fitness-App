@@ -31,6 +31,15 @@ final class SessionOrderTests: XCTestCase {
         XCTAssertFalse(m.canMoveToNext(1, after: current), "skipped")
     }
 
+    func testSkippedImmediateNextMakesFollowingExerciseNextActive() {
+        let m = model([("incline_db", 2), ("pulldown", 2), ("lateral_db", 2), ("curl_db", 3)])
+        let current = m.exercises[0].id
+        m.exercises[1].skipped = true
+        XCTAssertFalse(m.canMoveToNext(1, after: current))
+        XCTAssertFalse(m.canMoveToNext(2, after: current), "Lateral Raise is now already next active")
+        XCTAssertTrue(m.canMoveToNext(3, after: current))
+    }
+
     func testMovingAcrossBlocksSplitsTheBlockHeaders() {
         let m = model([("squat_bb", 1), ("pullup", 1), ("bench_db", 2)])
         m.moveToNext(2, after: m.exercises[0].id)

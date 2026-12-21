@@ -28,12 +28,15 @@ extension ActiveSessionModel {
         return runs
     }
 
-    /// "DO NEXT" applies to any unstarted, non-skipped exercise that isn't current and isn't already next.
+    /// "DO NEXT" applies to any unstarted, non-skipped exercise that isn't current and isn't already next active.
     func canMoveToNext(_ index: Int, after currentId: UUID?) -> Bool {
         guard exercises.indices.contains(index), exercises[index].id != currentId,
               !exercises[index].skipped, !exercises[index].sets.contains(where: \.done) else { return false }
         if let anchor = currentId.flatMap({ id in exercises.firstIndex { $0.id == id } }) {
-            return anchor + 1 != index
+            let nextActive = ((anchor + 1)..<exercises.count).first {
+                !exercises[$0].skipped && !exercises[$0].sets.allSatisfy(\.done)
+            }
+            return nextActive != index
         }
         let firstOpen = exercises.firstIndex { !$0.skipped && !$0.sets.allSatisfy(\.done) } ?? 0
         return index != firstOpen

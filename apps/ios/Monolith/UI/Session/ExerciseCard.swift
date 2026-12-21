@@ -126,26 +126,44 @@ struct ExerciseCard: View {
     }
 
     private var headerRow: some View {
-        HStack(spacing: MonoSpacing.s8) {
-            Button(action: onToggleExpand) {
-                HStack(spacing: MonoSpacing.s12) {
-                    thumbnail(size: isExpanded ? 54 : 44)
-                    VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                        Text((exercise?.name ?? draft.exerciseId).uppercased())
-                            .font(MonoFont.display(MonoTypeSize.title))
-                            .foregroundStyle(MonoColor.textPrimary)
-                            .multilineTextAlignment(.leading)
-                        Text(subtitleText)
-                            .font(MonoFont.mono(MonoTypeSize.label2))
-                            .foregroundStyle(draft.skipped ? MonoColor.secondary : (completedCount == draft.sets.count ? MonoColor.primary : MonoColor.secondary))
+        VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+            HStack(spacing: MonoSpacing.s8) {
+                Button(action: onToggleExpand) {
+                    HStack(spacing: MonoSpacing.s12) {
+                        thumbnail(size: isExpanded ? 54 : 44)
+                        VStack(alignment: .leading, spacing: MonoSpacing.s4) {
+                            Text((exercise?.name ?? draft.exerciseId).uppercased())
+                                .font(MonoFont.display(MonoTypeSize.title))
+                                .foregroundStyle(MonoColor.textPrimary)
+                                .multilineTextAlignment(.leading)
+                            Text(subtitleText)
+                                .font(MonoFont.mono(MonoTypeSize.label2))
+                                .foregroundStyle(draft.skipped ? MonoColor.secondary : (completedCount == draft.sets.count ? MonoColor.primary : MonoColor.secondary))
+                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
+                }
+                .buttonStyle(.plain)
+
+                if !isExpanded {
+                    if let onDoNext {
+                        SessionHeaderAction(icon: "arrow.up.to.line", label: "DO NEXT", accent: true, action: onDoNext)
+                            .accessibilityHint("Moves this exercise to right after the current one")
+                    }
+                    Button(action: onToggleExpand) {
+                        if draft.skipped {
+                            MonoLabel(text: "SKIPPED", color: MonoColor.secondary)
+                        } else {
+                            Image(systemName: completedCount == draft.sets.count ? "checkmark.square.fill" : "chevron.right")
+                                .font(.system(size: MonoTypeSize.label1, weight: .semibold))
+                                .foregroundStyle(completedCount == draft.sets.count ? MonoColor.primary : MonoColor.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .buttonStyle(.plain)
-
             if isExpanded {
-                HStack(spacing: MonoSpacing.s4) {
+                HStack(spacing: MonoSpacing.s8) {
                     if !draft.skipped {
                         SessionHeaderAction(icon: "info.circle", label: "HOW", accent: false) { showHowTo = true }
                         SessionHeaderAction(icon: "arrow.triangle.2.circlepath", label: "SWAP", accent: true, action: onSwap)
@@ -156,22 +174,8 @@ struct ExerciseCard: View {
                         accent: false,
                         action: onToggleSkip
                     )
+                    Spacer(minLength: 0)
                 }
-            } else {
-                if let onDoNext {
-                    SessionHeaderAction(icon: "arrow.up.to.line", label: "DO NEXT", accent: true, action: onDoNext)
-                        .accessibilityHint("Moves this exercise to right after the current one")
-                }
-                Button(action: onToggleExpand) {
-                    if draft.skipped {
-                        MonoLabel(text: "SKIPPED", color: MonoColor.secondary)
-                    } else {
-                        Image(systemName: completedCount == draft.sets.count ? "checkmark.square.fill" : "chevron.right")
-                            .font(.system(size: MonoTypeSize.label1, weight: .semibold))
-                            .foregroundStyle(completedCount == draft.sets.count ? MonoColor.primary : MonoColor.secondary)
-                    }
-                }
-                .buttonStyle(.plain)
             }
         }
     }
