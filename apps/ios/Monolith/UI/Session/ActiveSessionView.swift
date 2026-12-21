@@ -218,7 +218,10 @@ struct ActiveSessionView: View {
     }
 
     private func handleWatchCompleteSet() {
-        guard let block = WatchSessionBridge.completeNextSet(in: model, expandedExerciseId: expandedExerciseId) else { return }
+        guard let block = WatchSessionBridge.completeNextSet(
+            in: model, expandedExerciseId: expandedExerciseId,
+            previousSessionE1rm: { RpeSanityCheck.lastSessionE1rmKg(for: $0, in: logs) }
+        ) else { return }
         // Move on first, so the rest alert names the set that's actually next.
         if let idx = model.exercises.firstIndex(where: { $0.id == expandedExerciseId }) { advanceIfExerciseFinished(at: idx) }
         startRest(for: block)

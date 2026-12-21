@@ -29,24 +29,18 @@ struct ExerciseCard: View {
 
     var body: some View {
         ZStack(alignment: .trailing) {
-            if !isExpanded, onRemoveExercise != nil, cardDragX < 0 {
-                Label("REMOVE", systemImage: "trash")
-                    .font(MonoFont.mono(MonoTypeSize.label2))
-                    .foregroundStyle(MonoColor.onPrimary)
-                    .padding(.horizontal, MonoSpacing.s16)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                    .background(Color.red.opacity(0.85), in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            }
+            if !isExpanded, onRemoveExercise != nil, cardDragX < 0 { SwipeRemoveBackground() }
             cardContent
                 .offset(x: isExpanded ? 0 : cardDragX)
                 .simultaneousGesture(cardSwipe)
         }
         .clipped()
         .contextMenu {
-            if let onDoNext {
+            // Collapsed only: on the open card a long-press belongs to the set fields.
+            if !isExpanded, let onDoNext {
                 Button("Do next", systemImage: "arrow.up.to.line", action: onDoNext)
             }
-            if let onRemoveExercise {
+            if !isExpanded, let onRemoveExercise {
                 Button("Remove from session", systemImage: "trash", role: .destructive, action: onRemoveExercise)
             }
         }
@@ -70,7 +64,8 @@ struct ExerciseCard: View {
                 cardDragX = max(-110, v.translation.width)
             }
             .onEnded { v in
-                if !isExpanded, v.translation.width < -SwipeRules.threshold, let onRemoveExercise {
+                if !isExpanded, v.translation.width < -SwipeRules.threshold,
+                   abs(v.translation.width) > abs(v.translation.height), let onRemoveExercise {
                     UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
                     onRemoveExercise()
                 }
@@ -86,33 +81,7 @@ struct ExerciseCard: View {
                 if exercise?.equipment == .barbell, let plates = PlateCalculator.describe(totalKg: draft.planned.loadKg) {
                     Label(plates, systemImage: "scalemass").font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                 }
-                if let note = draft.autofillNote {
-                    Text(note)
-                        .font(MonoFont.mono(MonoTypeSize.label3))
-                        .foregroundStyle(MonoColor.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let warning = draft.rpeWarning {
-                    HStack(alignment: .top, spacing: MonoSpacing.s8) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: MonoTypeSize.label2, weight: .semibold))
-                            .foregroundStyle(MonoColor.statusLow)
-                        Text(warning)
-                            .font(MonoFont.mono(MonoTypeSize.label3))
-                            .foregroundStyle(MonoColor.statusLow)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                        Button { draft.rpeWarning = nil } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: MonoTypeSize.label3, weight: .bold))
-                                .foregroundStyle(MonoColor.secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Dismiss RPE check")
-                    }
-                    .padding(MonoSpacing.s8)
-                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.all, style: .continuous))
-                }
+                ExerciseCardNotes(note: draft.autofillNote, warning: $draft.rpeWarning)
                 setTable
             } else if isExpanded && draft.skipped {
                 Text("Skipped for this session. Tap RESTORE above to include it again.")
@@ -130,7 +99,7 @@ struct ExerciseCard: View {
             HStack(spacing: MonoSpacing.s8) {
                 Button(action: onToggleExpand) {
                     HStack(spacing: MonoSpacing.s12) {
-                        thumbnail(size: isExpanded ? 54 : 44)
+                        ExerciseThumbnail(exerciseId: draft.exerciseId, equipment: exercise?.equipment, size: isExpanded ? 54 : 44)
                         VStack(alignment: .leading, spacing: MonoSpacing.s4) {
                             Text((exercise?.name ?? draft.exerciseId).uppercased())
                                 .font(MonoFont.display(MonoTypeSize.title))
@@ -206,16 +175,7 @@ struct ExerciseCard: View {
     private var setTable: some View {
         let step = WeightDisplay.step(incrementKg: exercise?.equipment.incrementKg ?? 2.5, units: units)
         return VStack(spacing: MonoSpacing.s4) {
-            HStack(spacing: MonoSpacing.s4) {
-                ForEach(["SET", WeightDisplay.headerLabel(units), "REPS", "RPE", "CHK"], id: \.self) { col in
-                    Text(col)
-                        .font(MonoFont.mono(MonoTypeSize.label3))
-                        .tracking(1)
-                        .foregroundStyle(MonoColor.secondary)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .padding(.bottom, MonoSpacing.s4)
+            SetTableHeader(loadLabel: WeightDisplay.headerLabel(units))
 
             ForEach(draft.sets.indices, id: \.self) { i in
                 SetRow(
@@ -234,38 +194,7 @@ struct ExerciseCard: View {
                 )
             }
 
-            Button(action: onAddSet) {
-                HStack(spacing: MonoSpacing.s8) {
-                    Image(systemName: "plus")
-                        .font(.system(size: MonoTypeSize.label2, weight: .bold))
-                    Text("ADD SET")
-                        .font(MonoFont.mono(MonoTypeSize.label2))
-                        .tracking(1)
-                }
-                .foregroundStyle(MonoColor.primary)
-                .frame(maxWidth: .infinity, minHeight: 36)
-                .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
-            }
-            .buttonStyle(.plain)
-            .padding(.top, MonoSpacing.s4)
-        }
-    }
-
-    @ViewBuilder
-    private func thumbnail(size: CGFloat) -> some View {
-        if let name = MediaAssets.exerciseThumbnail(forExerciseId: draft.exerciseId),
-           UIImage(named: name) != nil {
-            Image(name)
-                .resizable().scaledToFill().allowsHitTesting(false)
-                .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
-        } else {
-            ZStack {
-                Rectangle().fill(MonoColor.surfaceLow)
-                Text(WorkoutEstimates.equipmentBadge(for: exercise?.equipment))
-                    .font(MonoFont.display(MonoTypeSize.label1))
-                    .foregroundStyle(MonoColor.primary)
-            }
-            .frame(width: size, height: size)
+            AddSetButton(action: onAddSet)
         }
     }
 }
