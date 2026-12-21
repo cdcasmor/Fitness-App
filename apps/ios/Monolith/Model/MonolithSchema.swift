@@ -32,6 +32,12 @@ enum LocalStore {
         if let container = try? ModelContainer(for: schema, migrationPlan: MonolithMigrationPlan.self, configurations: config) {
             return container
         }
+        // A store written before an in-place additive change to V1 (new optional fields) can be refused by the
+        // staged plan as an "unknown model version". Plain lightweight migration handles that case, so try it
+        // before moving the store aside; the next launch then matches V1 and opens with the plan again.
+        if !inMemory, let container = try? ModelContainer(for: schema, configurations: config) {
+            return container
+        }
         moveAside(config.url)
         UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: recoveredKey)
         if let owner = UserDefaults.standard.string(forKey: AuthManager.ownerKey) {
