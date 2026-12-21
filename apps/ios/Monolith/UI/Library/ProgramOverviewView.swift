@@ -56,7 +56,7 @@ struct ProgramOverviewView: View {
                 .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
             ProgressView(value: progress.fraction).tint(MonoColor.primary)
                 .accessibilityLabel("\(progress.done) of \(progress.total) sessions done")
-            VStack(alignment: .leading, spacing: MonoSpacing.s6) {
+            VStack(alignment: .leading, spacing: MonoSpacing.s8) {
                 ForEach(summary.weekPlan, id: \.week) { item in
                     let isCurrent = item.week == progress.week
                     HStack(alignment: .firstTextBaseline, spacing: MonoSpacing.s8) {
@@ -74,7 +74,7 @@ struct ProgramOverviewView: View {
                     }
                 }
             }
-            .padding(.top, MonoSpacing.s6)
+            .padding(.top, MonoSpacing.s8)
         }
     }
 }

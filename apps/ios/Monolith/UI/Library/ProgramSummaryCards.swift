@@ -65,11 +65,11 @@ struct ProgramSummaryCards: View {
                     if item.status != .optimal {
                         Text(item.status == .low ? "LOW" : "HIGH")
                             .font(MonoFont.mono(MonoTypeSize.label3))
-                            .foregroundStyle(MonoColor.warning)
+                            .foregroundStyle(MonoColor.statusLow)
                     }
                     Text(item.formattedSets)
                         .font(MonoFont.mono(MonoTypeSize.label1))
-                        .foregroundStyle(item.status == .optimal ? MonoColor.primary : MonoColor.warning)
+                        .foregroundStyle(item.status == .optimal ? MonoColor.primary : MonoColor.statusLow)
                 }
                 .font(MonoFont.body(MonoTypeSize.label1))
                 .foregroundStyle(MonoColor.textPrimary)
