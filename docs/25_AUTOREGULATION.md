@@ -55,3 +55,9 @@ All four completion paths — (1) checkbox tap, (2) swipe-right on `SetRow`, (3)
 | 3–6 × RPE 8.0 (Strength)   | `100 kg × 5 @ 6.0` | `2.5 kg`      | `105 kg × 5 @ 8.0`  | RPE −2.0 → +2 steps                   |
 | 8–12 × RPE 8.5 (Accessory) | `20 kg × 14 @ 8.5` | `2.0 kg`      | `20 kg × 14 @ 8.5`  | Double progression (keep actual reps) |
 | Bodyweight 8–12            | `nil × 12 @ 8.0`   | `0 kg`        | `nil × 12 @ 8.0`    | Bodyweight reps only                  |
+
+## 7. Baseline Prescription, RPE Sanity Check & Bidirectional Weight-to-Rep (Feedback #15 & #16)
+
+- **Baseline midpoint prescription (Feedback #15):** Uncalibrated Week 1 / `loadKg == 0` exercises start at the rep-range midpoint (`ceil((repMin + repMax) / 2)`, e.g. `6–10 → 8`, `3–6 → 5`, `3–5 → 4`, `8–12 → 10`) instead of `repMin`, giving a reliable first-session calibration set.
+- **Non-blocking RPE sanity check (`RpeSanityCheck`, Feedback #15):** On set completion, compare the implied RIR-adjusted e1RM against the prior completed set in the same exercise (flagging `≥ +10%` jumps or `≤ −15%` drops) and against the last logged session's best e1RM (flagging `≥ +15%` jumps). Surface a dismissible amber nudge on `ExerciseCard`; never silently overwrite the user's logged weight, reps, or RPE.
+- **Bidirectional weight → reps adjustment (Feedback #16):** When the user edits weight on an upcoming/unlocked set without having manually edited its reps (`repsTouched == false`), dynamically recalculate suggested reps from today's reference e1RM (latest completed set, or planned baseline e1RM) to keep target RPE stable, bounded sensibly around the prescribed rep range. Manually edited reps are never overwritten.

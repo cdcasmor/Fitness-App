@@ -13,6 +13,7 @@ struct ExerciseCard: View {
     let onMutate: () -> Void
     let onSetDone: (Int) -> Void
     var previousBest: Double? = nil
+    var previousSessionE1rm: Double? = nil
     /// Set when this exercise can be moved up to run next.
     var onDoNext: (() -> Void)? = nil
     /// Set when this exercise can be removed from today's session.
@@ -90,6 +91,27 @@ struct ExerciseCard: View {
                         .foregroundStyle(MonoColor.primary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if let warning = draft.rpeWarning {
+                    HStack(alignment: .top, spacing: MonoSpacing.s8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: MonoTypeSize.label2, weight: .semibold))
+                            .foregroundStyle(MonoColor.statusLow)
+                        Text(warning)
+                            .font(MonoFont.mono(MonoTypeSize.label3))
+                            .foregroundStyle(MonoColor.statusLow)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button { draft.rpeWarning = nil } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: MonoTypeSize.label3, weight: .bold))
+                                .foregroundStyle(MonoColor.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Dismiss RPE check")
+                    }
+                    .padding(MonoSpacing.s8)
+                    .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.all, style: .continuous))
+                }
                 setTable
             } else if isExpanded && draft.skipped {
                 Text("Skipped for this session. Tap RESTORE above to include it again.")
@@ -155,7 +177,7 @@ struct ExerciseCard: View {
 
     /// Delegates to ExerciseDraft so checkbox, swipe, Watch, and Live Activity stay identical (M1).
     private func autofill(after i: Int, completed: Bool) {
-        draft.autofill(after: i, completed: completed)
+        draft.autofill(after: i, completed: completed, previousSessionE1rm: previousSessionE1rm)
     }
 
     private func celebrate(_ i: Int) {

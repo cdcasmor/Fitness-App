@@ -124,10 +124,10 @@ describe("POST /v1/ai/program", () => {
 
   it("assigns goal-specific Block 1 rep ranges (strength 3-5, hypertrophy 6-10, hybrid 3-6)", async () => {
     const { applyNsodStartingRules } = await import("../src/ai-program");
-    for (const [goal, repMin, repMax] of [
-      ["strength", 3, 5],
-      ["hypertrophy", 6, 10],
-      ["hybrid", 3, 6],
+    for (const [goal, repMin, repMax, repsTarget] of [
+      ["strength", 3, 5, 4],
+      ["hypertrophy", 6, 10, 8],
+      ["hybrid", 3, 6, 5],
     ] as const) {
       const program = applyNsodStartingRules(
         {
@@ -140,7 +140,7 @@ describe("POST /v1/ai/program", () => {
         validProposal as Parameters<typeof applyNsodStartingRules>[1],
         1,
       );
-      expect(program.sessions[0]?.exercises[0]).toMatchObject({ repMin, repMax });
+      expect(program.sessions[0]?.exercises[0]).toMatchObject({ repMin, repMax, repsTarget });
     }
   });
 

@@ -71,7 +71,8 @@ export function applyNsodStartingRules(
           sets,
           repMin: repRange.min,
           repMax: repRange.max,
-          repsTarget: repRange.min,
+          // Baseline/uncalibrated sets start at rep-range midpoint (6–10 → 8, 3–5 → 4, 3–6 → 5; Feedback #15).
+          repsTarget: Math.ceil((repRange.min + repRange.max) / 2),
           loadKg: 0,
           rpeTarget: 8.5,
           reason: "Enter your working weight on the first session.",

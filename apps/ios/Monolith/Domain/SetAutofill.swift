@@ -136,7 +136,7 @@ enum SetAutofill {
 
 extension ActiveSessionModel.ExerciseDraft {
     /// Single source of truth for load copy-down and post-completion autoregulation across all 4 paths (M1).
-    mutating func autofill(after i: Int, completed: Bool) {
+    mutating func autofill(after i: Int, completed: Bool, previousSessionE1rm: Double? = nil, unitLabel: String = "kg") {
         let rows = sets.map {
             SetAutofill.Row(load: Double($0.load.replacingOccurrences(of: ",", with: ".")),
                             reps: Int($0.reps) ?? 0, rpe: $0.rpe, done: $0.done, touched: $0.touched)
@@ -149,6 +149,9 @@ extension ActiveSessionModel.ExerciseDraft {
             let outcome = SetAutofill.afterCompletionWithNote(rows, completed: i, increment: inc, prescription: rx)
             out = outcome.rows
             autofillNote = outcome.note
+            rpeWarning = RpeSanityCheck.evaluate(rows: rows, completed: i,
+                                                 previousSessionE1rm: previousSessionE1rm,
+                                                 unitLabel: unitLabel)
         } else {
             out = SetAutofill.copyLoadDown(rows, from: i)
         }

@@ -174,6 +174,7 @@ struct ActiveSessionView: View {
                         onMutate: { persistAndSync() },
                         onSetDone: { b in advanceIfExerciseFinished(at: idx); startRest(for: b); persistAndSync() },
                         previousBest: SessionFeedback.bests(from: logs.flatMap(\.sets))[model.exercises[idx].exerciseId],
+                        previousSessionE1rm: RpeSanityCheck.lastSessionE1rmKg(for: model.exercises[idx].exerciseId, in: logs),
                         onDoNext: model.canMoveToNext(idx, after: expandedExerciseId)
                             ? { withAnimation { model.moveToNext(idx, after: expandedExerciseId) }; persistAndSync() } : nil,
                         onRemoveExercise: model.exercises.count > 1 ? { pendingRemoveIndex = idx } : nil

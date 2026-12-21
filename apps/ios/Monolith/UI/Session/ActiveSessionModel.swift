@@ -26,6 +26,8 @@ final class ActiveSessionModel: Identifiable {
         var targetSets = 0
         /// One-line autoregulation explanation shown when the next untouched set changed (M1).
         var autofillNote: String? = nil
+        /// Non-blocking RPE sanity warning when implied e1RM jumps or drops implausibly (Feedback #15).
+        var rpeWarning: String? = nil
 
         var effectiveTarget: Int { targetSets > 0 ? targetSets : sets.count }
     }
