@@ -3,14 +3,15 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// F6 / F8: Lock Screen & Dynamic Island Live Activity with glass surface and monospaced set/rep/rest numerals.
+/// F6 / F8: Lock Screen & Dynamic Island Live Activity using Design System v6.1
+/// (OLED #000000, #CCFF00 primary, 0 px radius buttons, Space Grotesk Bold Italic & JetBrains Mono).
 struct WorkoutLiveActivity: Widget {
     init() { MonoFonts.register() }
 
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
-            lockScreenBanner(context: context)
-                .activityBackgroundTint(Color.clear)
+            LiveActivityLockScreenView(context: context)
+                .activityBackgroundTint(MonoColor.bgBase)
                 .activitySystemActionForegroundColor(MonoColor.primary)
         } dynamicIsland: { context in
             DynamicIsland {
@@ -26,30 +27,13 @@ struct WorkoutLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    restOrSetReadout(state: context.state)
+                    LiveActivityRestReadout(state: context.state)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 6) {
-                        HStack {
-                            Text("SET \(context.state.currentSet)/\(context.state.totalSets) · \(context.state.targetSummary)")
-                                .font(.custom(MonoFontFamily.mono, size: 12))
-                                .foregroundStyle(MonoColor.secondary)
-                                .monospacedDigit()
-                            Spacer()
-                            if let hr = context.state.heartRate {
-                                Label("\(hr)", systemImage: "heart.fill")
-                                    .font(.custom(MonoFontFamily.mono, size: 11))
-                                    .foregroundStyle(MonoColor.statusOver)
-                                    .monospacedDigit()
-                            }
-                            Text("\(context.state.completedSets)/\(context.state.totalSessionSets)")
-                                .font(.custom(MonoFontFamily.mono, size: 12))
-                                .foregroundStyle(MonoColor.primary)
-                                .monospacedDigit()
-                        }
-                        ProgressView(value: context.state.progress)
-                            .tint(MonoColor.primary)
-                        if context.isStale { staleNote() } else { controls() }
+                        LiveActivityMetaRow(state: context.state, compactHr: true)
+                        ProgressView(value: context.state.progress).tint(MonoColor.primary)
+                        if context.isStale { LiveActivityStaleNote() } else { LiveActivityControls() }
                     }
                 }
             } compactLeading: {
@@ -81,8 +65,17 @@ struct WorkoutLiveActivity: Widget {
             }
         }
     }
+}
 
-    private func lockScreenBanner(context: ActivityViewContext<WorkoutActivityAttributes>) -> some View {
+private struct LiveActivityLockScreenView: View {
+    let context: ActivityViewContext<WorkoutActivityAttributes>
+
+    init(context: ActivityViewContext<WorkoutActivityAttributes>) {
+        self.context = context
+        MonoFonts.register()
+    }
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -95,47 +88,55 @@ struct WorkoutLiveActivity: Widget {
                         .lineLimit(1)
                 }
                 Spacer()
-                restOrSetReadout(state: context.state)
+                LiveActivityRestReadout(state: context.state)
             }
-
-            HStack {
-                Text("SET \(context.state.currentSet)/\(context.state.totalSets) · \(context.state.targetSummary)")
-                    .font(.custom(MonoFontFamily.mono, size: 12))
-                    .foregroundStyle(MonoColor.secondary)
-                    .monospacedDigit()
-                Spacer()
-                if let hr = context.state.heartRate {
-                    Label("\(hr) BPM", systemImage: "heart.fill")
-                        .font(.custom(MonoFontFamily.mono, size: 11))
-                        .foregroundStyle(MonoColor.statusOver)
-                        .monospacedDigit()
-                }
-                Text("\(context.state.completedSets)/\(context.state.totalSessionSets)")
-                    .font(.custom(MonoFontFamily.mono, size: 12))
-                    .foregroundStyle(MonoColor.textPrimary)
-                    .monospacedDigit()
-            }
-
-            ProgressView(value: context.state.progress)
-                .tint(MonoColor.primary)
-            if context.isStale { staleNote() } else { controls() }
+            LiveActivityMetaRow(state: context.state, compactHr: false)
+            ProgressView(value: context.state.progress).tint(MonoColor.primary)
+            if context.isStale { LiveActivityStaleNote() } else { LiveActivityControls() }
         }
         .opacity(context.isStale ? 0.6 : 1)
         .padding(14)
-        .modifier(LiveActivityGlassBackground())
+        .background(MonoColor.bgBase)
     }
+}
 
+private struct LiveActivityMetaRow: View {
+    let state: WorkoutActivityAttributes.ContentState
+    let compactHr: Bool
 
-    /// Shown once nobody has updated the activity for a while (see WorkoutLiveActivityManager.staleDate).
-    private func staleNote() -> some View {
+    var body: some View {
+        HStack {
+            Text("SET \(state.currentSet)/\(state.totalSets) · \(state.targetSummary)")
+                .font(.custom(MonoFontFamily.mono, size: 12))
+                .foregroundStyle(MonoColor.secondary)
+                .monospacedDigit()
+            Spacer()
+            if let hr = state.heartRate {
+                Label(compactHr ? "\(hr)" : "\(hr) BPM", systemImage: "heart.fill")
+                    .font(.custom(MonoFontFamily.mono, size: 11))
+                    .foregroundStyle(MonoColor.statusOver)
+                    .monospacedDigit()
+            }
+            Text("\(state.completedSets)/\(state.totalSessionSets)")
+                .font(.custom(MonoFontFamily.mono, size: 12))
+                .foregroundStyle(compactHr ? MonoColor.primary : MonoColor.textPrimary)
+                .monospacedDigit()
+        }
+    }
+}
+
+private struct LiveActivityStaleNote: View {
+    var body: some View {
         Text("Paused — open Monolith to continue")
             .font(.custom(MonoFontFamily.mono, size: 12))
             .foregroundStyle(MonoColor.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
 
-    /// Interactive controls (owner, 16 Dec): complete the set, skip the exercise, end the workout.
-    private func controls() -> some View {
+/// Interactive controls (Design System v6.1: 0 px radius buttons, JetBrains Mono).
+private struct LiveActivityControls: View {
+    var body: some View {
         HStack(spacing: 8) {
             Button(intent: WorkoutCommandIntent(.completeSet)) {
                 Label("Set done", systemImage: "checkmark").frame(maxWidth: .infinity)
@@ -151,39 +152,29 @@ struct WorkoutLiveActivity: Widget {
             .tint(MonoColor.surfaceContainer).foregroundStyle(MonoColor.textPrimary)
         }
         .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
+        .buttonBorderShape(.roundedRectangle(radius: MonoRadius.all))
         .font(.custom(MonoFontFamily.mono, size: 12))
     }
+}
 
-    @ViewBuilder
-    private func restOrSetReadout(state: WorkoutActivityAttributes.ContentState) -> some View {
-        if let end = state.restEndsAt, end > Date.now {
-            VStack(alignment: .trailing, spacing: 2) {
-                Text("REST")
-                    .font(.custom(MonoFontFamily.mono, size: 9))
-                    .foregroundStyle(MonoColor.secondary)
+private struct LiveActivityRestReadout: View {
+    let state: WorkoutActivityAttributes.ContentState
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            if let end = state.restEndsAt, end > Date.now {
+                Text("REST").font(.custom(MonoFontFamily.mono, size: 9)).foregroundStyle(MonoColor.secondary)
                 Text(timerInterval: Date.now...end, countsDown: true)
                     .font(.custom(MonoFontFamily.mono, size: 18))
                     .foregroundStyle(MonoColor.primary)
                     .monospacedDigit()
-            }
-        } else {
-            VStack(alignment: .trailing, spacing: 2) {
-                Text("SET")
-                    .font(.custom(MonoFontFamily.mono, size: 9))
-                    .foregroundStyle(MonoColor.secondary)
+            } else {
+                Text("SET").font(.custom(MonoFontFamily.mono, size: 9)).foregroundStyle(MonoColor.secondary)
                 Text("\(state.currentSet)/\(state.totalSets)")
                     .font(.custom(MonoFontFamily.mono, size: 18))
                     .foregroundStyle(MonoColor.primary)
                     .monospacedDigit()
             }
         }
-    }
-}
-
-/// Solid black like the app (the glass version drew a light rim that read as a grey border).
-private struct LiveActivityGlassBackground: ViewModifier {
-    func body(content: Content) -> some View {
-        content.background(MonoColor.bgBase)
     }
 }
