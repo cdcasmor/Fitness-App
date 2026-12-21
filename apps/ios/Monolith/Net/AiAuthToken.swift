@@ -63,8 +63,9 @@ enum AiAuthToken {
         return request
     }
 
-    /// M2: executes an idempotent AI request with 1 automatic jittered retry on 502/503/504 or transient
-    /// network failures; never retries 4xx or CancellationError.
+    /// M2: executes an idempotent AI request with 1 automatic jittered retry on 502/503 or a dropped
+    /// connection; never retries 4xx, cancellation, or a timeout (504 / client timeout). A timeout already
+    /// used the whole budget, so retrying would double the wait and the AI spend; the user gets a Retry button.
     static func performWithRetry(
         request: URLRequest,
         session: URLSession = .shared,
@@ -78,7 +79,7 @@ enum AiAuthToken {
                 guard let http = response as? HTTPURLResponse else {
                     throw URLError(.badServerResponse)
                 }
-                if attempt < maxRetries, [502, 503, 504].contains(http.statusCode) {
+                if attempt < maxRetries, [502, 503].contains(http.statusCode) {
                     attempt += 1
                     try await sleepWithJitter(attempt: attempt)
                     continue
@@ -96,7 +97,7 @@ enum AiAuthToken {
     }
 
     private static func isTransient(_ err: URLError) -> Bool {
-        [.timedOut, .networkConnectionLost, .cannotConnectToHost, .dnsLookupFailed].contains(err.code)
+        [.networkConnectionLost, .cannotConnectToHost, .dnsLookupFailed].contains(err.code)
     }
 
     private static func sleepWithJitter(attempt: Int) async throws {
