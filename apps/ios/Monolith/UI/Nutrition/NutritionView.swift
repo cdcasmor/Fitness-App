@@ -66,12 +66,7 @@ struct NutritionView: View {
             }
 
             Button { adding = true } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: MonoTypeSize.headline1, weight: .bold))
-                    .foregroundStyle(MonoColor.onPrimary)
-                    .frame(width: 56, height: 56)
-                    .background(MonoColor.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
+                MonoFabLabel()
             }
             .buttonStyle(.plain)
             .padding(MonoSpacing.s16)

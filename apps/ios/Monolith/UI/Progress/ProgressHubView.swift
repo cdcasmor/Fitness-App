@@ -128,12 +128,7 @@ struct ProgressHubView: View {
             Button { showPhotoCheckIn = true } label: { Label("Photo AI estimate (±3–5%)", systemImage: "camera") }
             Button { showScanSheet = true } label: { Label("InBody / DEXA scan", systemImage: "doc.text.viewfinder") }
         } label: {
-            Image(systemName: "plus")
-                .font(.system(size: MonoTypeSize.headline1, weight: .bold))
-                .foregroundStyle(MonoColor.onPrimary)
-                .frame(width: 56, height: 56)
-                .background(MonoColor.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
+            MonoFabLabel()
         }
         .padding(MonoSpacing.s16)
         .accessibilityLabel("Add body check-in")
