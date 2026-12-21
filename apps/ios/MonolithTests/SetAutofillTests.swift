@@ -122,4 +122,14 @@ final class SetAutofillTests: XCTestCase {
         XCTAssertEqual(restored?.exercises[0].sets[1].touched, true)
         XCTAssertEqual(restored?.exercises[0].sets[1].load, "70")
     }
+
+    func testSmallRpeMissesKeepTheLoad() {
+        // docs/25 §3: only misses of a full RPE point or more move the weight.
+        for rpe in [7.5, 8.75, 7.25] {
+            let rows = [row(100, reps: 5, rpe: rpe, done: true), row(nil, reps: 5, rpe: 8)]
+            XCTAssertEqual(SetAutofill.afterCompletion(rows, completed: 0, increment: 2.5)[1].load, 100, "RPE \(rpe)")
+        }
+        let easier = [row(100, reps: 5, rpe: 7, done: true), row(nil, reps: 5, rpe: 8)]
+        XCTAssertEqual(SetAutofill.afterCompletion(easier, completed: 0, increment: 2.5)[1].load, 102.5)
+    }
 }

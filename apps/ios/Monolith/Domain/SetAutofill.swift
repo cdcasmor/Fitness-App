@@ -126,7 +126,8 @@ enum SetAutofill {
                 out[j].reps = done.reps
                 let delta = actualRpe - targetRpe
                 let nextLoad: Double
-                if delta >= 0 && delta <= 0.5 {
+                if abs(delta) < 1.0 {
+                    // Within a point of target (incl. +0.5 fatigue drift): keep the load (docs/25 §3).
                     nextLoad = load
                 } else if increment > 0 {
                     let steps = min(2.0, max(-2.0, delta.rounded()))
