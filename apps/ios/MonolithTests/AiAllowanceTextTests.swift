@@ -20,6 +20,6 @@ struct AiAllowanceTextTests {
         #expect(text("ai_budget", "day").contains("today"))
         #expect(text("ai_paused").contains("paused"))
         // Old servers send no code: the status message still applies.
-        #expect(AiErrorText.message(for: AiHTTPError(status: 502, body: nil)).contains("busy"))
+        #expect(AiErrorText.message(for: AiHTTPError(status: 502, body: nil)).contains("temporary hiccup"))
     }
 }

@@ -89,7 +89,7 @@ final class SetAutofillTests: XCTestCase {
     func testWatchAndLiveActivityCompletionRunsAutofill() {
         let planned = PlannedExercise(
             weekNumber: 1, sessionIndex: 0, order: 0, block: 1,
-            exerciseId: "barbell_bench_press", sets: 3, repMin: 3, repMax: 6, rpeTarget: 8.5
+            exerciseId: "bench_bb", sets: 3, repMin: 3, repMax: 6, rpeTarget: 8.5
         )
         planned.loadKg = 50
         let model = ActiveSessionModel(label: "UPPER A", planned: [planned], soreness: .none, mobility: false)
