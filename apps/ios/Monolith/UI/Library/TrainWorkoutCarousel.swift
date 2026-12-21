@@ -17,7 +17,7 @@ struct TrainWorkoutCarousel: View {
 
         var id: String {
             switch self {
-            case .completed(let log): "completed-\(log.id.uuidString)"
+            case .completed(let log): "completed-\(log.clientId.uuidString)"
             case .today: "today"
             case .upcoming(let offset, _): "upcoming-\(offset)"
             }
@@ -101,7 +101,7 @@ struct TrainWorkoutCarousel: View {
             NavigationLink { WorkoutLogDetailView(log: log) } label: {
                 LibraryTodayHeroCard(
                     sessionLabel: log.sessionLabel,
-                    week: profile.week,
+                    week: log.weekNumber,
                     exerciseCount: 0,
                     badgeText: "COMPLETED",
                     secondaryBadge: dateStr,
