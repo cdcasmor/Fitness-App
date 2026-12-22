@@ -78,7 +78,7 @@ final class ProgramRationaleTests: XCTestCase {
         XCTAssertEqual(s.kind, .upperLower)
         XCTAssertFalse(s.personal)
         XCTAssertTrue(s.reasons[0].contains("upper / lower"))
-        XCTAssertTrue(s.reasons[0].contains("upper and lower body each 2× a week"))
+        XCTAssertTrue(s.reasons[0].contains("Upper A · Lower A: each session 2× a week"))
     }
 }
 
