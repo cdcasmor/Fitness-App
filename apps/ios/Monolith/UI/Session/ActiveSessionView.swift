@@ -13,6 +13,8 @@ struct ActiveSessionView: View {
     @State private var restEnds: Date?
     @State private var restStartedAt: Date?
     @State private var accumulatedRestSeconds = 0
+    /// Longest single rest this session (not saved across an app restart; only feeds the summary note).
+    @State private var longestRestSeconds = 0
     @State private var swapIndex: Int?
     @State private var showPost = false
     @State private var results: [WorkoutFinisher.Result]?
@@ -59,7 +61,9 @@ struct ActiveSessionView: View {
                 .padding(MonoSpacing.s16)
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                SessionTelemetryStrip(startedAt: model.startedAt, restSecondsAccumulated: accumulatedRestSeconds)
+                SessionTelemetryStrip(startedAt: model.startedAt, restStartedAt: restStartedAt, restEnds: restEnds,
+                                      liftingSeconds: SessionRhythm.liftingSeconds(model.rhythmDone),
+                                      planShare: SessionRhythm.planShare(model.rhythmPlanned))
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Hidden while typing so it never floats above the keyboard with a gap (owner, 16 Dec).
@@ -154,7 +158,9 @@ struct ActiveSessionView: View {
                 }
             }
             .fullScreenCover(isPresented: Binding(get: { results != nil }, set: { if !$0 { results = nil } })) {
-                SummaryView(results: results ?? [], comparison: PlanComparison.report(for: model), onDone: onClose)
+                SummaryView(results: results ?? [], comparison: PlanComparison.report(for: model),
+                            rhythm: model.rhythmReport(totalRest: accumulatedRestSeconds, longestRest: longestRestSeconds),
+                            onDone: onClose)
             }
         }
     }
@@ -237,7 +243,11 @@ struct ActiveSessionView: View {
     }
 
     private func finishRest() {
-        if let start = restStartedAt { accumulatedRestSeconds += max(0, Int(Date().timeIntervalSince(start))) }
+        if let start = restStartedAt {
+            let rest = max(0, Int(Date().timeIntervalSince(start)))
+            accumulatedRestSeconds += rest
+            longestRestSeconds = max(longestRestSeconds, rest)
+        }
         restStartedAt = nil
         restEnds = nil
         WorkoutReminders.shared.cancelRestEnd()

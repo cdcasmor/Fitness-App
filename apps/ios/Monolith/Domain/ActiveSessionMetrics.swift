@@ -44,11 +44,6 @@ enum ActiveSessionMetrics {
         }
     }
 
-    /// Estimated active lifting time in seconds (elapsed minus accumulated rest).
-    static func activeSeconds(elapsed: Int, accumulatedRest: Int) -> Int {
-        max(0, elapsed - max(0, accumulatedRest))
-    }
-
     /// Zero-padded 2-digit set number (`01`, `02`, ...).
     static func setNumber(_ index: Int) -> String {
         String(format: "%02d", max(1, index + 1))

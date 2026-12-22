@@ -1,41 +1,6 @@
 import DesignSystem
 import SwiftUI
 
-/// A1: Persistent top telemetry strip (`HR · ELAPSED · ACTIVE`) matching Stitch `active_session`.
-struct SessionTelemetryStrip: View {
-    let startedAt: Date
-    let restSecondsAccumulated: Int
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            let elapsed = max(0, Int(ctx.date.timeIntervalSince(startedAt)))
-            let active = ActiveSessionMetrics.activeSeconds(elapsed: elapsed, accumulatedRest: restSecondsAccumulated)
-            HStack(alignment: .lastTextBaseline) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Workout time").font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
-                    Text(ActiveSessionMetrics.formatClock(active))
-                        .font(MonoFont.display(MonoTypeSize.display1))
-                        .monospacedDigit()
-                        .foregroundStyle(MonoColor.primary)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("Elapsed \(ActiveSessionMetrics.formatClock(elapsed))")
-                    if let hr = WatchSessionBridge.shared.heartRate ?? HealthService.shared.liveHeartRate {
-                        Text("Heart rate \(Int(hr.rounded())) BPM")
-                    }
-                }
-                .font(MonoFont.mono(MonoTypeSize.label1))
-                .monospacedDigit()
-                .foregroundStyle(MonoColor.secondary)
-            }
-            .padding(.horizontal, MonoSpacing.s16)
-            .padding(.vertical, MonoSpacing.s8)
-            .background(MonoColor.bgBase)
-        }
-    }
-}
-
 /// A1: Week / day chips and oversized display title.
 struct SessionTitleHeader: View {
     let label: String
