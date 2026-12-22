@@ -105,7 +105,7 @@ final class AppAuditUITests: XCTestCase {
         waitFor(exactButton("EXERCISES"), "Exercises tab").tap()
         waitFor(el("exercises"), "exercise count in Exercises tab")
         shot("exercises")
-        waitFor(button("Dumbbell"), "Dumbbell chip").tap()
+        waitFor(exactButton("Dumbbell"), "Dumbbell chip").tap() // exact: exercise names contain the word too
         XCTAssertTrue(el("Dumbbell Bench Press").waitForExistence(timeout: 3), "Dumbbell filter shows no dumbbell exercises")
         XCTAssertFalse(el("Barbell Row").exists, "Dumbbell filter still shows barbell exercises")
         el("Dumbbell Bench Press").tap()
@@ -142,7 +142,7 @@ final class AppAuditUITests: XCTestCase {
         waitFor(start, "Start workout").tap()
         let preCheck = exactButton("Start workout")
         if preCheck.waitForExistence(timeout: 4) { preCheck.tap() }
-        waitFor(el("Workout time"), "big workout clock")
+        waitFor(el("percent of the workout"), "workout clock and rhythm bar")
         let set1 = waitFor(app.textFields["set0-load"].firstMatch, "set 1 weight field")
         set1.tap()
         set1.typeText("100")
@@ -159,18 +159,25 @@ final class AppAuditUITests: XCTestCase {
         tab("FUEL")
         waitFor(el("Today"), "nutrition today")
         shot("nutrition")
-        let add = button("ADD FOOD")
-        scrollTo(add)
-        waitFor(add, "Add food").tap()
-        sleep(1)
+        waitFor(exactButton("Add food"), "Add food").tap()
+        for row in ["Scan a barcode", "Photo of your meal", "Custom entry", "Search foods"] { waitFor(button(row), "+ menu row \(row)") }
         shot("nutrition-add")
-        // One + for every way of logging food: the AI photo log opens from the add sheet.
-        let photo = button("Photo")
-        if photo.waitForExistence(timeout: 3) {
-            photo.tap()
-            waitFor(el("DESCRIBE OR PHOTOGRAPH"), "AI meal log sheet")
-            waitFor(button("Close"), "close AI sheet").tap()
-        }
+        waitFor(button("Close menu"), "close the + menu").tap()
+        waitFor(exactButton("Add food"), "Add food again").tap()
+        waitFor(button("Search foods"), "Search foods").tap()
+        waitFor(app.textFields.firstMatch, "food search field")
+        waitFor(exactButton("Close"), "close food search").tap()
+    }
+
+    /// D-77: resting moves today's workout and can be undone; nothing is lost.
+    func testRestTodayAndUndo() {
+        let rest = exactButton("Rest today")
+        scrollTo(rest)
+        waitFor(rest, "Rest today").tap()
+        waitFor(el("Resting today"), "rest card")
+        shot("rest-day")
+        waitFor(button("Undo rest"), "Undo rest").tap()
+        waitFor(rest, "Rest today after undo")
     }
 
     private func openSettings() {
