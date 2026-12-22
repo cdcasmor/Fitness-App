@@ -4,8 +4,7 @@ import VisionKit
 
 /// N1: Barcode scanner using VisionKit `DataScannerViewController` with manual barcode fallback.
 struct BarcodeScannerSheet: View {
-    let servings: Double
-    let onFound: (FoodItem) -> Void
+    let onLog: (FoodEntry) -> Void
     @Environment(\.dismiss) private var dismiss
 
     @State private var manualCode = ""
@@ -66,16 +65,11 @@ struct BarcodeScannerSheet: View {
         }
     }
 
+    /// The match goes straight into the portion step (owner, 22 Dec): Open Food Facts lists per 100 g.
     private func matchedCard(_ item: FoodItem) -> some View {
-        let mult = max(0.25, servings)
-        return VStack(alignment: .leading, spacing: MonoSpacing.s12) {
-            MonoLabel(text: "Open Food Facts match (per 100 g)", color: MonoColor.primary)
-            Text(item.name).font(MonoFont.display(MonoTypeSize.headline2)).foregroundStyle(MonoColor.textPrimary)
-            Text("\(Int((Double(item.kcal) * mult).rounded())) kcal · P \(Int((item.proteinG * mult).rounded()))g · C \(Int((item.carbsG * mult).rounded()))g · F \(Int((item.fatG * mult).rounded()))g")
-                .font(MonoFont.mono(MonoTypeSize.label1))
-                .foregroundStyle(MonoColor.secondary)
-            PrimaryButton(title: "Log food →") {
-                onFound(item)
+        VStack(spacing: MonoSpacing.s12) {
+            PortionPicker(item: item, source: "Open Food Facts match") { entry in
+                onLog(entry)
                 dismiss()
             }
             SecondaryButton(title: "Scan another") {
@@ -84,8 +78,6 @@ struct BarcodeScannerSheet: View {
                 statusMessage = nil
             }
         }
-        .padding(MonoSpacing.s16)
-        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
     private func lookup(_ rawCode: String) async {
