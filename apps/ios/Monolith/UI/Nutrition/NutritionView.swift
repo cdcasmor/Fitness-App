@@ -67,7 +67,7 @@ struct NutritionView: View {
             QuickActionButton(actions: [
                 QuickAction(id: "food-barcode", title: "Scan a barcode", systemImage: "barcode.viewfinder") { adding = .barcode },
                 QuickAction(id: "food-photo", title: "Photo of your meal", systemImage: "camera",
-                            subtitle: "AI estimates the macros") { showingCameraPreview = true },
+                            subtitle: "Opens the camera · AI estimates the macros") { showingCameraPreview = true },
                 QuickAction(id: "food-custom", title: "Custom entry", systemImage: "square.and.pencil",
                             subtitle: "Type calories and macros") { adding = .quickAdd },
                 QuickAction(id: "food-search", title: "Search foods", systemImage: "magnifyingglass") { adding = .search },
@@ -89,11 +89,8 @@ struct NutritionView: View {
             }, start: start)
         }
         .sheet(isPresented: $editingTargets) { TargetsSheet(profile: profile) }
-        .sheet(isPresented: $showingCameraPreview) {
-            AiFoodSheet(units: profile.units) { entry in
-                context.insert(entry)
-                showingCameraPreview = false
-            }
+        .cameraFirst($showingCameraPreview, title: "MEAL PHOTO") { photo in
+            AiFoodSheet(units: profile.units, onConfirm: { context.insert($0) }, initialPhoto: photo)
         }
     }
 

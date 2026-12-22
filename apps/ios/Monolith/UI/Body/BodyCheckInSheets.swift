@@ -35,14 +35,14 @@ private struct BodyCheckInSheets: ViewModifier {
                 BodyCompFlowView(week: profile.week, weightKg: profile.weightKg, onClose: { selection = nil },
                                  startsInCamera: true)
             }
-            .sheet(isPresented: binding(.scan)) {
-                ScanAnchorSheet { reading in
+            .cameraFirst(binding(.scan), title: "SCAN PRINTOUT") { photo in
+                ScanAnchorSheet(onSavedAnchor: { reading in
                     BodyLogStore.shared.upsert(BodyLogEntry(
                         date: reading.recordedAt, weightKg: reading.weightKg, bfPct: reading.rawBfPct,
                         source: .scan, confidence: reading.confidence
                     ))
                     Task { await AuthManager.shared.syncNow(in: context) }
-                }
+                }, initialPhoto: photo)
             }
     }
 }
@@ -55,7 +55,7 @@ extension BodyCheckIn {
             QuickAction(id: "body-photo", title: "Body scan photos", systemImage: "camera.viewfinder",
                         subtitle: "Opens the camera · AI body-fat estimate (±3–5%)", badge: ProgressPhotoStore.shared.isDue()) { select(.photo) },
             QuickAction(id: "body-scan", title: "Photo of a scan", systemImage: "doc.text.viewfinder",
-                        subtitle: "InBody or DEXA printout") { select(.scan) },
+                        subtitle: "Opens the camera · InBody or DEXA printout") { select(.scan) },
         ]
     }
 }

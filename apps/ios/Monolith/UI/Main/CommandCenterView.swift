@@ -102,11 +102,8 @@ struct CommandCenterView: View {
             WidgetSync.daily(profile: profile, food: foodEntries, logDates: logs.map(\.startedAt))
         }
         .bodyCheckInSheets($checkIn, profile: profile, context: context)
-        .sheet(isPresented: $showMealPhoto) {
-            AiFoodSheet(units: profile.units) { entry in
-                context.insert(entry)
-                showMealPhoto = false
-            }
+        .cameraFirst($showMealPhoto, title: "MEAL PHOTO") { photo in
+            AiFoodSheet(units: profile.units, onConfirm: { context.insert($0) }, initialPhoto: photo)
         }
     }
 
@@ -114,7 +111,7 @@ struct CommandCenterView: View {
     private var photoActions: [QuickAction] {
         let body = BodyCheckIn.actions { checkIn = $0 }
         return [QuickAction(id: "today-meal", title: "Log a meal", systemImage: "fork.knife",
-                            subtitle: "Photo · AI estimates the macros") { showMealPhoto = true }]
+                            subtitle: "Opens the camera · AI estimates the macros") { showMealPhoto = true }]
             + body.filter { $0.id != "body-manual" }.reversed()
     }
 

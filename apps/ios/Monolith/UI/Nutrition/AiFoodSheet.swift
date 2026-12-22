@@ -7,6 +7,7 @@ import UIKit
 struct AiFoodSheet: View {
     let units: Units
     let onConfirm: (FoodEntry) -> Void
+    var initialPhoto: Data? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var mealText = ""
@@ -34,6 +35,7 @@ struct AiFoodSheet: View {
             }
         }
         .monoScreen()
+        .onAppear { if let initialPhoto, selectedImageData == nil { selectedImageData = initialPhoto; startAnalyze() } }
         .onDisappear { activeTask?.cancel(); activeTask = nil }
         .onChange(of: pickedItem) { _, item in Task { selectedImageData = try? await item?.loadTransferable(type: Data.self) } }
         .fullScreenCover(isPresented: $showCamera) {
