@@ -9,6 +9,7 @@ struct ActiveSessionSnapshot: Codable, Equatable, Sendable {
         var done: Bool
         var touched: Bool? = nil
         var repsTouched: Bool? = nil
+        var doneAt: Date? = nil
     }
 
     struct ExerciseSnapshot: Codable, Equatable, Sendable {
@@ -20,6 +21,7 @@ struct ActiveSessionSnapshot: Codable, Equatable, Sendable {
         var sets: [SetSnapshot]
         /// Today's target sets (optional: saves from before 17 Dec don't have it).
         var targetSets: Int?
+        var sourceNote: String? = nil
     }
 
     var sessionIndex: Int

@@ -69,6 +69,7 @@ enum ProgramStore {
             try? context.delete(model: CustomFood.self)
         }
         try? context.delete(model: Profile.self)
+        SetTimesStore.shared.removeAll()
         try? context.save()
     }
 
