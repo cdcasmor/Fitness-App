@@ -28,6 +28,10 @@ struct AiInsightsClient: Sendable {
         let avgProteinG: Double
         let proteinTargetG: Double
         let prs: [WeeklyInsightsMetrics.PrEntry]
+        let hardSets: Int
+        let priorHardSets: Int?
+        let liftsImproved: Int
+        let liftsCompared: Int
 
         init(from snapshot: WeeklyInsightsMetrics.Snapshot) {
             self.weekLabel = snapshot.weekLabel
@@ -43,6 +47,10 @@ struct AiInsightsClient: Sendable {
             self.avgProteinG = snapshot.avgProteinG
             self.proteinTargetG = snapshot.proteinTargetG
             self.prs = snapshot.prs
+            self.hardSets = snapshot.hardSets
+            self.priorHardSets = snapshot.priorHardSets
+            self.liftsImproved = snapshot.liftsImproved
+            self.liftsCompared = snapshot.liftsCompared
         }
     }
 

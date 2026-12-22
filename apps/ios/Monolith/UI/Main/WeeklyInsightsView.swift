@@ -19,7 +19,7 @@ struct WeeklyInsightsCard: View {
                 .foregroundStyle(MonoColor.textPrimary)
             HStack(spacing: MonoSpacing.s16) {
                 statChip("SESSIONS", "\(snapshot.sessionsCompleted)/\(snapshot.sessionsPlanned)")
-                statChip("VOLUME", "\(Int(snapshot.totalVolumeKg)) KG")
+                statChip("HARD SETS", "\(snapshot.hardSets)")
                 statChip("NUTRITION", "\(snapshot.nutritionOnTargetDays)/7D")
             }
         }
@@ -74,7 +74,7 @@ struct WeeklyInsightsView: View {
     private var metricsGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: MonoSpacing.s12) {
             metricTile("ADHERENCE", "\(snapshot.adherencePct)%", sub: "\(snapshot.sessionsCompleted)/\(snapshot.sessionsPlanned) SESSIONS", accent: true)
-            metricTile("WEEKLY VOLUME", "\(Int(snapshot.totalVolumeKg)) KG", sub: snapshot.volumeDeltaLabel, accent: false)
+            metricTile("HARD SETS", "\(snapshot.hardSets)", sub: snapshot.hardSetsDeltaLabel, accent: false)
             metricTile("AVG EFFORT", snapshot.averageRpe.map { String(format: "RPE %.1f", $0) } ?? "—", sub: "LOGGED SETS", accent: false)
             metricTile("FUEL ON TARGET", "\(snapshot.nutritionOnTargetDays)/7", sub: "\(snapshot.nutritionConsistencyPct)% CONSISTENCY", accent: false)
         }
@@ -134,17 +134,37 @@ struct WeeklyInsightsView: View {
 
     private var prsSection: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-            MonoLabel(text: "Top lifts (e1RM)", color: MonoColor.secondary)
+            HStack {
+                MonoLabel(text: "Lifts this week (est. 1RM)", color: MonoColor.secondary)
+                Spacer()
+                if let label = snapshot.liftsImprovedLabel { MonoLabel(text: label, color: MonoColor.primary) }
+            }
             ForEach(snapshot.prs) { pr in
-                HStack {
-                    Text(pr.name.uppercased()).font(MonoFont.mono(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+                HStack(alignment: .firstTextBaseline, spacing: MonoSpacing.s8) {
+                    Text(pr.name).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
                     Spacer()
-                    MonoLabel(text: "\(Format.kg(pr.e1rmKg)) KG", color: MonoColor.primary)
+                    Text("\(Format.kg(pr.e1rmKg)) kg").font(MonoFont.mono(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+                    Text(Self.changeText(pr.changeKg))
+                        .font(MonoFont.mono(MonoTypeSize.label2))
+                        .foregroundStyle(Self.changeColor(pr.changeKg))
+                        .frame(minWidth: 64, alignment: .trailing)
                 }
                 .padding(MonoSpacing.s12)
                 .monoGlassTile()
+                .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    static func changeText(_ change: Double?) -> String {
+        guard let change else { return "FIRST TIME" }
+        if abs(change) < WeeklyLiftProgress.noiseKg { return "SAME" }
+        return change > 0 ? "↑ \(Format.kg(change))" : "↓ \(Format.kg(-change))"
+    }
+
+    private static func changeColor(_ change: Double?) -> Color {
+        guard let change, abs(change) >= WeeklyLiftProgress.noiseKg else { return MonoColor.secondary }
+        return change > 0 ? MonoColor.primary : MonoColor.statusLow
     }
 
     private func loadNarrative() async {

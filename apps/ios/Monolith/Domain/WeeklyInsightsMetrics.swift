@@ -8,6 +8,8 @@ enum WeeklyInsightsMetrics {
         let exerciseId: String
         let name: String
         let e1rmKg: Double
+        /// Change vs the last earlier session with this lift; nil the first time (or from an older server).
+        var changeKg: Double? = nil
     }
 
     struct Snapshot: Equatable, Sendable {
@@ -27,6 +29,22 @@ enum WeeklyInsightsMetrics {
         let avgProteinG: Double
         let proteinTargetG: Double
         let prs: [PrEntry]
+        /// Sets at RPE 7+ this week and the 7 days before (WeeklyLiftProgress).
+        var hardSets = 0
+        var priorHardSets: Int? = nil
+        /// Lifts that beat their previous best e1RM, out of lifts done before.
+        var liftsImproved = 0
+        var liftsCompared = 0
+
+        var hardSetsDeltaLabel: String {
+            guard let prior = priorHardSets, prior > 0 else { return "SETS AT RPE 7+" }
+            let d = hardSets - prior
+            return d == 0 ? "SAME AS LAST WEEK" : "\(d > 0 ? "+" : "")\(d) VS LAST WEEK"
+        }
+
+        var liftsImprovedLabel: String? {
+            liftsCompared > 0 ? "\(liftsImproved) of \(liftsCompared) lifts improved" : nil
+        }
 
         var volumeDeltaLabel: String {
             guard let delta = volumeDeltaPct else { return "NEW BASELINE" }
@@ -38,15 +56,20 @@ enum WeeklyInsightsMetrics {
             let headline = sessionsCompleted >= sessionsPlanned
                 ? "Target cadence hit (\(sessionsCompleted)/\(sessionsPlanned) sessions)"
                 : "\(sessionsCompleted) of \(sessionsPlanned) sessions logged this week"
-            let volPart = totalVolumeKg > 0
-                ? "Total tonnage reached \(Int(totalVolumeKg.rounded())) kg."
-                : "Log your first session to start tracking weekly tonnage."
+            let volPart = hardSets > 0
+                ? "\(hardSets) hard sets this week\(liftsImprovedLabel.map { "; \($0.lowercased())" } ?? "")."
+                : "Log your first session to start tracking hard sets."
             let nutPart = kcalTarget > 0
                 ? "Nutrition stayed on target \(nutritionOnTargetDays) of 7 days."
                 : "Set daily calorie targets in Nutrition to track adherence."
             var bullets: [String] = []
             if let rpe = averageRpe { bullets.append("Average logged effort was RPE \(String(format: "%.1f", rpe)).") }
-            if let topPr = prs.first { bullets.append("Top lift: \(topPr.name) at \(Format.kg(topPr.e1rmKg)) kg e1RM.") }
+            if let up = prs.filter({ ($0.changeKg ?? 0) >= WeeklyLiftProgress.noiseKg }).max(by: { ($0.changeKg ?? 0) < ($1.changeKg ?? 0) }),
+               let change = up.changeKg {
+                bullets.append("Biggest jump: \(up.name), +\(Format.kg(change)) kg estimated 1RM.")
+            } else if let topPr = prs.first {
+                bullets.append("Top lift: \(topPr.name) at \(Format.kg(topPr.e1rmKg)) kg estimated 1RM.")
+            }
             if bullets.isEmpty { bullets.append("Complete sessions and log meals to unlock richer weekly trends.") }
             let focus = sessionsCompleted < sessionsPlanned
                 ? "Aim to finish all \(sessionsPlanned) planned sessions next week."
@@ -99,15 +122,14 @@ enum WeeklyInsightsMetrics {
         let allSets = currentLogs.flatMap(\.sets)
         let avgRpe: Double? = allSets.isEmpty ? nil : ((allSets.reduce(0.0) { $0 + $1.rpe } / Double(allSets.count)) * 10).rounded() / 10
 
-        var bestByExercise: [String: Double] = [:]
-        for set in allSets {
-            let est = HistoryMetrics.estimated1RM(loadKg: set.loadKg, reps: set.reps)
-            if est > (bestByExercise[set.exerciseId] ?? 0) { bestByExercise[set.exerciseId] = est }
+        let earlierLogs = sessions.filter { $0.endedAt < startCurrent }
+        let liftChanges = WeeklyLiftProgress.changes(current: currentLogs, earlier: earlierLogs)
+        let improved = WeeklyLiftProgress.improved(liftChanges)
+        let prs = liftChanges.prefix(6).map {
+            PrEntry(exerciseId: $0.exerciseId, name: ExerciseCatalog.exercise($0.exerciseId)?.name ?? $0.exerciseId,
+                    e1rmKg: ($0.bestE1rmKg * 10).rounded() / 10, changeKg: $0.changeKg)
         }
-        let prs = bestByExercise
-            .sorted { $0.value > $1.value }
-            .prefix(3)
-            .map { PrEntry(exerciseId: $0.key, name: ExerciseCatalog.exercise($0.key)?.name ?? $0.key, e1rmKg: ($0.value * 10).rounded() / 10) }
+        let priorSets = priorLogs.flatMap(\.sets)
 
         let foodPairs = foods.map { ($0.loggedAt, $0.kcal) }
         var loggedDays = 0
@@ -140,7 +162,11 @@ enum WeeklyInsightsMetrics {
             kcalTarget: Double(kcalTarget),
             avgProteinG: loggedDays > 0 ? proteinSum / Double(denom) : 0,
             proteinTargetG: Double(proteinTargetG),
-            prs: prs
+            prs: Array(prs),
+            hardSets: WeeklyLiftProgress.hardSets(allSets),
+            priorHardSets: priorLogs.isEmpty ? nil : WeeklyLiftProgress.hardSets(priorSets),
+            liftsImproved: improved.improved,
+            liftsCompared: improved.compared
         )
     }
 }

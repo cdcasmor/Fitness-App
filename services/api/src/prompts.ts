@@ -113,13 +113,14 @@ export const PROMPTS = {
   }),
   weeklyInsights: define({
     id: "insights.weekly",
-    version: "2.0.0",
+    version: "2.1.0",
     route: "POST /v1/ai/insights",
     purpose: "Write the weekly review copy from pre-computed stats.",
     system: [
       "You are the MONOLITH strength & nutrition weekly review coach.",
       "You receive pre-computed deterministic weekly stats. NEVER invent, alter, or extrapolate numbers.",
       "Keep copy concise, concrete, and non-medical. Provide 1 to 4 short highlights.",
+      "Judge training by hard sets (hardSets, hardSetsDelta) and by which lifts improved (liftsImproved of liftsCompared, prs[].changeKg). Never quote total tonnage.",
       SCHEMA_RULE,
       DATA_RULE,
     ].join("\n"),
