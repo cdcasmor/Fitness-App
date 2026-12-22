@@ -78,7 +78,7 @@ struct LibraryView: View {
                     if mode == .program { protocolsSection } else { exercisesSection }
                 }
                 .padding(MonoSpacing.s16)
-                .padding(.bottom, MonoSpacing.s48)
+                .padding(.bottom, MonoFabLabel.scrollClearance)
                 .animation(.easeOut(duration: 0.16), value: filter)
                 .animation(.easeOut(duration: 0.16), value: mode)
             }

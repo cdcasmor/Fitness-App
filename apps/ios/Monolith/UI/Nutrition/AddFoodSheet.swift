@@ -10,6 +10,8 @@ struct AddFoodSheet: View {
     let onAdd: (FoodEntry) -> Void
     /// Opens the AI photo log (one + for every way of logging food, approved 18 Dec).
     var onPhoto: (() -> Void)? = nil
+    /// Where the sheet opens (Fuel's + menu, 22 Dec): search by default, the barcode scanner, or Quick add.
+    var start: Start = .search
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \CustomFood.updatedAt, order: .reverse) private var customFoods: [CustomFood]
@@ -22,7 +24,13 @@ struct AddFoodSheet: View {
         var id: String { rawValue }
     }
 
+    enum Start: String, Identifiable {
+        case search, barcode, quickAdd
+        var id: String { rawValue }
+    }
+
     @State private var tab: Tab = .search
+    @State private var applied = false
     @State private var query = ""
     @State private var servings: Double = 1.0
     @State private var remoteResults: [FoodItem] = []
@@ -64,6 +72,15 @@ struct AddFoodSheet: View {
             }
         }
         .monoScreen()
+        .onAppear {
+            guard !applied else { return }
+            applied = true
+            switch start {
+            case .search: break
+            case .barcode: showBarcodeScanner = true
+            case .quickAdd: tab = .quickAdd
+            }
+        }
         .task { await CustomFoodSync.pull(into: context) }
         .task(id: query) { await runRemoteSearch(for: query) }
         .sheet(isPresented: $showBarcodeScanner) {

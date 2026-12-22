@@ -8,7 +8,9 @@ struct CommandCenterView: View {
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) private var foodEntries: [FoodEntry]
     @Query(sort: [SortDescriptor(\PlannedExercise.order)]) private var planned: [PlannedExercise]
-    @State private var showBodyCompFlow = false
+    @State private var checkIn: BodyCheckIn?
+    @State private var showMealPhoto = false
+    @Environment(\.modelContext) private var context
     @State private var stepsToday: Int?
     @State private var showReadiness = false
     private let health = HealthService.shared
@@ -82,7 +84,10 @@ struct CommandCenterView: View {
                 }
                 .buttonStyle(.plain)
                 .overlay(alignment: .topTrailing) {
-                    ProgressPhotoButton { showBodyCompFlow = true }.padding(MonoSpacing.s8).id(showBodyCompFlow)
+                    QuickActionButton(actions: photoActions, accessibilityLabel: "Photo check-ins") {
+                        MonoFabLabel(systemImage: "camera.fill", size: 44)
+                    }
+                    .padding(MonoSpacing.s8)
                 }
             }
             .padding(MonoSpacing.s16)
@@ -96,11 +101,21 @@ struct CommandCenterView: View {
                                                      readiness: HealthService.shared.result?.score)
             WidgetSync.daily(profile: profile, food: foodEntries, logDates: logs.map(\.startedAt))
         }
-        .fullScreenCover(isPresented: $showBodyCompFlow) {
-            BodyCompFlowView(week: profile.week, weightKg: profile.weightKg) {
-                showBodyCompFlow = false
+        .bodyCheckInSheets($checkIn, profile: profile, context: context)
+        .sheet(isPresented: $showMealPhoto) {
+            AiFoodSheet(units: profile.units) { entry in
+                context.insert(entry)
+                showMealPhoto = false
             }
         }
+    }
+
+    /// Today's body-card camera (owner, 22 Dec): every photo feature in one place.
+    private var photoActions: [QuickAction] {
+        let body = BodyCheckIn.actions { checkIn = $0 }
+        return [QuickAction(id: "today-meal", title: "Log a meal", systemImage: "fork.knife",
+                            subtitle: "Photo · AI estimates the macros") { showMealPhoto = true }]
+            + body.filter { $0.id != "body-manual" }.reversed()
     }
 
     /// Readiness and sleep feed the rings, so Today refreshes them itself (the readiness card is gone, M5).

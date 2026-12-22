@@ -9,7 +9,7 @@ struct NutritionView: View {
     @Environment(\.modelContext) var context
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) var entries: [FoodEntry]
     @Query(sort: \CustomFood.updatedAt, order: .reverse) var customFoods: [CustomFood]
-    @State private var adding = false
+    @State private var adding: AddFoodSheet.Start?
     @State private var editingTargets = false
     @State private var showingCameraPreview = false
     @State private var weekly = false
@@ -62,27 +62,32 @@ struct NutritionView: View {
 
                 }
                 .padding(MonoSpacing.s16)
-                .padding(.bottom, MonoSpacing.s48)
+                .padding(.bottom, MonoFabLabel.scrollClearance)
             }
 
-            Button { adding = true } label: {
+            QuickActionButton(actions: [
+                QuickAction(id: "food-barcode", title: "Scan a barcode", systemImage: "barcode.viewfinder") { adding = .barcode },
+                QuickAction(id: "food-photo", title: "Photo of your meal", systemImage: "camera",
+                            subtitle: "AI estimates the macros") { showingCameraPreview = true },
+                QuickAction(id: "food-custom", title: "Custom entry", systemImage: "square.and.pencil",
+                            subtitle: "Type calories and macros") { adding = .quickAdd },
+                QuickAction(id: "food-search", title: "Search foods", systemImage: "magnifyingglass") { adding = .search },
+            ], accessibilityLabel: "Add food") {
                 MonoFabLabel()
             }
-            .buttonStyle(.plain)
             .padding(MonoSpacing.s16)
-            .accessibilityLabel("Add food")
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: entries.count, initial: true) { _, _ in WidgetSync.daily(profile: profile, food: entries, logDates: nil) }
-        .sheet(isPresented: $adding) {
+        .sheet(item: $adding) { start in
             AddFoodSheet(profile: profile, entries: entries, onAdd: {
                 context.insert($0)
-                adding = false
+                adding = nil
             }, onPhoto: {
-                adding = false
+                adding = nil
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showingCameraPreview = true }
-            })
+            }, start: start)
         }
         .sheet(isPresented: $editingTargets) { TargetsSheet(profile: profile) }
         .sheet(isPresented: $showingCameraPreview) {
@@ -105,7 +110,7 @@ struct NutritionView: View {
                     Image(systemName: "ellipsis").frame(width: 32, height: 32).foregroundStyle(MonoColor.secondary)
                 }
                 .accessibilityLabel("More food log actions")
-                Button("+ ADD FOOD") { adding = true }
+                Button("+ ADD FOOD") { adding = .search }
                     .font(MonoFont.mono(MonoTypeSize.label2))
                     .tracking(1)
                     .foregroundStyle(MonoColor.primary)

@@ -57,31 +57,3 @@ struct BodyTrackerCard: View {
         }
     }
 }
-
-/// One tap to the progress-photo capture from the dashboard, with a dot when this week's photos are due.
-struct ProgressPhotoButton: View {
-    let action: () -> Void
-    @State private var due = ProgressPhotoStore.shared.isDue()
-    @Environment(\.scenePhase) private var scenePhase
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "camera.fill")
-                .font(.system(size: MonoTypeSize.body, weight: .semibold))
-                .foregroundStyle(MonoColor.onPrimary)
-                .frame(width: 44, height: 44)
-                .background(MonoColor.primary, in: Circle())
-                .overlay(alignment: .topTrailing) {
-                    if due {
-                        Circle().fill(MonoColor.statusLow).frame(width: 12, height: 12)
-                            .overlay(Circle().stroke(MonoColor.bgBase, lineWidth: 2))
-                    }
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Take progress photos")
-        .accessibilityValue(due ? "Due this week" : "")
-        .onAppear { due = ProgressPhotoStore.shared.isDue() }
-        .onChange(of: scenePhase) { _, _ in due = ProgressPhotoStore.shared.isDue() }
-    }
-}
