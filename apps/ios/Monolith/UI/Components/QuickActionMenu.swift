@@ -27,7 +27,16 @@ struct QuickActionButton<Label: View>: View {
         Button { present(true) } label: { label() }
             .buttonStyle(.plain)
             .accessibilityLabel(accessibilityLabel)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { anchor = $0 }
+            // Read the frame on appear and on every move (scrolling): a fixed button never "changes", so a
+            // change-only reader left the menu anchored at (0, 0) on Fuel and Progress (22 Dec).
+            .background {
+                GeometryReader { geo in
+                    let frame = geo.frame(in: .global)
+                    Color.clear
+                        .onAppear { anchor = frame }
+                        .onChange(of: frame) { _, new in anchor = new }
+                }
+            }
             .fullScreenCover(isPresented: $open, onDismiss: runPending) {
                 QuickActionOverlay(actions: actions, anchor: anchor) { chosen in
                     pending = chosen

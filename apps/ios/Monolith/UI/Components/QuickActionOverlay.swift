@@ -16,7 +16,7 @@ struct QuickActionOverlay: View {
         GeometryReader { geo in
             let origin = geo.frame(in: .global).origin
             let local = anchor.offsetBy(dx: -origin.x, dy: -origin.y)
-            let above = local.midY > geo.size.height / 2
+            let place = QuickActionLayout.place(anchor: local, in: geo.size, rowsHeight: CGFloat(actions.count) * 72)
             ZStack {
                 Rectangle()
                     .fill(.ultraThinMaterial)
@@ -29,23 +29,24 @@ struct QuickActionOverlay: View {
                     ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
                         row(action)
                             .opacity(shown ? 1 : 0)
-                            .offset(y: shown || reduceMotion ? 0 : (above ? 12 : -12))
+                            .offset(y: shown || reduceMotion ? 0 : (place.above ? 12 : -12))
                             .animation(reduceMotion ? .easeOut(duration: 0.15)
                                        : .spring(duration: 0.3).delay(Double(index) * 0.03), value: shown)
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: above ? .bottomTrailing : .topTrailing)
-                .padding(.trailing, max(MonoSpacing.s16, geo.size.width - local.maxX))
-                .padding(above ? .bottom : .top,
-                         above ? geo.size.height - local.minY + MonoSpacing.s12 : local.maxY + MonoSpacing.s12)
+                .frame(maxWidth: geo.size.width - 2 * MonoSpacing.s16, alignment: .trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: place.above ? .bottomTrailing : .topTrailing)
+                .padding(.trailing, place.trailing)
+                .padding(place.above ? .bottom : .top, place.edge)
 
                 Button { close(nil) } label: {
-                    MonoFabLabel(systemImage: "xmark", size: anchor.width > 0 ? anchor.width : 56)
+                    MonoFabLabel(systemImage: "xmark", size: anchor.width > 0 ? min(anchor.width, 56) : 56)
                         .rotationEffect(.degrees(shown || reduceMotion ? 0 : -90))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close menu")
-                .position(x: local.midX, y: local.midY)
+                .position(place.close)
             }
         }
         .ignoresSafeArea()
@@ -58,10 +59,13 @@ struct QuickActionOverlay: View {
             HStack(spacing: MonoSpacing.s12) {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(action.title)
+                        .lineLimit(1)
                         .font(MonoFont.label(MonoTypeSize.label1))
                         .foregroundStyle(MonoColor.textPrimary)
                     if let subtitle = action.subtitle {
                         Text(subtitle)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.trailing)
                             .font(MonoFont.body(MonoTypeSize.label2))
                             .foregroundStyle(MonoColor.secondary)
                     }
