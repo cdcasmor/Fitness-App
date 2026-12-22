@@ -11,6 +11,7 @@ struct ProgressHubView: View {
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) var logs: [WorkoutLog]
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) var foodEntries: [FoodEntry]
     @State private var checkIn: BodyCheckIn?
+    @State private var monthly = false
 
     private var weeklySnapshot: WeeklyInsightsMetrics.Snapshot {
         WeeklyInsightsMetrics.compute(profile: profile, logs: logs, foodEntries: foodEntries)
@@ -22,10 +23,7 @@ struct ProgressHubView: View {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 TabHeader(label: "Week \(profile.week) of 6", title: "Progress", profile: profile)
 
-                if let recap = monthlyRecap {
-                    section("Your month")
-                    MonthlyRecapCard(recap: recap)
-                }
+                if !logs.isEmpty { weekOrMonth }
 
                 let lifts = StrengthProgress.lifts(records: records, lookup: StrengthProgress.catalogLookup)
                 if !lifts.isEmpty {
@@ -58,14 +56,6 @@ struct ProgressHubView: View {
                 }
                 .buttonStyle(.plain)
 
-                if !logs.isEmpty {
-                    section("This week")
-                    NavigationLink { WeeklyInsightsView(snapshot: weeklySnapshot) } label: {
-                        WeeklyInsightsCard(snapshot: weeklySnapshot)
-                    }
-                    .buttonStyle(.plain)
-                }
-
                 HStack {
                     section("Workouts")
                     Spacer()
@@ -92,6 +82,28 @@ struct ProgressHubView: View {
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .bodyCheckInSheets($checkIn, profile: profile, context: context)
+    }
+
+    /// This week and this month share the top slot with a toggle (owner, 22 Dec).
+    @ViewBuilder private var weekOrMonth: some View {
+        HStack {
+            section(monthly ? "This month" : "This week")
+            Spacer()
+            DayWeekToggle(weekly: $monthly, first: "Week", second: "Month")
+        }
+        if monthly {
+            if let recap = monthlyRecap {
+                MonthlyRecapCard(recap: recap)
+            } else {
+                Text("Your month in numbers appears once this month has a workout.")
+                    .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+            }
+        } else {
+            NavigationLink { WeeklyInsightsView(snapshot: weeklySnapshot) } label: {
+                WeeklyInsightsCard(snapshot: weeklySnapshot)
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     private var checkInFab: some View {
