@@ -82,7 +82,20 @@ final class WatchSessionBridge: NSObject {
     @ObservationIgnored var onCompleteSetFromWatch: (() -> Void)?
     @ObservationIgnored private var activated = false
     /// Live heart rate relayed from the watch workout (nil when no watch workout is running).
-    private(set) var heartRate: Double?
+    private(set) var heartRate: HeartRateReading?
+    /// The watch said it is recording this workout (or is sending heart rate, which means the same).
+    private(set) var watchRecording = false
+    /// Why the watch couldn't record, in its own words.
+    private(set) var watchError: String?
+    /// Called for each new reading; WatchConnectivity wakes the app for it, so the Lock Screen can follow.
+    @ObservationIgnored var onHeartRate: (() -> Void)?
+
+    /// Before asking the watch to start: forget what it said about the last workout.
+    func resetWatchStatus() {
+        watchRecording = false
+        watchError = nil
+        heartRate = nil
+    }
 
     func activateIfNeeded() {
         guard !activated, WCSession.isSupported() else { return }
@@ -168,7 +181,20 @@ extension WatchSessionBridge: WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         if let bpm = message["heartRate"] as? Double {
-            Task { @MainActor in self.heartRate = bpm }
+            let at = (message["at"] as? Double).map(Date.init(timeIntervalSince1970:)) ?? .now
+            Task { @MainActor in
+                self.heartRate = HeartRateReading(bpm: bpm, at: min(at, .now))
+                self.watchRecording = true
+                self.onHeartRate?()
+            }
+            return
+        }
+        if let status = message["workoutStatus"] as? String {
+            let error = message["error"] as? String
+            Task { @MainActor in
+                self.watchRecording = status == "running"
+                self.watchError = status == "failed" ? (error ?? "The watch couldn't start recording.") : nil
+            }
             return
         }
         if let cmd = message["command"] as? String, cmd != Self.completeSetCommand, WorkoutCommand(rawValue: cmd) != nil {

@@ -31,7 +31,7 @@ enum WorkoutLiveActivityManager {
                 completedSets: model.completedSets,
                 totalSessionSets: totalSessionSets,
                 restEndsAt: restEnds,
-                heartRate: (WatchSessionBridge.shared.heartRate ?? HealthService.shared.liveHeartRate).map { Int($0.rounded()) }
+                heartRate: LiveHeartRate.liveBpm()
             )
         }
 
@@ -55,7 +55,7 @@ enum WorkoutLiveActivityManager {
             completedSets: model.completedSets,
             totalSessionSets: totalSessionSets,
             restEndsAt: restEnds,
-            heartRate: (WatchSessionBridge.shared.heartRate ?? HealthService.shared.liveHeartRate).map { Int($0.rounded()) }
+            heartRate: LiveHeartRate.liveBpm()
         )
     }
 

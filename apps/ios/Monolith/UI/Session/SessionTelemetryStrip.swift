@@ -31,8 +31,8 @@ struct SessionTelemetryStrip: View {
                         if let rest = restText(now: ctx.date) {
                             Text(rest.text).foregroundStyle(rest.over ? MonoColor.statusLow : MonoColor.textPrimary)
                         }
-                        if let hr = WatchSessionBridge.shared.heartRate ?? HealthService.shared.liveHeartRate {
-                            Text("Heart rate \(Int(hr.rounded())) BPM").foregroundStyle(MonoColor.secondary)
+                        if let hr = LiveHeartRate.text(LiveHeartRate.current, now: ctx.date) {
+                            Text(hr.text).foregroundStyle(MonoColor.secondary).opacity(hr.live ? 1 : 0.6)
                         }
                     }
                     .font(MonoFont.mono(MonoTypeSize.label1))
