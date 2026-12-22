@@ -150,11 +150,11 @@ enum ProgramRationale {
         if !storedWhy.isEmpty {
             return Summary(kind: kind, split: headline, periodizationLabel: periodLabel, sessions: sessions,
                            weeklySets: weekly, weeklyMuscleSets: muscles, weekPlan: weekPlan(experience: experience, goal: goal),
-                           reasons: ["\(daysPerWeek) days a week. \(weekStructure(labels: sessions.map(\.label), daysPerWeek: daysPerWeek))."]
+                           reasons: ["\(daysPerWeek) days a week on \(kind.label.lowercased()). \(weekStructure(labels: sessions.map(\.label), daysPerWeek: daysPerWeek))."]
                                + storedWhy.prefix(3), personal: true)
         }
         var reasons: [String] = []
-        reasons.append("\(daysPerWeek) days a week. \(weekStructure(labels: sessions.map(\.label), daysPerWeek: daysPerWeek)).")
+        reasons.append("\(daysPerWeek) days a week on \(kind.label.lowercased()). \(weekStructure(labels: sessions.map(\.label), daysPerWeek: daysPerWeek)).")
         let repNote = repRangeSummary(rows: rows)
         switch goal {
         case .strength:

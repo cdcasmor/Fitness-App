@@ -63,7 +63,8 @@ final class ProgramRationaleTests: XCTestCase {
                                          daysPerWeek: 4, sessionLengthMin: 45, storedKind: "upper_lower", storedWhy: why)
         XCTAssertEqual(s.kind, .upperLower)
         XCTAssertEqual(s.split, "Upper / Lower · 4 days · 45 min")
-        XCTAssertEqual(s.reasons, why)
+        // The week's structure always leads (22 Dec); the AI's own reasons follow.
+        XCTAssertEqual(s.reasons, ["4 days a week on upper / lower. Upper A: each session 4× a week."] + why)
         XCTAssertTrue(s.personal)
     }
 
@@ -77,7 +78,7 @@ final class ProgramRationaleTests: XCTestCase {
         XCTAssertEqual(s.kind, .upperLower)
         XCTAssertFalse(s.personal)
         XCTAssertTrue(s.reasons[0].contains("upper / lower"))
-        XCTAssertTrue(s.reasons[0].contains("twice a week"))
+        XCTAssertTrue(s.reasons[0].contains("upper and lower body each 2× a week"))
     }
 }
 

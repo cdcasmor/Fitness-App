@@ -10,15 +10,15 @@ struct QuickActionLayoutTests {
         let fab = CGRect(x: 321, y: 680, width: 56, height: 56)
         let p = QuickActionLayout.place(anchor: fab, in: screen, rowsHeight: 260)
         #expect(p.above)
-        #expect(p.trailing == 16)
-        #expect(p.edge == 852 - 680 + 12)
+        #expect(p.trailing == CGFloat(16))
+        #expect(p.edge == CGFloat(852 - 680 + 12))
         #expect(p.close == CGPoint(x: 349, y: 708))
     }
 
     @Test func zeroFrameFallsBackToBottomRight() {
         let p = QuickActionLayout.place(anchor: .zero, in: screen, rowsHeight: 200)
         #expect(p.above)
-        #expect(p.trailing == 16)
+        #expect(p.trailing == CGFloat(16))
         #expect(p.close.x > 300 && p.close.y > 600)
     }
 
@@ -26,7 +26,7 @@ struct QuickActionLayoutTests {
         let cam = CGRect(x: 333, y: 200, width: 44, height: 44)
         let p = QuickActionLayout.place(anchor: cam, in: screen, rowsHeight: 220)
         #expect(!p.above)
-        #expect(p.edge == 256)
+        #expect(p.edge == CGFloat(256))
     }
 
     @Test func lowButtonWithoutRoomBelowStillStacksAbove() {
