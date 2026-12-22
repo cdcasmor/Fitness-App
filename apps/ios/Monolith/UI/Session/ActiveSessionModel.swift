@@ -9,11 +9,13 @@ final class ActiveSessionModel: Identifiable {
         var load: String
         var reps: String
         var rpe: Double
-        var done = false
+        /// Stamped the moment the set is ticked (here or on the watch), cleared if it is unticked.
+        var done = false { didSet { if done != oldValue { doneAt = done ? .now : nil } } }
         /// The user typed in this set, so autofill must not overwrite it.
         var touched = false
         /// The user explicitly edited reps, so weight-to-rep adjustment must not overwrite reps (Feedback #16).
         var repsTouched = false
+        var doneAt: Date? = nil
     }
 
     struct ExerciseDraft: Identifiable {
@@ -29,6 +31,8 @@ final class ActiveSessionModel: Identifiable {
         var autofillNote: String? = nil
         /// Non-blocking RPE sanity warning when implied e1RM jumps or drops implausibly (Feedback #15).
         var rpeWarning: String? = nil
+        /// Where today's suggestion comes from: the last time this lift was done (D-78).
+        var sourceNote: String? = nil
 
         var effectiveTarget: Int { targetSets > 0 ? targetSets : sets.count }
     }
@@ -131,8 +135,9 @@ final class ActiveSessionModel: Identifiable {
                     order: ex.planned.order, plannedExerciseId: ex.planned.exerciseId,
                     exerciseId: ex.exerciseId, swapPermanent: ex.swapPermanent, skipped: ex.skipped,
                     sets: ex.sets.map { .init(load: $0.load, reps: $0.reps, rpe: $0.rpe, done: $0.done,
-                                              touched: $0.touched, repsTouched: $0.repsTouched) },
-                    targetSets: ex.targetSets > 0 ? ex.targetSets : nil
+                                              touched: $0.touched, repsTouched: $0.repsTouched, doneAt: $0.doneAt) },
+                    targetSets: ex.targetSets > 0 ? ex.targetSets : nil,
+                    sourceNote: ex.sourceNote
                 )
             },
             unitsRaw: units.rawValue
@@ -149,11 +154,11 @@ final class ActiveSessionModel: Identifiable {
                     ?? forSession.first(where: { $0.exerciseId == exSnap.plannedExerciseId }) else { return nil }
             let sets = exSnap.sets.map {
                 SetDraft(load: $0.load, reps: $0.reps, rpe: $0.rpe, done: $0.done,
-                         touched: $0.touched ?? false, repsTouched: $0.repsTouched ?? false)
+                         touched: $0.touched ?? false, repsTouched: $0.repsTouched ?? false, doneAt: $0.doneAt)
             }
             return ExerciseDraft(planned: slot, exerciseId: exSnap.exerciseId, sets: sets,
                                  swapPermanent: exSnap.swapPermanent, skipped: exSnap.skipped,
-                                 targetSets: exSnap.targetSets ?? 0)
+                                 targetSets: exSnap.targetSets ?? 0, sourceNote: exSnap.sourceNote)
         }
         guard !drafts.isEmpty else { return nil }
         let restoredUnits = snapshot.unitsRaw.flatMap(Units.init(rawValue:)) ?? fallbackUnits

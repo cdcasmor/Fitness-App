@@ -81,7 +81,7 @@ struct ExerciseCard: View {
                 if exercise?.equipment == .barbell, let plates = PlateCalculator.describe(totalKg: draft.planned.loadKg) {
                     Label(plates, systemImage: "scalemass").font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                 }
-                ExerciseCardNotes(note: draft.autofillNote, warning: $draft.rpeWarning)
+                ExerciseCardNotes(note: draft.autofillNote, source: completedCount == 0 && draft.exerciseId == draft.planned.exerciseId ? draft.sourceNote : nil, warning: $draft.rpeWarning)
                 setTable
             } else if isExpanded && draft.skipped {
                 Text("Skipped for this session. Tap RESTORE above to include it again.")

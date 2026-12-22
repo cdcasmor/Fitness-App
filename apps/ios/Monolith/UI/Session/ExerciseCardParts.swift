@@ -7,9 +7,15 @@ import UIKit
 /// The one-line autoregulation note (M1) and the dismissible RPE sanity warning (#15).
 struct ExerciseCardNotes: View {
     let note: String?
+    /// Last time's numbers, until the first set is done.
+    var source: String? = nil
     @Binding var warning: String?
 
     var body: some View {
+        if let source, note == nil {
+            Text(source).font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         if let note {
             Text(note)
                 .font(MonoFont.mono(MonoTypeSize.label3))

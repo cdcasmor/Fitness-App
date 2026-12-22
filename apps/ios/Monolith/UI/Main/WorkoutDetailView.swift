@@ -43,7 +43,7 @@ struct WorkoutDetailView: View {
                     goalTag: WorkoutEstimates.goalTag(for: profile.goal),
                     week: activeWeek
                 )
-                weekSelector
+                WorkoutWeekSelector(active: activeWeek) { selectedWeek = $0 }
                 ReadinessAdjustBanner(rule: readinessRule, score: HealthService.shared.result?.score, easing: easing)
                 WorkoutStatStrip(summary: summary)
                 WarmCoolSection(title: "Warm-up", minutes: 8, lines: CardioPlanner.warmUp(
@@ -61,6 +61,7 @@ struct WorkoutDetailView: View {
                 .background(MonoColor.bgBase)
         }
         .monoScreen()
+        .task(id: activeWeek) { await fillWeights() }
         .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -152,30 +153,6 @@ struct WorkoutDetailView: View {
         }
     }
 
-    private var weekSelector: some View {
-        HStack(spacing: MonoSpacing.s8) {
-            ForEach(1...ProgramTemplate.totalWeeks, id: \.self) { week in
-                let isSelected = activeWeek == week
-                Button { selectedWeek = week } label: {
-                    // Every week is the same pill; the deload week is marked with a small icon, not a wider label.
-                    HStack(spacing: 2) {
-                        Text("W\(week)")
-                        if week == ProgramTemplate.totalWeeks {
-                            Image(systemName: "arrow.down.right").font(.system(size: 9, weight: .bold))
-                        }
-                    }
-                    .font(MonoFont.mono(MonoTypeSize.label2))
-                    .foregroundStyle(isSelected ? MonoColor.onPrimary : MonoColor.secondary)
-                    .padding(.vertical, MonoSpacing.s8)
-                    .frame(maxWidth: .infinity)
-                    .background(isSelected ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
-                    .accessibilityLabel(week == ProgramTemplate.totalWeeks ? "Week 6, deload" : "Week \(week)")
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
     /// Lighter sessions after a long break (D-77); a deload week is already light.
     private var easing: Bool {
         (ScheduleStore.shared.week(for: profile)?.easeSessions ?? 0) > 0 && activeWeek != ProgramTemplate.totalWeeks
@@ -185,14 +162,23 @@ struct WorkoutDetailView: View {
         easing ? .deload : ReadinessAdjust.rule(for: HealthService.shared.result, deloadWeek: activeWeek == ProgramTemplate.totalWeeks)
     }
 
+    /// Only the week being trained: other weeks fill in as the program progresses.
+    private func fillWeights() async {
+        guard activeWeek == profile.trainingWeek, let context = profile.modelContext else { return }
+        await LoadCarry.fill(items, logs: logs, weekStart: ScheduleStore.shared.week(for: profile)?.start, in: context, profile: profile)
+    }
+
     private func start() {
         if profile.sorenessCheck { showPreCheckIn = true } else { begin(soreness: .none, mobility: false) }
     }
 
     private func begin(soreness: Soreness, mobility: Bool) {
-        session = ActiveSessionModel(label: label, planned: items, soreness: soreness,
-                                     mobility: mobility, weekNumber: activeWeek, sessionIndex: sessionIndex,
-                                     readiness: readinessRule, units: profile.units)
+        LoadCarry.fallback(items, logs: logs)
+        let model = ActiveSessionModel(label: label, planned: items, soreness: soreness,
+                                       mobility: mobility, weekNumber: activeWeek, sessionIndex: sessionIndex,
+                                       readiness: readinessRule, units: profile.units)
+        model.addSourceNotes(from: logs)
+        session = model
         WatchWorkoutLauncher.start(.traditionalStrengthTraining)
     }
 }
