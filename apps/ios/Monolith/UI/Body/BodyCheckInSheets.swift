@@ -32,7 +32,8 @@ private struct BodyCheckInSheets: ViewModifier {
                 }
             }
             .fullScreenCover(isPresented: binding(.photo)) {
-                BodyCompFlowView(week: profile.week, weightKg: profile.weightKg) { selection = nil }
+                BodyCompFlowView(week: profile.week, weightKg: profile.weightKg, onClose: { selection = nil },
+                                 startsInCamera: true)
             }
             .sheet(isPresented: binding(.scan)) {
                 ScanAnchorSheet { reading in
@@ -52,7 +53,7 @@ extension BodyCheckIn {
         [
             QuickAction(id: "body-manual", title: "Log weight & measurements", systemImage: "scalemass") { select(.manual) },
             QuickAction(id: "body-photo", title: "Body scan photos", systemImage: "camera.viewfinder",
-                        subtitle: "AI body-fat estimate (±3–5%)", badge: ProgressPhotoStore.shared.isDue()) { select(.photo) },
+                        subtitle: "Opens the camera · AI body-fat estimate (±3–5%)", badge: ProgressPhotoStore.shared.isDue()) { select(.photo) },
             QuickAction(id: "body-scan", title: "Photo of a scan", systemImage: "doc.text.viewfinder",
                         subtitle: "InBody or DEXA printout") { select(.scan) },
         ]

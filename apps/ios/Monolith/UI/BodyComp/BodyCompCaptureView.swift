@@ -9,6 +9,8 @@ struct BodyCompCaptureView: View {
     let onFinishCapture: ([BodyCompModels.CaptureAngle: Data]) -> Void
     let onSavedScanAnchor: (BodyCompSmoothing.Reading) -> Void
     let onClose: () -> Void
+    /// From a + menu (22 Dec): camera at once, then straight on to the next angle.
+    var opensCamera = false
 
     @State private var currentAngle: BodyCompModels.CaptureAngle = .front
     @State private var capturedPhotos: [BodyCompModels.CaptureAngle: Data] = [:]
@@ -80,6 +82,7 @@ struct BodyCompCaptureView: View {
                 onSavedScanAnchor(reading)
             }
         }
+        .onAppear { if opensCamera, capturedPhotos.isEmpty, CameraPickerView.isCameraAvailable { showCamera = true } }
         .onChange(of: pickedItem) { _, item in
             Task {
                 if let data = try? await item?.loadTransferable(type: Data.self) {
@@ -189,6 +192,7 @@ struct BodyCompCaptureView: View {
         capturedPhotos[currentAngle] = data
         if let next = currentAngle.next {
             currentAngle = next
+            if opensCamera, CameraPickerView.isCameraAvailable { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showCamera = true } }
         } else {
             onFinishCapture(capturedPhotos)
         }
