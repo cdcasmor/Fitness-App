@@ -10,7 +10,7 @@ struct YourProgramCard: View {
 
     var body: some View {
         let summary = ProgramRationale.summary(planned: planned, profile: profile, program: programs.first)
-        let progress = BlockProgress(completedSessions: profile.completedSessions, daysPerWeek: profile.daysPerWeek)
+        let progress = BlockProgress(profile: profile)
         NavigationLink { ProgramOverviewView(profile: profile) } label: {
             HStack(alignment: .center, spacing: MonoSpacing.s12) {
                 VStack(alignment: .leading, spacing: MonoSpacing.s4) {

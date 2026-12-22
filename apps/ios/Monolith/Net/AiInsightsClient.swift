@@ -34,7 +34,8 @@ struct AiInsightsClient: Sendable {
         let liftsCompared: Int
 
         init(from snapshot: WeeklyInsightsMetrics.Snapshot) {
-            self.weekLabel = snapshot.weekLabel
+            // The coach must know the week isn't over, or 2 of 6 on a Tuesday reads as falling behind.
+            self.weekLabel = snapshot.inProgress ? "\(snapshot.weekLabel) (in progress, day \(snapshot.days) of 7)" : snapshot.weekLabel
             self.sessionsCompleted = snapshot.sessionsCompleted
             self.sessionsPlanned = snapshot.sessionsPlanned
             self.totalVolumeKg = snapshot.totalVolumeKg

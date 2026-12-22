@@ -77,7 +77,12 @@ final class Profile {
         max(18, Calendar.current.dateComponents([.year], from: dob, to: .now).year ?? 25)
     }
     var ownedEquipment: Set<Equipment> { Set(equipmentRaw.compactMap(Equipment.init(rawValue:))) }
-    var week: Int { Mesocycle.week(completedSessions: completedSessions, daysPerWeek: daysPerWeek) }
+    /// Week of the 6-week block, on real days (D-77); position-based only until the schedule exists.
+    var week: Int {
+        ScheduleStore.shared.week(for: self)?.week ?? Mesocycle.week(completedSessions: completedSessions, daysPerWeek: daysPerWeek)
+    }
+    /// The week the next workout belongs to: next week once this one is complete.
+    var trainingWeek: Int { ScheduleStore.shared.week(for: self)?.weekForNextSession ?? week }
     var timeZone: TimeZone { TimeZone(identifier: timezoneId) ?? .current }
 }
 

@@ -57,7 +57,20 @@ export async function handleAiInsights(c: Context<AppEnv>) {
   const metrics = computeWeeklyMetrics(req);
   // Tonnage stays in the response for older apps but is kept out of the coach's copy (owner, 22 Dec):
   // the review talks about hard sets and which lifts moved.
-  const { totalVolumeKg: _volume, volumeDeltaPct: _volumeDelta, ...coachMetrics } = metrics;
+  // Comparisons without anything to compare with ("+62 hard sets", "0 of 0 lifts") are left out too.
+  const {
+    totalVolumeKg: _volume,
+    volumeDeltaPct: _volumeDelta,
+    hardSetsDelta,
+    liftsImproved,
+    liftsCompared,
+    ...baseMetrics
+  } = metrics;
+  const coachMetrics = {
+    ...baseMetrics,
+    ...(hardSetsDelta !== null && req.priorHardSets ? { hardSetsDelta } : {}),
+    ...(liftsCompared > 0 ? { liftsImproved, liftsCompared } : {}),
+  };
   const promptData = JSON.stringify({
     weekLabel: req.weekLabel,
     metrics: coachMetrics,

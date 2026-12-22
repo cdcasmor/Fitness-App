@@ -134,7 +134,10 @@ final class SyncService {
         if let km = remote.weekly_mileage_km { local.weeklyMileageKm = km }
         if let c = remote.checkins_mandatory { local.checkinsMandatory = c }
         if let s = remote.soreness_check { local.sorenessCheck = s }
-        if let done = remote.completed_sessions { local.completedSessions = done }
+        if let done = remote.completed_sessions, done != local.completedSessions {
+            local.completedSessions = done
+            if let context = local.modelContext { ScheduleStore.shared.rebuild(profile: local, in: context) }
+        }
         local.updatedAt = remote.updated_at
     }
 

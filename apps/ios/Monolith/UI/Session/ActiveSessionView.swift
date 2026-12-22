@@ -28,7 +28,8 @@ struct ActiveSessionView: View {
     @Query private var logs: [WorkoutLog]
 
     private var dayNumber: Int {
-        ActiveSessionMetrics.dayNumber(completedSessions: profile.completedSessions, daysPerWeek: profile.daysPerWeek)
+        if let week = ScheduleStore.shared.week(for: profile) { return week.isComplete ? 1 : week.done.count + 1 }
+        return ActiveSessionMetrics.dayNumber(completedSessions: profile.completedSessions, daysPerWeek: profile.daysPerWeek)
     }
 
     var body: some View {
@@ -37,7 +38,7 @@ struct ActiveSessionView: View {
                 VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                     SessionTitleHeader(
                         label: model.label,
-                        week: profile.week,
+                        week: model.weekNumber,
                         day: dayNumber,
                         completedSets: model.completedSets,
                         totalSets: model.totalSets

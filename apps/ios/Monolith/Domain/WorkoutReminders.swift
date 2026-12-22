@@ -50,8 +50,10 @@ final class WorkoutReminders {
     }
 
     /// Builds weekly `UNNotificationRequest` items for scheduled training days.
-    nonisolated static func workoutDayRequests(daysPerWeek: Int, hour: Int, minute: Int) -> [UNNotificationRequest] {
-        weekdays(forDaysPerWeek: daysPerWeek).map { weekday in
+    /// `trainingDays` (Monday = 0) are the lifter's own days; without them the default pattern is used.
+    nonisolated static func workoutDayRequests(daysPerWeek: Int, trainingDays: [Int]? = nil, hour: Int, minute: Int) -> [UNNotificationRequest] {
+        let days = trainingDays.map { $0.map { ($0 + 1) % 7 + 1 }.sorted() } ?? weekdays(forDaysPerWeek: daysPerWeek)
+        return days.map { weekday in
             let content = UNMutableNotificationContent()
             content.title = "Training day"
             content.body = "Your Monolith session is ready when you are."
@@ -85,7 +87,7 @@ final class WorkoutReminders {
 
     /// Requests notification authorization if needed and syncs weekly workout-day reminders.
     @discardableResult
-    func syncWorkoutReminders(prefs: ReminderPreferences, daysPerWeek: Int) async -> Bool {
+    func syncWorkoutReminders(prefs: ReminderPreferences, daysPerWeek: Int, trainingDays: [Int]? = nil) async -> Bool {
         savePreferences(prefs)
         let center = UNUserNotificationCenter.current()
         let oldIds = (1...7).map { "\(Self.workoutIdentifierPrefix)\($0)" }
@@ -95,7 +97,8 @@ final class WorkoutReminders {
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
         guard granted else { return false }
 
-        for req in Self.workoutDayRequests(daysPerWeek: daysPerWeek, hour: prefs.reminderHour, minute: prefs.reminderMinute) {
+        for req in Self.workoutDayRequests(daysPerWeek: daysPerWeek, trainingDays: trainingDays,
+                                                hour: prefs.reminderHour, minute: prefs.reminderMinute) {
             try? await center.add(req)
         }
         return true

@@ -39,7 +39,7 @@ enum ExerciseEncyclopedia {
 
     @MainActor
     static func todayPlanned(for profile: Profile, in context: ModelContext) -> [PlannedExercise] {
-        let week = profile.week
+        let week = profile.trainingWeek
         let session = todaySessionIndex(for: profile)
         let predicate = #Predicate<PlannedExercise> { $0.weekNumber == week && $0.sessionIndex == session }
         let descriptor = FetchDescriptor(predicate: predicate, sortBy: [SortDescriptor(\.order)])
@@ -56,7 +56,7 @@ enum ExerciseEncyclopedia {
         let session = todaySessionIndex(for: profile)
         let slot = slotForToday(existingOrders: today.map(\.order), existingBlocks: today.map(\.block))
         let row = PlannedExercise(
-            weekNumber: profile.week, sessionIndex: session, order: slot.order, block: slot.block,
+            weekNumber: profile.trainingWeek, sessionIndex: session, order: slot.order, block: slot.block,
             exerciseId: exerciseId, sets: slot.sets, repMin: slot.repMin, repMax: slot.repMax,
             rpeTarget: slot.rpe
         )

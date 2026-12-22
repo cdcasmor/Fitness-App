@@ -98,7 +98,8 @@ struct ProfileView: View {
                     SettingsToggleRow(title: "Pre-workout soreness check", isOn: $profile.sorenessCheck)
                 }
 
-                RemindersSettingsSection(daysPerWeek: profile.daysPerWeek)
+                RemindersSettingsSection(daysPerWeek: profile.daysPerWeek,
+                                         trainingDays: ScheduleStore.shared.week(for: profile)?.trainingDays)
 
                 SettingsSectionBox(title: "HEALTH") {
                     NavigationLink { WearableSettingsView() } label: {

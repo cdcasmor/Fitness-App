@@ -50,6 +50,12 @@ enum UITestSeed {
         context.insert(WorkoutLog(sessionLabel: "Upper A", startedAt: .now.addingTimeInterval(-86_400),
                                   endedAt: .now.addingTimeInterval(-82_800), sets: [set1]))
         try? context.save()
+        ScheduleStore.shared.refresh(profile: profile, in: context)
+        // Always a training day, whichever weekday the tests run on.
+        ScheduleStore.shared.update(profile) { week, calendar in
+            let today = TrainingWeek.weekday(.now, calendar)
+            week.setTrainingDays(Set((0..<profile.daysPerWeek).map { (today + $0) % 7 }))
+        }
         return container
     }
 }

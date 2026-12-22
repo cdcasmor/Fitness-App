@@ -4,6 +4,7 @@ import SwiftUI
 /// R1: Native SwiftUI Switch toggles in Profile/Settings for workout-day reminders and rest-timer alerts.
 struct RemindersSettingsSection: View {
     let daysPerWeek: Int
+    var trainingDays: [Int]? = nil
     @State private var prefs: ReminderPreferences = WorkoutReminders.shared.loadPreferences()
     @State private var permissionDenied = false
 
@@ -18,7 +19,8 @@ struct RemindersSettingsSection: View {
                         Task {
                             let ok = await WorkoutReminders.shared.syncWorkoutReminders(
                                 prefs: prefs,
-                                daysPerWeek: daysPerWeek
+                                daysPerWeek: daysPerWeek,
+                                trainingDays: trainingDays
                             )
                             permissionDenied = enabled && !ok
                             if !ok { prefs.workoutRemindersEnabled = false }
