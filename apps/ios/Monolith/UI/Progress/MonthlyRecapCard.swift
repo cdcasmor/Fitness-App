@@ -14,13 +14,17 @@ struct MonthlyRecapCard: View {
                     Spacer()
                     Image(systemName: "square.and.arrow.up").foregroundStyle(MonoColor.primary)
                 }
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], alignment: .leading,
-                          spacing: MonoSpacing.s12) {
-                    ForEach(recap.stats.prefix(6), id: \.0) { label, value in
+                // One row of four (owner, 22 Dec): the 4th stat used to wrap onto a row of its own.
+                HStack(alignment: .top, spacing: MonoSpacing.s8) {
+                    ForEach(recap.headline, id: \.0) { label, value in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(value).font(MonoFont.number(MonoTypeSize.title)).foregroundStyle(MonoColor.textPrimary)
+                                .lineLimit(1).minimumScaleFactor(0.7)
                             Text(label).font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+                                .lineLimit(1)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }

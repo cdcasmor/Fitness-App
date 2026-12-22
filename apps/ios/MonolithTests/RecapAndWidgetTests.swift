@@ -23,6 +23,9 @@ struct RecapAndWidgetTests {
                                    proteinHitDays: [date(11, 3), date(11, 3), date(12, 2)], calendar: cal)
         #expect(r?.workouts == 2 && r?.sets == 22 && r?.prs == 1)
         #expect(r?.volumeKg == 22_000 && r?.weightChangeKg == -1.4 && r?.proteinDays == 1)
+        // One row of four on the card: Workouts · Hard sets · PRs · Time (sessions here have zero length).
+        #expect(r?.headline.map(\.0) == ["Workouts", "Hard sets", "PRs", "Time"])
+        #expect(r?.hardSets == 22 && r?.timeText == "0 min")
         #expect(MonthlyRecap.recap(for: date(10, 1), records: records, prDates: [], weights: [], proteinHitDays: [], calendar: cal) == nil)
     }
 
