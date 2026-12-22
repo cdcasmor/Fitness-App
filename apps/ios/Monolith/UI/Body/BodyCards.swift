@@ -8,6 +8,8 @@ struct BodyGoalPaceCard: View {
     let pace: BodyTrend.Pace
     let targets: BodyTargets
     let latestWeight: Double?
+    /// When the target needs a different goal than the saved one (D-74): what it needs, in a sentence.
+    var mismatch: String? = nil
     let onEditGoal: () -> Void
 
     var body: some View {
@@ -26,6 +28,18 @@ struct BodyGoalPaceCard: View {
                 cell("PLANNED", rate(pace.plannedKgPerWeek))
                 cell("ACTUAL", pace.actualKgPerWeek.map(rate) ?? "—")
                 cell("TARGET", targetText)
+            }
+            if let mismatch {
+                Button(action: onEditGoal) {
+                    HStack(alignment: .top, spacing: MonoSpacing.s8) {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(MonoColor.statusLow)
+                        Text(mismatch).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Text("UPDATE").font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.primary)
+                    }
+                }
+                .buttonStyle(.plain)
             }
             if let date = BodyTrend.goalDate(weeksToTarget: pace.weeksToTarget) {
                 Text("At this pace you reach your target around \(date.formatted(.dateTime.month(.abbreviated).day())).")

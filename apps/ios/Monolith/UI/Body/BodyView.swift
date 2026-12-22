@@ -28,7 +28,7 @@ struct BodyView: View {
                     MonoHeading(text: "Body", size: MonoTypeSize.display2)
                 }
                 BodyGoalPaceCard(goal: profile.bodyGoal, pace: pace, targets: targets,
-                                 latestWeight: weights.last?.1) { showTargets = true }
+                                 latestWeight: weights.last?.1, mismatch: mismatch) { showTargets = true }
                 BodyTrendCard(entries: entries, metric: $metric)
                 HStack(spacing: MonoSpacing.s8) {
                     PrimaryButton(title: "Log") { editing = BodyLogEntry(date: .now, weightKg: weights.last?.1) }
@@ -61,11 +61,22 @@ struct BodyView: View {
             }
         }
         .sheet(isPresented: $showTargets) {
-            BodyTargetsSheet(targets: targets) { BodyLogStore.shared.setTargets($0) }
+            NavigationStack { BodyGoalSettingsView(profile: profile) }
         }
         .fullScreenCover(isPresented: $showPhotoCheckIn) {
             BodyCompFlowView(week: profile.week, weightKg: profile.weightKg) { showPhotoCheckIn = false }
         }
+    }
+
+    /// D-74: the target decides the goal; say so when the saved goal points elsewhere.
+    private var mismatch: String? {
+        guard let current = weights.last?.1,
+              let r = GoalFromTarget.resolve(currentKg: current, currentBfPct: entries.last(where: { $0.bfPct != nil })?.bfPct,
+                                             targetKg: targets.weightKg, targetBfPct: targets.bfPct,
+                                             preferredRate: profile.weeklyRatePctBw),
+              r.goal != profile.bodyGoal else { return nil }
+        let pace = r.ratePctBw == 0 ? "" : String(format: " at %+.2g%% a week", r.ratePctBw)
+        return "Your target needs \(r.goal.label)\(pace), but your goal is \(profile.bodyGoal.label)."
     }
 
     private func reload() {

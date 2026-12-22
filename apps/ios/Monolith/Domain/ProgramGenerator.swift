@@ -9,7 +9,15 @@ extension OnboardingDraft {
         d.dob = p.dob
         d.sex = p.sex
         d.heightCm = p.heightCm > 0 ? String(format: "%.0f", p.heightCm) : ""
-        d.weightKg = p.weightKg > 0 ? String(format: "%.1f", p.weightKg) : ""
+        // Latest weigh-in beats the onboarding weight: goal, pace and calories should start from today.
+        let logged = BodyLogStore.shared.entries()
+        let current = logged.last(where: { $0.weightKg != nil })?.weightKg ?? p.weightKg
+        d.weightKg = current > 0 ? String(format: "%.1f", current) : ""
+        let targets = BodyLogStore.shared.targets()
+        d.targetWeightKg = targets.weightKg
+        d.targetBfPct = targets.bfPct
+        d.currentBfPct = logged.last(where: { $0.bfPct != nil })?.bfPct
+        d.hasTarget = targets.weightKg != nil || targets.bfPct != nil
         d.units = p.units
         d.goal = p.goal
         d.bodyGoal = p.bodyGoal

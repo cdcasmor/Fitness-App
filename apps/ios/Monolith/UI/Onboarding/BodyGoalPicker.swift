@@ -10,6 +10,8 @@ struct BodyGoalPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
+            BodyTargetSection(draft: draft)
+            if !draft.hasTarget {
             OnboardingAccentHeader(title: "BODY GOAL (NUTRITION & WEIGHT)")
             VStack(spacing: MonoSpacing.s8) {
                 ForEach(BodyGoal.allCases, id: \.self) { bg in
@@ -37,13 +39,14 @@ struct BodyGoalPicker: View {
                     .buttonStyle(.plain)
                 }
             }
+            }
 
             if draft.bodyGoal != .maintain {
                 OnboardingAccentHeader(title: "TARGET PACE (% BODY WEIGHT / WEEK)")
                 HStack(spacing: MonoSpacing.s8) {
                     ForEach(draft.bodyGoal.ratePresetsPctBw, id: \.self) { rate in
                         let active = abs(draft.weeklyRatePctBw - rate) < 0.01
-                        Button { draft.weeklyRatePctBw = rate } label: {
+                        Button { draft.weeklyRatePctBw = rate; draft.followTarget() } label: {
                             Text(rateLabel(rate))
                                 .font(MonoFont.mono(MonoTypeSize.label2))
                                 .frame(maxWidth: .infinity, minHeight: 42)
@@ -58,7 +61,7 @@ struct BodyGoalPicker: View {
             ForEach(tdee.safeguards) { guardItem in
                 HStack(alignment: .top, spacing: MonoSpacing.s8) {
                     Image(systemName: guardItem.severity == .block ? "xmark.octagon.fill" : "exclamationmark.triangle.fill")
-                        .foregroundStyle(guardItem.severity == .block ? Color.red : MonoColor.primary)
+                        .foregroundStyle(guardItem.severity == .block ? MonoColor.statusOver : MonoColor.primary)
                     Text(guardItem.message)
                         .font(MonoFont.body(MonoTypeSize.label2))
                         .foregroundStyle(MonoColor.textPrimary)
@@ -67,7 +70,7 @@ struct BodyGoalPicker: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
                 .overlay(alignment: .leading) {
-                    Rectangle().fill(guardItem.severity == .block ? Color.red : MonoColor.primary).frame(width: 2)
+                    Rectangle().fill(guardItem.severity == .block ? MonoColor.statusOver : MonoColor.primary).frame(width: 2)
                 }
             }
         }

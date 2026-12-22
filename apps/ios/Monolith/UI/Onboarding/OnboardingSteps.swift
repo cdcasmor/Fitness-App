@@ -135,6 +135,7 @@ struct ReviewStep: View {
     private func create() async {
         isGenerating = true; statusNote = nil
         let profile = draft.makeProfile()
+        draft.saveTarget()
         profile.updatedAt = .now
         context.insert(profile)
         statusNote = await ProgramGenerator.generate(draft: draft, profile: profile, in: context)

@@ -34,34 +34,6 @@ struct BodyLogSheet: View {
     }
 }
 
-/// Weight and body-fat targets for the pace card.
-struct BodyTargetsSheet: View {
-    @State var targets: BodyTargets
-    let onSave: (BodyTargets) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                MonoHeading(text: "Body goal", size: MonoTypeSize.display3)
-                Text("Pace uses the weekly rate from your nutrition goal. Change that in Profile.")
-                    .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
-                BodyNumberField(label: "Target weight", unit: "KG", value: $targets.weightKg, range: 25...350)
-                BodyNumberField(label: "Target body fat", unit: "%", value: $targets.bfPct, range: 3...60)
-                PrimaryButton(title: "Save") {
-                    onSave(targets)
-                    dismiss()
-                }
-                Spacer()
-            }
-            .padding(MonoSpacing.s24)
-            .monoScreen()
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
-        }
-        .presentationDetents([.medium])
-    }
-}
-
 /// Optional decimal field; validates only when filled in (M6).
 struct BodyNumberField: View {
     let label: String

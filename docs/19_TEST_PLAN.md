@@ -140,3 +140,6 @@ Two layers: **automated** (runs on every PR) and **on-device** (the owner, after
 - **Your month:** Workouts · Hard sets · PRs · Time on one row; share card leads with the same four.
 - **Strength:** est. 1RM line in body type like Milestones; change says "since start".
 - **Workout clock:** big clock = total time; during rest "Rest m:ss / target", amber when over; bar + "Lifting x% · plan ~y%"; summary shows the Rhythm card.
+- **+ menus (round 12b):** Fuel and Progress menus open beside the button (not the top-left); Today's rows stay on screen with the × visible. "Body scan photos" opens the camera straight away and moves on to side and back.
+- **Program overview:** "6 days a week. Upper A · Lower A · … : upper and lower body each 3× a week"; each week shows its phase, effort and a one-line purpose; next week's sessions show the new planned RPE.
+- **Goal follows target:** Profile › Body goal asks "Do you have a target?"; a 102 kg target from 112.5 kg shows Cut −0.5%/week, about 19 weeks; saving updates calories. Body screen flags a goal that doesn't match the target.
