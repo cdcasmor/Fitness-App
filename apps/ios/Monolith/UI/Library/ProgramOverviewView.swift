@@ -56,7 +56,11 @@ struct ProgramOverviewView: View {
                 .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
             ProgressView(value: progress.fraction).tint(MonoColor.primary)
                 .accessibilityLabel("\(progress.done) of \(progress.total) sessions done")
-            VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+            Text("Effort rises each week, then week 6 recovers. RPE is how hard a set feels: 10 means no reps left, 8 means 2 left \"in reserve\".")
+                .font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, MonoSpacing.s4)
+            VStack(alignment: .leading, spacing: MonoSpacing.s12) {
                 ForEach(summary.weekPlan, id: \.week) { item in
                     let isCurrent = item.week == progress.week
                     HStack(alignment: .firstTextBaseline, spacing: MonoSpacing.s8) {
@@ -64,14 +68,23 @@ struct ProgramOverviewView: View {
                             .font(MonoFont.mono(MonoTypeSize.label2))
                             .foregroundStyle(isCurrent ? MonoColor.primary : MonoColor.secondary)
                             .frame(width: 24, alignment: .leading)
-                        Text(item.phase)
-                            .font(MonoFont.body(MonoTypeSize.label2))
-                            .foregroundStyle(isCurrent ? MonoColor.textPrimary : MonoColor.secondary)
-                        Spacer()
-                        Text(item.rpeRange)
-                            .font(MonoFont.mono(MonoTypeSize.label3))
-                            .foregroundStyle(item.isDeload ? MonoColor.primary : MonoColor.secondary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(item.phase)
+                                    .font(MonoFont.body(MonoTypeSize.label1).weight(isCurrent ? .semibold : .regular))
+                                    .foregroundStyle(isCurrent ? MonoColor.textPrimary : MonoColor.secondary)
+                                Spacer()
+                                Text(item.rpeRange)
+                                    .font(MonoFont.mono(MonoTypeSize.label3))
+                                    .foregroundStyle(item.isDeload || isCurrent ? MonoColor.primary : MonoColor.secondary)
+                            }
+                            Text(item.focus)
+                                .font(MonoFont.body(MonoTypeSize.label2))
+                                .foregroundStyle(MonoColor.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
             .padding(.top, MonoSpacing.s8)

@@ -67,11 +67,43 @@ enum ProgramRationale {
         }
     }
 
-    /// How often each muscle comes round in a week, in words.
-    static func frequency(daysPerWeek: Int, sessionCount: Int) -> String {
-        let times = Double(daysPerWeek) / Double(max(1, sessionCount))
-        if times < 0.9 { return "each session comes round less than once a week" }
-        return times < 1.6 ? "each session once a week" : "each session about twice a week"
+    /// The week in words (owner, 22 Dec): the rotation, then how often each kind of day comes round.
+    /// "Upper A · Lower A · Upper B · Lower B · Upper C · Lower C: upper and lower body each 3× a week."
+    static func weekStructure(labels: [String], daysPerWeek: Int) -> String {
+        let names = labels.map { $0.capitalized }
+        let perSession = Double(daysPerWeek) / Double(max(1, names.count))
+        func base(_ name: String) -> String {
+            let parts = name.split(separator: " ")
+            guard parts.count > 1, let last = parts.last, last.count == 1, last.first?.isLetter == true else { return name }
+            return parts.dropLast().joined(separator: " ")
+        }
+        var order: [String] = []
+        var counts: [String: Double] = [:]
+        for n in names {
+            let b = base(n)
+            if counts[b] == nil { order.append(b) }
+            counts[b, default: 0] += perSession
+        }
+        func times(_ v: Double) -> String {
+            let r = (v * 2).rounded() / 2
+            return r == r.rounded() ? "\(Int(r))×" : String(format: "%.1f×", r)
+        }
+        let rotation = names.joined(separator: " · ")
+        if order.count < names.count, order.count <= 3 {
+            var groups = order.map { $0.lowercased() }
+            if groups == ["upper", "lower"] { groups = ["upper", "lower body"] }
+            func list(_ items: [String]) -> String {
+                items.count <= 2 ? items.joined(separator: " and ")
+                    : items.dropLast().joined(separator: ", ") + " and " + items.last!
+            }
+            let same = Set(order.map { times(counts[$0] ?? 0) }).count == 1
+            let tail = same
+                ? "\(list(groups)) each \(times(counts[order[0]] ?? 0)) a week"
+                : order.map { "\($0.lowercased()) \(times(counts[$0] ?? 0))" }.joined(separator: ", ") + " a week"
+            return "\(rotation): \(tail)"
+        }
+        if perSession < 0.9 { return "\(rotation): each session comes round less than once a week" }
+        return "\(rotation): each session \(times(perSession)) a week"
     }
 
     static func periodizationLabel(for raw: String?) -> String? {
@@ -117,11 +149,12 @@ enum ProgramRationale {
         let headline = SplitKind.headline(kind, daysPerWeek: daysPerWeek, sessionLengthMin: sessionLengthMin)
         if !storedWhy.isEmpty {
             return Summary(kind: kind, split: headline, periodizationLabel: periodLabel, sessions: sessions,
-                           weeklySets: weekly, weeklyMuscleSets: muscles, weekPlan: sixWeekPlan,
-                           reasons: Array(storedWhy.prefix(4)), personal: true)
+                           weeklySets: weekly, weeklyMuscleSets: muscles, weekPlan: weekPlan(experience: experience, goal: goal),
+                           reasons: ["\(daysPerWeek) days a week. \(weekStructure(labels: sessions.map(\.label), daysPerWeek: daysPerWeek))."]
+                               + storedWhy.prefix(3), personal: true)
         }
         var reasons: [String] = []
-        reasons.append("\(daysPerWeek) days a week on \(kind.label.lowercased()): \(frequency(daysPerWeek: daysPerWeek, sessionCount: sessions.count)).")
+        reasons.append("\(daysPerWeek) days a week. \(weekStructure(labels: sessions.map(\.label), daysPerWeek: daysPerWeek)).")
         let repNote = repRangeSummary(rows: rows)
         switch goal {
         case .strength:
@@ -140,7 +173,7 @@ enum ProgramRationale {
         }
         reasons.append("Week 6 is a deload: same exercises, lighter loads, to recover before the next block.")
         return Summary(kind: kind, split: headline, periodizationLabel: periodLabel, sessions: sessions,
-                       weeklySets: weekly, weeklyMuscleSets: muscles, weekPlan: sixWeekPlan,
+                       weeklySets: weekly, weeklyMuscleSets: muscles, weekPlan: weekPlan(experience: experience, goal: goal),
                        reasons: reasons, personal: false)
     }
 }

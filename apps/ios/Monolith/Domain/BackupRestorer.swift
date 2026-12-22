@@ -134,7 +134,7 @@ enum BackupRestorer {
             let localStamp = local.map { BackupCodec.program($0).stamp }
             if BackupMerge.shouldRestoreProgram(remoteStamp: remote.stamp, localStamp: localStamp,
                                                 localHasHistory: hadHistory) {
-                ProgramStore.replaceProgram(with: BackupCodec.makeProgram(remote), in: context)
+                ProgramStore.replaceProgram(with: BackupCodec.makeProgram(remote), in: context, mesocycle: false)
             }
         }
 

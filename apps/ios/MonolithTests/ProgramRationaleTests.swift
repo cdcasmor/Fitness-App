@@ -80,3 +80,49 @@ final class ProgramRationaleTests: XCTestCase {
         XCTAssertTrue(s.reasons[0].contains("twice a week"))
     }
 }
+
+import Testing
+
+@Suite("Week structure and mesocycle (22 Dec)")
+struct WeekStructureAndMesocycleTests {
+    @Test func upperLowerSixDaysSaysEachHalfThreeTimes() {
+        let s = ProgramRationale.weekStructure(
+            labels: ["UPPER A", "LOWER A", "UPPER B", "LOWER B", "UPPER C", "LOWER C"], daysPerWeek: 6)
+        #expect(s == "Upper A · Lower A · Upper B · Lower B · Upper C · Lower C: upper and lower body each 3× a week")
+    }
+
+    @Test func fourDayUpperLowerTwiceAWeek() {
+        let s = ProgramRationale.weekStructure(labels: ["UPPER A", "LOWER A", "UPPER B", "LOWER B"], daysPerWeek: 4)
+        #expect(s.hasSuffix("upper and lower body each 2× a week"))
+    }
+
+    @Test func distinctSessionsRepeatedTwice() {
+        let s = ProgramRationale.weekStructure(labels: ["PUSH", "PULL", "LEGS"], daysPerWeek: 6)
+        #expect(s == "Push · Pull · Legs: each session 2× a week")
+    }
+
+    @Test func effortRisesThenDeloads() {
+        let weeks = Mesocycle.outline(experience: .intermediate, goal: .strength)
+        #expect(weeks.map(\.mainRpe) == [7, 7.5, 8, 8.5, 9, 6])
+        #expect(weeks.last?.isDeload == true)
+        #expect(weeks.map(\.phase) == ["Accumulation", "Accumulation", "Progression", "Progression", "Overreach", "Deload"])
+    }
+
+    @Test func beginnersStopShortOfFailure() {
+        #expect(Mesocycle.outline(experience: .beginner, goal: .hypertrophy).map(\.mainRpe) == [7, 7, 7.5, 8, 8.5, 6])
+    }
+
+    @Test func hypertrophyAccessoriesGoHalfAPointHarder() {
+        #expect(Mesocycle.rpe(week: 5, repMax: 12, experience: .advanced, goal: .hypertrophy) == 9.5)
+        #expect(Mesocycle.rpe(week: 5, repMax: 6, experience: .advanced, goal: .hypertrophy) == 9)
+        #expect(Mesocycle.rpe(week: 5, repMax: 12, experience: .advanced, goal: .strength) == 9)
+        #expect(Mesocycle.rpe(week: 6, repMax: 12, experience: .advanced, goal: .hypertrophy) == 6)
+    }
+
+    @Test func overviewTextComesFromTheSameTable() {
+        let plan = ProgramRationale.weekPlan(experience: .intermediate, goal: .strength)
+        #expect(plan.first?.rpeRange == "RPE 7 · 3 in reserve")
+        #expect(plan.last?.rpeRange == "RPE 6 · light")
+        #expect(plan.allSatisfy { !$0.focus.isEmpty })
+    }
+}

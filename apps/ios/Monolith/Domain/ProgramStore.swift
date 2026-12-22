@@ -12,6 +12,7 @@ enum ProgramStore {
     static func onLaunch(in context: ModelContext, profile: Profile,
                          client: any NsodServicing = NsodClient()) async {
         ensureSixWeekProgram(in: context, profile: profile)
+        applyMesocycle(in: context, profile: profile)
         ProgramSchedule.refresh(in: context)
         WorkoutLiveActivityManager.endIfOrphaned()
         _ = await flushPendingSyncs(in: context, client: client)
@@ -49,6 +50,7 @@ enum ProgramStore {
             }
             existingFlat.forEach { context.delete($0) }
         }
+        applyMesocycle(to: program, experience: profile.experience, fromWeek: existingFlat.isEmpty ? 1 : 2)
         context.insert(program)
         try? context.save()
         ProgramSchedule.save(ProgramBuilder.schedule(of: program))
@@ -71,7 +73,12 @@ enum ProgramStore {
     }
 
     /// Replaces the entire active program (e.g., when equipment changes or AI generates a new block).
-    static func replaceProgram(with program: TrainingProgram, in context: ModelContext) {
+    /// `mesocycle`: give a new program its weekly planned RPE (D-73). A restored backup keeps its own numbers.
+    static func replaceProgram(with program: TrainingProgram, in context: ModelContext, mesocycle: Bool = true) {
+        if mesocycle {
+            let experience = (try? context.fetch(FetchDescriptor<Profile>()))?.first?.experience ?? .intermediate
+            applyMesocycle(to: program, experience: experience)
+        }
         try? context.delete(model: TrainingProgram.self)
         try? context.delete(model: ProgramWeek.self)
         try? context.delete(model: ProgramDay.self)
@@ -108,7 +115,7 @@ enum ProgramStore {
         slot.sets = sets
         slot.loadKg = target.loadKg
         slot.repsTarget = target.repsTarget
-        slot.rpeTarget = target.rpeTarget
+        // The target week keeps its own planned RPE (D-73); NSOD's rpeTarget is last session's, copied forward.
         slot.prevTooHard = prevTooHard
         let painPrefix = jointPain ? "Joint pain reported — tap swap before your first set. " : ""
         slot.reason = painPrefix + target.reason

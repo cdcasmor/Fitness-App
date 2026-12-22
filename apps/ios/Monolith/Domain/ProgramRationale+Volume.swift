@@ -58,12 +58,11 @@ extension ProgramRationale {
         }.sorted { $0.sets == $1.sets ? $0.muscle < $1.muscle : $0.sets > $1.sets }
     }
 
-    static let sixWeekPlan: [WeekOutline] = [
-        .init(week: 1, phase: "Accumulation", rpeRange: "RPE 7.5–8", focus: "Lock in working weights and form.", isDeload: false),
-        .init(week: 2, phase: "Accumulation", rpeRange: "RPE 8", focus: "Match or beat reps with clean technique.", isDeload: false),
-        .init(week: 3, phase: "Progression", rpeRange: "RPE 8–8.5", focus: "Push load or reps each session (NSOD).", isDeload: false),
-        .init(week: 4, phase: "Progression", rpeRange: "RPE 8.5", focus: "Sustained progressive overload.", isDeload: false),
-        .init(week: 5, phase: "Overreach", rpeRange: "RPE 8.5–9", focus: "Peak working effort before recovery.", isDeload: false),
-        .init(week: 6, phase: "Deload", rpeRange: "RPE 6.5", focus: "Same lifts, lighter loads to shed fatigue.", isDeload: true),
-    ]
+    /// The 6-week outline the overview shows, straight from the mesocycle table that sets planned RPE (D-73).
+    static func weekPlan(experience: Experience, goal: Goal) -> [WeekOutline] {
+        Mesocycle.outline(experience: experience, goal: goal).map {
+            WeekOutline(week: $0.week, phase: $0.phase, rpeRange: Mesocycle.effortText($0), focus: $0.purpose,
+                        isDeload: $0.isDeload)
+        }
+    }
 }
