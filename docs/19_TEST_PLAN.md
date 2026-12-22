@@ -131,3 +131,12 @@ Two layers: **automated** (runs on every PR) and **on-device** (the owner, after
 - **M8 Train Carousel:** Train › Today's workout swipes horizontally: Completed (left) · Today (center, default) · Upcoming (right); tapping opens the matching log or workout detail; VoiceOver adjustable action works.
 - **M9 Session Ergonomics:** Header actions (`HOW`, `SWAP`, `SKIP`, `DO NEXT`) stay single-line; swipe-left or long-press an exercise removes it with confirmation + Undo banner; set fields have 44pt targets and a keyboard toolbar (`−/+` load by equipment increment, `Next`, half-step RPE chips, `Done`).
 - **M10 Fuel & Progress FABs:** Fuel has a floating `+` opening Add Food; Progress has a floating `+` opening Manual log / Photo AI (`±3–5%` range & lighting caveats) / InBody–DEXA scan; body check-ins sync to cloud backup (`backup_items`).
+
+## Round 12 on-device checks (22 Dec, polish)
+
+- **Body card (Today and Progress):** switch Weight ↔ Body fat: the big number, its weekly change and the note change with it (body fat shows `%` and its source; "—" with a hint when none). The chart starts at the first entry with no empty days; one entry shows a hint, not an empty line.
+- **+ menus:** every + (Today body camera, Fuel, Progress, Train) blurs the screen and stacks options; × and tapping outside close it; each option opens the right screen (Fuel: barcode scanner, meal photo, Quick add, search). "+ ADD FOOD" still opens search. The last card on Fuel/Progress/Train scrolls clear of the +.
+- **Weekly insights:** HARD SETS tile with change vs last week; each lift shows est. 1RM with ↑/↓/SAME/FIRST TIME and "X of Y lifts improved". The AI summary doesn't quote tonnage (after the Worker deploy).
+- **Your month:** Workouts · Hard sets · PRs · Time on one row; share card leads with the same four.
+- **Strength:** est. 1RM line in body type like Milestones; change says "since start".
+- **Workout clock:** big clock = total time; during rest "Rest m:ss / target", amber when over; bar + "Lifting x% · plan ~y%"; summary shows the Rhythm card.
