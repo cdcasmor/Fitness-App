@@ -62,7 +62,11 @@ struct BodyTrendChartView: View {
     var height: CGFloat = 160
     @State private var selectedDate: Date?
 
-    private var raw: [(Date, Double)] { entries.compactMap { e in metric.value(e).map { (e.date, $0) } } }
+    /// Last 12 weeks only, so an old reading doesn't stretch the date axis.
+    private var raw: [(Date, Double)] {
+        let cutoff = Date.now.addingTimeInterval(-84 * 86_400)
+        return entries.filter { $0.date >= cutoff }.compactMap { e in metric.value(e).map { (e.date, $0) } }
+    }
 
     private var selectedPoint: (Date, Double)? {
         guard let target = selectedDate, !raw.isEmpty else { return nil }
@@ -70,8 +74,8 @@ struct BodyTrendChartView: View {
     }
 
     var body: some View {
-        let weekly = BodyTrend.weeklyAverages(raw)
-        if weekly.isEmpty {
+        let trend = BodyCardSummary.trendPoints(raw)
+        if trend.isEmpty {
             Text("No \(metric.rawValue.lowercased()) logged in the last 12 weeks.")
                 .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
                 .frame(maxWidth: .infinity, minHeight: min(height, 90))
@@ -81,14 +85,19 @@ struct BodyTrendChartView: View {
                     Text("\(sel.0.formatted(.dateTime.month(.abbreviated).day())): \(String(format: "%.1f %@", sel.1, metric.unit))")
                         .font(MonoFont.mono(MonoTypeSize.label3))
                         .foregroundStyle(MonoColor.primary)
+                } else if raw.count < 2 {
+                    Text("Log one more \(metric == .weight ? "weigh-in" : "reading") to see your trend")
+                        .font(MonoFont.mono(MonoTypeSize.label3))
+                        .foregroundStyle(MonoColor.secondary)
                 }
                 Chart {
                     ForEach(Array(raw.enumerated()), id: \.offset) { _, p in
                         PointMark(x: .value("Day", p.0), y: .value(metric.rawValue, p.1))
-                            .foregroundStyle(MonoColor.secondary.opacity(0.5)).symbolSize(16)
+                            .foregroundStyle(raw.count < 2 ? MonoColor.primary : MonoColor.secondary.opacity(0.5))
+                            .symbolSize(raw.count < 2 ? 48 : 16)
                     }
-                    ForEach(weekly, id: \.weekStart) { w in
-                        LineMark(x: .value("Week", w.weekStart), y: .value("Weekly average", w.average))
+                    ForEach(Array(trend.enumerated()), id: \.offset) { _, w in
+                        LineMark(x: .value("Week", w.date), y: .value("Weekly average", w.value))
                             .foregroundStyle(MonoColor.primary).lineStyle(StrokeStyle(lineWidth: 2))
                     }
                     if let sel = selectedPoint {
@@ -97,6 +106,7 @@ struct BodyTrendChartView: View {
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     }
                 }
+                .chartXScale(domain: BodyCardSummary.dateDomain(raw.map(\.0)) ?? Date.now...Date.now)
                 .chartXSelection(value: $selectedDate)
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartXAxis {
@@ -117,7 +127,11 @@ struct BodyTrendCard: View {
     let entries: [BodyLogEntry]
     @Binding var metric: BodyMetric
 
-    private var raw: [(Date, Double)] { entries.compactMap { e in metric.value(e).map { (e.date, $0) } } }
+    /// Last 12 weeks only, so an old reading doesn't stretch the date axis.
+    private var raw: [(Date, Double)] {
+        let cutoff = Date.now.addingTimeInterval(-84 * 86_400)
+        return entries.filter { $0.date >= cutoff }.compactMap { e in metric.value(e).map { (e.date, $0) } }
+    }
 
     var body: some View {
         let weekly = BodyTrend.weeklyAverages(raw)

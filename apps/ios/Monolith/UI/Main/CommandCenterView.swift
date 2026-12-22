@@ -78,7 +78,7 @@ struct CommandCenterView: View {
 
                 sectionLabel("Body")
                 NavigationLink { BodyView(profile: profile) } label: {
-                    BodyTrackerCard(ratePctBw: profile.weeklyRatePctBw)
+                    BodyTrackerCard(ratePctBw: profile.weeklyRatePctBw, reservesActionSpace: true)
                 }
                 .buttonStyle(.plain)
                 .overlay(alignment: .topTrailing) {
