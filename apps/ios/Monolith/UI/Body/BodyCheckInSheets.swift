@@ -52,7 +52,7 @@ extension BodyCheckIn {
     static func actions(select: @escaping (BodyCheckIn) -> Void) -> [QuickAction] {
         [
             QuickAction(id: "body-manual", title: "Log weight & measurements", systemImage: "scalemass") { select(.manual) },
-            QuickAction(id: "body-photo", title: "Body scan photos", systemImage: "camera.viewfinder",
+            QuickAction(id: "body-photo", title: "Body scan photos", systemImage: "camera",
                         subtitle: "Opens the camera · AI body-fat estimate (±3–5%)", badge: ProgressPhotoStore.shared.isDue()) { select(.photo) },
             QuickAction(id: "body-scan", title: "Photo of a scan", systemImage: "doc.text.viewfinder",
                         subtitle: "Opens the camera · InBody or DEXA printout") { select(.scan) },
