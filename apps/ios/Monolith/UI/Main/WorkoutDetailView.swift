@@ -18,7 +18,7 @@ struct WorkoutDetailView: View {
     private var count: Int { ProgramSchedule.count }
     private var isToday: Bool { ScheduleNav.today(completed: profile.completedSessions, count: count) == sessionIndex }
 
-    private var activeWeek: Int { selectedWeek ?? profile.week }
+    private var activeWeek: Int { selectedWeek ?? profile.trainingWeek }
     private var items: [PlannedExercise] {
         let forWeek = planned.filter { $0.weekNumber == activeWeek && $0.sessionIndex == sessionIndex }
         if !forWeek.isEmpty { return forWeek }
@@ -29,12 +29,7 @@ struct WorkoutDetailView: View {
 
     private var summary: WorkoutEstimates.Summary {
         let specs = items.map {
-            WorkoutEstimates.SlotSpec(
-                block: $0.block,
-                sets: $0.sets,
-                rpeTarget: $0.rpeTarget,
-                equipment: $0.exercise?.equipment
-            )
+            WorkoutEstimates.SlotSpec(block: $0.block, sets: $0.sets, rpeTarget: $0.rpeTarget, equipment: $0.exercise?.equipment)
         }
         return WorkoutEstimates.summary(sessionLabel: label, goal: profile.goal, week: profile.week, slots: specs)
     }
@@ -49,7 +44,7 @@ struct WorkoutDetailView: View {
                     week: activeWeek
                 )
                 weekSelector
-                ReadinessAdjustBanner(rule: readinessRule, score: HealthService.shared.result?.score)
+                ReadinessAdjustBanner(rule: readinessRule, score: HealthService.shared.result?.score, easing: easing)
                 WorkoutStatStrip(summary: summary)
                 WarmCoolSection(title: "Warm-up", minutes: 8, lines: CardioPlanner.warmUp(
                     firstExerciseName: items.first?.exercise?.name ?? "first lift", workingKg: items.first?.loadKg ?? 0))
@@ -83,7 +78,7 @@ struct WorkoutDetailView: View {
         }
         .confirmationDialog("Skip \(label)?", isPresented: $confirmSkip, titleVisibility: .visible) {
             Button("Skip — move on to \(ProgramSchedule.label(sessionIndex + 1))") {
-                profile.completedSessions = ScheduleNav.skipToday(completed: profile.completedSessions)
+                ScheduleStore.shared.skip(profile: profile)
                 dismiss()
             }
         } message: {
@@ -181,8 +176,13 @@ struct WorkoutDetailView: View {
         }
     }
 
+    /// Lighter sessions after a long break (D-77); a deload week is already light.
+    private var easing: Bool {
+        (ScheduleStore.shared.week(for: profile)?.easeSessions ?? 0) > 0 && activeWeek != ProgramTemplate.totalWeeks
+    }
+
     private var readinessRule: ReadinessAdjust.Rule {
-        ReadinessAdjust.rule(for: HealthService.shared.result, deloadWeek: activeWeek == ProgramTemplate.totalWeeks)
+        easing ? .deload : ReadinessAdjust.rule(for: HealthService.shared.result, deloadWeek: activeWeek == ProgramTemplate.totalWeeks)
     }
 
     private func start() {

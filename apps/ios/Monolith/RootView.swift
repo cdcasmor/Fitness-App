@@ -21,9 +21,12 @@ struct RootView: View {
                     .task {
                         guard !UITestSeed.isActive else { return }
                         WatchSessionBridge.shared.activateIfNeeded() // link ready before the first workout
+                        // An existing schedule is current straight away; the first one waits for restored history.
+                        if ScheduleStore.shared.week(for: profile) != nil { ScheduleStore.shared.refresh(profile: profile, in: context) }
                         _ = await auth.restoreAndRefreshIfNeeded()
                         await ProgramStore.onLaunch(in: context, profile: profile)
                         await auth.syncNow(in: context)
+                        ScheduleStore.shared.refresh(profile: profile, in: context)
                     }
             } else if auth.isSignedIn || auth.skippedAuthForLocalMode {
                 OnboardingView()
@@ -33,6 +36,10 @@ struct RootView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
+            // A new day can mean a new week or a missed workout.
+            if phase == .active, let profile = profiles.first, ScheduleStore.shared.week(for: profile) != nil {
+                ScheduleStore.shared.refresh(profile: profile, in: context)
+            }
             guard auth.isSignedIn, !UITestSeed.isActive else { return }
             if phase == .active {
                 WorkoutLiveActivityManager.endIfOrphaned()

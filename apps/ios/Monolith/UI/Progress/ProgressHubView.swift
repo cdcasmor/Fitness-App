@@ -87,7 +87,7 @@ struct ProgressHubView: View {
     /// This week and this month share the top slot with a toggle (owner, 22 Dec).
     @ViewBuilder private var weekOrMonth: some View {
         HStack {
-            section(monthly ? "This month" : "This week")
+            section(monthly ? "This month" : showsLastWeek ? "Last week" : "This week")
             Spacer()
             DayWeekToggle(weekly: $monthly, first: "Week", second: "Month")
         }
@@ -104,6 +104,12 @@ struct ProgressHubView: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// Until this week has its first workout, the review is last week's.
+    private var showsLastWeek: Bool {
+        guard let week = ScheduleStore.shared.week(for: profile) else { return false }
+        return week.done.isEmpty && (week.previous?.done ?? 0) > 0
     }
 
     private var checkInFab: some View {

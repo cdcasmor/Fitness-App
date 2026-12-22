@@ -8,8 +8,9 @@ struct UpNextRow: View {
     let trainedThisWeek: Int
 
     var body: some View {
-        let next = ScheduleNav.upNext(completed: profile.completedSessions, count: ProgramSchedule.count,
-                                      daysPerWeek: profile.daysPerWeek, doneThisWeek: trainedThisWeek)
+        let next = ScheduleStore.shared.week(for: profile).map { Array($0.remaining(from: profile.completedSessions).dropFirst()) }
+            ?? ScheduleNav.upNext(completed: profile.completedSessions, count: ProgramSchedule.count,
+                                  daysPerWeek: profile.daysPerWeek, doneThisWeek: trainedThisWeek)
         if !next.isEmpty {
             VStack(alignment: .leading, spacing: MonoSpacing.s8) {
                 Text("Up next this week").font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)

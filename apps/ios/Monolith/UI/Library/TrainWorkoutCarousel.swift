@@ -40,9 +40,21 @@ struct TrainWorkoutCarousel: View {
         list.append(.today(todayIndex))
         let upcomingCount = min(3, max(1, sessionCount - 1))
         for offset in 1...upcomingCount {
-            list.append(.upcoming(offset: offset, sessionIndex: (todayIndex + offset) % sessionCount))
+            list.append(.upcoming(offset: offset, sessionIndex: upcomingIndex(offset)))
         }
         return list
+    }
+
+    private func upcomingIndex(_ offset: Int) -> Int {
+        guard let week = ScheduleStore.shared.week(for: profile),
+              let counter = week.upcoming(after: profile.completedSessions, limit: offset).last else { return (todayIndex + offset) % sessionCount }
+        return counter % sessionCount
+    }
+
+    /// On a rest day the centre card is the next workout, not today's.
+    private var trainsToday: Bool {
+        guard let week = ScheduleStore.shared.week(for: profile) else { return true }
+        return week.day(now: .now, calendar: NutritionDays.calendar(profile.timeZone)) == .train
     }
 
     private var currentItem: CardItem {
@@ -50,14 +62,14 @@ struct TrainWorkoutCarousel: View {
     }
 
     private func exerciseCount(for sessionIndex: Int) -> Int {
-        let count = planned.filter { $0.weekNumber == profile.week && $0.sessionIndex == sessionIndex }.count
+        let count = planned.filter { $0.weekNumber == profile.trainingWeek && $0.sessionIndex == sessionIndex }.count
         return count > 0 ? count : ProgramSchedule.session(sessionIndex).exerciseIds.count
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s8) {
             HStack {
-                MonoLabel(text: currentItem.headerTitle, color: MonoColor.secondary)
+                MonoLabel(text: currentItem.id == "today" && !trainsToday ? "Next workout" : currentItem.headerTitle, color: MonoColor.secondary)
                 Spacer()
                 HStack(spacing: MonoSpacing.s4) {
                     ForEach(items) { item in
@@ -115,8 +127,9 @@ struct TrainWorkoutCarousel: View {
             NavigationLink { WorkoutDetailView(profile: profile, sessionIndex: index) } label: {
                 LibraryTodayHeroCard(
                     sessionLabel: ProgramSchedule.label(index),
-                    week: profile.week,
-                    exerciseCount: exerciseCount(for: index)
+                    week: profile.trainingWeek,
+                    exerciseCount: exerciseCount(for: index),
+                    badgeText: trainsToday ? "TODAY'S WORKOUT" : "NEXT WORKOUT"
                 )
             }
             .buttonStyle(.plain)
@@ -125,10 +138,10 @@ struct TrainWorkoutCarousel: View {
             NavigationLink { WorkoutDetailView(profile: profile, sessionIndex: index) } label: {
                 LibraryTodayHeroCard(
                     sessionLabel: ProgramSchedule.label(index),
-                    week: profile.week,
+                    week: profile.trainingWeek,
                     exerciseCount: exerciseCount(for: index),
                     badgeText: offset == 1 ? "NEXT UP" : "UPCOMING",
-                    secondaryBadge: String(format: "WEEK %02d", profile.week),
+                    secondaryBadge: String(format: "WEEK %02d", profile.trainingWeek),
                     subtitle: "\(exerciseCount(for: index)) EXERCISES · PREVIEW",
                     highlighted: false
                 )

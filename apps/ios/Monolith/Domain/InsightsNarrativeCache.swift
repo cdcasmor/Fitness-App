@@ -12,7 +12,7 @@ enum InsightsNarrativeCache {
 
     /// What the summary depends on; a change here means the cached text is out of date.
     static func key(_ s: WeeklyInsightsMetrics.Snapshot) -> String {
-        "\(s.weekLabel)|\(s.sessionsCompleted)/\(s.sessionsPlanned)|\(s.hardSets)|\(s.prs.count)|\(s.nutritionLoggedDays)"
+        "\(s.weekLabel)|\(s.inProgress)|\(s.sessionsCompleted)/\(s.sessionsPlanned)|\(s.hardSets)|\(s.prs.count)|\(s.nutritionLoggedDays)"
     }
 
     static func load(for snapshot: WeeklyInsightsMetrics.Snapshot, defaults: UserDefaults = .standard) -> AiInsightsClient.Narrative? {

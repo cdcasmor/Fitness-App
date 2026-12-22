@@ -20,7 +20,7 @@ struct WeeklyInsightsCard: View {
             HStack(spacing: MonoSpacing.s16) {
                 statChip("SESSIONS", "\(snapshot.sessionsCompleted)/\(snapshot.sessionsPlanned)")
                 statChip("HARD SETS", "\(snapshot.hardSets)")
-                statChip("NUTRITION", "\(snapshot.nutritionOnTargetDays)/7D")
+                statChip("NUTRITION", "\(snapshot.nutritionOnTargetDays)/\(snapshot.days)D")
             }
         }
         .padding(MonoSpacing.s16)
@@ -75,10 +75,10 @@ struct WeeklyInsightsView: View {
 
     private var metricsGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: MonoSpacing.s12) {
-            metricTile("ADHERENCE", "\(snapshot.adherencePct)%", sub: "\(snapshot.sessionsCompleted)/\(snapshot.sessionsPlanned) SESSIONS", accent: true)
+            metricTile("ADHERENCE", "\(snapshot.adherencePct)%", sub: "\(snapshot.sessionsCompleted)/\(snapshot.sessionsPlanned) SESSIONS\(snapshot.inProgress ? " SO FAR" : snapshot.dropped > 0 ? " · \(snapshot.dropped) DROPPED" : "")", accent: true)
             metricTile("HARD SETS", "\(snapshot.hardSets)", sub: snapshot.hardSetsDeltaLabel, accent: false)
             metricTile("AVG EFFORT", snapshot.averageRpe.map { String(format: "RPE %.1f", $0) } ?? "—", sub: "LOGGED SETS", accent: false)
-            metricTile("FUEL ON TARGET", "\(snapshot.nutritionOnTargetDays)/7", sub: "\(snapshot.nutritionConsistencyPct)% CONSISTENCY", accent: false)
+            metricTile("FUEL ON TARGET", "\(snapshot.nutritionOnTargetDays)/\(snapshot.days)", sub: "\(snapshot.nutritionConsistencyPct)% CONSISTENCY", accent: false)
         }
     }
 
@@ -117,7 +117,7 @@ struct WeeklyInsightsView: View {
                 }
             }
             VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                MonoLabel(text: "NEXT WEEK FOCUS", color: MonoColor.secondary)
+                MonoLabel(text: snapshot.inProgress ? "FOCUS" : "NEXT WEEK FOCUS", color: MonoColor.secondary)
                 Text(displayedNarrative.focusNextWeek)
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.textPrimary)

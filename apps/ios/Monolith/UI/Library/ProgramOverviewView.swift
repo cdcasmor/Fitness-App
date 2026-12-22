@@ -15,7 +15,7 @@ struct ProgramOverviewView: View {
     }
     private var nextIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
     private var progress: BlockProgress {
-        BlockProgress(completedSessions: profile.completedSessions, daysPerWeek: profile.daysPerWeek)
+        BlockProgress(profile: profile)
     }
 
     var body: some View {
@@ -24,6 +24,7 @@ struct ProgramOverviewView: View {
                 ProgramSummaryCards(summary: summary, goal: profile.goal)
                     .accessibilityElement(children: .contain)
                 progressCard
+                TrainingDaysCard(profile: profile)
                 ForEach(summary.sessions, id: \.label) { session in
                     let index = session.rows.first?.sessionIndex ?? 0
                     NavigationLink { WorkoutDetailView(profile: profile, sessionIndex: index) } label: {
@@ -104,6 +105,21 @@ struct BlockProgress: Equatable {
         total = perWeek * Self.weeks
         done = max(0, completedSessions) % total
         week = Mesocycle.week(completedSessions: completedSessions, daysPerWeek: daysPerWeek)
+    }
+
+    /// On the real-day schedule: earlier weeks plus what is done this week. Dropped sessions aren't "done".
+    init(schedule: TrainingWeek) {
+        total = schedule.perWeek * Self.weeks
+        done = min(total, (schedule.week - 1) * schedule.perWeek + schedule.done.count)
+        week = schedule.week
+    }
+
+    init(profile: Profile) {
+        if let schedule = ScheduleStore.shared.week(for: profile) {
+            self.init(schedule: schedule)
+        } else {
+            self.init(completedSessions: profile.completedSessions, daysPerWeek: profile.daysPerWeek)
+        }
     }
 
     var fraction: Double { Double(done) / Double(total) }

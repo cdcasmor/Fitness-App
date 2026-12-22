@@ -178,6 +178,7 @@ struct ProgramImportSheet: View {
         ProgramStore.replaceProgram(with: program, in: context)
         profile.daysPerWeek = max(1, draft.sessions.count)
         profile.completedSessions = 0
+        ScheduleStore.shared.startProgram(profile: profile, trainedToday: false)
         try? context.save()
         dismiss()
     }

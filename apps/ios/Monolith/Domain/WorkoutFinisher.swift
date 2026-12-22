@@ -140,7 +140,7 @@ enum WorkoutFinisher {
         log.pumpRaw = answers.pump?.rawValue
         log.jointPainExerciseId = answers.jointPainExerciseId
         context?.insert(log)
-        profile.completedSessions += 1
+        ScheduleStore.shared.finished(sessionIndex: model.sessionIndex, profile: profile, now: model.startedAt)
         try? context?.save()
         if let context { Task { await AuthManager.shared.syncNow(in: context) } }
         return results

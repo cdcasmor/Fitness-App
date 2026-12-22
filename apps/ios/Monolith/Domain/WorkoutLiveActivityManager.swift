@@ -140,9 +140,9 @@ enum WorkoutLiveActivityManager {
         let snapshot = TodayWorkoutSnapshot(
             sessionLabel: session.label,
             goalLabel: profile.goal.label.capitalized,
-            week: profile.week,
+            week: profile.trainingWeek,
             exerciseCount: session.exerciseIds.count,
-            completedThisWeek: trained.count,
+            completedThisWeek: ScheduleStore.shared.week(for: profile)?.done.count ?? trained.count,
             daysPerWeek: profile.daysPerWeek,
             readinessPercent: readiness,
             trainedDays: trained.sorted(),

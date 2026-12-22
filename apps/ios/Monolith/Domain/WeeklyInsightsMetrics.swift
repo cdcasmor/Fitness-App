@@ -35,11 +35,16 @@ enum WeeklyInsightsMetrics {
         /// Lifts that beat their previous best e1RM, out of lifts done before.
         var liftsImproved = 0
         var liftsCompared = 0
+        /// The week is still running, and how many of its days have started (D-77).
+        var inProgress = false
+        var days = 7
+        var dropped = 0
 
         var hardSetsDeltaLabel: String {
             guard let prior = priorHardSets, prior > 0 else { return "SETS AT RPE 7+" }
             let d = hardSets - prior
-            return d == 0 ? "SAME AS LAST WEEK" : "\(d > 0 ? "+" : "")\(d) VS LAST WEEK"
+            let when = inProgress ? "LAST WEEK BY NOW" : "LAST WEEK"
+            return d == 0 ? "SAME AS \(when)" : "\(d > 0 ? "+" : "")\(d) VS \(when)"
         }
 
         var liftsImprovedLabel: String? {
@@ -55,12 +60,13 @@ enum WeeklyInsightsMetrics {
         var fallbackNarrative: AiInsightsClient.Narrative {
             let headline = sessionsCompleted >= sessionsPlanned
                 ? "Target cadence hit (\(sessionsCompleted)/\(sessionsPlanned) sessions)"
-                : "\(sessionsCompleted) of \(sessionsPlanned) sessions logged this week"
+                : inProgress ? "\(sessionsCompleted) of \(sessionsPlanned) sessions so far"
+                : "\(sessionsCompleted) of \(sessionsPlanned) sessions logged" + (dropped > 0 ? ", \(dropped) dropped" : " this week")
             let volPart = hardSets > 0
                 ? "\(hardSets) hard sets this week\(liftsImprovedLabel.map { "; \($0.lowercased())" } ?? "")."
                 : "Log your first session to start tracking hard sets."
             let nutPart = kcalTarget > 0
-                ? "Nutrition stayed on target \(nutritionOnTargetDays) of 7 days."
+                ? "Nutrition stayed on target \(nutritionOnTargetDays) of \(days) days."
                 : "Set daily calorie targets in Nutrition to track adherence."
             var bullets: [String] = []
             if let rpe = averageRpe { bullets.append("Average logged effort was RPE \(String(format: "%.1f", rpe)).") }
@@ -71,7 +77,10 @@ enum WeeklyInsightsMetrics {
                 bullets.append("Top lift: \(topPr.name) at \(Format.kg(topPr.e1rmKg)) kg estimated 1RM.")
             }
             if bullets.isEmpty { bullets.append("Complete sessions and log meals to unlock richer weekly trends.") }
-            let focus = sessionsCompleted < sessionsPlanned
+            let left = max(0, sessionsPlanned - sessionsCompleted - dropped)
+            let focus = inProgress && left > 0
+                ? "\(left) session\(left == 1 ? "" : "s") left this week."
+                : sessionsCompleted < sessionsPlanned
                 ? "Aim to finish all \(sessionsPlanned) planned sessions next week."
                 : "Keep your progression steady and protect recovery between heavy days."
             return .init(headline: headline, summary: "\(volPart) \(nutPart)", highlights: bullets, focusNextWeek: focus)
@@ -86,7 +95,10 @@ enum WeeklyInsightsMetrics {
 
     @MainActor
     static func compute(profile: Profile, logs: [WorkoutLog], foodEntries: [FoodEntry], now: Date = .now) -> Snapshot {
-        compute(
+        if let week = ScheduleStore.shared.week(for: profile) {
+            return compute(schedule: week, profile: profile, logs: logs, foodEntries: foodEntries, now: now)
+        }
+        return compute(
             weekLabel: "Week \(profile.week) of 6",
             daysPerWeek: profile.daysPerWeek,
             kcalTarget: profile.kcalTarget,
@@ -106,14 +118,17 @@ enum WeeklyInsightsMetrics {
         timeZone: TimeZone,
         sessions: [HistoryMetrics.SessionRecord],
         foods: [FoodSample],
-        now: Date = .now
+        now: Date = .now,
+        window: Window? = nil
     ) -> Snapshot {
         let cal = NutritionDays.calendar(timeZone)
-        let startCurrent = cal.date(byAdding: .day, value: -7, to: now) ?? now.addingTimeInterval(-7 * 86_400)
-        let startPrior = cal.date(byAdding: .day, value: -14, to: now) ?? now.addingTimeInterval(-14 * 86_400)
+        let startCurrent = window?.start ?? cal.date(byAdding: .day, value: -7, to: now) ?? now.addingTimeInterval(-7 * 86_400)
+        let startPrior = cal.date(byAdding: .day, value: -7, to: startCurrent) ?? startCurrent.addingTimeInterval(-7 * 86_400)
+        // A running week is compared with the same point last week, not with a whole week.
+        let endPrior = window?.inProgress == true ? min(startCurrent, startPrior.addingTimeInterval(now.timeIntervalSince(startCurrent))) : startCurrent
 
         let currentLogs = sessions.filter { $0.endedAt >= startCurrent && $0.endedAt <= now }
-        let priorLogs = sessions.filter { $0.endedAt >= startPrior && $0.endedAt < startCurrent }
+        let priorLogs = sessions.filter { $0.endedAt >= startPrior && $0.endedAt < endPrior }
 
         let totalVol = currentLogs.flatMap(\.sets).reduce(0.0) { $0 + $1.loadKg * Double($1.reps) }
         let priorVol = priorLogs.flatMap(\.sets).reduce(0.0) { $0 + $1.loadKg * Double($1.reps) }
@@ -135,7 +150,8 @@ enum WeeklyInsightsMetrics {
         var loggedDays = 0
         var onTargetDays = 0
         var kcalSum = 0
-        for offset in 0..<7 {
+        let days = window?.days ?? 7
+        for offset in 0..<days {
             guard let day = cal.date(byAdding: .day, value: -offset, to: now) else { continue }
             let dayKcal = NutritionDays.kcal(on: day, entries: foodPairs, tz: timeZone)
             if dayKcal > 0 { loggedDays += 1; kcalSum += dayKcal }
@@ -145,19 +161,20 @@ enum WeeklyInsightsMetrics {
         let proteinSum = recentFoods.reduce(0.0) { $0 + $1.proteinG }
         let denom = max(1, loggedDays)
         let planned = max(1, daysPerWeek)
+        let completed = window?.sessionsDone ?? currentLogs.count
 
         return Snapshot(
             weekLabel: weekLabel,
-            sessionsCompleted: currentLogs.count,
+            sessionsCompleted: completed,
             sessionsPlanned: planned,
-            adherencePct: min(200, Int((Double(currentLogs.count) / Double(planned) * 100).rounded())),
+            adherencePct: min(200, Int((Double(completed) / Double(planned) * 100).rounded())),
             totalVolumeKg: totalVol.rounded(),
             priorVolumeKg: priorVol.rounded(),
             volumeDeltaPct: deltaPct,
             averageRpe: avgRpe,
             nutritionOnTargetDays: onTargetDays,
             nutritionLoggedDays: loggedDays,
-            nutritionConsistencyPct: Int((Double(onTargetDays) / 7.0 * 100).rounded()),
+            nutritionConsistencyPct: Int((Double(onTargetDays) / Double(days) * 100).rounded()),
             avgKcal: loggedDays > 0 ? Double(kcalSum) / Double(denom) : 0,
             kcalTarget: Double(kcalTarget),
             avgProteinG: loggedDays > 0 ? proteinSum / Double(denom) : 0,
@@ -166,7 +183,10 @@ enum WeeklyInsightsMetrics {
             hardSets: WeeklyLiftProgress.hardSets(allSets),
             priorHardSets: priorLogs.isEmpty ? nil : WeeklyLiftProgress.hardSets(priorSets),
             liftsImproved: improved.improved,
-            liftsCompared: improved.compared
+            liftsCompared: improved.compared,
+            inProgress: window?.inProgress ?? false,
+            days: days,
+            dropped: window?.dropped ?? 0
         )
     }
 }

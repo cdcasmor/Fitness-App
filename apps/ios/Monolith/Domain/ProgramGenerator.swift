@@ -102,6 +102,7 @@ enum ProgramGenerator {
         profile.fatTargetG = tdee.fatG
         profile.updatedAt = .now
         let note = await generate(draft: draft, profile: profile, in: context)
+        ScheduleStore.shared.startProgram(profile: profile, trainedToday: profile.completedSessions == 1)
         try? context.save()
         Task { await AuthManager.shared.syncNow(in: context) }
         return note

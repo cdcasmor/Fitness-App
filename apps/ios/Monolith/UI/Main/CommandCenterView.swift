@@ -16,7 +16,7 @@ struct CommandCenterView: View {
     private let health = HealthService.shared
     private var todayIndex: Int { ExerciseEncyclopedia.todaySessionIndex(for: profile) }
     private var todayExerciseCount: Int {
-        let count = planned.filter { $0.weekNumber == profile.week && $0.sessionIndex == todayIndex }.count
+        let count = planned.filter { $0.weekNumber == profile.trainingWeek && $0.sessionIndex == todayIndex }.count
         return count > 0 ? count : ProgramSchedule.session(todayIndex).exerciseIds.count
     }
     private var trainedThisWeek: Set<Int> { GreetingHeader.trainedDays(logs.map(\.startedAt), calendar: calendar) }
@@ -43,7 +43,8 @@ struct CommandCenterView: View {
         // Design rule (CONVENTIONS, 18 Dec): Today is five blocks: rings, workout, coach, fuel, body.
         ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                TabHeader(label: "Week \(profile.week) of 6" + (profile.week == 6 ? " · Deload" : ""),
+                TabHeader(label: "Week \(profile.week) of 6" + (profile.week == 6 ? " · Deload" : "")
+                              + (ScheduleStore.shared.week(for: profile).map { " · \($0.countText)" } ?? ""),
                           title: greeting, profile: profile)
                 TodayRingsCard(rings: rings, trainedDays: trainedThisWeek, streakWeeks: streakWeeks,
                                onReadinessTap: health.isConnected ? { showReadiness = true } : nil)
@@ -59,18 +60,18 @@ struct CommandCenterView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                NavigationLink {
+                TodayScheduleSection(profile: profile) { NavigationLink {
                     WorkoutDetailView(profile: profile, sessionIndex: todayIndex)
                 } label: {
                     TodayWorkoutHeroCard(
                         sessionLabel: sessionLabel,
                         goalTag: CommandCenterMetrics.shortGoalTag(for: profile.goal),
-                        phaseTag: CommandCenterMetrics.phaseTag(week: profile.week),
-                        week: profile.week,
+                        phaseTag: CommandCenterMetrics.phaseTag(week: profile.trainingWeek),
+                        week: profile.trainingWeek,
                         exerciseCount: todayExerciseCount
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plain) }
                 SecondPlanTodayCard(profile: profile)
 
                 CoachSlot(profile: profile, logs: logs)

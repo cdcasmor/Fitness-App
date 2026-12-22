@@ -143,3 +143,11 @@ Two layers: **automated** (runs on every PR) and **on-device** (the owner, after
 - **+ menus (round 12b):** Fuel and Progress menus open beside the button (not the top-left); Today's rows stay on screen with the × visible. "Body scan photos" opens the camera straight away and moves on to side and back.
 - **Program overview:** "6 days a week. Upper A · Lower A · … : upper and lower body each 3× a week"; each week shows its phase, effort and a one-line purpose; next week's sessions show the new planned RPE.
 - **Goal follows target:** Profile › Body goal asks "Do you have a target?"; a 102 kg target from 112.5 kg shows Cut −0.5%/week, about 19 weeks; saving updates calories. Body screen flags a goal that doesn't match the target.
+
+## Round 13 on-device checks (schedule, D-77)
+
+- **One week everywhere:** Today, Train, Progress and the weekly review show the same week and the same "x of y"; the review says "so far" while the week runs and shows last week until the first workout of a new one.
+- **Rest today:** the button under today's workout moves it to the next free day; "Undo rest" puts it back; nothing is counted as done.
+- **No room left:** a second rest on a 6-day plan shows Push / Drop the last one / Skip one, with one recommended.
+- **Week away:** after 7+ days without a workout Today offers "Ease back in" or "Repeat the week".
+- **Training days:** Your program > Training days; the days off show as rest days and reminders follow.
