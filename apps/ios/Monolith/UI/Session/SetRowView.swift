@@ -4,23 +4,20 @@ import SwiftUI
 /// U7b: swipe distance (pt) needed to trigger complete / remove.
 enum SwipeRules { static let threshold: CGFloat = 80 }
 
-/// Single set logging row matching Stitch `active_session`.
-/// Completed sets remain directly editable for load, reps, and RPE and notify `onMutate` on edits.
+/// Single set logging row matching Stitch `active_session` (M9 ergonomics + #16 live weight→rep & units).
 struct SetRow: View {
     let index: Int
     @Binding var set: ActiveSessionModel.SetDraft
     let isActive: Bool
+    var loadStep: Double = 2.5
     let onDone: () -> Void
     let onMutate: () -> Void
     var onRemove: (() -> Void)? = nil
-    /// Called when the user (not autofill) changes this set's weight.
     var onLoadEdited: (() -> Void)? = nil
-    /// Called when a finished set's weight, reps or RPE is corrected: later sets are re-suggested.
     var onDoneSetEdited: (() -> Void)? = nil
     @State private var dragX: CGFloat = 0
     @FocusState private var focus: Field?
     @State private var rpeText = ""
-    /// Value a field had before it was tapped; shown faintly and restored if nothing new is typed.
     @State private var ghost: [Field: String] = [:]
 
     private enum Field {
@@ -38,7 +35,6 @@ struct SetRow: View {
         .clipped()
     }
 
-    /// U7b: swipe right to complete, swipe left to remove the set.
     private var swipe: some Gesture {
         DragGesture(minimumDistance: 24)
             .onChanged { v in
@@ -72,7 +68,7 @@ struct SetRow: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(dragX >= 0 ? MonoColor.primary : Color.red.opacity(0.85),
                     in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
-        .opacity(dragX == 0 ? 0 : 1) // was always drawn: its square corners showed as a lime border
+        .opacity(dragX == 0 ? 0 : 1)
     }
 
     private var rowContent: some View {
@@ -81,16 +77,12 @@ struct SetRow: View {
                 .font(MonoFont.mono(MonoTypeSize.label1))
                 .foregroundStyle(set.done ? MonoColor.onPrimary : (isActive ? MonoColor.primary : MonoColor.secondary))
                 .frame(maxWidth: .infinity)
-
             numericField($set.load, pad: .decimalPad, field: .load)
             numericField($set.reps, pad: .numberPad, field: .reps)
             numericField($rpeText, pad: .decimalPad, field: .rpe)
                 .onAppear { rpeText = Format.kg(set.rpe) }
                 .onChange(of: set.rpe) { _, v in if focus != .rpe { rpeText = Format.kg(v) } }
-                .onChange(of: rpeText) { _, t in
-                    if let v = NumericEntry.rpeValue(t) { set.rpe = v }
-                }
-
+                .onChange(of: rpeText) { _, t in if let v = NumericEntry.rpeValue(t) { set.rpe = v } }
             Button {
                 restoreClearedField()
                 set.done.toggle()
@@ -100,21 +92,67 @@ struct SetRow: View {
                 Image(systemName: set.done ? "checkmark.square.fill" : "square")
                     .font(.system(size: MonoTypeSize.headline2, weight: .semibold))
                     .foregroundStyle(set.done ? MonoColor.onPrimary : (isActive ? MonoColor.primary : MonoColor.outlineGhost))
-                    .frame(maxWidth: .infinity, minHeight: 38)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(set.done ? "Set complete" : "Complete set")
         }
-        .padding(.vertical, MonoSpacing.s4)
-        .padding(.horizontal, MonoSpacing.s4)
-        .background(set.done ? MonoColor.primary : (isActive ? MonoColor.surfaceHigh : MonoColor.surfaceLow), in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
+        .padding(MonoSpacing.s4)
+        .background(set.done ? MonoColor.primary : (isActive ? MonoColor.surfaceHigh : MonoColor.surfaceLow),
+                    in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous)
-            .stroke(isActive && !set.done ? MonoColor.primary : Color.clear, lineWidth: 1.5)) // current set only
+            .stroke(isActive && !set.done ? MonoColor.primary : Color.clear, lineWidth: 1.5))
+        .toolbar {
+            if focus != nil { ToolbarItemGroup(placement: .keyboard) { keyboardAccessory } }
+        }
     }
 
-    /// Completing a set while a box is still cleared from a tap keeps its old value instead of saving it empty.
+    @ViewBuilder
+    private var keyboardAccessory: some View {
+        if focus == .load {
+            let step = loadStep > 0 ? loadStep : 2.5
+            Button("−\(Format.kg(step))") { stepLoad(by: -step) }.font(MonoFont.mono(MonoTypeSize.label2))
+            Button("+\(Format.kg(step))") { stepLoad(by: step) }.font(MonoFont.mono(MonoTypeSize.label2))
+        } else if focus == .rpe {
+            Button("−0.5") { stepRpe(by: -0.5) }.font(MonoFont.mono(MonoTypeSize.label2))
+            ForEach([7.5, 8.0, 8.5, 9.0], id: \.self) { val in
+                Button(Format.kg(val)) { applyRpe(val) }.font(MonoFont.mono(MonoTypeSize.label2))
+            }
+            Button("+0.5") { stepRpe(by: 0.5) }.font(MonoFont.mono(MonoTypeSize.label2))
+        }
+        Spacer()
+        if focus == .load { Button("Next") { focus = .reps }.font(MonoFont.mono(MonoTypeSize.label2)) }
+        else if focus == .reps { Button("Next") { focus = .rpe }.font(MonoFont.mono(MonoTypeSize.label2)) }
+        Button("Done") { restoreClearedField() }.font(MonoFont.mono(MonoTypeSize.label2)).bold()
+    }
+
+    private func stepLoad(by delta: Double) {
+        let baseStr = set.load.isEmpty ? (ghost[.load] ?? "0") : set.load
+        let cur = Double(baseStr.replacingOccurrences(of: ",", with: ".")) ?? 0
+        let next = max(0, ((cur + delta) * 4).rounded() / 4)
+        set.load = Format.kg(next)
+        ghost[.load] = set.load
+        set.touched = true
+        if set.done { onDoneSetEdited?() } else { onLoadEdited?() }
+        onMutate()
+    }
+
+    private func stepRpe(by delta: Double) {
+        applyRpe(max(5.0, min(10.0, ((set.rpe + delta) * 2).rounded() / 2)))
+    }
+
+    private func applyRpe(_ value: Double) {
+        set.rpe = value
+        rpeText = Format.kg(value)
+        ghost[.rpe] = rpeText
+        set.touched = true
+        if set.done { onDoneSetEdited?() }
+        onMutate()
+    }
+
     private func restoreClearedField() {
-        guard let field = focus, let previous = ghost[field] else { return }
+        guard let field = focus, let previous = ghost[field] else { focus = nil; return }
         switch field {
         case .load: if set.load.isEmpty { set.load = previous }
         case .reps: if set.reps.isEmpty { set.reps = previous }
@@ -132,26 +170,27 @@ struct SetRow: View {
             .multilineTextAlignment(.center)
             .font(MonoFont.mono(MonoTypeSize.label1))
             .foregroundStyle(set.done ? MonoColor.onPrimary : MonoColor.textPrimary)
-            .frame(maxWidth: .infinity, minHeight: 38)
-            .background(set.done ? MonoColor.primary : MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+            .background(set.done ? MonoColor.primary : MonoColor.surfaceLow,
+                        in: RoundedRectangle(cornerRadius: MonoRadius.control, style: .continuous))
             .onChange(of: text.wrappedValue) { old, new in
                 guard focus == field else { return }
                 let clean = NumericEntry.sanitize(new, kind: field.entryKind, growing: new.count > old.count)
                 if clean != new { text.wrappedValue = clean; return }
-                guard !clean.isEmpty else { return } // cleared on tap: nothing typed yet
+                guard !clean.isEmpty else { return }
                 set.touched = true
+                if field == .reps { set.repsTouched = true }
                 if set.done { onDoneSetEdited?() } else if field == .load { onLoadEdited?() }
                 onMutate()
             }
-            // Tester feedback (17 Dec): tapping a box clears it, keeping the old value as a faint hint;
-            // leaving it empty puts the old value back.
             .onChange(of: focus) { old, new in
                 if new == field {
                     ghost[field] = text.wrappedValue
                     text.wrappedValue = ""
                 } else if old == field {
                     if text.wrappedValue.isEmpty, let previous = ghost[field] { text.wrappedValue = previous }
-                    if field == .rpe { rpeText = Format.kg(set.rpe) } // show the snapped value
+                    if field == .rpe { rpeText = Format.kg(set.rpe) }
                     ghost[field] = nil
                 }
             }

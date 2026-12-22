@@ -21,6 +21,7 @@ final class TrainingProgram {
     /// program.design 3.0.0+: the AI's split type and its "why this fits you" sentences. Empty for older
     /// programs, imports and the starter template; the overview then infers the split and explains it from answers.
     var splitType: String?
+    var periodizationRaw: String?
     var whyItFits: [String] = []
     @Relationship(deleteRule: .cascade, inverse: \ProgramWeek.program)
     var weeks: [ProgramWeek] = []

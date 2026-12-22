@@ -57,7 +57,9 @@ export function applyNsodStartingRules(
           blk.block === 1
             ? req.goal === "strength"
               ? { min: 3, max: 5 }
-              : { min: 3, max: 6 }
+              : req.goal === "hypertrophy"
+                ? { min: 6, max: 10 }
+                : { min: 3, max: 6 }
             : blk.block === 2
               ? { min: 8, max: 12 }
               : { min: 12, max: 15 };
@@ -69,7 +71,8 @@ export function applyNsodStartingRules(
           sets,
           repMin: repRange.min,
           repMax: repRange.max,
-          repsTarget: repRange.min,
+          // Baseline/uncalibrated sets start at rep-range midpoint (6–10 → 8, 3–5 → 4, 3–6 → 5; Feedback #15).
+          repsTarget: Math.ceil((repRange.min + repRange.max) / 2),
           loadKg: 0,
           rpeTarget: 8.5,
           reason: "Enter your working weight on the first session.",
@@ -150,6 +153,8 @@ export async function handleAiProgram(c: Context<AppEnv>) {
     prompt: PROMPTS.programDesign,
     parts: [{ text: `INPUT_JSON:\n${userPayload}` }],
     seed,
+    clientTimeoutHeader: c.req.header("X-Client-Timeout"),
+    defaultBudgetMs: 100_000,
     extraValidate: (proposal) => {
       const unknown = findUnknownExerciseIds(proposal, knownIds);
       return unknown.length > 0 ? `unknown exerciseIds: ${unknown.join(", ")}` : null;
@@ -157,7 +162,14 @@ export async function handleAiProgram(c: Context<AppEnv>) {
   });
 
   if (!ai.ok) {
-    return c.json({ error: ai.error, requestId: ai.requestId }, ai.status);
+    return c.json(
+      {
+        error: ai.error,
+        ...(ai.retryAfterS ? { retryAfterS: ai.retryAfterS } : {}),
+        requestId: ai.requestId,
+      },
+      ai.status,
+    );
   }
 
   const program = applyNsodStartingRules(req, ai.data, seed);

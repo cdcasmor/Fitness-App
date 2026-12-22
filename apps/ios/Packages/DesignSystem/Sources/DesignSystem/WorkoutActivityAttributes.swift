@@ -13,6 +13,8 @@ public struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
         public var completedSets: Int
         public var totalSessionSets: Int
         public var restEndsAt: Date?
+        /// M3: live heart rate in BPM (optional for backward compatibility).
+        public var heartRate: Int?
 
         public init(
             exerciseName: String,
@@ -21,7 +23,8 @@ public struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
             targetSummary: String,
             completedSets: Int,
             totalSessionSets: Int,
-            restEndsAt: Date?
+            restEndsAt: Date?,
+            heartRate: Int? = nil
         ) {
             self.exerciseName = exerciseName
             self.currentSet = currentSet
@@ -30,6 +33,7 @@ public struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
             self.completedSets = completedSets
             self.totalSessionSets = totalSessionSets
             self.restEndsAt = restEndsAt
+            self.heartRate = heartRate
         }
 
         public var progress: Double {

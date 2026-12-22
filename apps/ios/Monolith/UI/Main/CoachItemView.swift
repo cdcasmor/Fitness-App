@@ -92,7 +92,11 @@ struct CoachItemView: View {
     }
 
     private func pill(_ text: String, primary: Bool) -> some View {
-        Text(text).font(MonoFont.label(MonoTypeSize.body)).frame(maxWidth: .infinity, minHeight: 48)
+        Text(text)
+            .font(MonoFont.label(MonoTypeSize.body))
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .frame(maxWidth: .infinity, minHeight: 48)
             .foregroundStyle(primary ? MonoColor.onPrimary : MonoColor.textPrimary)
             .background(primary ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
     }

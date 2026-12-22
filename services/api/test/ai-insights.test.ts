@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { computeWeeklyMetrics } from "../src/ai-insights";
 import app from "../src/index";
 
 const env = {
@@ -129,5 +130,49 @@ describe("POST /v1/ai/insights", () => {
     );
     expect(res.status).toBe(200);
     expect(calls).toBe(2);
+  });
+});
+
+describe("computeWeeklyMetrics hard sets and lift progress (22 Dec)", () => {
+  const base = {
+    weekLabel: "Week 2 of 6",
+    sessionsCompleted: 3,
+    sessionsPlanned: 4,
+    totalVolumeKg: 10000,
+    priorVolumeKg: 9000,
+    averageRpe: 8,
+    nutritionOnTargetDays: 3,
+    nutritionLoggedDays: 5,
+    avgKcal: 0,
+    kcalTarget: 0,
+    avgProteinG: 0,
+    proteinTargetG: 0,
+    prs: [],
+  };
+
+  it("reports hard sets, their change and lifts improved", () => {
+    const m = computeWeeklyMetrics({
+      ...base,
+      hardSets: 40,
+      priorHardSets: 34,
+      liftsImproved: 4,
+      liftsCompared: 6,
+    });
+    expect(m.hardSets).toBe(40);
+    expect(m.hardSetsDelta).toBe(6);
+    expect(m.liftsImproved).toBe(4);
+    expect(m.liftsCompared).toBe(6);
+  });
+
+  it("has no hard-set change without a prior week and never claims more improved than compared", () => {
+    const m = computeWeeklyMetrics({
+      ...base,
+      hardSets: 12,
+      priorHardSets: null,
+      liftsImproved: 9,
+      liftsCompared: 2,
+    });
+    expect(m.hardSetsDelta).toBeNull();
+    expect(m.liftsImproved).toBe(2);
   });
 });

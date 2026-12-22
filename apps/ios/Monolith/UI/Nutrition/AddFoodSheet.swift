@@ -10,6 +10,8 @@ struct AddFoodSheet: View {
     let onAdd: (FoodEntry) -> Void
     /// Opens the AI photo log (one + for every way of logging food, approved 18 Dec).
     var onPhoto: (() -> Void)? = nil
+    /// Where the sheet opens (Fuel's + menu, 22 Dec): search by default, the barcode scanner, or Quick add.
+    var start: Start = .search
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \CustomFood.updatedAt, order: .reverse) private var customFoods: [CustomFood]
@@ -22,9 +24,16 @@ struct AddFoodSheet: View {
         var id: String { rawValue }
     }
 
+    enum Start: String, Identifiable {
+        case search, barcode, quickAdd
+        var id: String { rawValue }
+    }
+
     @State private var tab: Tab = .search
+    @State private var applied = false
     @State private var query = ""
-    @State private var servings: Double = 1.0
+    @State private var portionFor: FoodItem?
+    @State private var pendingCustom: FoodItem?
     @State private var remoteResults: [FoodItem] = []
     @State private var searchingRemote = false
     @State private var remoteNote: String?
@@ -50,7 +59,6 @@ struct AddFoodSheet: View {
         VStack(spacing: 0) {
             nutritionSheetHeader(title: "Add food") { dismiss() }
             modeBar
-            if tab != .quickAdd { servingBar }
             ScrollView {
                 VStack(alignment: .leading, spacing: MonoSpacing.s12) {
                     switch tab {
@@ -64,17 +72,30 @@ struct AddFoodSheet: View {
             }
         }
         .monoScreen()
+        .onAppear {
+            guard !applied else { return }
+            applied = true
+            switch start {
+            case .search: break
+            case .barcode: showBarcodeScanner = true
+            case .quickAdd: tab = .quickAdd
+            }
+        }
         .task { await CustomFoodSync.pull(into: context) }
         .task(id: query) { await runRemoteSearch(for: query) }
         .sheet(isPresented: $showBarcodeScanner) {
-            BarcodeScannerSheet(servings: servings) { item in
-                onAdd(FoodCatalog.makeEntry(from: item, servings: servings))
+            BarcodeScannerSheet { onAdd($0) }
+        }
+        .sheet(isPresented: $showCreateCustom, onDismiss: {
+            portionFor = pendingCustom
+            pendingCustom = nil
+        }) {
+            CreateCustomFoodSheet { food, logNow in
+                if logNow { pendingCustom = food.asFoodItem }
             }
         }
-        .sheet(isPresented: $showCreateCustom) {
-            CreateCustomFoodSheet { food, logNow in
-                if logNow { onAdd(FoodCatalog.makeEntry(from: food.asFoodItem, servings: servings)) }
-            }
+        .sheet(item: $portionFor) { item in
+            PortionSheet(item: item) { onAdd($0) }
         }
     }
 
@@ -88,25 +109,6 @@ struct AddFoodSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 38)
                         .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.secondary)
                         .background(active ? MonoColor.primary : MonoColor.surfaceLow, in: Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.horizontal, MonoSpacing.s16).padding(.top, MonoSpacing.s12)
-    }
-
-    private var servingBar: some View {
-        HStack(spacing: MonoSpacing.s8) {
-            MonoLabel(text: "Servings", color: MonoColor.secondary)
-            Spacer()
-            ForEach([0.5, 1.0, 1.5, 2.0], id: \.self) { mult in
-                let active = servings == mult
-                Button { servings = mult } label: {
-                    Text("\(Format.kg(mult))×")
-                        .font(MonoFont.mono(MonoTypeSize.label2))
-                        .padding(.horizontal, MonoSpacing.s8).padding(.vertical, MonoSpacing.s4)
-                        .foregroundStyle(active ? MonoColor.onPrimary : MonoColor.textPrimary)
-                        .background(active ? MonoColor.primary : MonoColor.surfaceContainer, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -161,10 +163,10 @@ struct AddFoodSheet: View {
             ForEach(items) { item in
                 FoodPickerRow(
                     item: item,
-                    servings: servings,
+                    servings: 1,
                     isFavourite: profile.favoriteFoodIds.contains(item.id),
                     onToggleFavourite: { toggleFavourite(item.id) },
-                    onSelect: { onAdd(FoodCatalog.makeEntry(from: item, servings: servings)) }
+                    onSelect: { portionFor = item }
                 )
             }
         }

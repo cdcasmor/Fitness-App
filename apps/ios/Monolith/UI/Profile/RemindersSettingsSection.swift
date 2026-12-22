@@ -40,7 +40,7 @@ struct RemindersSettingsSection: View {
             )
             if permissionDenied {
                 SettingsRowDivider()
-                Text("Enable notifications for MONOLITH in iOS Settings to receive reminders.")
+                Text("Enable notifications for Monolith in iOS Settings to receive reminders.")
                     .font(MonoFont.body(MonoTypeSize.label2))
                     .foregroundStyle(MonoColor.secondary)
                     .padding(.horizontal, MonoSpacing.s16)

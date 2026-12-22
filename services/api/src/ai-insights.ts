@@ -38,6 +38,10 @@ export function computeWeeklyMetrics(req: WeeklyInsightsRequest) {
     nutritionLoggedDays: req.nutritionLoggedDays,
     nutritionConsistencyPct,
     prs: req.prs,
+    hardSets: req.hardSets,
+    hardSetsDelta: req.priorHardSets === null ? null : req.hardSets - req.priorHardSets,
+    liftsImproved: Math.min(req.liftsImproved, req.liftsCompared),
+    liftsCompared: req.liftsCompared,
   };
 }
 
@@ -51,9 +55,12 @@ export async function handleAiInsights(c: Context<AppEnv>) {
 
   const req = parsedReq.data;
   const metrics = computeWeeklyMetrics(req);
+  // Tonnage stays in the response for older apps but is kept out of the coach's copy (owner, 22 Dec):
+  // the review talks about hard sets and which lifts moved.
+  const { totalVolumeKg: _volume, volumeDeltaPct: _volumeDelta, ...coachMetrics } = metrics;
   const promptData = JSON.stringify({
     weekLabel: req.weekLabel,
-    metrics,
+    metrics: coachMetrics,
     avgKcal: Math.round(req.avgKcal),
     kcalTarget: Math.round(req.kcalTarget),
     avgProteinG: Math.round(req.avgProteinG),
@@ -67,10 +74,19 @@ export async function handleAiInsights(c: Context<AppEnv>) {
     tier: "fast",
     prompt: PROMPTS.weeklyInsights,
     parts: [{ text: `WEEKLY_STATS_JSON:\n${promptData}` }],
+    clientTimeoutHeader: c.req.header("X-Client-Timeout"),
+    defaultBudgetMs: 60_000,
   });
 
   if (!ai.ok) {
-    return c.json({ error: ai.error, requestId: ai.requestId }, ai.status);
+    return c.json(
+      {
+        error: ai.error,
+        ...(ai.retryAfterS ? { retryAfterS: ai.retryAfterS } : {}),
+        requestId: ai.requestId,
+      },
+      ai.status,
+    );
   }
 
   const payload = WeeklyInsightsResponseSchema.parse({

@@ -111,7 +111,8 @@ final class PlannedExercise {
         self.sets = sets
         self.repMin = repMin
         self.repMax = repMax
-        repsTarget = repMin
+        // Baseline/uncalibrated sets start at the rep-range midpoint (e.g. 6–10 → 8, 3–6 → 5) rather than repMin (Feedback #15).
+        repsTarget = (repMin + repMax + 1) / 2
         loadKg = 0
         self.rpeTarget = rpeTarget
         prevTooHard = false

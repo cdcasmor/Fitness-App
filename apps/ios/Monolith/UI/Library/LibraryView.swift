@@ -36,7 +36,6 @@ struct LibraryView: View {
         return LibraryCatalog.filterProtocols(all, category: filter, query: query).filter { $0.sessionIndex == nil }
     }
 
-
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
@@ -45,13 +44,6 @@ struct LibraryView: View {
                     HStack(alignment: .bottom) {
                         Spacer()
                         HStack(spacing: MonoSpacing.s8) {
-                            Button { showQuickSheet = true } label: {
-                                Label("Refine", systemImage: "sparkle")
-                                    .font(MonoFont.mono(MonoTypeSize.label1)).lineLimit(1).fixedSize()
-                                    .foregroundStyle(MonoColor.onPrimary)
-                                    .padding(.horizontal, MonoSpacing.s16).frame(minHeight: 44)
-                                    .background(MonoColor.primary, in: Capsule())
-                            }.buttonStyle(.plain)
                             Menu {
                                 Button { showChangeProgram = true } label: { Label("Change my program", systemImage: "arrow.triangle.2.circlepath") }
                                 Button { showImportSheet = true } label: { Label("Import a program", systemImage: "square.and.arrow.down") }
@@ -78,12 +70,12 @@ struct LibraryView: View {
                     if mode == .program { protocolsSection } else { exercisesSection }
                 }
                 .padding(MonoSpacing.s16)
-                .padding(.bottom, MonoSpacing.s48)
+                .padding(.bottom, MonoFabLabel.scrollClearance)
                 .animation(.easeOut(duration: 0.16), value: filter)
                 .animation(.easeOut(duration: 0.16), value: mode)
             }
             if mode == .program {
-                LibraryFab(onChange: { showChangeProgram = true }, onSecondPlan: { showSecondPlan = true })
+                LibraryFab(onRefine: { showQuickSheet = true }, onChange: { showChangeProgram = true }, onSecondPlan: { showSecondPlan = true })
             }
         }
         .monoScreen()
@@ -105,13 +97,7 @@ struct LibraryView: View {
     }
 
     private var todayHeroSection: some View {
-        VStack(alignment: .leading, spacing: MonoSpacing.s8) {
-            MonoLabel(text: "Today's workout", color: MonoColor.secondary)
-            NavigationLink { WorkoutDetailView(profile: profile, sessionIndex: todayIndex) } label: {
-                LibraryTodayHeroCard(sessionLabel: todayLabel, week: profile.week, exerciseCount: todayCount)
-            }
-            .buttonStyle(.plain)
-        }
+        TrainWorkoutCarousel(profile: profile, logs: logs, planned: planned)
     }
 
     private var modeChips: some View {

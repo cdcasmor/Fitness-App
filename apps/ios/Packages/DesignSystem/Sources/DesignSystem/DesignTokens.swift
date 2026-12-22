@@ -19,6 +19,10 @@ public enum MonoColor {
     public static let statusGood = Color(red: 0.2039, green: 0.8275, blue: 0.6000) // #34D399
     public static let statusLow = Color(red: 1.0000, green: 0.6902, blue: 0.1255) // #FFB020
     public static let statusOver = Color(red: 1.0000, green: 0.3529, blue: 0.3725) // #FF5A5F
+    public static let ringReadiness = Color(red: 0.8000, green: 1.0000, blue: 0.0000) // #CCFF00
+    public static let ringProtein = Color(red: 0.2039, green: 0.8275, blue: 0.6000) // #34D399
+    public static let ringSteps = Color(red: 0.2196, green: 0.7412, blue: 0.9725) // #38BDF8
+    public static let ringSleep = Color(red: 0.6549, green: 0.5451, blue: 0.9804) // #A78BFA
 }
 
 public enum MonoSpacing {

@@ -82,3 +82,48 @@ struct BodyTrackingTests {
         #expect(store.targets().weightKg == 75)
     }
 }
+
+@Suite("Body card summary (22 Dec feedback)")
+struct BodyCardSummaryTests {
+    private var cal: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+
+    @Test func bodyFatHeadlineShowsLatestReadingAndSource() {
+        let entries = [
+            BodyLogEntry(date: daysAgo(10), weightKg: 112, bfPct: 23.4, source: .scan),
+            BodyLogEntry(date: daysAgo(2), weightKg: 112.5, bfPct: 22.6, source: .photoAI, bfLowPct: 20, bfHighPct: 25),
+        ]
+        let h = BodyCardSummary.bodyFatHeadline(entries, now: now, calendar: cal)
+        #expect(h.value == "22.6")
+        #expect(h.unit == "%")
+        #expect(h.note.contains("Photo estimate"))
+        #expect(h.note.contains("20–25"))
+    }
+
+    @Test func noBodyFatShowsDashAndHowToStart() {
+        let h = BodyCardSummary.bodyFatHeadline([BodyLogEntry(date: daysAgo(1), weightKg: 80)], now: now, calendar: cal)
+        #expect(h.value == "—")
+        #expect(h.delta == nil)
+    }
+
+    @Test func weightHeadlineKeepsPaceNote() {
+        let h = BodyCardSummary.weightHeadline([(daysAgo(1), 112.5)], paceNote: "On pace", now: now, calendar: cal)
+        #expect(h.value == "112.5")
+        #expect(h.unit == "KG")
+        #expect(h.note == "On pace")
+    }
+
+    @Test func trendStartsAtFirstEntryNotWeekStart() {
+        let values: [(Date, Double)] = [(daysAgo(3), 80), (daysAgo(2), 82)]
+        let points = BodyCardSummary.trendPoints(values, now: now, calendar: cal)
+        #expect(points.count >= 1)
+        #expect(points.allSatisfy { $0.date >= daysAgo(3) })
+    }
+
+    @Test func dateDomainSpansOnlyLoggedDays() {
+        let domain = BodyCardSummary.dateDomain([daysAgo(6), daysAgo(1)], calendar: cal)!
+        #expect(domain.lowerBound == cal.startOfDay(for: daysAgo(6)))
+        #expect(domain.upperBound <= cal.startOfDay(for: daysAgo(1)).addingTimeInterval(86_400))
+        let single = BodyCardSummary.dateDomain([daysAgo(1)], calendar: cal)!
+        #expect(single.lowerBound < daysAgo(1) && single.upperBound > daysAgo(1))
+    }
+}

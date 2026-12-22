@@ -11,7 +11,7 @@ Every Gemini call MONOLITH makes uses one prompt from `services/api/src/prompts.
 | `bodycomp.scan`   | 2.0.0   | POST /v1/ai/scan-extract   | Hydrogen                             | Metrics read off an InBody or DEXA printout                          | `ScanExtractResponseSchema`        |
 | `program.import`  | 2.0.0   | POST /v1/ai/program-import | Hydrogen                             | A program from text, PDF or image, mapped to catalogue exercises     | `ImportedProgramProposalSchema`    |
 | `program.design`  | 3.0.0   | POST /v1/ai/program        | Hydrogen                             | Weekly split and exercise choice; NSOD sets every number             | `ProgramProposalSchema`            |
-| `insights.weekly` | 2.0.0   | POST /v1/ai/insights       | Hydrogen                             | Weekly review copy from pre-computed stats                           | `WeeklyInsightsNarrativeSchema`    |
+| `insights.weekly` | 2.1.0   | POST /v1/ai/insights       | Hydrogen                             | Weekly review copy from pre-computed stats                           | `WeeklyInsightsNarrativeSchema`    |
 | `refine.classify` | 2.0.0   | POST /v1/ai/refine         | Hydrogen                             | Lifter feedback → typed intent; NSOD applies the change              | `RefineIntent`                     |
 
 ## Rules

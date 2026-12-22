@@ -24,7 +24,7 @@ struct StrengthProgressView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(pr.name).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.textPrimary)
                                 Text("\(Format.kg(pr.loadKg)) kg × \(pr.reps) · est. 1RM \(Format.kg(pr.e1RMKg)) kg")
-                                    .font(MonoFont.tinyData()).foregroundStyle(MonoColor.secondary)
+                                    .font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                             }
                             Spacer()
                             Text(pr.date.formatted(.dateTime.day().month(.abbreviated)))
@@ -51,12 +51,17 @@ struct StrengthLiftRow: View {
         HStack(spacing: MonoSpacing.s12) {
             VStack(alignment: .leading, spacing: MonoSpacing.s4) {
                 Text(lift.name).font(MonoFont.body(MonoTypeSize.label1).weight(.semibold)).foregroundStyle(MonoColor.textPrimary)
-                Text("Est. 1RM \(Format.kg(lift.latestE1RM)) kg").font(MonoFont.tinyData()).foregroundStyle(MonoColor.secondary)
+                // Same type as the Milestones rows (owner, 22 Dec): plain text, not the data font.
+                Text("Est. 1RM \(Format.kg(lift.latestE1RM)) kg")
+                    .font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
             }
             Spacer()
-            Text(changeText)
-                .font(MonoFont.number(MonoTypeSize.title))
-                .foregroundStyle(lift.change > 0 ? MonoColor.primary : MonoColor.textPrimary)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(changeText)
+                    .font(MonoFont.number(MonoTypeSize.title))
+                    .foregroundStyle(lift.change > 0 ? MonoColor.primary : MonoColor.textPrimary)
+                Text("since start").font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
+            }
             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(MonoColor.secondary)
         }
         .padding(MonoSpacing.s16)

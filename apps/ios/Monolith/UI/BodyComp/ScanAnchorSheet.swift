@@ -6,6 +6,7 @@ import UIKit
 /// AI4 (F-14): InBody / DEXA printout scan capture & editable anchor confirmation sheet.
 struct ScanAnchorSheet: View {
     let onSavedAnchor: (BodyCompSmoothing.Reading) -> Void
+    var initialPhoto: Data? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var modality = "inbody"
@@ -90,6 +91,7 @@ struct ScanAnchorSheet: View {
                     if let data { attachScanPhoto(data) }
                 }
             }
+            .onAppear { if let initialPhoto, scanImageData == nil { attachScanPhoto(initialPhoto) } }
             .onChange(of: pickedPhoto) { _, item in
                 Task {
                     if let data = try? await item?.loadTransferable(type: Data.self) {

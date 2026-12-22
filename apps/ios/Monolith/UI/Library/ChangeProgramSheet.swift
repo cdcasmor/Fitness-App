@@ -17,7 +17,7 @@ struct ChangeProgramSheet: View {
         NavigationStack(path: $path) {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 MonoHeading(text: "Change my program", size: MonoTypeSize.display3)
-                Text("Update your goals, training days, session length and equipment. MONOLITH builds a new program; your workout history, personal bests and nutrition logs stay.")
+                Text("Update your goals, training days, session length and equipment. Monolith builds a new program; your workout history, personal bests and nutrition logs stay.")
                     .font(MonoFont.body()).foregroundStyle(MonoColor.secondary)
                 Spacer()
                 PrimaryButton(title: "Start") { path.append(.goals) }

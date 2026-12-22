@@ -25,7 +25,9 @@ struct BodyCompResultView: View {
                         .font(MonoFont.number(MonoTypeSize.display1))
                         .foregroundStyle(MonoColor.textPrimary)
                     AIEstimateBadge(confidence: preview.confidence)
-                    Text(String(format: "Raw %.1f%% · smoothed with your history", preview.rawBodyFatPct))
+                    let low = max(3.0, preview.smoothedBodyFatPct - 4.0)
+                    let high = min(60.0, preview.smoothedBodyFatPct + 4.0)
+                    Text(String(format: "Range %.0f–%.0f%% (±3–5%%) · Raw %.1f%% smoothed with history", low, high, preview.rawBodyFatPct))
                         .font(MonoFont.label(MonoTypeSize.label1))
                         .foregroundStyle(MonoColor.secondary)
                 }
@@ -33,7 +35,7 @@ struct BodyCompResultView: View {
                 trendChartCard
                 metricsStrip
 
-                Text("Photo estimates are approximate; InBody or DEXA scans anchor the smoothed 14-day trend.")
+                Text("Photo estimates carry a typical ±3–5% error band and vary with lighting, pose, and hydration. Use consistent morning conditions or anchor with an InBody/DEXA scan.")
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.secondary)
 

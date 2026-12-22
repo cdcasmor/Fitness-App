@@ -30,26 +30,52 @@ enum WorkoutLiveActivityManager {
                 targetSummary: "Session active",
                 completedSets: model.completedSets,
                 totalSessionSets: totalSessionSets,
-                restEndsAt: restEnds
+                restEndsAt: restEnds,
+                heartRate: (WatchSessionBridge.shared.heartRate ?? HealthService.shared.liveHeartRate).map { Int($0.rounded()) }
             )
         }
 
-        let name = ExerciseCatalog.exercise(draft.exerciseId)?.name ?? draft.exerciseId
+        let exercise = ExerciseCatalog.exercise(draft.exerciseId)
+        let name = exercise?.name ?? draft.exerciseId
         let doneInExercise = draft.sets.filter(\.done).count
-        let nextSetIdx = min(doneInExercise, max(0, draft.sets.count - 1))
-        let setDraft = draft.sets.indices.contains(nextSetIdx) ? draft.sets[nextSetIdx] : nil
-        let loadText = (setDraft?.load.isEmpty == false) ? "\(setDraft!.load) kg" : "Bodyweight"
+        let setDraft = draft.sets.first(where: { !$0.done }) ?? draft.sets.last
         let repsText = setDraft?.reps ?? "\(draft.planned.repsTarget)"
+        let summary = Self.targetSummary(
+            loadText: setDraft?.load,
+            repsText: repsText,
+            equipment: exercise?.equipment,
+            units: model.units
+        )
 
         return .init(
             exerciseName: name,
             currentSet: min(doneInExercise + 1, max(1, draft.sets.count)),
             totalSets: draft.sets.count,
-            targetSummary: "\(loadText) × \(repsText)",
+            targetSummary: summary,
             completedSets: model.completedSets,
             totalSessionSets: totalSessionSets,
-            restEndsAt: restEnds
+            restEndsAt: restEnds,
+            heartRate: (WatchSessionBridge.shared.heartRate ?? HealthService.shared.liveHeartRate).map { Int($0.rounded()) }
         )
+    }
+
+    /// Formats the Live Activity load × reps summary; never labels a weighted exercise as "Bodyweight".
+    nonisolated static func targetSummary(
+        loadText: String?,
+        repsText: String,
+        equipment: Equipment?,
+        units: Units = .metric
+    ) -> String {
+        let unitShort = WeightDisplay.shortLabel(units)
+        let cleaned = (loadText ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: ",", with: ".")
+        if let value = Double(cleaned), value > 0 {
+            return "\(Format.kg(value)) \(unitShort) × \(repsText)"
+        }
+        if equipment == .bodyweight {
+            return "Bodyweight × \(repsText)"
+        }
+        return "— \(unitShort) × \(repsText)"
     }
 
     static func start(sessionLabel: String, state: WorkoutActivityAttributes.ContentState) {

@@ -128,7 +128,8 @@ final class WatchSessionBridge: NSObject {
         let name = ExerciseCatalog.exercise(active.exerciseId)?.name ?? active.exerciseId
         let nextIndex = active.sets.firstIndex(where: { !$0.done }) ?? max(0, active.sets.count - 1)
         let set = active.sets.indices.contains(nextIndex) ? active.sets[nextIndex] : nil
-        let loadPart = (set?.load.isEmpty == false) ? "\(set!.load) kg × " : ""
+        let unitShort = WeightDisplay.shortLabel(model.units)
+        let loadPart = (set?.load.isEmpty == false) ? "\(set!.load) \(unitShort) × " : ""
         let target = "\(loadPart)\(set?.reps ?? "\(active.planned.repsTarget)") reps"
 
         return WatchWorkoutState(
@@ -144,7 +145,9 @@ final class WatchSessionBridge: NSObject {
 
     /// Completes the next unfinished set on the active exercise; returns its block for rest timer scheduling.
     @discardableResult
-    static func completeNextSet(in model: ActiveSessionModel, expandedExerciseId: UUID?) -> Int? {
+    /// `previousSessionE1rm` gives the last session's best e1RM (kg) per exercise, so the RPE check matches a tap.
+    static func completeNextSet(in model: ActiveSessionModel, expandedExerciseId: UUID?,
+                                previousSessionE1rm: (String) -> Double? = { _ in nil }) -> Int? {
         let exIndex = model.exercises.firstIndex(where: { $0.id == expandedExerciseId && !$0.skipped && !$0.sets.allSatisfy(\.done) })
             ?? model.exercises.firstIndex(where: { !$0.skipped && !$0.sets.allSatisfy(\.done) })
         guard let exIndex,
@@ -152,6 +155,8 @@ final class WatchSessionBridge: NSObject {
             return nil
         }
         model.exercises[exIndex].sets[setIndex].done = true
+        let prev = previousSessionE1rm(model.exercises[exIndex].exerciseId)
+        model.exercises[exIndex].autofill(after: setIndex, completed: true, previousSessionE1rm: prev, units: model.units)
         return model.exercises[exIndex].planned.block
     }
 }

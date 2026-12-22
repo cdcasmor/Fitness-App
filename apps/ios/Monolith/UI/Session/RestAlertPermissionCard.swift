@@ -15,11 +15,11 @@ struct RestAlertPermissionCard: View {
             switch status {
             case .notDetermined?:
                 card(title: "Get a buzz when rest is over",
-                     detail: "MONOLITH tells you when your rest ends and which set is next, even with your phone locked.",
+                     detail: "Monolith tells you when your rest ends and which set is next, even with your phone locked.",
                      action: "Turn on") { Task { await request() } }
             case .denied? where !dismissed:
                 card(title: "Rest alerts are off",
-                     detail: "Turn on notifications for MONOLITH in Settings to hear when rest ends.",
+                     detail: "Turn on notifications for Monolith in Settings to hear when rest ends.",
                      action: "Open Settings") {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
                         UIApplication.shared.open(url)

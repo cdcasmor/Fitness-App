@@ -2,27 +2,28 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// Progress tab (approved 18 Dec): "am I improving?" Home for body, weekly insights, nutrition consistency
-/// and history, which used to be spread over Today and Nutrition. Strength, milestones and the monthly recap
+/// Progress tab (approved 18 Dec): "am I improving?" Home for body, weekly insights and history
+/// (nutrition consistency lives in Fuel, 22 Dec), which used to be spread over Today and Nutrition. Strength, milestones and the monthly recap
 /// slot in at the top as they ship. Sections only appear once they have something to show.
 struct ProgressHubView: View {
     @Bindable var profile: Profile
+    @Environment(\.modelContext) private var context
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) var logs: [WorkoutLog]
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) var foodEntries: [FoodEntry]
+    @State private var checkIn: BodyCheckIn?
+    @State private var monthly = false
 
     private var weeklySnapshot: WeeklyInsightsMetrics.Snapshot {
         WeeklyInsightsMetrics.compute(profile: profile, logs: logs, foodEntries: foodEntries)
     }
 
     var body: some View {
-        ScrollView {
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView {
             VStack(alignment: .leading, spacing: MonoSpacing.s16) {
                 TabHeader(label: "Week \(profile.week) of 6", title: "Progress", profile: profile)
 
-                if let recap = monthlyRecap {
-                    section("Your month")
-                    MonthlyRecapCard(recap: recap)
-                }
+                if !logs.isEmpty { weekOrMonth }
 
                 let lifts = StrengthProgress.lifts(records: records, lookup: StrengthProgress.catalogLookup)
                 if !lifts.isEmpty {
@@ -55,19 +56,6 @@ struct ProgressHubView: View {
                 }
                 .buttonStyle(.plain)
 
-                if !logs.isEmpty {
-                    section("This week")
-                    NavigationLink { WeeklyInsightsView(snapshot: weeklySnapshot) } label: {
-                        WeeklyInsightsCard(snapshot: weeklySnapshot)
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                if !foodEntries.isEmpty {
-                    section("Nutrition consistency")
-                    NutritionConsistencySection(profile: profile, entries: foodEntries)
-                }
-
                 HStack {
                     section("Workouts")
                     Spacer()
@@ -77,7 +65,7 @@ struct ProgressHubView: View {
                     }
                 }
                 if logs.isEmpty {
-                    Text("Your finished workouts appear here.")
+                    Text("Your finished workouts appear here. Start today's session from Today or Train.")
                         .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
                 } else {
                     ForEach(logs.prefix(5)) { log in
@@ -87,31 +75,43 @@ struct ProgressHubView: View {
                 }
             }
             .padding(MonoSpacing.s16)
+            .padding(.bottom, MonoFabLabel.scrollClearance)
+            }
+            checkInFab
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
+        .bodyCheckInSheets($checkIn, profile: profile, context: context)
+    }
+
+    /// This week and this month share the top slot with a toggle (owner, 22 Dec).
+    @ViewBuilder private var weekOrMonth: some View {
+        HStack {
+            section(monthly ? "This month" : "This week")
+            Spacer()
+            DayWeekToggle(weekly: $monthly, first: "Week", second: "Month")
+        }
+        if monthly {
+            if let recap = monthlyRecap {
+                MonthlyRecapCard(recap: recap)
+            } else {
+                Text("Your month in numbers appears once this month has a workout.")
+                    .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+            }
+        } else {
+            NavigationLink { WeeklyInsightsView(snapshot: weeklySnapshot) } label: {
+                WeeklyInsightsCard(snapshot: weeklySnapshot)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var checkInFab: some View {
+        QuickActionButton(actions: BodyCheckIn.actions { checkIn = $0 }, accessibilityLabel: "Add body check-in") {
+            MonoFabLabel()
+        }
+        .padding(MonoSpacing.s16)
     }
 
     private func section(_ title: String) -> some View { MonoLabel(text: title, color: MonoColor.secondary) }
-}
-
-/// The 28-day calorie heatmap and streak (moved from Nutrition).
-struct NutritionConsistencySection: View {
-    @Bindable var profile: Profile
-    let entries: [FoodEntry]
-
-    var body: some View {
-        let cal = NutritionDays.calendar(profile.timeZone)
-        let pairs = entries.map { ($0.loggedAt, $0.kcal) }
-        let days = (0..<28).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: .now) }
-        ConsistencyHeatmapCard(
-            intensities: days.map {
-                NutritionDays.intensity(kcal: NutritionDays.kcal(on: $0, entries: pairs, tz: profile.timeZone),
-                                        target: profile.kcalTarget)
-            },
-            streakDays: NutritionDays.currentStreak(entries: pairs, target: profile.kcalTarget, tz: profile.timeZone),
-            hasEntries: !entries.isEmpty,
-            hasTarget: profile.kcalTarget > 0
-        )
-    }
 }

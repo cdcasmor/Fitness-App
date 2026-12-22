@@ -13,11 +13,14 @@ struct ActiveSessionView: View {
     @State private var restEnds: Date?
     @State private var restStartedAt: Date?
     @State private var accumulatedRestSeconds = 0
+    /// Longest single rest this session (not saved across an app restart; only feeds the summary note).
+    @State private var longestRestSeconds = 0
     @State private var swapIndex: Int?
     @State private var showPost = false
     @State private var results: [WorkoutFinisher.Result]?
     @State private var keyboardUp = false
-
+    @State private var pendingRemoveIndex: Int? = nil
+    @State private var removedExercise: ActiveSessionModel.RemovedExercise? = nil
     @State private var confirmDiscard = false
     /// Set once the workout is finished or discarded: the screen can stay alive under the summary, and
     /// re-saving it then left a phantom "in progress" workout that logged a second, hours-long copy (17 Dec).
@@ -58,14 +61,33 @@ struct ActiveSessionView: View {
                 .padding(MonoSpacing.s16)
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                SessionTelemetryStrip(startedAt: model.startedAt, restSecondsAccumulated: accumulatedRestSeconds)
+                SessionTelemetryStrip(startedAt: model.startedAt, restStartedAt: restStartedAt, restEnds: restEnds,
+                                      liftingSeconds: SessionRhythm.liftingSeconds(model.rhythmDone),
+                                      planShare: SessionRhythm.planShare(model.rhythmPlanned))
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Hidden while typing so it never floats above the keyboard with a gap (owner, 16 Dec).
                 if !keyboardUp {
-                    PrimaryButton(title: "End workout →", enabled: model.completedSets > 0) { showPost = true }
-                        .padding(MonoSpacing.s16)
-                        .background(MonoColor.bgBase)
+                    VStack(spacing: MonoSpacing.s8) {
+                        if let removed = removedExercise {
+                            HStack {
+                                Text("Removed \(ExerciseCatalog.exercise(removed.draft.exerciseId)?.name ?? removed.draft.exerciseId)")
+                                    .font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.textPrimary)
+                                    .lineLimit(1)
+                                Spacer()
+                                Button("UNDO") {
+                                    withAnimation { model.restoreExercise(removed); removedExercise = nil }
+                                    persistAndSync()
+                                }
+                                .font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.primary)
+                            }
+                            .padding(.horizontal, MonoSpacing.s12).padding(.vertical, MonoSpacing.s8)
+                            .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+                        }
+                        PrimaryButton(title: "End workout →", enabled: model.completedSets > 0) { showPost = true }
+                    }
+                    .padding(MonoSpacing.s16)
+                    .background(MonoColor.bgBase)
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
@@ -80,8 +102,16 @@ struct ActiveSessionView: View {
                     Button("DISCARD") { confirmDiscard = true }.font(MonoFont.mono(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
                 }
             }
-            .onAppear { WorkoutCommand.liveSessionActive = true; restoreAndStart() }
-            .onDisappear { WorkoutCommand.liveSessionActive = false; WatchSessionBridge.shared.push(state: .idle) }
+            .onAppear {
+                WorkoutCommand.liveSessionActive = true
+                HealthService.shared.startLiveHeartRate(since: model.startedAt)
+                restoreAndStart()
+            }
+            .onDisappear {
+                WorkoutCommand.liveSessionActive = false
+                HealthService.shared.stopLiveHeartRate()
+                WatchSessionBridge.shared.push(state: .idle)
+            }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .inactive || phase == .background { persistSnapshot() }
             }
@@ -93,6 +123,18 @@ struct ActiveSessionView: View {
                     WorkoutReminders.shared.cancelRestEnd()
                     WorkoutLiveActivityManager.end()
                     onClose()
+                }
+            }
+            .confirmationDialog("Remove this exercise from today's session?", isPresented: Binding(get: { pendingRemoveIndex != nil }, set: { if !$0 { pendingRemoveIndex = nil } }), titleVisibility: .visible) {
+                Button("Remove exercise", role: .destructive) {
+                    if let idx = pendingRemoveIndex, let removed = model.removeExercise(at: idx) {
+                        withAnimation { removedExercise = removed }
+                        if expandedExerciseId == removed.draft.id {
+                            expandedExerciseId = model.exercises.first { !$0.skipped }?.id ?? model.exercises.first?.id
+                        }
+                        persistAndSync()
+                    }
+                    pendingRemoveIndex = nil
                 }
             }
             .sheet(item: Binding(get: { swapIndex.map { SwapTarget(index: $0) } }, set: { swapIndex = $0?.index })) { t in
@@ -116,7 +158,9 @@ struct ActiveSessionView: View {
                 }
             }
             .fullScreenCover(isPresented: Binding(get: { results != nil }, set: { if !$0 { results = nil } })) {
-                SummaryView(results: results ?? [], comparison: PlanComparison.report(for: model), onDone: onClose)
+                SummaryView(results: results ?? [], comparison: PlanComparison.report(for: model),
+                            rhythm: model.rhythmReport(totalRest: accumulatedRestSeconds, longestRest: longestRestSeconds),
+                            onDone: onClose)
             }
         }
     }
@@ -136,8 +180,11 @@ struct ActiveSessionView: View {
                         onMutate: { persistAndSync() },
                         onSetDone: { b in advanceIfExerciseFinished(at: idx); startRest(for: b); persistAndSync() },
                         previousBest: SessionFeedback.bests(from: logs.flatMap(\.sets))[model.exercises[idx].exerciseId],
+                        previousSessionE1rm: RpeSanityCheck.lastSessionE1rmKg(for: model.exercises[idx].exerciseId, in: logs),
+                        units: model.units,
                         onDoNext: model.canMoveToNext(idx, after: expandedExerciseId)
-                            ? { withAnimation { model.moveToNext(idx, after: expandedExerciseId) }; persistAndSync() } : nil
+                            ? { withAnimation { model.moveToNext(idx, after: expandedExerciseId) }; persistAndSync() } : nil,
+                        onRemoveExercise: model.exercises.count > 1 ? { pendingRemoveIndex = idx } : nil
                     )
                 }
             }
@@ -177,7 +224,10 @@ struct ActiveSessionView: View {
     }
 
     private func handleWatchCompleteSet() {
-        guard let block = WatchSessionBridge.completeNextSet(in: model, expandedExerciseId: expandedExerciseId) else { return }
+        guard let block = WatchSessionBridge.completeNextSet(
+            in: model, expandedExerciseId: expandedExerciseId,
+            previousSessionE1rm: { RpeSanityCheck.lastSessionE1rmKg(for: $0, in: logs) }
+        ) else { return }
         // Move on first, so the rest alert names the set that's actually next.
         if let idx = model.exercises.firstIndex(where: { $0.id == expandedExerciseId }) { advanceIfExerciseFinished(at: idx) }
         startRest(for: block)
@@ -193,7 +243,11 @@ struct ActiveSessionView: View {
     }
 
     private func finishRest() {
-        if let start = restStartedAt { accumulatedRestSeconds += max(0, Int(Date().timeIntervalSince(start))) }
+        if let start = restStartedAt {
+            let rest = max(0, Int(Date().timeIntervalSince(start)))
+            accumulatedRestSeconds += rest
+            longestRestSeconds = max(longestRestSeconds, rest)
+        }
         restStartedAt = nil
         restEnds = nil
         WorkoutReminders.shared.cancelRestEnd()

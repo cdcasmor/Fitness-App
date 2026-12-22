@@ -66,7 +66,7 @@ struct WearableSettingsView: View {
             step(2, "Turn on: " + Wearable.fitbitSyncCategories.joined(separator: ", ") + ".")
             step(3, "Connect Apple Health here (above) and allow the same categories.")
             step(4, "Wear your Fitbit to bed: readiness needs 7 nights of sleep and HRV.")
-            Text("Your Fitbit has no screen, so MONOLITH can't start the workout on it. Start it in Google Health if you want it recorded as a workout; heart rate and calories show on the workout in History once Google Health syncs.")
+            Text("Your Fitbit has no screen, so Monolith can't start the workout on it. Start it in Google Health if you want it recorded as a workout; heart rate and calories show on the workout in History once Google Health syncs.")
                 .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
         }
     }

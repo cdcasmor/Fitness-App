@@ -5,11 +5,13 @@ import SwiftUI
 /// "Today | This week" pill toggle used on Nutrition and the dashboard (owner, 16 Dec).
 struct DayWeekToggle: View {
     @Binding var weekly: Bool
+    var first = "Today"
+    var second = "This week"
 
     var body: some View {
         HStack(spacing: MonoSpacing.s4) {
-            pill("Today", active: !weekly) { weekly = false }
-            pill("This week", active: weekly) { weekly = true }
+            pill(first, active: !weekly) { weekly = false }
+            pill(second, active: weekly) { weekly = true }
         }
         .padding(3)
         .background(MonoColor.surfaceContainer, in: Capsule())

@@ -19,6 +19,7 @@ enum ProgramBuilder {
 
         let program = TrainingProgram(goal: goal, daysPerWeek: daysPerWeek)
         program.splitType = response.splitType.flatMap { SplitKind(rawValue: $0) }?.rawValue
+        program.periodizationRaw = response.periodization
         program.whyItFits = Array((response.whyItFits ?? []).prefix(4))
         for weekNumber in 1...weeks {
             let week = ProgramWeek(weekNumber: weekNumber, isDeload: weekNumber == weeks)

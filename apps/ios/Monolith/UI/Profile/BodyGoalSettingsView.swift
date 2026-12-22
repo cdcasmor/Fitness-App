@@ -17,9 +17,17 @@ struct BodyGoalSettingsView: View {
     }
 
     private var tdee: TdeeResult { draft.computedTdee() }
-    private var changed: Bool {
+    private var goalChanged: Bool {
         draft.bodyGoal != profile.bodyGoal || abs(draft.weeklyRatePctBw - profile.weeklyRatePctBw) > 0.001
     }
+    /// A new or cleared target alone (same goal and pace) saves without using a goal change (D-63).
+    private var targetChanged: Bool {
+        let t = BodyLogStore.shared.targets()
+        return draft.hasTarget
+            ? (t.weightKg != draft.targetWeightKg || t.bfPct != draft.targetBfPct)
+            : (t.weightKg != nil || t.bfPct != nil)
+    }
+    private var changed: Bool { goalChanged || targetChanged }
     private var decision: BodyGoalChangePolicy.Decision {
         BodyGoalChangePolicy.decision(tier: tier, history: BodyGoalChangePolicy.history(), now: .now)
     }
@@ -38,14 +46,18 @@ struct BodyGoalSettingsView: View {
             .padding(MonoSpacing.s16)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            PrimaryButton(title: saved ? "Saved" : "Save body goal") { askTargets = true }
-                .disabled(!changed || tdee.hasBlocker || isBlocked || saved)
+            PrimaryButton(title: saved ? "Saved" : "Save body goal") {
+                if goalChanged { askTargets = true } else { draft.saveTarget(); saved = true; dismiss() }
+            }
+                .disabled(!changed || tdee.hasBlocker || (isBlocked && goalChanged) || saved)
                 .padding(MonoSpacing.s16).background(MonoColor.bgBase)
         }
         .monoScreen()
         .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
         .task { tier = await Entitlements.refresh() }
-        .confirmationDialog("Use the new daily targets?", isPresented: $askTargets, titleVisibility: .visible) {
+        // A target that points elsewhere than the saved goal shows up here as a change to save (D-74).
+        .onAppear { draft.followTarget() }
+        .confirmationDialog("Use the new daily targets?", isPresented: Binding(get: { askTargets && goalChanged }, set: { askTargets = $0 }), titleVisibility: .visible) {
             Button("Update targets to \(tdee.targetKcal) kcal") { save(updateTargets: true) }
             Button("Keep my current targets") { save(updateTargets: false) }
         } message: {
@@ -90,6 +102,7 @@ struct BodyGoalSettingsView: View {
 
     private func save(updateTargets: Bool) {
         guard case .allowed = decision else { return }
+        draft.saveTarget()
         profile.bodyGoal = draft.bodyGoal
         profile.weeklyRatePctBw = draft.weeklyRatePctBw
         if updateTargets {

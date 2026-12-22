@@ -1,39 +1,6 @@
 import DesignSystem
 import SwiftUI
 
-/// A1: Persistent top telemetry strip (`HR · ELAPSED · ACTIVE`) matching Stitch `active_session`.
-struct SessionTelemetryStrip: View {
-    let startedAt: Date
-    let restSecondsAccumulated: Int
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            let elapsed = max(0, Int(ctx.date.timeIntervalSince(startedAt)))
-            let active = ActiveSessionMetrics.activeSeconds(elapsed: elapsed, accumulatedRest: restSecondsAccumulated)
-            HStack(alignment: .lastTextBaseline) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Workout time").font(MonoFont.body(MonoTypeSize.label2)).foregroundStyle(MonoColor.secondary)
-                    Text(ActiveSessionMetrics.formatClock(active))
-                        .font(MonoFont.display(MonoTypeSize.display1))
-                        .monospacedDigit()
-                        .foregroundStyle(MonoColor.primary)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("Elapsed \(ActiveSessionMetrics.formatClock(elapsed))")
-                    Text("Heart rate \(WatchSessionBridge.shared.heartRate.map { "\(Int($0))" } ?? "--")")
-                }
-                .font(MonoFont.mono(MonoTypeSize.label1))
-                .monospacedDigit()
-                .foregroundStyle(MonoColor.secondary)
-            }
-            .padding(.horizontal, MonoSpacing.s16)
-            .padding(.vertical, MonoSpacing.s8)
-            .background(MonoColor.bgBase)
-        }
-    }
-}
-
 /// A1: Week / day chips and oversized display title.
 struct SessionTitleHeader: View {
     let label: String
@@ -156,11 +123,14 @@ struct SessionHeaderAction: View {
         Button(action: action) {
             HStack(spacing: MonoSpacing.s4) {
                 Image(systemName: icon).font(.system(size: MonoTypeSize.label3, weight: .semibold))
-                Text(label).font(MonoFont.mono(MonoTypeSize.label3))
+                Text(label)
+                    .font(MonoFont.mono(MonoTypeSize.label3))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
             .foregroundStyle(accent ? MonoColor.primary : MonoColor.secondary)
             .padding(.horizontal, MonoSpacing.s8)
-            .padding(.vertical, MonoSpacing.s8)
+            .frame(minHeight: 36)
             .background(MonoColor.surfaceLow, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
         }
         .buttonStyle(.plain)

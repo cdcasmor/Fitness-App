@@ -6,6 +6,8 @@ struct BodyCompFlowView: View {
     let week: Int
     let weightKg: Double
     let onClose: () -> Void
+    /// From the + menus: skip the intro and open the camera (owner, 22 Dec).
+    var startsInCamera = false
     @State private var path: [Route] = []
     @State private var readings: [BodyCompSmoothing.Reading] = BodyCompStore.shared.loadAll()
     @State private var pendingPhotos: [String: Data]?
@@ -18,22 +20,17 @@ struct BodyCompFlowView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            CheckInDueLockView(
-                week: week,
-                onStartCheckIn: { path.append(.capture) },
-                onDismiss: onClose
-            )
+            Group {
+                if startsInCamera {
+                    capture(opensCamera: true)
+                } else {
+                    CheckInDueLockView(week: week, onStartCheckIn: { path.append(.capture) }, onDismiss: onClose)
+                }
+            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .capture:
-                    BodyCompCaptureView(
-                        onFinishCapture: { photos in savePhotos(photos) },
-                        onSavedScanAnchor: { _ in
-                            readings = BodyCompStore.shared.loadAll()
-                            path.append(.result)
-                        },
-                        onClose: onClose
-                    )
+                    capture(opensCamera: false)
                 case .result:
                     BodyCompResultView(
                         preview: BodyCompSmoothing.makePreview(from: readings, weightKg: weightKg),
@@ -59,6 +56,18 @@ struct BodyCompFlowView: View {
                 finish()
             }
         }
+    }
+
+    private func capture(opensCamera: Bool) -> some View {
+        BodyCompCaptureView(
+            onFinishCapture: { photos in savePhotos(photos) },
+            onSavedScanAnchor: { _ in
+                readings = BodyCompStore.shared.loadAll()
+                path.append(.result)
+            },
+            onClose: onClose,
+            opensCamera: opensCamera
+        )
     }
 
     /// D-55 guardrails: compressed, on this phone only, one set per week (a second set that week

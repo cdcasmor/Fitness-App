@@ -82,7 +82,7 @@ struct MainTabView: View {
                 .font(MonoFont.mono(MonoTypeSize.label3))
                 .foregroundStyle(MonoColor.secondary)
             Button("RESUME") {
-                if let model = ActiveSessionModel.restore(from: snapshot, planned: planned) {
+                if let model = ActiveSessionModel.restore(from: snapshot, planned: planned, fallbackUnits: profile.units) {
                     resumedSession = model
                     WatchWorkoutLauncher.start(.traditionalStrengthTraining) // a resumed workout continues on the watch
                 } else {

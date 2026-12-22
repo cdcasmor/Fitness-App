@@ -74,11 +74,11 @@ struct AiProgramClient: AiProgramServicing, Sendable {
             tokenProvider: tokenProvider
         )
         urlReq.httpBody = try JSONEncoder().encode(request)
-        let (data, resp) = try await URLSession.shared.data(for: urlReq)
-        let status = (resp as? HTTPURLResponse)?.statusCode
+        let (data, http) = try await AiAuthToken.performWithRetry(request: urlReq)
+        let status = http.statusCode
         if status == 401 { throw AiAuthError.signedOut }
         guard status == 200 else {
-            throw AiHTTPError(status: status ?? 0, body: data)
+            throw AiHTTPError(status: status, body: data)
         }
         return try JSONDecoder().decode(ProgramResponse.self, from: data)
     }

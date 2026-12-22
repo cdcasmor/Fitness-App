@@ -17,6 +17,11 @@ final class OnboardingDraft {
     /// Overall body goal + target weekly %BW rate.
     var bodyGoal: BodyGoal = .maintain
     var weeklyRatePctBw: Double = 0.0
+    /// D-74: an optional target. When there is one, the body goal and pace follow it (OnboardingDraft+Target).
+    var hasTarget = false
+    var targetWeightKg: Double?
+    var targetBfPct: Double?
+    var currentBfPct: Double?
     var activityJob: JobActivity = .desk
     var dailySteps: Int = 7500
     var sessionLengthMin: Int = 60

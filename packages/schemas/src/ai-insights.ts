@@ -4,6 +4,8 @@ export const WeeklyPrSchema = z.object({
   exerciseId: z.string().min(1).max(64),
   name: z.string().min(1).max(120),
   e1rmKg: z.number().min(0).max(1000),
+  /** Change vs the last earlier session with this lift (kg e1RM); null the first time. */
+  changeKg: z.number().min(-1000).max(1000).nullable().default(null),
 });
 export type WeeklyPr = z.infer<typeof WeeklyPrSchema>;
 
@@ -22,6 +24,12 @@ export const WeeklyInsightsRequestSchema = z.object({
   avgProteinG: z.number().min(0).default(0),
   proteinTargetG: z.number().min(0).default(0),
   prs: z.array(WeeklyPrSchema).max(10).default([]),
+  /** Sets at RPE 7+ this week / the week before (null when there was no session). */
+  hardSets: z.number().int().min(0).max(500).default(0),
+  priorHardSets: z.number().int().min(0).max(500).nullable().default(null),
+  /** Lifts that beat their previous best e1RM, out of lifts done before. */
+  liftsImproved: z.number().int().min(0).max(100).default(0),
+  liftsCompared: z.number().int().min(0).max(100).default(0),
 });
 export type WeeklyInsightsRequest = z.infer<typeof WeeklyInsightsRequestSchema>;
 
@@ -45,6 +53,10 @@ export const WeeklyInsightsMetricsSchema = z.object({
   nutritionLoggedDays: z.number().int().min(0).max(7),
   nutritionConsistencyPct: z.number().int().min(0).max(100),
   prs: z.array(WeeklyPrSchema),
+  hardSets: z.number().int().min(0),
+  hardSetsDelta: z.number().int().nullable(),
+  liftsImproved: z.number().int().min(0),
+  liftsCompared: z.number().int().min(0),
 });
 
 export const WeeklyInsightsResponseSchema = z.object({

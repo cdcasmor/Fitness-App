@@ -24,11 +24,6 @@ struct ActiveSessionMetricsTests {
         #expect(ActiveSessionMetrics.dayNumber(completedSessions: 4, daysPerWeek: 4) == 1)
     }
 
-    @Test func activeSecondsNeverDropsBelowZero() {
-        #expect(ActiveSessionMetrics.activeSeconds(elapsed: 1200, accumulatedRest: 300) == 900)
-        #expect(ActiveSessionMetrics.activeSeconds(elapsed: 100, accumulatedRest: 250) == 0)
-    }
-
     @Test func setNumbersAndBlockTitlesFormatInStitchStyle() {
         #expect(ActiveSessionMetrics.setNumber(0) == "01")
         #expect(ActiveSessionMetrics.setNumber(9) == "10")

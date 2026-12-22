@@ -1,24 +1,24 @@
 import DesignSystem
 import SwiftUI
 
-/// R4-2 / D-38: the Library "+" — change the program or add a second plan (Premium).
+/// R4-2 / D-38: the Library "+" — change the program or add a second plan (Premium). Same menu as every "+".
 struct LibraryFab: View {
+    let onRefine: () -> Void
     let onChange: () -> Void
     let onSecondPlan: () -> Void
 
     var body: some View {
-        Menu {
-            Button(action: onChange) { Label("Change my program", systemImage: "arrow.triangle.2.circlepath") }
-            Button(action: onSecondPlan) { Label("Add a second plan (Premium)", systemImage: "plus.square.on.square") }.disabled(!SecondPlan.premiumEnabled)
-        } label: {
-            Image(systemName: "plus")
-                .font(.system(size: MonoTypeSize.headline1, weight: .bold))
-                .foregroundStyle(MonoColor.onPrimary)
-                .frame(width: 56, height: 56)
-                .background(MonoColor.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
+        QuickActionButton(actions: [
+            QuickAction(id: "train-refine", title: "Refine with AI", systemImage: "sparkle",
+                        subtitle: "Adjust your program in plain words", perform: onRefine),
+            QuickAction(id: "train-change", title: "Change my program", systemImage: "arrow.triangle.2.circlepath",
+                        perform: onChange),
+            QuickAction(id: "train-second", title: "Add a second plan", systemImage: "plus.square.on.square",
+                        subtitle: SecondPlan.premiumEnabled ? nil : "Premium", isEnabled: SecondPlan.premiumEnabled,
+                        perform: onSecondPlan),
+        ], accessibilityLabel: "Refine, change or add a plan") {
+            MonoFabLabel()
         }
         .padding(MonoSpacing.s16)
-        .accessibilityLabel("Change program or add a plan")
     }
 }

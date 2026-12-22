@@ -11,14 +11,24 @@ enum MonthlyRecap {
         let weightChangeKg: Double?
         let proteinDays: Int
         let bestWeekWorkouts: Int
+        /// Sets at RPE 7+ (WeeklyLiftProgress) and total session time; replace tonnage on the card (owner, 22 Dec).
+        var hardSets = 0
+        var minutesTrained = 0
+
+        var timeText: String {
+            minutesTrained < 60 ? "\(minutesTrained) min" : String(format: "%.1f h", Double(minutesTrained) / 60)
+        }
+
+        /// The card's one row of four: Workouts · Hard sets · PRs · Time.
+        var headline: [(String, String)] {
+            [("Workouts", "\(workouts)"), ("Hard sets", "\(hardSets)"), ("PRs", "\(prs)"), ("Time", timeText)]
+        }
 
         var title: String { month.formatted(.dateTime.month(.wide)) }
 
         /// Stats for the share card, skipping the ones with nothing to say.
         var stats: [(String, String)] {
-            var out: [(String, String)] = [("Workouts", "\(workouts)"), ("Sets", "\(sets)")]
-            if volumeKg > 0 { out.append(("Volume", "\(Int((volumeKg / 1000).rounded())) t")) }
-            if prs > 0 { out.append(("PRs", "\(prs)")) }
+            var out = headline
             if let w = weightChangeKg { out.append(("Weight", String(format: "%+.1f kg", w))) }
             if proteinDays > 0 { out.append(("Protein days", "\(proteinDays)")) }
             return out
@@ -40,7 +50,9 @@ enum MonthlyRecap {
             prs: prDates.filter { month.contains($0) }.count,
             weightChangeKg: w.count >= 2 ? ((w.last!.1 - w.first!.1) * 10).rounded() / 10 : nil,
             proteinDays: Set(proteinHitDays.filter { month.contains($0) }.map { calendar.startOfDay(for: $0) }).count,
-            bestWeekWorkouts: byWeek.values.map(\.count).max() ?? 0)
+            bestWeekWorkouts: byWeek.values.map(\.count).max() ?? 0,
+            hardSets: WeeklyLiftProgress.hardSets(sets),
+            minutesTrained: inMonth.reduce(0) { $0 + max(0, Int($1.endedAt.timeIntervalSince($1.startedAt) / 60)) })
     }
 
     /// Show last month's recap in the first 7 days of a month, otherwise this month so far.

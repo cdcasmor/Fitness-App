@@ -61,10 +61,10 @@ struct AiBodyCompClient: Sendable {
             tokenProvider: tokenProvider
         )
         req.httpBody = try JSONEncoder().encode(request)
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        let status = (resp as? HTTPURLResponse)?.statusCode
+        let (data, http) = try await AiAuthToken.performWithRetry(request: req)
+        let status = http.statusCode
         if status == 401 { throw AiAuthError.signedOut }
-        guard status == 200 else { throw AiHTTPError(status: status ?? 0, body: data) }
+        guard status == 200 else { throw AiHTTPError(status: status, body: data) }
         return try JSONDecoder().decode(PhotoResponse.self, from: data)
     }
 
@@ -76,10 +76,10 @@ struct AiBodyCompClient: Sendable {
             tokenProvider: tokenProvider
         )
         req.httpBody = try JSONEncoder().encode(request)
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        let status = (resp as? HTTPURLResponse)?.statusCode
+        let (data, http) = try await AiAuthToken.performWithRetry(request: req)
+        let status = http.statusCode
         if status == 401 { throw AiAuthError.signedOut }
-        guard status == 200 else { throw AiHTTPError(status: status ?? 0, body: data) }
+        guard status == 200 else { throw AiHTTPError(status: status, body: data) }
         return try JSONDecoder().decode(ScanResponse.self, from: data)
     }
 }

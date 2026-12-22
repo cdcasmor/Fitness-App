@@ -54,7 +54,7 @@ final class WorkoutReminders {
         weekdays(forDaysPerWeek: daysPerWeek).map { weekday in
             let content = UNMutableNotificationContent()
             content.title = "Training day"
-            content.body = "Your MONOLITH session is ready when you are."
+            content.body = "Your Monolith session is ready when you are."
             content.sound = .default
 
             var components = DateComponents()

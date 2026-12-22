@@ -3,7 +3,7 @@ import HealthKit
 import WatchConnectivity
 
 /// Starts the same kind of workout on Apple Watch when a session starts on iPhone
-/// (owner, 15–16 Dec). watchOS opens MONOLITH on the watch, which runs an HKWorkoutSession
+/// (owner, 15–16 Dec). watchOS opens Monolith on the watch, which runs an HKWorkoutSession
 /// (rings, heart rate, saved to Fitness). No-op without a paired watch that has the app.
 @MainActor
 enum WatchWorkoutLauncher {
@@ -19,8 +19,8 @@ enum WatchWorkoutLauncher {
         let s = WCSession.default
         guard s.activationState == .activated else { return "Connecting to your Apple Watch…" }
         guard s.isPaired else { return "No Apple Watch paired with this iPhone." }
-        return s.isWatchAppInstalled ? "MONOLITH is installed on your Apple Watch."
-            : "MONOLITH isn't on your Apple Watch yet: open the Watch app on iPhone → MONOLITH → Install."
+        return s.isWatchAppInstalled ? "Monolith is installed on your Apple Watch."
+            : "Monolith isn't on your Apple Watch yet: open the Watch app on iPhone → Monolith → Install."
     }
 
     /// Last start error, shown on the Wearable screen to explain a watch that didn't start.

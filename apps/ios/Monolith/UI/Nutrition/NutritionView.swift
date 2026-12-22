@@ -3,13 +3,13 @@ import SwiftData
 import SwiftUI
 
 /// Fuel tab (F-12): today's macros (or the week), close-your-macros in the evening, water, and today's log.
-/// One + opens every way of logging food. The 28-day consistency heatmap lives in Progress (18 Dec).
+/// One + opens every way of logging food. The 28-day consistency heatmap sits under the log (moved back from Progress, 22 Dec).
 struct NutritionView: View {
     @Bindable var profile: Profile
     @Environment(\.modelContext) var context
     @Query(sort: \FoodEntry.loggedAt, order: .reverse) var entries: [FoodEntry]
     @Query(sort: \CustomFood.updatedAt, order: .reverse) var customFoods: [CustomFood]
-    @State private var adding = false
+    @State private var adding: AddFoodSheet.Start?
     @State private var editingTargets = false
     @State private var showingCameraPreview = false
     @State private var weekly = false
@@ -31,55 +31,66 @@ struct NutritionView: View {
         )
     }
 
-
-
     private var hasAnyTarget: Bool {
         profile.kcalTarget > 0 || profile.proteinTargetG > 0 || profile.carbsTargetG > 0 || profile.fatTargetG > 0
     }
 
-
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: MonoSpacing.s16) {
-                TabHeader(label: profile.bodyGoal.label, title: "Fuel", profile: profile)
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: MonoSpacing.s16) {
+                    TabHeader(label: profile.bodyGoal.label, title: "Fuel", profile: profile)
 
-                HStack {
-                    MonoLabel(text: weekly ? "This week's fuel" : "Today's fuel", color: MonoColor.secondary)
-                    Spacer()
-                    DayWeekToggle(weekly: $weekly)
+                    HStack {
+                        MonoLabel(text: weekly ? "This week's fuel" : "Today's fuel", color: MonoColor.secondary)
+                        Spacer()
+                        DayWeekToggle(weekly: $weekly)
+                    }
+                    if weekly {
+                        FuelWeekCard(summary: NutritionWeek.summary(entries: entryPairs, dailyTarget: profile.kcalTarget, calendar: cal),
+                                     dailyTarget: profile.kcalTarget)
+                    } else {
+                        TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
+                        if let closer { closer }
+                    }
+                    WaterCard(goalMl: NutritionWeek.waterGoalMl(weightKg: profile.weightKg))
+
+                    todayLogSection
+
+                    MonoLabel(text: "Consistency", color: MonoColor.secondary)
+                    NutritionConsistencySection(profile: profile, entries: entries)
                 }
-                if weekly {
-                    FuelWeekCard(summary: NutritionWeek.summary(entries: entryPairs, dailyTarget: profile.kcalTarget, calendar: cal),
-                                 dailyTarget: profile.kcalTarget)
-                } else {
-                    TodaysFuelCard(bars: macroBars, hasTargets: hasAnyTarget) { editingTargets = true }
-                    if let closer { closer }
-                }
-                WaterCard(goalMl: NutritionWeek.waterGoalMl(weightKg: profile.weightKg))
+                .padding(MonoSpacing.s16)
+                .padding(.bottom, MonoFabLabel.scrollClearance)
+            }
 
-                todayLogSection
-
+            QuickActionButton(actions: [
+                QuickAction(id: "food-barcode", title: "Scan a barcode", systemImage: "barcode.viewfinder") { adding = .barcode },
+                QuickAction(id: "food-photo", title: "Photo of your meal", systemImage: "camera",
+                            subtitle: "Opens the camera · AI estimates the macros") { showingCameraPreview = true },
+                QuickAction(id: "food-custom", title: "Custom entry", systemImage: "square.and.pencil",
+                            subtitle: "Type calories and macros") { adding = .quickAdd },
+                QuickAction(id: "food-search", title: "Search foods", systemImage: "magnifyingglass") { adding = .search },
+            ], accessibilityLabel: "Add food") {
+                MonoFabLabel()
             }
             .padding(MonoSpacing.s16)
         }
         .monoScreen()
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: entries.count, initial: true) { _, _ in WidgetSync.daily(profile: profile, food: entries, logDates: nil) }
-        .sheet(isPresented: $adding) {
+        .sheet(item: $adding) { start in
             AddFoodSheet(profile: profile, entries: entries, onAdd: {
                 context.insert($0)
-                adding = false
+                adding = nil
             }, onPhoto: {
-                adding = false
+                adding = nil
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showingCameraPreview = true }
-            })
+            }, start: start)
         }
         .sheet(isPresented: $editingTargets) { TargetsSheet(profile: profile) }
-        .sheet(isPresented: $showingCameraPreview) {
-            AiFoodSheet(units: profile.units) { entry in
-                context.insert(entry)
-                showingCameraPreview = false
-            }
+        .cameraFirst($showingCameraPreview, title: "MEAL PHOTO") { photo in
+            AiFoodSheet(units: profile.units, onConfirm: { context.insert($0) }, initialPhoto: photo)
         }
     }
 
@@ -95,13 +106,13 @@ struct NutritionView: View {
                     Image(systemName: "ellipsis").frame(width: 32, height: 32).foregroundStyle(MonoColor.secondary)
                 }
                 .accessibilityLabel("More food log actions")
-                Button("+ ADD FOOD") { adding = true }
+                Button("+ ADD FOOD") { adding = .search }
                     .font(MonoFont.mono(MonoTypeSize.label2))
                     .tracking(1)
                     .foregroundStyle(MonoColor.primary)
             }
             if today.isEmpty {
-                Text("Nothing logged today. Tap + ADD FOOD to record a meal.")
+                Text("Nothing logged today. Tap + to record a meal.")
                     .font(MonoFont.body(MonoTypeSize.label1))
                     .foregroundStyle(MonoColor.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

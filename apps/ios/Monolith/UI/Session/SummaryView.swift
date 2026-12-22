@@ -7,6 +7,8 @@ import SwiftUI
 struct SummaryView: View {
     let results: [WorkoutFinisher.Result]
     var comparison: PlanComparison.Report?
+    /// Lifting share and rests vs plan (22 Dec); nil for summaries opened outside a live workout.
+    var rhythm: SessionRhythm.Report? = nil
     let onDone: () -> Void
     @Query(sort: \WorkoutLog.endedAt, order: .reverse) private var logs: [WorkoutLog]
     @State private var watch = HealthService.SessionStats()
@@ -28,6 +30,7 @@ struct SummaryView: View {
                     MonoLabel(text: "Heart rate shows in History once Google Health syncs")
                 }
                 if let comparison { PlanComparisonCard(report: comparison) }
+                if let rhythm, rhythm.averageRestSeconds != nil { SessionRhythmCard(report: rhythm) }
                 CoachWalkNote()
                 ShareWorkoutButton(card: WorkoutShareCard(
                     title: latestLog?.sessionLabel ?? "Workout", date: latestLog?.startedAt ?? .now,

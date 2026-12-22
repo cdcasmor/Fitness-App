@@ -1,7 +1,11 @@
 import Foundation
 
-/// One body check-in (weight and/or measurements). Any field can be left empty.
+/// One body check-in (weight, body fat, and/or measurements). Any field can be left empty.
 struct BodyLogEntry: Codable, Equatable, Identifiable, Sendable {
+    enum Source: String, Codable, Equatable, Sendable {
+        case manual, photoAI, scan
+    }
+
     var id = UUID()
     var date: Date
     var weightKg: Double?
@@ -11,6 +15,11 @@ struct BodyLogEntry: Codable, Equatable, Identifiable, Sendable {
     var hipsCm: Double?
     var armCm: Double?
     var thighCm: Double?
+    /// M10 provenance & AI estimate bounds (optional so older local/cloud backups decode cleanly).
+    var source: Source? = nil
+    var confidence: Double? = nil
+    var bfLowPct: Double? = nil
+    var bfHighPct: Double? = nil
 
     var isEmpty: Bool {
         [weightKg, bfPct, waistCm, chestCm, hipsCm, armCm, thighCm].allSatisfy { $0 == nil }

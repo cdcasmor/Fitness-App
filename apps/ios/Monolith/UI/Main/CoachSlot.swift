@@ -29,12 +29,14 @@ struct CoachSlot: View {
                 CoachItemView(item: items[i], profile: profile, logs: logs, planned: currentWeek) { refresh += 1 }
                     .id(items[i].id)
             }
+            .animation(.easeOut(duration: 0.16), value: index)
         }
     }
 
     private func pagerButton(_ symbol: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).frame(width: 32, height: 32)
+            Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).frame(width: 44, height: 44)
+                .contentShape(Rectangle())
                 .foregroundStyle(enabled ? MonoColor.textPrimary : MonoColor.secondary.opacity(0.4))
         }
         .buttonStyle(.plain).disabled(!enabled)

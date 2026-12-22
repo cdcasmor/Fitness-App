@@ -101,3 +101,24 @@ struct TodaysFuelCard: View {
         .monoGlassTile()
     }
 }
+
+/// The 28-day calorie heatmap and streak Shown on the Fuel tab.
+struct NutritionConsistencySection: View {
+    @Bindable var profile: Profile
+    let entries: [FoodEntry]
+
+    var body: some View {
+        let cal = NutritionDays.calendar(profile.timeZone)
+        let pairs = entries.map { ($0.loggedAt, $0.kcal) }
+        let days = (0..<28).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: .now) }
+        ConsistencyHeatmapCard(
+            intensities: days.map {
+                NutritionDays.intensity(kcal: NutritionDays.kcal(on: $0, entries: pairs, tz: profile.timeZone),
+                                        target: profile.kcalTarget)
+            },
+            streakDays: NutritionDays.currentStreak(entries: pairs, target: profile.kcalTarget, tz: profile.timeZone),
+            hasEntries: !entries.isEmpty,
+            hasTarget: profile.kcalTarget > 0
+        )
+    }
+}

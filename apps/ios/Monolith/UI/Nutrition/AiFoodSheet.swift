@@ -7,6 +7,7 @@ import UIKit
 struct AiFoodSheet: View {
     let units: Units
     let onConfirm: (FoodEntry) -> Void
+    var initialPhoto: Data? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var mealText = ""
@@ -14,6 +15,8 @@ struct AiFoodSheet: View {
     @State private var showCamera = false
     @State private var selectedImageData: Data?
     @State private var busy = false
+    @State private var elapsedSeconds = 0
+    @State private var activeTask: Task<Void, Never>?
     @State private var statusMessage: String?
     @State private var draft: AiFoodClient.EditableDraft?
 
@@ -32,6 +35,8 @@ struct AiFoodSheet: View {
             }
         }
         .monoScreen()
+        .onAppear { if let initialPhoto, selectedImageData == nil { selectedImageData = initialPhoto; startAnalyze() } }
+        .onDisappear { activeTask?.cancel(); activeTask = nil }
         .onChange(of: pickedItem) { _, item in Task { selectedImageData = try? await item?.loadTransferable(type: Data.self) } }
         .fullScreenCover(isPresented: $showCamera) {
             LiveCameraView(title: "MEAL PHOTO") { DocumentFrameGuide() } onFinish: { showCamera = false; if let d = $0 { selectedImageData = d } }
@@ -40,7 +45,7 @@ struct AiFoodSheet: View {
     private var inputView: some View {
         VStack(alignment: .leading, spacing: MonoSpacing.s16) {
             MonoHeading(text: "Describe or photograph your meal", size: MonoTypeSize.display3)
-            Text("MONOLITH estimates items and macros for you to review and edit. Nothing is logged until you confirm.")
+            Text("Monolith estimates items and macros for you to review and edit. Nothing is logged until you confirm.")
                 .font(MonoFont.body(MonoTypeSize.label1))
                 .foregroundStyle(MonoColor.secondary)
 
@@ -76,14 +81,19 @@ struct AiFoodSheet: View {
             }
 
             PrimaryButton(
-                title: busy ? "Analyzing..." : "Estimate macros →",
+                title: busy ? (elapsedSeconds >= 20 ? "Taking longer than usual (\(elapsedSeconds)s)..." : "Analyzing (\(elapsedSeconds)s)...") : "Estimate macros →",
                 enabled: !busy && (!mealText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || selectedImageData != nil)
             ) {
-                Task { await analyze() }
+                startAnalyze()
             }
 
             if let statusMessage {
-                Text(statusMessage).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+                VStack(alignment: .leading, spacing: MonoSpacing.s8) {
+                    Text(statusMessage).font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
+                    if !busy {
+                        SecondaryButton(title: "Retry") { startAnalyze() }
+                    }
+                }
             } else if AiAuthToken.loadAccessToken() == nil {
                 Text(AiAuthError.signedOut.localizedDescription)
                     .font(MonoFont.body(MonoTypeSize.label1)).foregroundStyle(MonoColor.secondary)
@@ -166,10 +176,22 @@ struct AiFoodSheet: View {
         .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
     }
 
+    private func startAnalyze() {
+        activeTask?.cancel()
+        elapsedSeconds = 0
+        activeTask = Task { await analyze() }
+    }
+
     private func analyze() async {
         busy = true
         statusMessage = nil
-        defer { busy = false }
+        let timer = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if !Task.isCancelled { elapsedSeconds += 1 }
+            }
+        }
+        defer { timer.cancel(); busy = false }
         let trimmed = mealText.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             // The photo goes to private storage; the AI gets a 2-minute signed link to it, never a public URL.

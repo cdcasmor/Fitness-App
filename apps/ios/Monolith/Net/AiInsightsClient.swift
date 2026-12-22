@@ -28,6 +28,10 @@ struct AiInsightsClient: Sendable {
         let avgProteinG: Double
         let proteinTargetG: Double
         let prs: [WeeklyInsightsMetrics.PrEntry]
+        let hardSets: Int
+        let priorHardSets: Int?
+        let liftsImproved: Int
+        let liftsCompared: Int
 
         init(from snapshot: WeeklyInsightsMetrics.Snapshot) {
             self.weekLabel = snapshot.weekLabel
@@ -43,6 +47,10 @@ struct AiInsightsClient: Sendable {
             self.avgProteinG = snapshot.avgProteinG
             self.proteinTargetG = snapshot.proteinTargetG
             self.prs = snapshot.prs
+            self.hardSets = snapshot.hardSets
+            self.priorHardSets = snapshot.priorHardSets
+            self.liftsImproved = snapshot.liftsImproved
+            self.liftsCompared = snapshot.liftsCompared
         }
     }
 
@@ -80,10 +88,10 @@ struct AiInsightsClient: Sendable {
             tokenProvider: tokenProvider
         )
         req.httpBody = try JSONEncoder().encode(Request(from: snapshot))
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        let status = (resp as? HTTPURLResponse)?.statusCode
+        let (data, http) = try await AiAuthToken.performWithRetry(request: req)
+        let status = http.statusCode
         if status == 401 { throw AiAuthError.signedOut }
-        guard status == 200 else { throw AiHTTPError(status: status ?? 0, body: data) }
+        guard status == 200 else { throw AiHTTPError(status: status, body: data) }
         return try JSONDecoder().decode(Response.self, from: data)
     }
 }

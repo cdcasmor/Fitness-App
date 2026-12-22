@@ -124,8 +124,8 @@ struct TodayWorkoutWidgetView: View {
     private var lockRect: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text("TODAY · WEEK \(snapshot.week)").font(WFont.mono(10))
-            Text(snapshot.sessionLabel).font(WFont.display(18)).lineLimit(1)
-            Text("\(snapshot.exerciseCount) exercises").font(WFont.body(11))
+            Text(snapshot.sessionLabel).font(WFont.display(18)).lineLimit(1).minimumScaleFactor(0.75)
+            Text("\(snapshot.exerciseCount) exercises").font(WFont.body(11)).lineLimit(1)
         }
     }
 
