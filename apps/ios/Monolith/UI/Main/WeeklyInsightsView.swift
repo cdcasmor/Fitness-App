@@ -68,7 +68,9 @@ struct WeeklyInsightsView: View {
         }
         .monoScreen()
         .toolbarBackground(MonoColor.bgBase, for: .navigationBar)
-        .task { await loadNarrative() }
+        .task {
+            if let cached = InsightsNarrativeCache.load(for: snapshot) { narrative = cached } else { await loadNarrative() }
+        }
     }
 
     private var metricsGrid: some View {
@@ -174,6 +176,7 @@ struct WeeklyInsightsView: View {
         do {
             let res = try await AiInsightsClient().fetchInsights(snapshot: snapshot)
             narrative = res.narrative
+            InsightsNarrativeCache.save(res.narrative, for: snapshot)
         } catch AiAuthError.signedOut {
             statusNote = AiAuthError.signedOut.localizedDescription
         } catch {
