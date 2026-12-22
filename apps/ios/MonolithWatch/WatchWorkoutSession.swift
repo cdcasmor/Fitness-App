@@ -18,7 +18,9 @@ final class WatchWorkoutSession: NSObject {
     private(set) var startedAt: Date?
 
     func start(_ configuration: HKWorkoutConfiguration) async {
-        guard !running, HKHealthStore.isHealthDataAvailable() else { return }
+        // Already recording (the phone asked again): just say so.
+        if running { report("running"); return }
+        guard HKHealthStore.isHealthDataAvailable() else { report("failed", error: "Health isn't available on this watch."); return }
         let read: Set<HKObjectType> = [HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned)]
         try? await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: read)
         do {
@@ -34,8 +36,12 @@ final class WatchWorkoutSession: NSObject {
             try await b.beginCollection(at: now)
             startedAt = now
             running = true
+            report("running")
         } catch {
             running = false
+            session = nil
+            builder = nil
+            report("failed", error: error.localizedDescription)
         }
     }
 
@@ -53,7 +59,15 @@ final class WatchWorkoutSession: NSObject {
     fileprivate func publish(heartRate bpm: Double) {
         heartRate = bpm
         guard WCSession.isSupported(), WCSession.default.isReachable else { return }
-        WCSession.default.sendMessage(["heartRate": bpm], replyHandler: nil, errorHandler: nil)
+        WCSession.default.sendMessage(["heartRate": bpm, "at": Date.now.timeIntervalSince1970], replyHandler: nil, errorHandler: nil)
+    }
+
+    /// Tells the iPhone whether this watch is recording, so it can say when it isn't (D-79).
+    private func report(_ status: String, error: String? = nil) {
+        guard WCSession.isSupported() else { return }
+        var message: [String: Any] = ["workoutStatus": status]
+        if let error { message["error"] = error }
+        WCSession.default.sendMessage(message, replyHandler: nil, errorHandler: nil)
     }
 }
 

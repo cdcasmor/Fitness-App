@@ -25,6 +25,7 @@ struct ActiveSessionView: View {
     /// Set once the workout is finished or discarded: the screen can stay alive under the summary, and
     /// re-saving it then left a phantom "in progress" workout that logged a second, hours-long copy (17 Dec).
     @State private var finished = false
+    @State private var lastHeartRatePush = Date.distantPast
     @Query private var logs: [WorkoutLog]
 
     private var dayNumber: Int {
@@ -43,6 +44,7 @@ struct ActiveSessionView: View {
                         completedSets: model.completedSets,
                         totalSets: model.totalSets
                     )
+                    WatchStartNotice()
                     RestAlertPermissionCard()
                     if model.mobility { MobilityCard() }
                     if let restEnds {
@@ -111,6 +113,7 @@ struct ActiveSessionView: View {
             .onDisappear {
                 WorkoutCommand.liveSessionActive = false
                 HealthService.shared.stopLiveHeartRate()
+                WatchSessionBridge.shared.onHeartRate = nil
                 WatchSessionBridge.shared.push(state: .idle)
             }
             .onChange(of: scenePhase) { _, phase in
@@ -202,6 +205,14 @@ struct ActiveSessionView: View {
         }
         persistSnapshot()
         WatchSessionBridge.shared.onCompleteSetFromWatch = { handleWatchCompleteSet() }
+        WatchSessionBridge.shared.onHeartRate = {
+            // Often enough to be true, rarely enough for iOS's Live Activity budget.
+            guard !finished, Date.now.timeIntervalSince(lastHeartRatePush) >= 15 else { return }
+            lastHeartRatePush = .now
+            WorkoutLiveActivityManager.update(
+                state: WorkoutLiveActivityManager.makeState(from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds)
+            )
+        }
         WorkoutLiveActivityManager.start(
             sessionLabel: model.label,
             state: WorkoutLiveActivityManager.makeState(from: model, expandedExerciseId: expandedExerciseId, restEnds: restEnds)

@@ -26,8 +26,22 @@ enum WatchWorkoutLauncher {
     /// Last start error, shown on the Wearable screen to explain a watch that didn't start.
     static private(set) var lastStartError: String?
 
+    private static var requestedAt: Date?
+
+    /// Why the watch isn't recording the current workout, if it isn't (D-79).
+    static func problem(now: Date = .now) -> WatchStart.Problem? {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return nil }
+        let session = WCSession.default, bridge = WatchSessionBridge.shared
+        return WatchStart.problem(usesWatch: Wearable.current == .appleWatch, isPaired: session.isPaired,
+                                  isInstalled: session.isWatchAppInstalled, requestedAt: requestedAt,
+                                  confirmed: bridge.watchRecording, error: bridge.watchError ?? lastStartError, now: now)
+    }
+
     static func start(_ activity: HKWorkoutActivityType) {
         WatchSessionBridge.shared.activateIfNeeded()
+        WatchSessionBridge.shared.resetWatchStatus()
+        lastStartError = nil
+        requestedAt = .now
         // D-57: a Fitbit can't be started from here; it records through Google Health instead.
         // Don't wait on the WatchConnectivity link (tester bug, 17 Dec): it was only opened here, so it was
         // never "activated" yet on the first workout and the watch was silently skipped. startWatchApp

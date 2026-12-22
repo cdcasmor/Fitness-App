@@ -98,7 +98,7 @@ struct QuickSessionPlayer: View {
         try? context.save()
         Task { await AuthManager.shared.syncNow(in: context) }
         let (id, start) = (item.id, startedAt)
-        if !WatchWorkoutLauncher.watchRecords {
+        if !(WatchWorkoutLauncher.watchRecords && WatchSessionBridge.shared.watchRecording) {
             Task { await HealthService.shared.saveWorkout(protocolId: id, start: start, end: .now) }
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)

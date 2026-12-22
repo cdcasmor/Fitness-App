@@ -17,7 +17,7 @@ final class HealthService {
     private(set) var loadToday: Double?
     private(set) var calibrationDays = 0
     /// M3: HealthKit anchored-query HR fallback during an active workout (nil when no fresh sample).
-    private(set) var liveHeartRate: Double?
+    private(set) var liveHeartRate: HeartRateReading?
     @ObservationIgnored private var liveHrQuery: HKAnchoredObjectQuery?
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
@@ -139,7 +139,8 @@ final class HealthService {
         let handler: @Sendable (HKAnchoredObjectQuery, [HKSample]?, [HKDeletedObject]?, HKQueryAnchor?, (any Error)?) -> Void = { [weak self] _, samples, _, _, _ in
             guard let latest = (samples as? [HKQuantitySample])?.max(by: { $0.endDate < $1.endDate }) else { return }
             let bpm = latest.quantity.doubleValue(for: .count().unitDivided(by: .minute()))
-            Task { @MainActor in self?.liveHeartRate = bpm }
+            let reading = HeartRateReading(bpm: bpm, at: latest.endDate)
+            Task { @MainActor in self?.liveHeartRate = LiveHeartRate.newest(self?.liveHeartRate, reading) }
         }
         let q = HKAnchoredObjectQuery(type: type, predicate: predicate, anchor: nil, limit: HKObjectQueryNoLimit, resultsHandler: handler)
         q.updateHandler = handler
