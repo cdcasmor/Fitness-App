@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 
 /// Fuel tab (F-12): today's macros (or the week), close-your-macros in the evening, water, and today's log.
-/// One + opens every way of logging food. The 28-day consistency heatmap lives in Progress (18 Dec).
+/// One + opens every way of logging food. The 28-day consistency heatmap sits under the log (moved back from Progress, 22 Dec).
 struct NutritionView: View {
     @Bindable var profile: Profile
     @Environment(\.modelContext) var context
@@ -31,12 +31,9 @@ struct NutritionView: View {
         )
     }
 
-
-
     private var hasAnyTarget: Bool {
         profile.kcalTarget > 0 || profile.proteinTargetG > 0 || profile.carbsTargetG > 0 || profile.fatTargetG > 0
     }
-
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -60,6 +57,8 @@ struct NutritionView: View {
 
                     todayLogSection
 
+                    MonoLabel(text: "Consistency", color: MonoColor.secondary)
+                    NutritionConsistencySection(profile: profile, entries: entries)
                 }
                 .padding(MonoSpacing.s16)
                 .padding(.bottom, MonoFabLabel.scrollClearance)

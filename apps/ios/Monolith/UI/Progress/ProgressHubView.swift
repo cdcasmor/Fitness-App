@@ -2,8 +2,8 @@ import DesignSystem
 import SwiftData
 import SwiftUI
 
-/// Progress tab (approved 18 Dec): "am I improving?" Home for body, weekly insights, nutrition consistency
-/// and history, which used to be spread over Today and Nutrition. Strength, milestones and the monthly recap
+/// Progress tab (approved 18 Dec): "am I improving?" Home for body, weekly insights and history
+/// (nutrition consistency lives in Fuel, 22 Dec), which used to be spread over Today and Nutrition. Strength, milestones and the monthly recap
 /// slot in at the top as they ship. Sections only appear once they have something to show.
 struct ProgressHubView: View {
     @Bindable var profile: Profile
@@ -66,11 +66,6 @@ struct ProgressHubView: View {
                     .buttonStyle(.plain)
                 }
 
-                if !foodEntries.isEmpty {
-                    section("Nutrition consistency")
-                    NutritionConsistencySection(profile: profile, entries: foodEntries)
-                }
-
                 HStack {
                     section("Workouts")
                     Spacer()
@@ -107,25 +102,4 @@ struct ProgressHubView: View {
     }
 
     private func section(_ title: String) -> some View { MonoLabel(text: title, color: MonoColor.secondary) }
-}
-
-/// The 28-day calorie heatmap and streak (moved from Nutrition).
-struct NutritionConsistencySection: View {
-    @Bindable var profile: Profile
-    let entries: [FoodEntry]
-
-    var body: some View {
-        let cal = NutritionDays.calendar(profile.timeZone)
-        let pairs = entries.map { ($0.loggedAt, $0.kcal) }
-        let days = (0..<28).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: .now) }
-        ConsistencyHeatmapCard(
-            intensities: days.map {
-                NutritionDays.intensity(kcal: NutritionDays.kcal(on: $0, entries: pairs, tz: profile.timeZone),
-                                        target: profile.kcalTarget)
-            },
-            streakDays: NutritionDays.currentStreak(entries: pairs, target: profile.kcalTarget, tz: profile.timeZone),
-            hasEntries: !entries.isEmpty,
-            hasTarget: profile.kcalTarget > 0
-        )
-    }
 }
