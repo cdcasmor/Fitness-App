@@ -23,29 +23,13 @@ struct MainTabView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            TabView {
-                Tab("TODAY", systemImage: "sun.max") {
-                    NavigationStack { CommandCenterView(profile: profile) }
-                }
-                Tab("TRAIN", systemImage: "dumbbell") {
-                    NavigationStack { LibraryView(profile: profile) }
-                }
-                Tab("FUEL", systemImage: "fork.knife") {
-                    NavigationStack { NutritionView(profile: profile) }
-                }
-                Tab("PROGRESS", systemImage: "chart.line.uptrend.xyaxis") {
-                    NavigationStack { ProgressHubView(profile: profile) }
-                }
-            }
-            .tint(MonoColor.primary)
-
-            if let snap = pendingSnapshot, resumedSession == nil {
-                resumeBanner(snap)
-                    .padding(.horizontal, MonoSpacing.s16)
-                    .padding(.bottom, 64)
-            }
+        TabView {
+            Tab("TODAY", systemImage: "sun.max") { stack { CommandCenterView(profile: profile) } }
+            Tab("TRAIN", systemImage: "dumbbell") { stack { LibraryView(profile: profile) } }
+            Tab("FUEL", systemImage: "fork.knife") { stack { NutritionView(profile: profile) } }
+            Tab("PROGRESS", systemImage: "chart.line.uptrend.xyaxis") { stack { ProgressHubView(profile: profile) } }
         }
+        .tint(MonoColor.primary)
         .onAppear {
             refreshPendingSnapshot()
             WatchSessionBridge.shared.activateIfNeeded() // ready before a workout asks the watch to start
@@ -68,37 +52,27 @@ struct MainTabView: View {
         }
     }
 
-    private func resumeBanner(_ snapshot: ActiveSessionSnapshot) -> some View {
-        let done = snapshot.exercises.filter { !$0.skipped }.reduce(0) { $0 + $1.sets.filter(\.done).count }
-        return HStack(spacing: MonoSpacing.s12) {
-            VStack(alignment: .leading, spacing: MonoSpacing.s4) {
-                MonoLabel(text: "WORKOUT IN PROGRESS", color: MonoColor.primary)
-                Text("\(snapshot.label) · \(done) SETS DONE")
-                    .font(MonoFont.mono(MonoTypeSize.label1))
-                    .foregroundStyle(MonoColor.textPrimary)
+    /// The unfinished-workout bar sits below the page, never over it. (A safe-area inset on the stack does not
+    /// reach pushed screens, so their bottom buttons would still be covered.)
+    private func stack<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(spacing: 0) {
+            NavigationStack { content() }
+            if let snap = pendingSnapshot, resumedSession == nil {
+                ResumeWorkoutBar(snapshot: snap, onDiscard: { confirmDiscardPending = true }, onResume: { resume(snap) })
             }
-            Spacer()
-            Button("DISCARD") { confirmDiscardPending = true }
-                .font(MonoFont.mono(MonoTypeSize.label3))
-                .foregroundStyle(MonoColor.secondary)
-            Button("RESUME") {
-                if let model = ActiveSessionModel.restore(from: snapshot, planned: planned, fallbackUnits: profile.units) {
-                    resumedSession = model
-                    WatchWorkoutLauncher.start(.traditionalStrengthTraining) // a resumed workout continues on the watch
-                } else {
-                    ActiveSessionStore.shared.clear()
-                    WorkoutLiveActivityManager.end()
-                    pendingSnapshot = nil
-                }
-            }
-            .font(MonoFont.mono(MonoTypeSize.label2))
-            .foregroundStyle(MonoColor.onPrimary)
-            .padding(.horizontal, MonoSpacing.s12)
-            .padding(.vertical, MonoSpacing.s8)
-            .background(MonoColor.primary)
         }
-        .padding(MonoSpacing.s12)
-        .background(MonoColor.surfaceContainer, in: RoundedRectangle(cornerRadius: MonoRadius.card, style: .continuous))
+        .background(MonoColor.bgBase)
+    }
+
+    private func resume(_ snapshot: ActiveSessionSnapshot) {
+        if let model = ActiveSessionModel.restore(from: snapshot, planned: planned, fallbackUnits: profile.units) {
+            resumedSession = model
+            WatchWorkoutLauncher.start(.traditionalStrengthTraining) // a resumed workout continues on the watch
+        } else {
+            ActiveSessionStore.shared.clear()
+            WorkoutLiveActivityManager.end()
+            pendingSnapshot = nil
+        }
     }
 
     /// A saved "in progress" workout that's already in history is a leftover from the 17 Dec bug: clear it.

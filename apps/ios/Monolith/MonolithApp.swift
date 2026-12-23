@@ -44,6 +44,9 @@ enum UITestSeed {
         profile.kcalTarget = 2700
         profile.proteinTargetG = 180
         context.insert(profile)
+        UserDefaults.standard.set(ProcessInfo.processInfo.arguments.contains("-uiTestingProgramPreview"),
+                                  forKey: ProgramPreviewSheet.pendingKey)
+        ActiveSessionStore.shared.clear() // a workout left open by an earlier test must not leak into this one
         ProgramStore.ensureSixWeekProgram(in: context, profile: profile)
         ProgramSchedule.refresh(in: context)
         let set1 = LoggedSet(exerciseId: "bench_bb", setIndex: 0, loadKg: 80, reps: 8, rpe: 8)
@@ -55,6 +58,11 @@ enum UITestSeed {
         ScheduleStore.shared.update(profile) { week, calendar in
             let today = TrainingWeek.weekday(.now, calendar)
             week.setTrainingDays(Set((0..<profile.daysPerWeek).map { (today + $0) % 7 }))
+        }
+        if ProcessInfo.processInfo.arguments.contains("-uiTestingUnfinishedWorkout") {
+            ActiveSessionStore.shared.save(ActiveSessionSnapshot(
+                sessionIndex: 0, label: "UPPER A", startedAt: .now.addingTimeInterval(-600), soreness: .none, mobility: false,
+                accumulatedRestSeconds: 0, restEnds: nil, expandedOrder: nil, exercises: []))
         }
         return container
     }
