@@ -52,15 +52,16 @@ struct MainTabView: View {
         }
     }
 
-    /// The unfinished-workout bar takes its own space at the bottom of every tab (never drawn over the page),
-    /// so buttons and last rows stay reachable on pushed screens too.
+    /// The unfinished-workout bar sits below the page, never over it. (A safe-area inset on the stack does not
+    /// reach pushed screens, so their bottom buttons would still be covered.)
     private func stack<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        NavigationStack { content() }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if let snap = pendingSnapshot, resumedSession == nil {
-                    ResumeWorkoutBar(snapshot: snap, onDiscard: { confirmDiscardPending = true }, onResume: { resume(snap) })
-                }
+        VStack(spacing: 0) {
+            NavigationStack { content() }
+            if let snap = pendingSnapshot, resumedSession == nil {
+                ResumeWorkoutBar(snapshot: snap, onDiscard: { confirmDiscardPending = true }, onResume: { resume(snap) })
             }
+        }
+        .background(MonoColor.bgBase)
     }
 
     private func resume(_ snapshot: ActiveSessionSnapshot) {
