@@ -180,6 +180,17 @@ final class AppAuditUITests: XCTestCase {
         waitFor(rest, "Rest today after undo")
     }
 
+    /// 23 Dec: the program preview had no way out except its main button.
+    func testProgramPreviewCanBeClosedAndStaysClosed() {
+        app.terminate()
+        app.launchArguments = ["-uiTesting", "-uiTestingProgramPreview"]
+        app.launch()
+        waitFor(button("Start this program"), "program preview")
+        waitFor(exactButton("Close"), "Close on the program preview").tap()
+        waitFor(el("of 6"), "Today after closing the preview")
+        XCTAssertFalse(button("Start this program").exists, "The preview came back")
+    }
+
     private func openSettings() {
         tab("TODAY")
         waitFor(app.buttons["Profile and settings"].firstMatch, "avatar menu").tap()

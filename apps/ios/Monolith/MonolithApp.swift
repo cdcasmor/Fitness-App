@@ -44,6 +44,8 @@ enum UITestSeed {
         profile.kcalTarget = 2700
         profile.proteinTargetG = 180
         context.insert(profile)
+        UserDefaults.standard.set(ProcessInfo.processInfo.arguments.contains("-uiTestingProgramPreview"),
+                                  forKey: ProgramPreviewSheet.pendingKey)
         ProgramStore.ensureSixWeekProgram(in: context, profile: profile)
         ProgramSchedule.refresh(in: context)
         let set1 = LoggedSet(exerciseId: "bench_bb", setIndex: 0, loadKg: 80, reps: 8, rpe: 8)
