@@ -24,6 +24,12 @@ final class AppAuditUITests: XCTestCase {
 
     // MARK: helpers
 
+    private func relaunch(_ argument: String) {
+        app.terminate()
+        app.launchArguments = ["-uiTesting", argument]
+        app.launch()
+    }
+
     private func exactButton(_ text: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch
     }
@@ -117,6 +123,17 @@ final class AppAuditUITests: XCTestCase {
         shot("exercise-added")
     }
 
+    func testUnfinishedWorkoutBarDoesNotCoverButtons() {
+        relaunch("-uiTestingUnfinishedWorkout")
+        let bar = waitFor(exactButton("Resume"), "unfinished workout bar")
+        tab("TRAIN")
+        waitFor(el("ACTIVE BLOCK"), "today's workout card").tap()
+        let start = waitFor(button("Start workout"), "Start workout")
+        sleep(1) // push animation
+        XCTAssertLessThanOrEqual(start.frame.maxY, bar.frame.minY, "The unfinished-workout bar covers Start workout")
+        XCTAssertTrue(start.isHittable)
+    }
+
     func testWorkoutDetailWeeksAndSwap() {
         tab("TRAIN")
         waitFor(el("ACTIVE BLOCK"), "today's workout card").tap()
@@ -182,9 +199,7 @@ final class AppAuditUITests: XCTestCase {
 
     /// 23 Dec: the program preview had no way out except its main button.
     func testProgramPreviewCanBeClosedAndStaysClosed() {
-        app.terminate()
-        app.launchArguments = ["-uiTesting", "-uiTestingProgramPreview"]
-        app.launch()
+        relaunch("-uiTestingProgramPreview")
         waitFor(button("Start this program"), "program preview")
         waitFor(exactButton("Close"), "Close on the program preview").tap()
         waitFor(el("of 6"), "Today after closing the preview")
