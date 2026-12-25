@@ -19,7 +19,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Pick an available iPhone simulator
         run: |
           xcodebuild -version
@@ -37,7 +37,7 @@ jobs:
           $SKIP_UI CODE_SIGNING_ALLOWED=NO test
       - name: Upload screen gallery
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screen-gallery
           path: ${{ runner.temp }}/screen-gallery

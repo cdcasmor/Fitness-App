@@ -20,7 +20,7 @@ jobs:
       - name: Skip notice
         if: env.HAS_AUTH != 'true'
         run: echo "::notice::Claude review skipped - add CLAUDE_CODE_OAUTH_TOKEN as a repo secret to enable Gate 2."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_AUTH == 'true'
         with:
           fetch-depth: 0
